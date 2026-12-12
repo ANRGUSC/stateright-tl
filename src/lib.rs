@@ -286,8 +286,10 @@ impl<M: Model> Property<M> {
     /// discover a counterexample path leading from the initial state through to a
     /// terminal state.
     ///
-    /// Note that in this implementation `eventually` properties only work correctly on acyclic
-    /// paths (those that end in either states with no successors or checking boundaries). A path
+    /// With the temporal feature use `temporal::Graph::properties` for exhaustive
+    /// checking including cycles and DAG joins. Legacy searches can miss a violation
+    /// even on a DAG when histories differ at a join. In particular, acyclic
+    /// paths must also preserve outstanding obligations at joins. A path
     /// ending in a cycle is not viewed as _terminating_ in that cycle, as the checker does not
     /// differentiate cycles from DAG joins, and so an `eventually` property that has not been met
     /// by the cycle-closing edge will be ignored -- a false negative.

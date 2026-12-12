@@ -249,3 +249,48 @@ mod ltl;
 pub use ltl::Formula;
 mod product;
 mod refinement;
+
+/// Scope is a user declaration, never inferred from Rust code.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub enum Scope {
+    Modeled,
+    Restricted(String),
+    Abstraction(String),
+}
+/// Serializable end-to-end result, including runs that failed to build a graph.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Report {
+    pub property: String,
+    pub scope: Scope,
+    pub mode: Mode,
+    pub fairness: Vec<(String, bool)>,
+    pub complete_graph: Option<Stats>,
+    pub verdict: Verdict,
+}
+/// Explore with exact identity and verify one temporal property. Use Graph for batches.
+pub fn verify<M: Model>(
+    model: &M,
+    mode: Mode,
+    limits: Limits,
+    scope: Scope,
+    name: impl Into<String>,
+    p: &Formula<M::State, M::Action>,
+    fs: &[Fairness<M::State, M::Action>],
+) -> Report
+where
+    M::State: Hash + Eq + Clone,
+    M::Action: Clone,
+{
+    let (complete_graph, verdict) = match Graph::explore(model, mode, limits) {
+        Ok(g) => (Some(g.stats()), g.check(p, fs)),
+        Err(reason) => (None, Verdict::Inconclusive(reason)),
+    };
+    Report {
+        property: name.into(),
+        scope,
+        mode,
+        fairness: fs.iter().map(|f| (f.name.clone(), f.strong)).collect(),
+        complete_graph,
+        verdict,
+    }
+}
