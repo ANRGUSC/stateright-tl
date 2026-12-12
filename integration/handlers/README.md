@@ -5,9 +5,9 @@ The adapter calls the unmodified protocol-api Protocol::on_timed_event interface
 ```sh
 git clone https://github.com/ANRGUSC/espnow-protocols-rust ../esp
 git -C ../esp checkout --detach f54dda2aa9d5f9e83ceffd600c61083a43621aaf
-python3 integration/esp/run.py ../esp
+python3 integration/handlers/run.py ../esp
 # For the optional mutation comparison also set TLC_JAR as in validation/README.md
-python3 integration/esp/run.py ../esp --mutate
+python3 integration/handlers/run.py ../esp --mutate
 ```
 
 Use a clean checkout. The launcher checks the commit and tracked differences, builds a separate crate under target and leaves the checkout unchanged. Opaque node objects are reconstructed by deterministic replay of the complete local timed input history. Only the newest input's effects are enqueued. This can distinguish equivalent states and grows with history. These demos have a finite number of inputs by construction. This representation is unsuitable for an unbounded periodic timer. See examples/wireless.rs for a recurrent model with finite state.

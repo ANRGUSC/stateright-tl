@@ -16,7 +16,7 @@ python3 validation/evidence.py
 
 Use temporal::Graph::explore with Mode::Terminal or Mode::Tlc. Graph::properties reuses existing Property::eventually definitions. **Legacy spawn_bfs, spawn_dfs, on-demand search and simulation retain their original limitations.** Do not interpret an empty legacy discovery map as an exhaustive temporal result. The new graph constructor rejects truncation, including within_boundary cuts. A separate verify entry point returns a scoped report.
 
-The branch contains docs/temporal/{audit,semantics,algorithms,guide,evidence}.md, validation/README.md, integration/esp/README.md, tests and raw result tables. The numbered stages below summarize the commit history.
+The branch contains docs/temporal/{audit,semantics,algorithms,guide,evidence}.md, validation/README.md, integration/handlers/README.md, tests and raw result tables. The numbered stages below summarize the commit history.
 
 ## Milestones and decisions
 
@@ -54,7 +54,7 @@ No unexplained verdict disagreement remains in the executed cases. These counts 
 
 ## Protocol results
 
-External source ANRGUSC/espnow-protocols-rust f54dda2aa9d5f9e83ceffd600c61083a43621aaf. The adapter reconstructs private local state by deterministic replay of actual timed event handlers. All nine environments passed their selected safety checks. Each reliable case fails progress if the scheduler can silently stutter forever. With weak service fairness the following results were obtained.
+The [optional handler adapter](integration/handlers/README.md) pins the external source revision. It reconstructs private local state by deterministic replay of actual timed event handlers. All nine environments passed their selected safety checks. Each reliable case fails progress if the scheduler can silently stutter forever. With weak service fairness the following results were obtained.
 
 | Protocol and property | Drop budgets in order | Reachable states | Progress in order |
 |---|---|---|---|
