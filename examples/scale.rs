@@ -20,6 +20,10 @@ fn main() {
     assert!(n > 0 && n < usize::MAX / 2);
     let model = Tree(n);
     let p = |s: &usize| 2 * s + 2 >= n;
+    let goal = Formula::state("leaf", move |s: &usize| 2 * s + 2 >= n)
+        .always()
+        .eventually();
+    let service = [Fairness::strong("descend", |s, _, t| s != t)];
     let start = std::time::Instant::now();
     let (stats, v) = if args[2] == "ram" {
         let g = Graph::parallel(
@@ -44,7 +48,12 @@ fn main() {
             4096,
         )
         .unwrap();
-        (g.stats(), g.eventually(p))
+        let v = if args.get(3).is_some_and(|x| x == "ltl") {
+            g.check(&goal, &service)
+        } else {
+            g.eventually(p)
+        };
+        (g.stats(), v)
     };
     assert_eq!((stats.states, stats.edges), (n, 2 * n));
     assert_eq!(v, Verdict::Verified);

@@ -7,8 +7,8 @@ type Enabled<S> = Box<dyn Fn(&S) -> bool>;
 pub struct Fairness<S, A> {
     pub name: String,
     pub strong: bool,
-    enabled: Option<Enabled<S>>,
-    taken: Taken<S, A>,
+    pub(super) enabled: Option<Enabled<S>>,
+    pub(super) taken: Taken<S, A>,
 }
 impl<S, A> Fairness<S, A> {
     pub fn weak(name: impl Into<String>, taken: impl Fn(&S, &A, &S) -> bool + 'static) -> Self {

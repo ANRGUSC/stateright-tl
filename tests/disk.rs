@@ -115,3 +115,62 @@ fn exact_disk_collision() {
     assert_eq!(d.stats().states, 10);
     assert_eq!(d.eventually(|x| x.0 == 8), Verdict::Verified);
 }
+
+#[test]
+fn disk_streett_subcycle_and_limits() {
+    let m = Net(
+        vec![0],
+        vec![(0, 2), (2, 0), (0, 1), (2, 2), (0, 255)],
+        None,
+    );
+    let g =
+        DiskGraph::explore(&m, Mode::Terminal, Limits::default(), ":memory:", "v1", 10).unwrap();
+    let f = Formula::state("hit", |s| *s == 1).eventually();
+    let fs = [
+        Fairness::strong("exit", |_, a, _| *a == 1),
+        Fairness::weak("idle", |s, _, t| s == t),
+    ];
+    let Verdict::Violated(t) = g.check(&f, &fs) else {
+        panic!("missed subcycle")
+    };
+    assert!(g.replay(&t).unwrap());
+    let ram = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    assert!(ram.fair(&t, &fs));
+    assert!(t.cycle.iter().all(|&(s, _)| ram.states()[s] == 2));
+    assert_eq!(
+        g.check(
+            &f,
+            &[Fairness::weak("impossible", |_, _, _| false).enabled(|_| true)]
+        ),
+        Verdict::Inconclusive(Reason::NoFairBehavior)
+    );
+    assert_eq!(g.check(&Formula::constant(true), &fs), Verdict::Verified);
+    for limits in [
+        Limits {
+            product_nodes: Some(1),
+            ..Default::default()
+        },
+        Limits {
+            product_edges: Some(0),
+            ..Default::default()
+        },
+    ] {
+        let cut = DiskGraph::explore(&m, Mode::Terminal, limits, ":memory:", "v1", 10).unwrap();
+        assert_eq!(cut.check(&f, &[]), Verdict::Inconclusive(Reason::Product));
+    }
+}
+#[test]
+fn disk_tour_multiple_labels() {
+    let m = Net(vec![0, 3], vec![(0, 1), (1, 0), (0, 2), (2, 0)], None);
+    let fs = [
+        Fairness::strong("first", |_, a, _| *a == 1),
+        Fairness::strong("second", |_, a, _| *a == 2),
+    ];
+    let p = Formula::state("terminal", |s| *s == 3).eventually();
+    let g =
+        DiskGraph::explore(&m, Mode::Terminal, Limits::default(), ":memory:", "v1", 10).unwrap();
+    let Verdict::Violated(t) = g.check(&p, &fs) else {
+        panic!("missing tour")
+    };
+    assert!(t.cycle.len() >= 4 && g.replay(&t).unwrap());
+}
