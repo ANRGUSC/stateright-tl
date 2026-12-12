@@ -1,3 +1,4 @@
+#![doc = include_str!("../../docs/temporal/guide.md")]
 //! Exact, deterministic temporal exploration. See docs/temporal/semantics.md.
 use crate::Model;
 use serde::{Deserialize, Serialize};

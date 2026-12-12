@@ -38,3 +38,14 @@ TLC does not have primitive U, W or R here. For P U Q use a Boolean pending init
 ## Benchmarks
 
 Use a separate clean checkout of ab8c8be9341505e0f71edbe5dd88ed275bd976a4 at ../upstream or set UPSTREAM. The script copies examples/temporal_bench.rs there if absent. Run python3 validation/bench.py on Linux without a concurrent TLC workload. Each measurement is a fresh release-mode process. VmHWM is the process high-water RSS, including runtime overhead. The benchmark generates i→(2i+1) mod N and i→(2i+2) mod N. Safety checks range. DFS and parallel search for F(last), fair adds weak scheduling of the first action, and LTL checks GF(in range) over the whole product. These properties do different work. Only the three safety configurations compare the same task.
+
+## Mutation and evidence runs
+
+```sh
+cargo build --features temporal --example mutations
+python3 validation/mutations.py
+cargo run --features temporal --example wireless
+python3 validation/evidence.py
+```
+
+The control-model suite emits the same graph for the TLC interpretation of each fault. The three columns measure legacy BFS safety, FG(done) on terminal completion, and FG(done) in TLC mode with weak service fairness excluding Skip. A 1 indicates a detected violation. Losses in the delivery example are limited to one dropped frame or ACK. The decision and election controls isolate notification and stable-leader behavior. These models intentionally isolate specific faults and do not reimplement full protocol stacks. The distinct [production control](../integration/esp/README.md) executes a changed Rust handler in a temporary source copy.

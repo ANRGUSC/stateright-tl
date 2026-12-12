@@ -3,6 +3,19 @@
 [![docs.rs](https://docs.rs/stateright/badge.svg)](https://docs.rs/stateright)
 [![LICENSE](https://img.shields.io/crates/l/stateright.svg)](https://github.com/stateright/stateright/blob/master/LICENSE)
 
+## Temporal verification branch
+
+This branch adds an optional exact finite-state checker for existing Rust models. Start with [the migration guide](docs/temporal/guide.md), [results and limits](STATUS.md), [formal semantics](docs/temporal/semantics.md) and [reproduction instructions](validation/README.md).
+
+```sh
+cargo test --features temporal
+cargo run --features temporal --example wireless
+```
+
+Use temporal::Graph for cycle-aware eventuality, LTL, weak and strong fairness, replayable counterexamples and refinement mappings. Legacy BFS, DFS and simulation keep their original discovery semantics. Their absence of a discovery cannot certify liveness.
+
+## Stateright
+
 Correctly implementing distributed algorithms such as the
 [Paxos](https://en.wikipedia.org/wiki/Paxos_%28computer_science%29) and
 [Raft](https://en.wikipedia.org/wiki/Raft_%28computer_science%29) consensus
@@ -86,7 +99,7 @@ Stateright contains a general purpose model checker offering:
 
 - Invariant checks via "always" properties.
 - Nontriviality checks via "sometimes" properties.
-- Liveness checks via "eventually" properties (experimental/incomplete).
+- Cycle-aware liveness through the optional temporal feature. Legacy "eventually" searches remain incomplete.
 - A web browser UI for interactively exploring state space.
 - [Linearizability](https://en.wikipedia.org/wiki/Linearizability)
   and [sequential consistency](https://en.wikipedia.org/wiki/Sequential_consistency)
