@@ -19,6 +19,11 @@
     </header>
     <main class="main-flex">
         <nav class="main-flex-left">
+            <details><summary>Import temporal trace</summary>
+                <input type="file" accept=".json" id="trace-file">
+                <pre id="trace-prefix" style="white-space:pre-wrap"></pre>
+                <pre id="trace-cycle" style="white-space:pre-wrap;border-left:4px solid #c77512;padding-left:6px"></pre>
+            </details>
             <div class="heading-with-controls">
             <h2>Status</h2>
             <button type="submit" onclick="runToCompletion()">Run to completion</button>

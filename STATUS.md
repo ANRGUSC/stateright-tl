@@ -4,3 +4,4 @@
 2. Next work in order: exact exploration, eventuality, witnesses, fairness, LTL, refinement, result review, measurements, TLC campaign, protocols and evidence. Main risks are inconsistent models, product growth and semantic drift between tools.
 Phase 1. Retain exact reachable multigraph and enforce exploration limits. Graph tests passed.
 Phase 2. Check legacy properties with filtered DFS and exact safety predicates. Join and cycle tests passed.
+Phase 3. Replay and export finite and infinite traces. Add Explorer JSON import. Tamper tests and JS syntax passed.

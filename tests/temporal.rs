@@ -77,3 +77,25 @@ fn eventually() {
         Verdict::Violated(_)
     ));
 }
+
+#[test]
+fn replay() {
+    let m = Net(vec![0], vec![(0, 255), (0, 2), (2, 3), (3, 2)], None);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let Verdict::Violated(mut t) = g.eventually(|s| *s == 1) else {
+        panic!()
+    };
+    assert!(g.replay(&t));
+    assert_eq!(t.prefix.len(), 1);
+    assert_eq!(t.cycle.len(), 2);
+    let j = g.trace_json(&t).unwrap();
+    assert_eq!(
+        serde_json::from_value::<Trace>(j["trace"].clone()).unwrap(),
+        t
+    );
+    assert!(g.display(&t).unwrap().contains("Repeat"));
+    t.cycle.pop();
+    assert!(!g.replay(&t));
+    t.cycle[0].1 = 99;
+    assert!(!g.replay(&t));
+}
