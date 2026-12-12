@@ -3,6 +3,16 @@ from guard import run
 
 
 class Limits(unittest.TestCase):
+    def test_bad_result(self):
+        for text in (
+            '{"verdict":"Verified","complete_graph":null}',
+            '{"verdict":"Verified","Inconclusive":"Timeout"}',
+            '{"verdict":"Unreachable","verdict":"Verified"}',
+            '{"verdict":"Verified","states":NaN}',
+        ):
+            with self.assertRaises(ValueError):
+                run([sys.executable, "-c", f"print({text!r})"], 64, 3)
+
     def test_fail_closed(self):
         ok = """print('"Verified"',flush=True)"""
         for suffix in (
