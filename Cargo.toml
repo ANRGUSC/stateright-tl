@@ -60,3 +60,7 @@ optional = true
 [[example]]
 name = "scale"
 required-features = ["temporal-disk"]
+
+[[example]]
+name = "commit"
+required-features = ["temporal"]
