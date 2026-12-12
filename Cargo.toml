@@ -46,3 +46,7 @@ required-features = ["temporal"]
 [[example]]
 name = "mutations"
 required-features = ["temporal"]
+
+[[example]]
+name = "wireless"
+required-features = ["temporal"]

@@ -15,3 +15,4 @@ Phase 8. Add deterministic parallel BFS and measure 10k and 100k graphs. Contend
 Phase 9. Add protocol and stutter translations, 28672 fixed-point checks and 2000 nested-word cases. All 28 named TLC comparisons agreed.
 Phase 10. Exercise four external production Protocol implementations with exact history replay. Nine finite environments passed expectations. Isolated benchmarks recorded.
 Mutate 12 algorithm cases and one temporary production copy. 48 TLC checks agreed with safety and progress outcomes.
+Demonstrate recurring retries and leader knowledge under a changing link and independently removable fairness assumptions.
