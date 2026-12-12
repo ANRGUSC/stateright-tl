@@ -5,7 +5,7 @@ from pathlib import Path
 from compare import JAR, OPS, rust, case, tla_set
 
 
-def task(group):
+def task(group, expect_failure=False):
     op, positive, ids = group
     prop = OPS[op]
     if not positive:
@@ -56,6 +56,13 @@ Goal == {prop}
             text=True,
             timeout=180,
         )
+        if expect_failure:
+            if not r.returncode or not (
+                "Temporal properties were violated" in r.stdout
+                or re.search(r"Error: Invariant .* is violated", r.stdout)
+            ):
+                raise AssertionError(("missed inverted control", op, r.stdout[-1200:]))
+            return 0
         found = re.search(r"([0-9,]+) distinct states found", r.stdout)
         if (
             r.returncode
@@ -99,6 +106,9 @@ if __name__ == "__main__":
     total = held = 0
     with concurrent.futures.ThreadPoolExecutor(int(os.getenv("JOBS", "4"))) as pool:
         jobs = list(groups(n))
+        # With both atoms true at every position, all 11 goals hold.
+        controls = [(op, False, [16383]) for op in OPS if op != "action"]
+        list(pool.map(task, controls, [True] * len(controls)))
         for (op, positive, _), m in zip(jobs, pool.map(task, jobs), strict=True):
             total += m
             held += positive * m

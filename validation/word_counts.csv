@@ -1,0 +1,12 @@
+formula,holds,violations,tlc_batches
+F,9922,78,6
+G,79,9921,6
+FG,313,9687,6
+GF,9688,312,6
+lead,9698,302,6
+nested,611,9389,6
+choice,9990,10,6
+response,383,9617,6
+U,6664,3336,6
+W,6665,3335,6
+R,3334,6666,6
