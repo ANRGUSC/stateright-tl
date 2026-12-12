@@ -1,0 +1,240 @@
+//! Exact, deterministic temporal exploration. See docs/temporal/semantics.md.
+use crate::Model;
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::HashMap,
+    hash::Hash,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+    time::Instant,
+};
+
+/// Which states admit implicit stuttering?
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub enum Mode {
+    #[default]
+    Terminal,
+    Tlc,
+}
+
+/// An interrupted run is never a complete graph.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub enum Reason {
+    Depth,
+    States,
+    Edges,
+    Memory,
+    Timeout,
+    Cancelled,
+    Boundary,
+    Product,
+    Unsupported(String),
+    Invalid(String),
+    Internal(String),
+    NoFairBehavior,
+}
+
+/// Limits are inclusive. Memory is a logical storage budget excluding heap payloads.
+#[derive(Clone, Default)]
+pub struct Limits {
+    pub depth: Option<usize>,
+    pub states: Option<usize>,
+    pub edges: Option<usize>,
+    pub bytes: Option<usize>,
+    pub deadline: Option<Instant>,
+    pub cancel: Option<Arc<AtomicBool>>,
+    pub product_nodes: Option<usize>,
+    pub product_edges: Option<usize>,
+}
+impl Limits {
+    fn poll(&self) -> Result<(), Reason> {
+        if self
+            .cancel
+            .as_ref()
+            .is_some_and(|c| c.load(Ordering::Relaxed))
+        {
+            return Err(Reason::Cancelled);
+        }
+        if self.deadline.is_some_and(|t| Instant::now() >= t) {
+            return Err(Reason::Timeout);
+        }
+        Ok(())
+    }
+}
+#[derive(Clone, Copy, Default, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Stats {
+    pub states: usize,
+    pub edges: usize,
+    pub depth: usize,
+    pub logical_bytes: usize,
+}
+/// None is reserved for the completion edge. Index refers to the unfiltered action list.
+#[derive(Debug, Serialize)]
+pub struct Edge<A> {
+    pub to: usize,
+    pub index: Option<usize>,
+    pub action: Option<A>,
+}
+/// Immutable, closed, densely numbered reachable graph.
+pub struct Graph<'a, M: Model> {
+    model: &'a M,
+    mode: Mode,
+    states: Vec<M::State>,
+    roots: Vec<usize>,
+    out: Vec<Vec<Edge<M::Action>>>,
+    parent: Vec<Option<(usize, usize)>>,
+    stats: Stats,
+    limits: Limits,
+}
+impl<'a, M: Model> Graph<'a, M> {
+    pub fn states(&self) -> &[M::State] {
+        &self.states
+    }
+    pub fn initial(&self) -> &[usize] {
+        &self.roots
+    }
+    pub fn edges(&self, id: usize) -> &[Edge<M::Action>] {
+        &self.out[id]
+    }
+    pub fn stats(&self) -> Stats {
+        self.stats
+    }
+    pub fn mode(&self) -> Mode {
+        self.mode
+    }
+    pub fn terminal(&self, id: usize) -> bool {
+        self.out[id].iter().all(|e| e.action.is_none())
+    }
+    fn charge(&mut self, n: usize) -> Result<(), Reason> {
+        self.stats.logical_bytes = self
+            .stats
+            .logical_bytes
+            .checked_add(n)
+            .ok_or(Reason::Memory)?;
+        if self
+            .limits
+            .bytes
+            .is_some_and(|b| self.stats.logical_bytes > b)
+        {
+            return Err(Reason::Memory);
+        }
+        Ok(())
+    }
+    fn edge(&mut self, s: usize, e: Edge<M::Action>) -> Result<(), Reason> {
+        if self.limits.edges.is_some_and(|n| self.stats.edges >= n) {
+            return Err(Reason::Edges);
+        }
+        self.charge(std::mem::size_of_val(&e))?;
+        self.out[s].push(e);
+        self.stats.edges += 1;
+        Ok(())
+    }
+}
+impl<'a, M: Model> Graph<'a, M>
+where
+    M::State: Clone + Hash + Eq,
+    M::Action: Clone,
+{
+    /// Fails closed on boundary pruning, including excluded initials.
+    pub fn explore(model: &'a M, mode: Mode, limits: Limits) -> Result<Self, Reason> {
+        let mut g = Self {
+            model,
+            mode,
+            limits,
+            states: vec![],
+            roots: vec![],
+            out: vec![],
+            parent: vec![],
+            stats: Stats::default(),
+        };
+        let mut ids = HashMap::new();
+        g.limits.poll()?;
+        for s in model.init_states() {
+            let i = g.intern(&mut ids, s, None, 0)?;
+            if g.roots.len() <= i {
+                g.roots.push(i)
+            }
+        }
+        if g.roots.is_empty() {
+            return Err(Reason::Invalid("empty initial set".into()));
+        }
+        let mut depth = 0;
+        let mut end = g.states.len();
+        let mut i = 0;
+        while i < g.states.len() {
+            if i == end {
+                depth += 1;
+                end = g.states.len()
+            }
+            g.limits.poll()?;
+            let mut actions = vec![];
+            model.actions(&g.states[i], &mut actions);
+            for (k, a) in actions.into_iter().enumerate() {
+                g.limits.poll()?;
+                if let Some(t) = model.next_state(&g.states[i], a.clone()) {
+                    let slot = g.out[i].len();
+                    let to = g.intern(&mut ids, t, Some((i, slot)), depth + 1)?;
+                    g.edge(
+                        i,
+                        Edge {
+                            to,
+                            index: Some(k),
+                            action: Some(a),
+                        },
+                    )?;
+                }
+            }
+            if mode == Mode::Tlc || g.out[i].is_empty() {
+                g.edge(
+                    i,
+                    Edge {
+                        to: i,
+                        index: None,
+                        action: None,
+                    },
+                )?
+            }
+            i += 1;
+        }
+        g.limits.poll()?;
+        Ok(g)
+    }
+    fn intern(
+        &mut self,
+        ids: &mut HashMap<M::State, usize>,
+        s: M::State,
+        parent: Option<(usize, usize)>,
+        d: usize,
+    ) -> Result<usize, Reason> {
+        if !self.model.within_boundary(&s) {
+            return Err(Reason::Boundary);
+        }
+        if let Some(id) = ids.get(&s) {
+            return Ok(*id);
+        }
+        let id = self.states.len();
+        if self.limits.depth.is_some_and(|n| d > n) {
+            return Err(Reason::Depth);
+        }
+        if self.limits.states.is_some_and(|n| id >= n) {
+            return Err(Reason::States);
+        }
+        if id >= u32::MAX as usize - 1 {
+            return Err(Reason::States);
+        }
+        self.charge(std::mem::size_of::<(
+            M::State,
+            Vec<Edge<M::Action>>,
+            Option<(usize, usize)>,
+        )>())?;
+        ids.insert(s.clone(), id);
+        self.states.push(s);
+        self.out.push(vec![]);
+        self.parent.push(parent);
+        self.stats.states += 1;
+        self.stats.depth = self.stats.depth.max(d);
+        Ok(id)
+    }
+}
