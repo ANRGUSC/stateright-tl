@@ -4,10 +4,12 @@ from pathlib import Path
 import json, subprocess, sys
 
 root = Path(__file__).resolve().parents[2]
-esp = Path(sys.argv[1]).resolve()
+source_root = Path(sys.argv[1]).resolve()
 rev = "f54dda2aa9d5f9e83ceffd600c61083a43621aaf"
 if (
-    subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=esp, text=True).strip()
+    subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=source_root, text=True
+    ).strip()
     != rev
 ):
     raise SystemExit(f"Expected protocol source revision {rev}")
@@ -22,7 +24,7 @@ subprocess.run(
         "protocol-api",
         "Cargo.toml",
     ],
-    cwd=esp,
+    cwd=source_root,
     check=True,
 )
 # Optional negative control in an isolated source copy. Never alter the checkout.
@@ -33,8 +35,8 @@ if mutate:
     scratch = tempfile.TemporaryDirectory()
     temp = Path(scratch.name)
     for name in ["protocols", "protocol-api", "cohort-test"]:
-        shutil.copytree(esp / name, temp / name)
-    workspace = (esp / "Cargo.toml").read_text()
+        shutil.copytree(source_root / name, temp / name)
+    workspace = (source_root / "Cargo.toml").read_text()
     workspace = (
         workspace[: workspace.index("members =")]
         + 'members = ["protocol-api","protocols/*","cohort-test"]\n'
@@ -47,16 +49,16 @@ if mutate:
     assert before.count(loop) == 2
     first, after = before.rsplit(loop, 1)
     source.write_text(first + "for to in PARTICIPANTS.into_iter().take(2) {" + after)
-    esp = temp
-folder = root / ("target/esp-mutation" if mutate else "target/esp-adapter")
+    source_root = temp
+folder = root / ("target/handler-mutation" if mutate else "target/handler-adapter")
 folder.mkdir(parents=True, exist_ok=True)
 manifest = f"""[workspace]
 [package]
-name="esp-adapter"
+name="handler-adapter"
 edition="2021"
 version="0.1.0"
 [[bin]]
-name="esp-adapter"
+name="handler-adapter"
 path={json.dumps(str(Path(__file__).with_name("main.rs").resolve()))}
 [dependencies]
 serde_json="1"
@@ -69,7 +71,7 @@ for path in [
     "protocols/coap-confirmable",
     "protocols/leader-election",
 ]:
-    manifest += f"{Path(path).name}={{path={json.dumps(str(esp/path))}}}\n"
+    manifest += f"{Path(path).name}={{path={json.dumps(str(source_root/path))}}}\n"
 (folder / "Cargo.toml").write_text(manifest)
 subprocess.run(
     [
