@@ -20,6 +20,7 @@ fn codec(e: serde_json::Error) -> Reason {
 pub struct DiskGraph<'a, M: Model> {
     db: Connection,
     model: &'a M,
+    mode: Mode,
     limits: Limits,
     stats: Stats,
     roots: usize,
@@ -72,6 +73,7 @@ where
         let mut g = Self {
             db,
             model,
+            mode,
             limits,
             stats: Stats::default(),
             roots: 0,
@@ -97,6 +99,7 @@ where
                 return Err(Reason::Invalid("incompatible or damaged checkpoint".into()));
             }
             g.check_limits()?;
+            g.audit_prefix(head)?;
         } else {
             for s in model.init_states() {
                 g.intern(s, 0, None)?;
@@ -233,6 +236,129 @@ where
             .db
             .prepare_cached("SELECT dst,action_idx FROM edges WHERE src=? AND slot=?")?
             .query_row([s, k], |r| Ok((r.get(0)?, r.get(1)?)))?)
+    }
+    /// Re-enumerate every real transition and check the stored initial states,
+    /// parent tree, action order and completion edges against the current model.
+    /// Useful for an independent audit after restoring a trusted checkpoint.
+    pub fn audit(&self) -> Result<(), Reason> {
+        self.audit_prefix(self.stats.states)
+    }
+    fn audit_prefix(&self, head: usize) -> Result<(), Reason> {
+        let invalid = || Reason::Invalid("checkpoint differs from model".into());
+        let roots = self.model.init_states();
+        for s in &roots {
+            let mut found = false;
+            for i in 0..self.roots {
+                self.limits.poll()?;
+                if &self.state(i)?.0 == s {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                return Err(invalid());
+            }
+        }
+        let mut total = 0;
+        for i in 0..self.stats.states {
+            self.limits.poll()?;
+            let (s, d) = self.state(i)?;
+            if !self.model.within_boundary(&s) {
+                return Err(Reason::Boundary);
+            }
+            if i < self.roots {
+                if d != 0 || !roots.contains(&s) {
+                    return Err(invalid());
+                }
+            } else {
+                let parent: Hop = self
+                    .db
+                    .prepare_cached("SELECT parent,slot FROM states WHERE id=?")?
+                    .query_row([i], |r| Ok((r.get(0)?, r.get(1)?)))?;
+                if parent.0 >= i
+                    || parent.0 >= head
+                    || self.edge_at(parent)?.0 != i
+                    || self.state(parent.0)?.1.checked_add(1) != Some(d)
+                {
+                    return Err(invalid());
+                }
+            }
+            if i >= head {
+                continue;
+            }
+            let mut actions = vec![];
+            self.model.actions(&s, &mut actions);
+            let mut k = 0;
+            for (j, a) in actions.into_iter().enumerate() {
+                self.limits.poll()?;
+                if let Some(t) = self.model.next_state(&s, a) {
+                    let (to, index) = self.edge_at((i, k))?;
+                    if index != Some(j) || self.state(to)?.0 != t {
+                        return Err(invalid());
+                    }
+                    k += 1;
+                }
+            }
+            if self.mode == Mode::Tlc || k == 0 {
+                if self.edge_at((i, k))? != (i, None) {
+                    return Err(invalid());
+                }
+                k += 1;
+            }
+            total += k;
+        }
+        if total != self.stats.edges {
+            return Err(invalid());
+        }
+        self.limits.poll()
+    }
+    /// Replay a finite path or lasso directly against the Rust transition interface.
+    /// Use the same model and revision as for exploration.
+    pub fn replay(&self, t: &Trace) -> Result<bool, Reason> {
+        let mut i = t.start;
+        if i >= self.roots || !self.model.init_states().contains(&self.state(i)?.0) {
+            return Ok(false);
+        }
+        for (part, repeat) in [(&t.prefix, false), (&t.cycle, true)] {
+            let entry = i;
+            for &(s, k) in part {
+                self.limits.poll()?;
+                if i != s || k >= self.stats.edges {
+                    return Ok(false);
+                }
+                let edge: Option<(usize, Option<usize>)> = self
+                    .db
+                    .prepare_cached("SELECT dst,action_idx FROM edges WHERE src=? AND slot=?")?
+                    .query_row([s, k], |r| Ok((r.get(0)?, r.get(1)?)))
+                    .optional()?;
+                let Some((to, index)) = edge else {
+                    return Ok(false);
+                };
+                let state = self.state(i)?.0;
+                let mut actions = vec![];
+                self.model.actions(&state, &mut actions);
+                if let Some(j) = index {
+                    let Some(a) = actions.get(j) else {
+                        return Ok(false);
+                    };
+                    if self.model.next_state(&state, a.clone()) != Some(self.state(to)?.0) {
+                        return Ok(false);
+                    }
+                } else if to != i
+                    || (self.mode == Mode::Terminal
+                        && actions
+                            .into_iter()
+                            .any(|a| self.model.next_state(&state, a).is_some()))
+                {
+                    return Ok(false);
+                }
+                i = to;
+            }
+            if repeat && i != entry {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
     pub fn invariant(&self, p: impl Fn(&M::State) -> bool) -> Verdict {
         let run = || -> Result<Verdict, Reason> {
