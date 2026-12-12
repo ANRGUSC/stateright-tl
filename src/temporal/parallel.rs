@@ -1,0 +1,195 @@
+//! Forward/backward decomposition with independent Kosaraju passes.
+//! No pruning or symmetry assumptions. Does not replace Streett acceptance.
+use super::*;
+use std::thread;
+
+struct Csr {
+    offsets: Vec<usize>,
+    targets: Vec<usize>,
+}
+impl Csr {
+    fn reverse<A>(out: &[Vec<Edge<A>>], limits: &Limits) -> Result<Self, Reason> {
+        let mut offsets = vec![0; out.len() + 1];
+        for row in out {
+            limits.poll()?;
+            for edge in row {
+                offsets[edge.to + 1] += 1;
+            }
+        }
+        for i in 1..offsets.len() {
+            offsets[i] += offsets[i - 1];
+        }
+        let mut targets = vec![0; offsets[out.len()]];
+        for (i, row) in out.iter().enumerate() {
+            limits.poll()?;
+            for e in row {
+                offsets[e.to + 1] -= 1;
+                targets[offsets[e.to + 1]] = i;
+            }
+        }
+        offsets.rotate_left(1);
+        offsets[out.len()] = targets.len();
+        Ok(Self { offsets, targets })
+    }
+    fn row(&self, i: usize) -> &[usize] {
+        &self.targets[self.offsets[i]..self.offsets[i + 1]]
+    }
+}
+fn flood(
+    l: &Limits,
+    n: usize,
+    neighbors: impl Fn(usize, &mut Vec<usize>),
+) -> Result<Vec<bool>, Reason> {
+    let mut seen = vec![false; n];
+    let mut stack = vec![n / 2];
+    while let Some(v) = stack.pop() {
+        l.poll()?;
+        if !seen[v] {
+            seen[v] = true;
+            neighbors(v, &mut stack);
+        }
+    }
+    Ok(seen)
+}
+
+impl<M: Model> Graph<'_, M>
+where
+    M::Action: Sync,
+{
+    /// Return the least member ID of each state's strongly connected component.
+    /// With more than one worker split once about a pivot, then use at most three
+    /// independent workers. A single large SCC is finished by the two floods.
+    pub fn components(&self, workers: usize) -> Result<Vec<usize>, Reason> {
+        if workers == 0 {
+            return Err(Reason::Invalid("zero workers".into()));
+        }
+        let out = &self.out;
+        let l = &self.limits;
+        let rev = Csr::reverse(out, l)?;
+        let n = out.len();
+        let mut part = vec![0u8; n];
+        if workers > 1 {
+            let (a, b) = thread::scope(|scope| -> Result<_, Reason> {
+                let forward =
+                    scope.spawn(|| flood(l, n, |v, q| q.extend(out[v].iter().map(|e| e.to))));
+                let backward = flood(l, n, |v, q| q.extend(rev.row(v)))?;
+                Ok((
+                    forward
+                        .join()
+                        .map_err(|_| Reason::Internal("flood panicked".into()))??,
+                    backward,
+                ))
+            })?;
+            for i in 0..n {
+                part[i] = u8::from(a[i]) + 2 * u8::from(b[i]);
+            }
+        }
+        // Membership in each reachability set is constant throughout an SCC.
+        // The intersection is precisely the component containing the pivot.
+        let pivot = part.iter().position(|x| *x == 3).unwrap_or(0);
+        let mut result = vec![pivot; n];
+        let count = if workers == 1 { 1 } else { workers.min(3) };
+        let solve = |worker: usize| -> Result<Vec<(usize, usize)>, Reason> {
+            let inside = |i: usize| part[i] != 3 && (part[i] as usize) % count == worker;
+            let mut seen = vec![false; n];
+            let mut order = vec![];
+            let mut stack = vec![];
+            for s in 0..n {
+                l.poll()?;
+                if !inside(s) || seen[s] {
+                    continue;
+                }
+                seen[s] = true;
+                stack.push((s, 0));
+                while let Some((v, k)) = stack.pop() {
+                    l.poll()?;
+                    if k == out[v].len() {
+                        order.push(v);
+                        continue;
+                    }
+                    stack.push((v, k + 1));
+                    let t = out[v][k].to;
+                    if inside(t) && !seen[t] {
+                        seen[t] = true;
+                        stack.push((t, 0));
+                    }
+                }
+            }
+            let mut labels = vec![];
+            let mut todo = vec![];
+            for s in order.into_iter().rev() {
+                if !seen[s] {
+                    continue;
+                }
+                let start = labels.len();
+                let mut least = s;
+                todo.push(s);
+                seen[s] = false;
+                while let Some(v) = todo.pop() {
+                    l.poll()?;
+                    least = least.min(v);
+                    labels.push((v, 0));
+                    for &t in rev.row(v) {
+                        if seen[t] {
+                            seen[t] = false;
+                            todo.push(t);
+                        }
+                    }
+                }
+                for pair in &mut labels[start..] {
+                    pair.1 = least;
+                }
+            }
+            Ok(labels)
+        };
+        thread::scope(|scope| -> Result<(), Reason> {
+            let jobs = (1..count)
+                .map(|w| scope.spawn(move || solve(w)))
+                .collect::<Vec<_>>();
+            for (i, label) in solve(0)? {
+                result[i] = label;
+            }
+            for job in jobs {
+                for (i, label) in job
+                    .join()
+                    .map_err(|_| Reason::Internal("SCC worker panicked".into()))??
+                {
+                    result[i] = label;
+                }
+            }
+            l.poll()
+        })?;
+        Ok(result)
+    }
+
+    /// Run independent queries against one immutable graph in input order.
+    /// Construct non-Send formulas in each query. Each worker has its own product budget.
+    pub fn batch<Q>(&self, workers: usize, queries: &[Q]) -> Result<Vec<Verdict>, Reason>
+    where
+        Q: Fn(&Self) -> Verdict + Sync,
+        M: Sync,
+        M::State: Sync,
+    {
+        if workers == 0 {
+            return Err(Reason::Invalid("zero workers".into()));
+        }
+        let size = queries.len().div_ceil(workers).max(1);
+        thread::scope(|scope| {
+            let jobs = queries
+                .chunks(size)
+                .map(|chunk| {
+                    scope.spawn(move || chunk.iter().map(|query| query(self)).collect::<Vec<_>>())
+                })
+                .collect::<Vec<_>>();
+            let mut answers = vec![];
+            for job in jobs {
+                answers.extend(
+                    job.join()
+                        .map_err(|_| Reason::Internal("query panicked".into()))?,
+                );
+            }
+            self.limits.poll()?;
+            Ok(answers)
+        })
+    }
+}
