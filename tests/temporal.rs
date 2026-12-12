@@ -48,3 +48,32 @@ fn graph() {
         assert_eq!(Graph::explore(&m, Mode::Terminal, l).err(), Some(r));
     }
 }
+
+#[test]
+fn eventually() {
+    for (init, edges, ok) in [
+        (vec![0], vec![(0, 0)], false),
+        (vec![0], vec![(0, 2), (2, 0), (2, 1), (1, 0)], false),
+        (vec![0], vec![(0, 1), (0, 2), (1, 3), (2, 3)], false),
+        (
+            vec![0],
+            vec![(0, 2), (0, 3), (2, 1), (3, 1), (1, 4), (4, 4)],
+            true,
+        ),
+        (vec![0, 1], vec![], false),
+        (vec![1], vec![], true),
+        (vec![0], vec![(0, 1), (2, 2)], true),
+    ] {
+        let m = Net(init, edges, None);
+        let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+        assert_eq!(matches!(g.properties()[0].1, Verdict::Verified), ok);
+    }
+    let m = Net(vec![0], vec![(0, 1)], None);
+    assert!(matches!(
+        Graph::explore(&m, Mode::Tlc, Limits::default())
+            .unwrap()
+            .properties()[0]
+            .1,
+        Verdict::Violated(_)
+    ));
+}
