@@ -1,0 +1,34 @@
+Upstream 0.31.0
+BFS resets=false: no violations reported for range, F P
+DFS resets=false: no violations reported for range, F P
+BFS resets=true: no violations reported for range, F P
+DFS resets=true: no violations reported for range, F P
+PR #94
+BFS resets=false: no violations reported for range, F P, GF P
+DFS resets=false: no violations reported for range, F P, GF P
+BFS resets=true: no violations reported for range, F P, GF P
+DFS resets=true: no violations reported for range, F P, GF P
+Stateright-TL
+resets=false: 27 states, 45 transitions
+  F P: Verified
+  GF P: Verified
+  (FG no_reset) => (FG P): Verified
+  FG P: Verified
+resets=true: 27 states, 63 transitions
+  F P: Verified
+  GF P: Verified
+  (FG no_reset) => (FG P): Verified
+  FG P: Violated
+#2 [0, 0, 2]
+Repeat forever
+#2 --Activate(2)--> #0 [0, 0, 0]
+#0 --Activate(0)--> #9 [1, 0, 0]
+#9 --Activate(1)--> #12 [1, 1, 0]
+#12 --Activate(2)--> #13 [1, 1, 1]
+#13 --ResetB--> #10 [1, 0, 1]
+#10 --Activate(0)--> #19 [2, 0, 1]
+#19 --Activate(1)--> #25 [2, 2, 1]
+#25 --Activate(2)--> #26 [2, 2, 2]
+#26 --ResetB--> #20 [2, 0, 2]
+#20 --Activate(0)--> #2 [0, 0, 2]
+Replay passed: closed cycle visits both single and multiple owners.

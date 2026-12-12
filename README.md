@@ -11,7 +11,9 @@ ANRG at USC maintains this research fork of [Stateright](https://github.com/stat
 
 [Maintainer paper (PDF)](technical-report/maintainers/stateright-maintainers.pdf) · [Source, comparison scripts and raw results](technical-report/maintainers/)
 
-**What would still be missing if all 11 open PRs landed?** [PR #94](https://github.com/stateright/stateright/pull/94) already checks that replicas recover after every disagreement. Stateright-TL can also ask whether they eventually agree **and stay in agreement**, even conditional on the network eventually staying connected. Stateright-TL adds general propositional LTL over Rust states and actions, a reusable graph with exact state identity, refinement mappings, disk-backed temporal search and selected Lean certificate checks.
+**[Try the Rust token-ring example](integration/ring/)**. A node resets, three nodes can claim the token, and the ring recovers. Can this happen forever? Compare the [actual output from upstream, PR #94 and Stateright-TL](integration/ring/sample/output.txt), then run the [generated Rust replay](integration/ring/sample/replay.rs) against the protocol implementation.
+
+**What does Stateright-TL add beyond the upstream proposals?** [PR #94](https://github.com/stateright/stateright/pull/94) already checks that replicas recover after every disagreement. Stateright-TL can also ask whether they eventually agree **and stay in agreement**, even conditional on the network eventually staying connected. Stateright-TL adds general propositional LTL over Rust states and actions, a reusable graph with exact state identity, refinement mappings, disk-backed temporal search and selected Lean certificate checks.
 
 The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) compares all 11 proposals as of December 11, 2026, including the branching-time check available only in the PR series. The [paired experiment](technical-report/maintainers/) shows where the fork and TLC distinguish two systems with identical answers to the PR’s state-property queries.
 
