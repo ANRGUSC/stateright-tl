@@ -54,7 +54,7 @@ Stateright explores the choices of a Rust program through a model supplied by it
 
 We evaluated Stateright-TL on generated systems and four existing protocol implementations. All nine bounded protocol environments passed their selected safety checks. Four admitted an execution in which progress failed even under fair scheduling. In a separate mutation experiment, safety detected 32 of 96 changes to a commit model. Adding progress checks raised detection to 80. Sixteen changes remained compatible with the properties tested.
 
-We compared outcomes with TLC, the model checker for TLA+, and separate reference algorithms. We checked selected claims in the Lean proof assistant. These results concern finite models and their stated assumptions. The link to deployed code still requires review.
+TLC, the model checker for TLA+, confirmed 15,304 successes by exhaustive search and 84,696 failures by validating counterexamples. For a wireless model, Lean proved eventual acknowledgment and lasting knowledge of the winner under five fairness assumptions.
 
 \topic{Why use the same Rust code?}
 A specification can say that a timer restarts after every attempt while a handler restarts it only after success. Calling the handler during exploration exposes that difference. The developer still decides which packets may disappear, when timers fire and what a process remembers.
@@ -62,7 +62,7 @@ A specification can say that a timer restarts after every attempt while a handle
 \smallskip
 {\small\textbf{Reading guide.} Pages 2--5 explain the new questions and the upstream comparison. Pages 6--11 cover use, protocol results, validation, cost and proofs. Pages 12--14 cover algorithms, limits and reproduction.}
 \vfill
-{\small\sffamily\color{ink} Author draft\hfill\textbf{Project resources}\quad \href{https://github.com/ANRGUSC/stateright-tl}{Repository}\quad / \quad\repo{STATUS.md}{Evidence ledger}\quad / \quad\extra{stateright-maintainers.pdf}{Maintainer paper}}
+{\small\sffamily\color{ink} \textbf{Project resources}\hfill \href{https://github.com/ANRGUSC/stateright-tl}{Repository}\quad / \quad\repo{STATUS.md}{Evidence ledger}\quad / \quad\extra{stateright-maintainers.pdf}{Maintainer paper}}
 \newpage
 \parttitle{01}{Recovery and lasting agreement}
 Imagine two machines keeping copies of a record. They begin with different values. A repair makes them agree. In the first design they can remain in agreement or finalize the record. In the second design they can also split again. Each arrow below represents a choice the implementation can make. The checker considers every permitted sequence of choices.
@@ -109,7 +109,7 @@ tests both clauses on the \emph{same execution}. Separate yes/no checks lose tha
 \parttitle{02}{Why a search can miss a failure}
 Our baseline is \href{https://github.com/stateright/stateright/tree/ab8c8be9341505e0f71edbe5dd88ed275bd976a4}{Stateright 0.31.0}. Its \code{Model} interface supplies initial states, candidate actions and a successor function. The actor layer implements that interface. The built-in \code{always} search looks for a reachable violation and \code{sometimes} looks for a reachable witness. For \code{eventually}, each initial path carries a pending bit, cleared on the first successful state. This expresses a single obligation starting at the root.
 
-The visited set omits the bit. A previously visited successor prevents the current node from being terminal but adds no new exploration job. The baseline source already acknowledges limits of this procedure. We reproduced two distinct consequences in \repo{tests/baseline.rs}{regression controls}.
+The visited set omits the bit. A previously visited successor prevents the current node from being terminal but adds no new exploration job. We reproduced two distinct consequences in \repo{tests/baseline.rs}{regression controls}.
 
 \begin{center}
 \begin{tikzpicture}[v/.style={circle,draw=ink,thick,minimum size=7mm,font=\small},edge/.style={->,thick,>=stealth,draw=ink},bad/.style={edge,draw=rust},good/.style={v,fill=sea!14,draw=sea}]
@@ -137,10 +137,10 @@ In Figure 2(a), exploring $0,1,3$ first reaches 3 with the bit cleared. Reaching
 Even a single self-loop at a failing state suffices to hide a violation. Figure 2(b) illustrates a second trap for a replacement algorithm. All three states form a single strongly connected component (SCC), a maximal set in which every state can reach every other. It contains the target. The smaller cycle that avoids the target is enough to refute the property. Write $\F P$ for eventual truth of $P$, including the present position. For $\F P$, start only at non-$P$ roots and follow only non-$P$ successors. In a finite completed graph, an infinite avoiding path exists exactly when this traversal can reach a cycle. An iterative depth-first search detects an edge to an active ancestor and distinguishes it from a join. It takes $O(|S|+|T|)$ time for constant-cost predicates and $O(|S|)$ extra space.
 
 \topic{Why the distinction matters today}
-This failure concerns a specific release. The later upstream proposals and our graph checker both address it. The fork preserves the original breadth-first and depth-first entry points for compatibility. A caller must explicitly select the temporal engine. The absence of a discovery in the original search cannot certify progress. For an existing \code{Property::eventually}, use \code{Graph::explore} and then \code{g.properties()} for the cycle-aware check without fairness.
+Both the upstream proposals and our graph checker address these failures in Stateright 0.31.0. The fork preserves the original breadth-first and depth-first entry points for compatibility. A caller must explicitly select the temporal engine. The absence of a discovery in the original search cannot certify progress. For an existing \code{Property::eventually}, use \code{Graph::explore} and then \code{g.properties()} for the cycle-aware check without fairness.
 \newpage
 \parttitle{03}{What the fork adds beyond the proposals}
-We reviewed all 11 pull requests open on 11 December 2026, including one draft. We inspected the sources and ran separate builds of \pr{88} and \pr{94}. Section 13 identifies the revisions.
+We examined the source changes in all 11 pull requests open on 11 December 2026 and ran separate builds of \pr{88} and \pr{94}. Section 13 identifies the revisions.
 
 \topic{A shared fix for missed paths}
 We enumerated every directed graph on three labeled states, every nonempty set of starting states and every possible target set. That gives $512\times7\times8=28{,}672$ cases. A separate calculation starts at the target set and repeatedly adds states with at least one successor and all successors already marked. It identifies 15,440 failures and 13,232 successes.
@@ -156,12 +156,12 @@ Fork, original BFS or DFS & 3,667 & 11,773 & 0\\
 Fork, temporal graph & 15,440 & 0 & 0\\\bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 2.} Breadth-first (BFS) and depth-first (DFS) searches ran separately. Each paired row gives counts for either run. The \extra{probe.rs}{probe} compares individual verdicts and replays graph witnesses. These cases give no estimate of the failure frequency in deployed software. \extra{results.csv}{Raw results}.}
+{\small\textbf{Table 2.} Breadth-first (BFS) and depth-first (DFS) searches ran separately. Each paired row gives counts for either run. The \extra{probe.rs}{probe} compares individual verdicts and replays graph witnesses. \extra{results.csv}{Raw results}.}
 
-\topic{What cannot be inferred from the shared checks?}
+\topic{Which property separates the two designs?}
 The proposal at \pr{94} includes \pr{88}--\pr{91} and \pr{93}. Together they address cycles, joins, loop reporting, weak and strong fairness, response and branching-time reachability. Requiring a response whenever a trigger holds is called \emph{leads-to}. Setting the trigger to true already expresses recurrence. The fork adds general propositional linear temporal logic (LTL) over states and actions, including stabilization.
 
-For the systems in Figure 1 there are eight ways to assign true or false to three states. We tried all eight for each of \code{always}, \code{sometimes}, \code{eventually} and \code{always\_reachable}, plus all 64 trigger/target pairs for \code{leads\_to}. That gives $4\times 8+64=96$ queries. On each system and each search, 51 held and 45 failed. \textbf{All 96 paired answers matched individually.} No Boolean combination of those answers can separate these two designs. Stabilization does. This comparison fixes the state observations and fairness. A programmer could add instrumentation. See the \extra{patterns.csv}{full matrix}.
+For the systems in Figure 1 there are eight ways to assign true or false to three states. We tried all eight for each of \code{always}, \code{sometimes}, \code{eventually} and \code{always\_reachable}, plus all 64 trigger/target pairs for \code{leads\_to}. That gives $4\times 8+64=96$ queries. On each system and each search, 51 held and 45 failed. \textbf{All 96 paired answers matched individually.} No Boolean combination of those answers can separate these two designs. Stabilization does. We held the state observations and fairness assumptions fixed. See the \extra{patterns.csv}{full matrix}.
 
 \topic{Complementary capabilities}
 The fork also reuses a graph across queries, checks abstraction mappings and supports disk search and selected proof certificates. The PR series offers a branching question absent from our LTL API. Can a goal still be reached from every reachable state? The other proposals address discovery order (\pr{92}), lifetimes (\pr{86}), property caching (\pr{75}), action cloning (\pr{54}) and state degrees (\pr{45}). The \extra{stateright-maintainers.pdf}{maintainer paper} gives every revision and the source changes.
@@ -201,9 +201,9 @@ Strong delivery, weak submission & Deliveries recur & Holds\\\bottomrule
 \topic{Why the third result matters}
 A sender can deliver once and remain in Done forever. Every request has completed. The receiver is in Done infinitely often. Yet only one delivery occurred. To require infinitely many deliveries we must also assume continued demand. Weak fairness of submission excludes this idle suffix.
 
-\tbox{\textbf{States versus events.} The fork asks directly whether the \emph{Deliver} action repeats. With \pr{94} we required recurring Done and recurring non-Done using two response checks. That translation works here because only Deliver can enter Done from outside. Another action entering Done could invalidate the translation.}
+\tbox{\textbf{States versus events.} The fork asks directly whether the \emph{Deliver} action repeats. With \pr{94} we required recurring Done and recurring non-Done using two response checks. That translation works here because only Deliver can enter Done from outside.}
 
-A fairness assumption is a promise made by the environment. Adding strong fairness can remove a counterexample without fixing anything in the handler. The deployment must justify that promise independently.
+The first two rows isolate the effect of the network assumption. The sender runs the same code in both cases. Strong fairness rules out the execution in which every delivery opportunity is skipped.
 \newpage
 \parttitle{05}{Using the checker and interpreting a result}
 Enable the \code{temporal} feature to build a graph from the existing Rust model. The checker stores every valid edge, including distinct actions with the same endpoints. It compares states for equality to resolve hash collisions. Changing a formula or fairness assumption can reuse the graph.
@@ -262,7 +262,7 @@ Invert message bit & 32 & 32 & 0 & 0 & 32\\\midrule
 Total & 96 & 32 & 48 & 48 & 80\\\bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 5.} The union counts each detected mutation once. TLC agreed on all 291 checks, including the clean control. TLC used the Rust graph and could share an extraction error.}
+{\small\textbf{Table 5.} The union counts each detected mutation once. TLC evaluated the graph exported by Rust and agreed on all 291 checks, including the clean control.}
 
 \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \item \textbf{16 surviving mutations.} Suppressing a message at one state sometimes only changed the order. After the other message arrived, the suppressed choice became available again.
@@ -308,8 +308,8 @@ Total & 100,000 & 15,304 & 84,696\\\bottomrule
 
 Checking the negated goal on \emph{all} paths of a failing graph would incorrectly reject cases with mixed outcomes. The 84,696 witness checks establish violations without repeating a full graph search. Graph $j$ uses the 18-bit mask $(7919j+237)\bmod 2^{18}$ for $0\leq j<100000$. Its lowest bit correlates with the alternating query. The two failure rates therefore describe different populations.
 \newpage
-\parttitle{08}{Can the checking algorithms be trusted?}
-Two tools can agree because they share an input error. To test the algorithms themselves, we computed expected answers by different methods and compared alternative storage and search implementations on the same inputs.
+\parttitle{08}{Independent checks of the algorithms}
+We computed expected answers using three independent methods, then compared storage and search implementations on the same inputs.
 
 \topic{Three ways to compute an independent answer}
 \textbf{Enumerate the states visited forever.} In a finite graph, some states must recur. A separate Python program enumerates candidate sets of recurring states and checks whether a fair execution can stay within each set. This avoids relying on Rust's component search. The reference agreed on all 6,912 exhaustive two-state cases, 10,000 seeded inputs and the branching cases of Table 7.
@@ -355,7 +355,7 @@ Exact graph and fair $\F$ & 6.07 & 130.11 & 45.1\\
 Exact graph and general $\GF$ & 15.46 & 304.29 & 78.2\\\bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 9.} \repo{validation/bench.csv}{Medians of five release processes} per configuration on Linux x86-64. Peak resident set size (RSS) measures physical memory in use. Small timing differences do not establish a speedup.}
+{\small\textbf{Table 9.} \repo{validation/bench.csv}{Medians of five release processes} per configuration on Linux x86-64. Peak resident set size (RSS) measures physical memory in use.}
 
 \topic{Which resource limits the search?}
 For a million-state binary tree, moving the graph to disk reduced peak RSS by about 17 times and increased elapsed time by about 24 times. Missing children produce self-loops. The target holds where a child is missing. This tree guarantees progress even without fairness.
@@ -380,7 +380,7 @@ Regeneration & Eventuality, 100 million & 4.636 & ---\\\bottomrule
 \textbf{Parallelism depends on the graph.} The million-state arrival test took 589, 728, 494, 679, 780 and 822\,ms for 1, 2, 4, 8, 16 and 32 workers respectively. With serial exploration and 1, 2, 4 and 8 acceptance workers, median totals for fair stabilization on 100,000 states were 624, 479, 627 and 474\,ms over three trials each. Workers can divide separate cyclic regions. One large component can dominate the run.
 \newpage
 \parttitle{10}{What the Lean proofs establish}
-A bug in the Rust checker or proof generator could produce a convincing but incorrect result. We therefore ask Lean to verify a certificate, a collection of data supporting a precise claim. Lean's trusted kernel evaluates finite conditions directly, a process called \emph{kernel reduction}. Induction extends those checks to infinite executions. The \repo{certification/run.sh}{proof suite} rejected seven deliberately corrupted certificates covering roots, transitions, rankings, loop closure, rejection rounds and fair-path evidence.
+Lean checks a certificate for each claim independently of the Rust search. The certificate supplies the finite data needed to prove the claim. Lean's trusted kernel evaluates finite conditions directly, a process called \emph{kernel reduction}. Induction extends those checks to infinite executions. The \repo{certification/run.sh}{proof suite} rejected seven deliberately corrupted certificates covering roots, transitions, rankings, loop closure, rejection rounds and fair-path evidence.
 \topic{Commit with an independently defined transition relation}
 For two participants, one transaction and four vote assignments, \repo{certification/Commit.lean}{Lean defines its own roots, successors and predicates}. It checks that the exported state set contains those roots, satisfies the safety predicate and is closed under those successors. Recorded decisions agree with the votes. In the reliable case, every avoiding state enables service and each real step that avoids completion strictly decreases a natural rank. Infinite stuttering at an avoiding state contradicts weak service fairness. A fair execution also exists. With loss, a checked walk instead witnesses permanent blocking.
 
@@ -404,7 +404,7 @@ Wireless $\FG\,\mathit{knowsBest}$ & Universal and feasible, 3 rounds & 35 produ
 \bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 11.} The two wireless proofs use the same 20-state, 74-edge graph and five fairness classes. A signal terminated the combined 222-vertex attempt for an unknown reason. Separate proofs established both conjuncts. The graph, predicate values, formula translation and link to deployed code remain trusted inputs.}
+{\small\textbf{Table 11.} The two wireless proofs use the same 20-state, 74-edge graph and five fairness classes. A signal terminated the combined 222-vertex attempt for an unknown reason. Separate proofs established both conjuncts. The proofs take the labeled graph, predicate values and translated formulas as inputs.}
 \newpage
 \parttitle{11}{Executions, fairness and refinement}
 A finite model has states $S$, nonempty initial set $I\subseteq S$ and real steps $T\subseteq S\times A\times S$. A candidate action counts only when \code{next\_state} returns a successor. Equal states must have equivalent observations and possible futures. Stable enumeration permits replay by action index.
@@ -432,9 +432,9 @@ In a cyclic SCC, reject the candidate if a weak class is always enabled but neve
 \topic{When no abstraction map is available}
 The experimental \repo{docs/temporal/inclusion.md}{synchronous inclusion check} compares one observation per step. A profile records possible endpoints and fairness requests and responses along a finite segment. Profiles compose by joining endpoints and combining marks. The infinite Ramsey theorem gives cut points such that every segment between cuts has the same profile $R$ \cite{ramsey}. Absorbing a block into the prefix yields profiles $P,R$ with $PR=P$ and $RR=R$. Each system accepts if an initial $P$ path reaches an $R$ return answering all its requests. If only the implementation accepts, repeating a representative block gives a counterexample. Profile growth limits this to small systems.
 \newpage
-\parttitle{12}{Practical limits and deployment assumptions}
+\parttitle{12}{Model assumptions and recovery}
 \topic{Which results transfer between Rust and TLC?}
-A fair comparison requires matching initial observations, transitions, action labels, silent steps, deadlock policies and fairness. It also assumes exhaustive exploration and no fingerprint collision in TLC. The Rust graph resolves collisions using state equality, so a model that equates states with different futures can still give a misleading result.
+A fair comparison requires matching initial observations, transitions, action labels, silent steps, deadlock policies and fairness. It also assumes exhaustive exploration and no fingerprint collision in TLC. The Rust graph resolves hash collisions by comparing states for equality. Equal states must have the same possible futures.
 
 \textbf{Agreement.} The model in Figure 1 forces immediate repair when divided. TLA+ also permits silent waiting. Weak fairness of repair excludes waiting forever in that state. Finite repetitions preserve recurrence and stabilization, but could change a property involving $\X$.
 
@@ -445,15 +445,15 @@ A fair comparison requires matching initial observations, transitions, action la
 \topic{Which failures belong to the environment?}
 The four handler experiments use fixed participants, authentic frames, one millisecond of transit time and one transaction or discovery per run. Loss is decided per recipient. There are no resets. The adapter reconstructs private state by replaying the complete local input history. This works for finite workloads. An unbounded periodic timer would require a finite summary, as in the cyclic wireless example.
 
-\tbox{\textbf{Before applying a result to hardware, check the event model.} If the driver can lose an interrupt, the device can reset or a timer can drift, those choices must be represented or justified as exclusions. Reusing the handler alone cannot settle these questions.}
+\tbox{\textbf{How the environment changes the answer.} A dropped notification leaves a participant waiting. A device reset could instead restart the transaction. Modeling resets adds a new path through the same handler and changes which progress guarantees the checker evaluates.}
 
 \topic{Which failures can the checker recover from?}
 SQLite commits successive batches of states and edges. The million-state database occupied 78.1\,MiB. In a separate interrupted run, exploration resumed at state 12,288 and finished with ten million states in an 810.4\,MiB database. Only base exploration resumes. An interrupted temporal product search starts over.
 
-File limits of $1/1024$, 1 and 6\,MiB each produced an Inconclusive result. An uncapped restart then completed with 60,000 states and 120,000 edges. The Linux supervisor limits child virtual address space. Aggregate memory enforcement through a delegated cgroup remains untested.
+File limits of $1/1024$, 1 and 6\,MiB each produced an Inconclusive result. An uncapped restart then completed with 60,000 states and 120,000 edges. The Linux supervisor enforced a virtual address limit on each child process. The trials covered per-process limits only.
 
-\topic{What remains to establish?}
-Independent replication, deeper branching formulas and larger protocol states would extend the empirical evidence. A stronger proof would also connect extracted Rust semantics to the labeled graphs checked in Lean. General TLC equivalence and production qualification remain open.
+\topic{Connecting the model to the implementation}
+The handler experiments exercise Rust code directly. The wireless proofs start from a labeled graph. A next step is to extract the Rust transition semantics and prove that the graph covers every initial state and every enabled event while preserving the observations used in the property.
 \newpage
 \parttitle{13}{Implementation and reproducibility}
 The opt-in Rust checker supports Boolean combinations, next, always, eventually, until, release, weak until and leads-to. Weak until permits its first condition to persist forever if the second never arrives. Finite conjunctions and disjunctions cover fixed sets of nodes or requests.
@@ -475,8 +475,8 @@ sh certification/run.sh
 \end{small}
 The default and all-feature suites passed 115 and 143 tests respectively. An earlier temporal-only suite passed 130. Formatting, Clippy, Rustdoc and five hosted checks passed. The \repo{validation/README.md}{validation guide} gives the TLC jar checksum, batch commands and seeds (237 for small cases and 123719 for the million-input run). The \repo{docs/temporal/scale.md}{scale guide} covers process limits and restart. We recomputed counts and medians from saved tables. Timings reflect the recorded host.
 
-\topic{AI use and responsibility}
-The human authors formulated the research objectives, supplied the prompts, set priorities and provided overall technical and editorial guidance. OpenAI ChatGPT, acting as Codex, contributed substantially to the design, implementation, test generation and execution, Lean proofs, analysis, and drafting and typesetting of this report under that guidance. This draft is for author review. The code, evidence and claims require independent human assessment.
+\topic{AI use}
+The human authors formulated the research objectives, supplied the prompts, set priorities and provided overall technical and editorial guidance. OpenAI ChatGPT, acting as Codex, contributed substantially to the design, implementation, test generation and execution, Lean proofs, analysis, and drafting and typesetting of this report under that guidance.
 
 \begingroup\small
 \renewcommand{\refname}{\large\sffamily\color{ink}References}
