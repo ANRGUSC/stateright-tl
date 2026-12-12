@@ -1,6 +1,6 @@
 //! Generalized Büchi tableau with transition acceptance, generated only on reachable edges.
 use super::{ltl::Expr, *};
-use tlx_live::{Bits, Fairness as Class, Graph as Live, Ltl};
+use tlx_live::{Bits, Fairness as Class, Graph as Live};
 
 #[derive(Clone, Copy)]
 enum Node<'a, S, A> {
@@ -156,7 +156,18 @@ impl<M: Model> Graph<'_, M> {
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
     ) -> Verdict {
-        self.product(p, fs, None)
+        self.product(p, fs, None, 1)
+            .unwrap_or_else(Verdict::Inconclusive)
+    }
+    /// Split reachable cyclic components among workers for fairness feasibility
+    /// and negated product acceptance. The serial backend remains the default.
+    pub fn check_parallel(
+        &self,
+        p: &Formula<M::State, M::Action>,
+        fs: &[Fairness<M::State, M::Action>],
+        workers: usize,
+    ) -> Verdict {
+        self.product(p, fs, None, workers)
             .unwrap_or_else(Verdict::Inconclusive)
     }
     /// Check and export the reachable negated product, including acceptance
@@ -167,7 +178,7 @@ impl<M: Model> Graph<'_, M> {
         fs: &[Fairness<M::State, M::Action>],
     ) -> Result<(Verdict, serde_json::Value), Reason> {
         let mut snapshot = serde_json::Value::Null;
-        let verdict = self.product(p, fs, Some(&mut snapshot))?;
+        let verdict = self.product(p, fs, Some(&mut snapshot), 1)?;
         Ok((verdict, snapshot))
     }
     fn product(
@@ -175,10 +186,14 @@ impl<M: Model> Graph<'_, M> {
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
         snapshot: Option<&mut serde_json::Value>,
+        workers: usize,
     ) -> Result<Verdict, Reason> {
+        if workers == 0 {
+            return Err(Reason::Invalid("zero workers".into()));
+        }
         let (a, root) = Arena::negated(p)?;
         let (base, mut classes) = self.valuations(fs)?;
-        if !fs.is_empty() && fair::search(&self.limits, &base, &Ltl::False, &classes)?.is_none() {
+        if !fs.is_empty() && fair::acceptance(&self.limits, &base, &classes, workers)?.is_none() {
             return Err(Reason::NoFairBehavior);
         }
         let offset = classes.len();
@@ -266,7 +281,7 @@ impl<M: Model> Graph<'_, M> {
         }
         drop(keys);
         drop(base);
-        let Some(l) = fair::search(&self.limits, &live, &Ltl::False, &classes)? else {
+        let Some(l) = fair::acceptance(&self.limits, &live, &classes, workers)? else {
             return Ok(Verdict::Verified);
         };
         let map = |part: Vec<(u32, u32)>| {

@@ -165,3 +165,129 @@ impl<M: Model> Graph<'_, M> {
         run().unwrap_or_else(Verdict::Inconclusive)
     }
 }
+
+/// Every infinite suffix eventually remains in a reachable SCC. Keep full
+/// enabledness (including exits), but only internal edges for each worker.
+/// The original BFS tree supplies prefixes across component boundaries.
+pub(super) fn acceptance(
+    l: &Limits,
+    g: &Live,
+    classes: &[Class],
+    workers: usize,
+) -> Result<Option<Lasso>, Reason> {
+    if workers == 1 {
+        return search(l, g, &Ltl::False, classes);
+    }
+    let n = g.edges.len();
+    let mut seen = vec![false; n];
+    let mut parent = vec![None; n];
+    let mut queue = vec![];
+    for &s in &g.init {
+        seen[s as usize] = true;
+        queue.push(s as usize);
+    }
+    let mut i = 0;
+    while i < queue.len() {
+        l.poll()?;
+        let s = queue[i];
+        for (slot, (t, _)) in g.edges[s].iter().enumerate() {
+            let to = *t as usize;
+            if !seen[to] {
+                seen[to] = true;
+                parent[to] = Some((s as u32, slot as u32));
+                queue.push(to);
+            }
+        }
+        i += 1;
+    }
+    drop(queue);
+    let labels = super::parallel::partition(&g.edges, l, workers, &seen)?;
+    let mut jobs: Vec<Vec<usize>> = vec![];
+    let mut assignment = vec![usize::MAX; n];
+    let mut local = vec![0u32; n];
+    let mut next = 0;
+    for s in 0..n {
+        l.poll()?;
+        let c = labels[s];
+        if !seen[s] || !g.edges[s].iter().any(|(v, _)| labels[*v as usize] == c) {
+            continue;
+        }
+        if s == c {
+            if next == jobs.len() {
+                jobs.push(vec![]);
+            }
+            assignment[c] = next;
+            next = (next + 1) % workers;
+        }
+        let job = &mut jobs[assignment[c]];
+        local[s] = job.len() as u32;
+        job.push(s);
+    }
+    let run = |ids: &[usize]| -> Result<Option<Lasso>, Reason> {
+        let mut sub = Live::default();
+        let mut slots = Vec::with_capacity(ids.len());
+        for &s in ids {
+            l.poll()?;
+            if labels[s] == s {
+                sub.init.push(local[s]);
+            }
+            sub.state_bits.push(g.state_bits[s].clone());
+            let mut row = vec![];
+            let mut order = vec![];
+            for (k, (dst, bits)) in g.edges[s].iter().enumerate() {
+                let t = *dst as usize;
+                if labels[t] == labels[s] {
+                    row.push((local[t], bits.clone()));
+                    order.push(k as u32);
+                }
+            }
+            sub.edges.push(row);
+            slots.push(order);
+        }
+        let Some(w) = search(l, &sub, &Ltl::False, classes)? else {
+            return Ok(None);
+        };
+        let lift = |(i, k): (u32, u32)| (ids[i as usize] as u32, slots[i as usize][k as usize]);
+        let mut s = w
+            .prefix
+            .first()
+            .or(w.cycle.first())
+            .copied()
+            .map(lift)
+            .ok_or_else(|| Reason::Internal("empty SCC walk".into()))?
+            .0;
+        let mut prefix = vec![];
+        while let Some(edge) = parent[s as usize] {
+            l.poll()?;
+            prefix.push(edge);
+            s = edge.0;
+        }
+        prefix.reverse();
+        prefix.extend(w.prefix.into_iter().map(lift));
+        Ok(Some(Lasso {
+            prefix,
+            cycle: w.cycle.into_iter().map(lift).collect(),
+        }))
+    };
+    std::thread::scope(|scope| {
+        let mut handles = vec![];
+        for ids in &jobs {
+            let solve = &run;
+            handles.push(
+                std::thread::Builder::new()
+                    .spawn_scoped(scope, move || solve(ids))
+                    .map_err(|e| Reason::Internal(e.to_string()))?,
+            );
+        }
+        let mut result = None;
+        // Join in partition order, never scheduling order.
+        for h in handles {
+            let candidate = h
+                .join()
+                .map_err(|_| Reason::Internal("acceptance worker panicked".into()))??;
+            result = result.or(candidate);
+        }
+        l.poll()?;
+        Ok(result)
+    })
+}
