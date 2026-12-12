@@ -1,0 +1,51 @@
+//! Serial and checkpointed benchmark with the same binary tree and leaf loops.
+use stateright::{temporal::*, Model};
+struct Tree(usize);
+impl Model for Tree {
+    type State = usize;
+    type Action = usize;
+    fn init_states(&self) -> Vec<usize> {
+        vec![0]
+    }
+    fn actions(&self, s: &usize, out: &mut Vec<usize>) {
+        out.extend([2 * s + 1, 2 * s + 2].map(|x| if x < self.0 { x } else { *s }));
+    }
+    fn next_state(&self, _: &usize, a: usize) -> Option<usize> {
+        Some(a)
+    }
+}
+fn main() {
+    let args: Vec<_> = std::env::args().collect();
+    let n: usize = args[1].parse().unwrap();
+    assert!(n > 0 && n < usize::MAX / 2);
+    let model = Tree(n);
+    let p = |s: &usize| 2 * s + 2 >= n;
+    let start = std::time::Instant::now();
+    let (stats, v) = if args[2] == "ram" {
+        let g = Graph::parallel(
+            &model,
+            Mode::Terminal,
+            Limits::default(),
+            args[3].parse().unwrap(),
+        )
+        .unwrap();
+        (g.stats(), g.eventually(p))
+    } else {
+        let mut g = DiskGraph::explore(
+            &model,
+            Mode::Terminal,
+            Limits::default(),
+            &args[2],
+            &format!("tree-v1-{n}"),
+            4096,
+        )
+        .unwrap();
+        (g.stats(), g.eventually(p))
+    };
+    assert_eq!((stats.states, stats.edges), (n, 2 * n));
+    assert_eq!(v, Verdict::Verified);
+    println!(
+        "{}",
+        serde_json::json!({"verdict":v,"states":n,"edges":2*n,"ms":start.elapsed().as_millis()})
+    );
+}
