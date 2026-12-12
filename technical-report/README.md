@@ -4,7 +4,7 @@
 
 The 14-page second edition (12 December 2026) opens with a lost notification and explains the difference between repeated recovery and permanent agreement. It incorporates the direct comparisons with upstream PRs #88 and #94, the review of all 11 proposals, protocol mutations, TLC campaigns, scale measurements and Lean results through [bb11c210](https://github.com/ANRGUSC/stateright-tl/tree/bb11c2105df9bd1645d348ab8d374e4ddd819790). The evaluated checker is unchanged. See the [comparison scripts and raw results](maintainers/) to reproduce the newer experiments.
 
-Build the second edition with two passes of pdfLaTeX from this directory.
+Build the second edition with two passes of pdfLaTeX from this directory. Use TeX Live with Latin Modern, TikZ, microtype, booktabs and accsupp. The PDF includes copyable text for the temporal formulas in Sections 10 and 11.
 
 ```sh
 pdflatex -halt-on-error stateright-tl-second-edition.tex
