@@ -96,3 +96,7 @@ A false within_boundary is always an incomplete search. To verify a restricted e
 ## Inspect an execution
 
 The prefix is followed by a nonempty loop for temporal failures. A terminal miss has a one-step silent loop. Use g.replay to regenerate Rust transitions, g.fair to check the assumptions and g.holds to evaluate the formula on that word. g.trace_json exports a display record. In Explorer open **Import temporal trace** and select target/wireless-2.json. The import displays the prefix and repeating walk separately. It does not reconfigure the running on-demand checker. Treat display text as untrusted. See [evidence](evidence.md) for the machine schema.
+
+## Larger models and independent checks
+
+See [scaling](scale.md) for disk exploration, restart, guarded processes and parallel queries. The [Lean pilot](../../certification/README.md) shows how to independently check bounded commit safety, progress, a blocking trace and rejection evidence for a supplied product.
