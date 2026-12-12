@@ -2,7 +2,27 @@
 
 **11 December 2026 · Review candidate · Rust 1.90.0 · Linux x86-64**
 
-The feature branch starts from stateright/stateright **ab8c8be9341505e0f71edbe5dd88ed275bd976a4** (0.31.0). The new opt-in checker executes the existing Rust Model transition interface. The tested fragment covers exact reachable finite graphs, universal propositional LTL including action predicates, weak and strong fairness, and mapped refinement obligations. This is an engineering implementation with conditional correctness arguments and empirical validation. There is no general equivalence theorem with TLC, independent certification, production-scale qualification or upstream acceptance.
+The feature branch starts from stateright/stateright **ab8c8be9341505e0f71edbe5dd88ed275bd976a4** (0.31.0). The new opt-in checker executes the existing Rust Model transition interface. The tested fragment covers exact reachable finite graphs, universal propositional LTL including action predicates, weak and strong fairness, and mapped refinement obligations. This is an engineering implementation with conditional correctness arguments and empirical validation. The Lean pilot below covers specific finite obligations. General TLC equivalence, production qualification and upstream acceptance remain open.
+
+## WP1–WP3 update
+
+| Package | Implemented and validated | Still open |
+|---|---|---|
+| [WP1 · Scale](docs/temporal/scale.md) | Exact SQLite BFS with restart, checkpoint audit, disk invariant and eventuality queries, witness replay, Linux address-space supervisor, concurrent queries, parallel SCC decomposition and avoiding-path search | Out-of-core fair/LTL products, parallel Streett acceptance, cgroup-wide memory control, storage fault campaigns and 100M trial |
+| [WP2 · Validation](validation/README.md#wp2--larger-campaigns) | 1M independent oracle comparisons, 110,000 deterministic input/formula comparisons in 66 TLC batches, 11 reversed verdict controls, eight checker mutants and 96 additional protocol mutants | Broad randomized branching campaigns at the same TLC scale, independent code review, sustained load testing and additional production deployments |
+| [WP3 · Certification](certification/README.md) | Lean 4.19.0 proofs for safety, fair progress, fair blocking lassos and generalized Büchi rejection on supplied products. Kernel-checked bounded commit example and five rejected corruptions | Certified tableau translation and product construction, strong fairness proof trees and correspondence to compiled Rust |
+
+### Validation after the work packages
+
+The default suite passed 115 tests. All features passed 136 tests, including three disk and three parallel tests. Formatting, Clippy and Rustdoc passed. The optional handler integration and its separate omission mutation were rerun. The old milestone counts below remain as the initial baseline.
+
+* Disk and serial answers agreed on 384 two-state cases, including stutter alternatives. SCC labels matched transitive closure on 512 three-state graphs at four worker counts. Parallel eventuality agreed with DFS on 4,096 graph/goal combinations. Returned lassos replayed.
+* A million-state tree with two million edges used 15.2 MiB peak RSS on disk versus 256.8 MiB in memory, taking 14.038 s versus 0.589 s. These are single release observations. The 10M recovery test killed exploration after a committed batch and completed 20M edges on restart under a 96 MiB address-space limit. The repeat run resumed at state 12,288, spent 203.632 s in the resumed process and used 15,492 KiB peak child RSS and 849,739,776 database bytes. This exercises simple eventuality on a synthetic workload.
+* Two seeded runs reproduced 384,620 holds and 615,380 violations against the independent subset oracle. Two batched TLC campaigns reproduced 57,347 holds and 52,653 violations. All comparisons agreed. These deterministic paths have one fair behavior modulo stuttering. They extend the earlier individual TLC runs but cannot replace branching cases.
+* All eight checker mutants were caught. For the 96 new commit model mutants the union of properties detected 80. The other 16 remove an ordering choice while allowing completion. All 291 Rust/TLC checks, including the clean control, agreed. See [raw results](validation/commit.csv).
+* Lean checked agreement in the 28-state reliable and 44-state lossy two-participant model. The reliable model has a fair run and all fair runs decide. The lossy model admits a fair infinite execution with an undecided node. A separate theorem rules out an accepting path on the supplied 56-node weakly fair product. Neither theorem certifies the Rust compiler, production handlers or the entire checker.
+
+**Current review priorities** are the restart trust contract, fairness semantics of exported products and independent replication. No unexplained verdict mismatch was observed in these runs. The fork is a research candidate and has no production qualification.
 
 ## Start here
 
@@ -92,15 +112,15 @@ There was no clear safety-only slowdown in this sample. The small differences do
 | Temporal properties | Propositional LTL over source/step, weak and strong fairness | No TLA+ expression interpreter. U/R/W use history encodings in comparisons. X observes stutters. |
 | Diagnostics | Replayable lassos and separate feasibility result | No shortest guarantee. Explorer imports trace files, without interactive temporal search. |
 | Refinement | Forward simulation and checking mapped temporal obligations | No general trace inclusion, history/prophecy synthesis or temporal quantification. |
-| Resources | Logical graph budget, state/edge/depth caps, product caps, cooperative cancellation and deadlines | No hard heap bound, disk graph, checkpoint recovery, incremental graph repair or parallel SCC search. Incomplete graphs conservatively withhold even early failures. |
+| Resources | Logical graph budget, state/edge/depth caps, product caps, cooperative cancellation and deadlines | Optional disk search and address-space guard are described above. No incremental graph repair. Incomplete graphs conservatively withhold even early failures. |
 | Reductions and scale | Full exact graph, lazy reachable product, parallel transition generation | No temporal symmetry or partial-order reduction. Product growth can be exponential. Depth above 256 may be unsupported, with 32-bit backend IDs. |
-| Certification | Versioned finite data, independent witness reader and optional F rank | No Lean proof, validated automaton export, certified SCC decomposition or production conformance theorem. |
+| Certification | Versioned finite data, independent witness reader and optional F rank | Lean pilot for finite checks and supplied Büchi products. No production conformance theorem. |
 
 ## Contribution sequence
 
 1. Coordinate with the authors of open #88–94 before changing the public Property or Path types. Offer the minimized regressions and common semantic tests first. Keep the legacy limitations explicit.
 2. Propose the opt-in exact graph, typed outcomes, filtered DFS and replay as one independently useful series. Review action ordering, legacy boundaries and model contracts with actor users.
 3. Review tlx-live pin, license, ID limits, memory accounting and witness acceptance against the differential harness. Submit fairness, then the compositional translator, then refinement and evidence in separate review units.
-4. Keep the external protocol adapter optional. Before recommending production use, run independent code review and wider hostile-formula tests, add allocation controls and product-size telemetry, test large real workloads, then benchmark CSR or disk-backed storage. Any reduction needs its own preservation argument. Hosted CI and upstream merge remain external follow-up.
+4. Keep the external protocol adapter optional. Before recommending production use, run independent code review and wider hostile-formula tests, add product-size telemetry and repeat disk measurements on large real workloads. Any reduction needs its own preservation argument. Hosted CI and upstream merge remain external follow-up.
 
-The immediate open questions are the long-term upstream API, hard resource enforcement and independent certification of graph construction and acceptance. The validation snapshot is commit `afc9704`.
+The immediate open questions are the long-term upstream API, aggregate resource accounting and independent certification of graph construction and full fair acceptance. Keep disk, parallel, qualification and Lean patches separately reviewable.

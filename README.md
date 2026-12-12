@@ -9,6 +9,8 @@ ANRG at USC maintains this research fork of [Stateright](https://github.com/stat
 
 ## Temporal verification
 
+The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The proofs cover a bounded model and supplied finite data.
+
 This branch adds an optional exact finite-state checker for existing Rust models. Start with [the migration guide](docs/temporal/guide.md), [results and limits](STATUS.md), [formal semantics](docs/temporal/semantics.md) and [reproduction instructions](validation/README.md).
 
 ```sh
