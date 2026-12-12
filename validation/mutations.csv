@@ -1,0 +1,16 @@
+case,legacy_safety,raw_FG,fair_FG,tlc_safety,tlc_raw,tlc_fair
+delivery-Clean,0,0,0,0,0,0
+delivery-MissingRetry,0,1,1,0,1,1
+delivery-BadTimer,0,1,1,0,1,1
+delivery-NoAck,0,1,1,0,1,1
+delivery-Ignore,0,1,1,0,1,1
+delivery-EarlyAck,1,0,0,1,0,0
+delivery-InfiniteRetry,0,1,1,0,1,1
+delivery-Starvation,0,1,0,0,1,0
+delivery-Stop,0,1,1,0,1,1
+delivery-WrongAddress,1,0,0,1,0,0
+delivery-Duplicate,1,0,0,1,0,0
+decision-Clean,0,0,0,0,0,0
+decision-ForgetParticipant,0,1,1,0,1,1
+election-Clean,0,0,0,0,0,0
+election-UnstableLeader,0,1,1,0,1,1

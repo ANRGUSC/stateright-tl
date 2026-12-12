@@ -45,6 +45,7 @@ enum Choice {
     Process(usize),
     Drop(usize),
 }
+#[derive(Clone)]
 struct Radio {
     kind: Kind,
     nodes: Vec<NodeId>,
@@ -148,6 +149,11 @@ impl Radio {
 impl Model for Radio {
     type State = State;
     type Action = Choice;
+    fn properties(&self) -> Vec<stateright::Property<Self>> {
+        vec![stateright::Property::<Self>::always("agreement", |_, s| {
+            s.decisions.iter().flatten().all(|d| *d == (s.votes == 7))
+        })]
+    }
     fn init_states(&self) -> Vec<State> {
         let n = self.nodes.len();
         (0..if self.kind == Kind::Commit { 8 } else { 1 })
@@ -221,7 +227,72 @@ fn progress(k: Kind, s: &State) -> bool {
         Kind::Route => s.routes[0][2] == Some(B) && s.routes[1][2] == Some(C),
     }
 }
+
+fn mutation() {
+    use stateright::Checker;
+    let model = Radio::new(Kind::Commit, 0);
+    model
+        .clone()
+        .checker()
+        .threads(1)
+        .spawn_bfs()
+        .join()
+        .assert_properties();
+    let mut cases = Vec::new();
+    for mode in [Mode::Terminal, Mode::Tlc] {
+        let g = Graph::explore(&model, mode, Limits::default()).unwrap();
+        let fs = if mode == Mode::Tlc {
+            vec![Fairness::weak("service", |_, _, _| true)]
+        } else {
+            vec![]
+        };
+        let f = Formula::state("decided", |s| progress(Kind::Commit, s))
+            .always()
+            .eventually();
+        let Verdict::Violated(t) = g.check(&f, &fs) else {
+            panic!()
+        };
+        assert!(g.replay(&t) && g.fair(&t, &fs));
+        // Restrict the exported comparison to the unanimous yes initial, retaining
+        // exactly the reachable subgraph for that vote vector.
+        let mut edges = vec![];
+        let mut safe = vec![];
+        let mut done = vec![];
+        for (i, s) in g.states().iter().enumerate() {
+            if s.votes != 7 {
+                continue;
+            }
+            if s.decisions.iter().flatten().all(|d| *d) {
+                safe.push(i)
+            }
+            if progress(Kind::Commit, s) {
+                done.push(i)
+            }
+            for e in g.edges(i) {
+                if e.action.is_some() {
+                    edges.push((i, 1, e.to))
+                }
+            }
+        }
+        let init: Vec<_> = g
+            .initial()
+            .iter()
+            .copied()
+            .filter(|&i| g.states()[i].votes == 7)
+            .collect();
+        if mode == Mode::Terminal {
+            cases.push(serde_json::json!({"init":init,"edges":edges,"op":"G","p":safe}))
+        }
+        cases.push(serde_json::json!({"init":init,"edges":edges,"op":"FG","p":done,"terminal":mode==Mode::Terminal,"fair":if fs.is_empty(){vec![]}else{vec![(false,1)]}}));
+        println!("production omission {mode:?} safety holds, progress violated");
+    }
+    std::fs::write("mutation.json", serde_json::to_string(&cases).unwrap()).unwrap();
+}
 fn main() {
+    if std::env::args().any(|s| s == "--mutate") {
+        return mutation();
+    }
+
     for k in [Kind::Coap, Kind::Commit, Kind::Election, Kind::Route] {
         for budget in if k == Kind::Coap {
             vec![0, 1, 10]

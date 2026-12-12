@@ -25,7 +25,30 @@ subprocess.run(
     cwd=esp,
     check=True,
 )
-folder = root / "target/esp-adapter"
+# Optional negative control in an isolated source copy. Never alter the checkout.
+mutate = "--mutate" in sys.argv
+if mutate:
+    import tempfile, shutil
+
+    scratch = tempfile.TemporaryDirectory()
+    temp = Path(scratch.name)
+    for name in ["protocols", "protocol-api", "cohort-test"]:
+        shutil.copytree(esp / name, temp / name)
+    workspace = (esp / "Cargo.toml").read_text()
+    workspace = (
+        workspace[: workspace.index("members =")]
+        + 'members = ["protocol-api","protocols/*","cohort-test"]\n'
+        + workspace[workspace.index("[workspace.package]") :]
+    )
+    (temp / "Cargo.toml").write_text(workspace)
+    source = temp / "protocols/two-phase-commit/src/lib.rs"
+    before = source.read_text()
+    loop = "for to in PARTICIPANTS {"
+    assert before.count(loop) == 2
+    first, after = before.rsplit(loop, 1)
+    source.write_text(first + "for to in PARTICIPANTS.into_iter().take(2) {" + after)
+    esp = temp
+folder = root / ("target/esp-mutation" if mutate else "target/esp-adapter")
 folder.mkdir(parents=True, exist_ok=True)
 manifest = f"""[workspace]
 [package]
@@ -36,6 +59,7 @@ version="0.1.0"
 name="esp-adapter"
 path={json.dumps(str(Path(__file__).with_name("main.rs").resolve()))}
 [dependencies]
+serde_json="1"
 stateright={{path={json.dumps(str(root))}, features=["temporal"]}}
 """
 for path in [
@@ -55,7 +79,17 @@ subprocess.run(
         str(folder / "Cargo.toml"),
         "--target-dir",
         str(root / "target"),
+        *(["--", "--mutate"] if mutate else []),
     ],
     cwd=folder,
     check=True,
 )
+
+if mutate:
+    sys.path.insert(0, str(root / "validation"))
+    from compare import tlc
+
+    for c in json.loads((folder / "mutation.json").read_text()):
+        ok = tlc(c)
+        assert ok == (c["op"] == "G")
+        print("TLC", c["op"], ok)
