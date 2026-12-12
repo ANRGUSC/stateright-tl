@@ -12,3 +12,4 @@ Expand differential tests. Subset oracle agreed on 6912 exhaustive instances and
 Phase 6. Check mapped initials, observations, steps and abstract fairness. Refinement tests passed.
 Phase 7. Report scoped outcomes and reject incomplete searches. Limits, unsupported depth and constant hashes passed.
 Phase 8. Add deterministic parallel BFS and measure 10k and 100k graphs. Contended measurements retained pending isolated rerun.
+Phase 9. Add protocol and stutter translations, 28672 fixed-point checks and 2000 nested-word cases. All 28 named TLC comparisons agreed.
