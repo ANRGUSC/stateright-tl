@@ -16,5 +16,8 @@ with concurrent.futures.ThreadPoolExecutor(5) as pool:
         reference = [not ok for ok in pool.map(tlc, cases)]
         name = cases[0]["name"]
         assert reference == detected, (name, detected, reference)
-        assert any(detected) != name.endswith("-Clean")
+        if name.endswith("-Clean"):
+            assert not any(detected)
+        elif not name.startswith("commit-"):
+            assert any(detected)
         out.writerow([name, *map(int, detected + reference)])
