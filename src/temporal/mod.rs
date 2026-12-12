@@ -369,4 +369,6 @@ mod evidence;
 mod disk;
 #[cfg(feature = "temporal-disk")]
 pub use disk::DiskGraph;
+mod dense;
 mod parallel;
+pub use dense::dense_eventually;
