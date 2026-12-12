@@ -14,7 +14,7 @@ def reject_constant(value):
     raise ValueError(f"invalid JSON constant {value}")
 
 
-def run(argv, mib, seconds):
+def run(argv, mib, seconds, enter=None):
     if (
         not sys.platform.startswith("linux")
         or mib <= 0
@@ -24,6 +24,8 @@ def run(argv, mib, seconds):
         raise ValueError("requires Linux and positive limits")
 
     def limits():
+        if enter is not None:
+            enter()
         budget = mib * 1024 * 1024
         resource.setrlimit(resource.RLIMIT_AS, (budget, budget))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
