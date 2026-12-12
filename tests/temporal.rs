@@ -132,3 +132,36 @@ fn fairness() {
     assert!(g.replay(&t) && g.fair(&t, &fs));
     assert!(t.cycle.iter().all(|&(i, _)| g.states()[i] == 2));
 }
+
+#[test]
+fn ltl() {
+    let m = Net(vec![0], vec![(0, 1), (1, 0)], None);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let p = Formula::state("zero", |s: &u8| *s == 0);
+    let q = !p.clone();
+    let a = Formula::step("to1", |_, a: Option<&u8>, _| a == Some(&1));
+    for f in [
+        p.clone().until(q.clone()),
+        q.clone().next(),
+        p.clone().leads_to(q.clone()),
+        p.clone().eventually().always(),
+        a.eventually().always(),
+        q.clone().release(q.clone().or(p.clone())),
+        p.clone().weak_until(q.clone()),
+    ] {
+        assert_eq!(g.check(&f, &[]), Verdict::Verified);
+    }
+    for f in [
+        p.clone().always().eventually(),
+        q.clone().until(p.clone().next()),
+        q.clone().release(p.clone()),
+        p.clone().next(),
+        Formula::constant(false),
+    ] {
+        let Verdict::Violated(t) = g.check(&f, &[]) else {
+            panic!()
+        };
+        assert!(g.replay(&t));
+        assert_eq!(g.holds(&t, &f), Some(false));
+    }
+}
