@@ -45,3 +45,37 @@ fn queries() {
     assert_eq!(g.batch(3, &jobs), g.batch(1, &jobs));
     assert!(g.batch(0, &jobs).is_err());
 }
+
+#[test]
+fn parallel_avoiding_paths() {
+    for bits in 0..512 {
+        let edges = (0..9)
+            .filter(|i| bits & (1 << i) != 0)
+            .map(|i| (i / 3, i % 3))
+            .collect();
+        let m = Net(
+            if bits % 2 == 0 { vec![0] } else { vec![0, 2] },
+            edges,
+            None,
+        );
+        let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+        for mask in 0..8 {
+            let p = |s: &u8| mask & (1 << s) != 0;
+            let verdict = g.parallel_eventually(3, p);
+            assert_eq!(
+                matches!(verdict, Verdict::Verified),
+                matches!(g.eventually(p), Verdict::Verified)
+            );
+            if let Verdict::Violated(t) = verdict {
+                assert!(g.replay(&t) && !t.cycle.is_empty());
+                assert!(t
+                    .prefix
+                    .iter()
+                    .chain(&t.cycle)
+                    .all(|&(i, _)| !p(&g.states()[i])));
+            } else {
+                assert_eq!(verdict, Verdict::Verified);
+            }
+        }
+    }
+}

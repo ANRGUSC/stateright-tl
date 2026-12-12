@@ -38,10 +38,11 @@ impl Csr {
 fn flood(
     l: &Limits,
     n: usize,
+    pivot: usize,
     neighbors: impl Fn(usize, &mut Vec<usize>),
 ) -> Result<Vec<bool>, Reason> {
     let mut seen = vec![false; n];
-    let mut stack = vec![n / 2];
+    let mut stack = vec![pivot];
     while let Some(v) = stack.pop() {
         l.poll()?;
         if !seen[v] {
@@ -60,19 +61,100 @@ where
     /// With more than one worker split once about a pivot, then use at most three
     /// independent workers. A single large SCC is finished by the two floods.
     pub fn components(&self, workers: usize) -> Result<Vec<usize>, Reason> {
+        self.partition(workers, &vec![true; self.states.len()])
+    }
+
+    /// Universal F via parallel SCC search restricted to paths that avoid p.
+    /// More scratch space than the serial DFS. No fairness is assumed.
+    pub fn parallel_eventually(&self, workers: usize, p: impl Fn(&M::State) -> bool) -> Verdict {
+        let run = || -> Result<Verdict, Reason> {
+            let n = self.states.len();
+            let mut parent = vec![None; n];
+            let mut reachable = vec![false; n];
+            let mut queue = vec![];
+            for &s in &self.roots {
+                if !p(&self.states[s]) {
+                    reachable[s] = true;
+                    queue.push(s);
+                }
+            }
+            let mut i = 0;
+            while i < queue.len() {
+                self.limits.poll()?;
+                let s = queue[i];
+                for (slot, e) in self.out[s].iter().enumerate() {
+                    if !reachable[e.to] && !p(&self.states[e.to]) {
+                        parent[e.to] = Some((s, slot));
+                        reachable[e.to] = true;
+                        queue.push(e.to);
+                    }
+                }
+                i += 1;
+            }
+            let label = self.partition(workers, &reachable)?;
+            let internal = |s: usize| {
+                self.out[s]
+                    .iter()
+                    .position(|e| reachable[e.to] && label[e.to] == label[s])
+            };
+            for s in queue {
+                self.limits.poll()?;
+                if internal(s).is_none() {
+                    continue;
+                }
+                let mut prefix = vec![];
+                let mut start = s;
+                while let Some(h) = parent[start] {
+                    prefix.push(h);
+                    start = h.0;
+                }
+                prefix.reverse();
+                // Every member of a cyclic SCC has an internal successor.
+                let mut v = s;
+                let mut positions = HashMap::new();
+                loop {
+                    self.limits.poll()?;
+                    if let Some(index) = positions.insert(v, prefix.len()) {
+                        let cycle = prefix.split_off(index);
+                        return Ok(Verdict::Violated(Trace {
+                            start,
+                            prefix,
+                            cycle,
+                        }));
+                    }
+                    let slot = internal(v).ok_or_else(|| Reason::Internal("broken SCC".into()))?;
+                    prefix.push((v, slot));
+                    v = self.out[v][slot].to;
+                }
+            }
+            self.limits.poll()?;
+            Ok(Verdict::Verified)
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
+    }
+    fn partition(&self, workers: usize, active: &[bool]) -> Result<Vec<usize>, Reason> {
         if workers == 0 {
             return Err(Reason::Invalid("zero workers".into()));
         }
         let out = &self.out;
         let l = &self.limits;
+        l.poll()?;
+        let Some(seed) = active.iter().position(|&x| x) else {
+            return Ok(vec![0; out.len()]);
+        };
         let rev = Csr::reverse(out, l)?;
         let n = out.len();
         let mut part = vec![0u8; n];
         if workers > 1 {
             let (a, b) = thread::scope(|scope| -> Result<_, Reason> {
-                let forward =
-                    scope.spawn(|| flood(l, n, |v, q| q.extend(out[v].iter().map(|e| e.to))));
-                let backward = flood(l, n, |v, q| q.extend(rev.row(v)))?;
+                let forward = scope.spawn(|| {
+                    flood(l, n, seed, |v, q| {
+                        q.extend(out[v].iter().map(|e| e.to).filter(|&t| active[t]))
+                    })
+                });
+                let backward = flood(l, n, seed, |v, q| {
+                    q.extend(rev.row(v).iter().copied().filter(|&t| active[t]))
+                })?;
                 Ok((
                     forward
                         .join()
@@ -90,7 +172,8 @@ where
         let mut result = vec![pivot; n];
         let count = if workers == 1 { 1 } else { workers.min(3) };
         let solve = |worker: usize| -> Result<Vec<(usize, usize)>, Reason> {
-            let inside = |i: usize| part[i] != 3 && (part[i] as usize) % count == worker;
+            let inside =
+                |i: usize| active[i] && part[i] != 3 && (part[i] as usize) % count == worker;
             let mut seen = vec![false; n];
             let mut order = vec![];
             let mut stack = vec![];
