@@ -1,8 +1,23 @@
-# Temporal checks for Stateright
+# What Stateright-TL adds beyond all 11 open PRs
 
 [Maintainer paper](stateright-maintainers.pdf) · [LaTeX source](stateright-maintainers.tex) · [Original research report](../stateright-tl.pdf)
 
-[PR #94](https://github.com/stateright/stateright/pull/94) includes the work in #88–91 and #93. It can already check recurring agreement with `true ~> Agree`. Stateright-TL can also ask whether agreement eventually lasts forever, or whether it lasts forever on every run where connectivity eventually stays up. Pages 1–3 compare these capabilities. Pages 4–7 map the code and discuss integration. Appendices A–D give the measurements and limits.
+**The main addition is general propositional LTL over Rust states and actions.** [PR #94](https://github.com/stateright/stateright/pull/94) can already check that agreement returns after every split. The fork checks whether the splits eventually stop. It can also ask whether agreement becomes permanent on every execution where connectivity eventually stays up.
+
+| Direct capability | All 11 open proposals | Stateright-TL |
+|---|---|---|
+| Cycle-aware eventuality, loop reporting, weak and strong fairness | Yes | Yes |
+| Leads-to and recurrence | Yes | Yes |
+| Eventual stabilization and nested state and action formulas | No | Yes |
+| Reusable graph with equality checks on hash collisions | No | Yes |
+| Refinement via a supplied mapping | No | Yes |
+| Disk-backed temporal checking | No | Yes |
+| Lean checks of selected certificates | No | Yes |
+| Branching-time reachability (AG EF) | Yes | No |
+
+The December 11, 2026 comparison credits every open proposal, including the draft. Page 2 links all 11 revisions. PR #94 contains #88, #89, #90, #91 and #93. The independent proposals cover first discovery (#92), lifetimes (#86), caching properties (#75), cloning actions (#54) and state degrees (#45). We ran #88 and #94 and inspected the other changes in source. The table compares the capabilities proposed across those branches. It assumes no combined build or extra instrumentation.
+
+Pages 3–4 give two executable comparisons. Pages 5–8 map the code and discuss integration. Appendices A–D give the measurements and limits.
 
 ## What distinguishes the checkers?
 
