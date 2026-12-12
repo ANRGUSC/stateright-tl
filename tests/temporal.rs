@@ -405,3 +405,22 @@ fn partial_graph_does_not_justify_a_pass() {
     };
     assert!(t.prefix.is_empty() && g.replay(&t));
 }
+
+#[test]
+fn evidence() {
+    let m = Net(vec![0], vec![(0, 2), (2, 1), (1, 3), (3, 3)], None);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let p = Formula::state("one", |s: &u8| *s == 1);
+    let f = p.clone().or(p).eventually();
+    let j = g
+        .evidence(&f, &[Fairness::strong("hit", |_, a, _| *a == 1)])
+        .unwrap();
+    assert_eq!(j["schema"], "stateright.graph/1");
+    assert_eq!(j["fairness"][0]["enabled"][1], true);
+    assert_eq!(j["formula"].as_array().unwrap().len(), 4);
+    assert_eq!(
+        g.ranking(|s| *s == 1).unwrap(),
+        [Some(1), Some(0), None, None]
+    );
+    assert!(matches!(g.ranking(|_| false), Err(Verdict::Violated(_))));
+}

@@ -16,3 +16,4 @@ Phase 9. Add protocol and stutter translations, 28672 fixed-point checks and 200
 Phase 10. Exercise four external production Protocol implementations with exact history replay. Nine finite environments passed expectations. Isolated benchmarks recorded.
 Mutate 12 algorithm cases and one temporary production copy. 48 TLC checks agreed with safety and progress outcomes.
 Demonstrate recurring retries and leader knowledge under a changing link and independently removable fairness assumptions.
+Export graph and formula valuations, fairness, traces and F rankings. Independently check serialized wireless lassos.
