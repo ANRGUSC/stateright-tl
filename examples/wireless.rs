@@ -101,7 +101,13 @@ fn main() {
         g.evidence(&both, &fair).unwrap().to_string(),
     )
     .unwrap();
+    let Verdict::Violated(path) = g.check(&Formula::constant(false), &fair) else {
+        panic!("missing fair run");
+    };
     for (p, skip) in [(done, 2), (stable, 4)] {
+        let mut data = g.evidence(&p, &fair).unwrap();
+        data["fair_path"] = serde_json::to_value(&path).unwrap();
+        std::fs::write(format!("target/goal-{skip}.json"), data.to_string()).unwrap();
         let removed = fair.remove(skip);
         let Verdict::Violated(t) = g.check(&p, &fair) else {
             panic!()
