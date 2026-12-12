@@ -15,9 +15,9 @@
 | Lean checks of selected certificates | No | Yes |
 | Branching-time reachability (AG EF) | Yes | No |
 
-The December 11, 2026 comparison credits every open proposal, including the draft. Page 2 links all 11 revisions. PR #94 contains #88, #89, #90, #91 and #93. The independent proposals cover first discovery (#92), lifetimes (#86), caching properties (#75), cloning actions (#54) and state degrees (#45). We ran #88 and #94 and inspected the other changes in source. The table compares the capabilities proposed across those branches. It assumes no combined build or extra instrumentation.
+The December 11, 2026 comparison credits every open proposal, including the draft. Page 4 links all 11 revisions. PR #94 contains #88, #89, #90, #91 and #93. The independent proposals cover first discovery (#92), lifetimes (#86), caching properties (#75), cloning actions (#54) and state degrees (#45). We ran #88 and #94 and inspected the other changes in source. The table compares the capabilities proposed across those branches. It assumes no combined build or extra instrumentation.
 
-Pages 3–4 give two executable comparisons. Pages 5–8 map the code and discuss integration. Appendices A–D give the measurements and limits.
+Page 2 maps the changes to the existing crate. Page 3 demonstrates the difference between recurring and permanent agreement. Page 5 shows delivery checks both approaches can run. Pages 6–8 explain the algorithms and discuss upstream integration. Appendices A–D give the measurements and limits.
 
 ## What distinguishes the checkers?
 
