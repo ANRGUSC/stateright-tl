@@ -10,10 +10,10 @@
 \definecolor{sea}{HTML}{006F69}
 \definecolor{rust}{HTML}{A43921}
 \usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,
-pdftitle={Starlight-TL | Checking progress in executable Rust protocols},
+pdftitle={Stateright-TL | Checking progress in executable Rust protocols},
 pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \pagestyle{myheadings}
-\markright{\sffamily\small\color{ink} Starlight-TL \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 12 DECEMBER 2026\qquad}
+\markright{\sffamily\small\color{ink} Stateright-TL \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 12 DECEMBER 2026\qquad}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5.8pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{1.2em}
@@ -34,11 +34,11 @@ pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \newcommand{\tbox}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
 \newcommand{\gain}[1]{{\sffamily\bfseries\color{sea}#1}}
 \begin{document}
-\pdfbookmark[1]{Starlight-TL | Second edition}{cover}
+\pdfbookmark[1]{Stateright-TL | Second edition}{cover}
 \thispagestyle{empty}
 {\sffamily\bfseries\color{sea} ANRG \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 12 DECEMBER 2026}\par
 {\color{ink}\rule{\linewidth}{1pt}}\par\medskip
-{\fontsize{28}{32}\selectfont\bfseries\sffamily\color{ink} Starlight-TL\par
+{\fontsize{28}{32}\selectfont\bfseries\sffamily\color{ink} Stateright-TL\par
 \fontsize{21}{25}\selectfont Checking progress in executable Rust protocols\par}
 \bigskip
 {\large\bfseries Bhaskar Krishnamachari\textsuperscript{1} \quad Scott Moeller\textsuperscript{2}}\par
@@ -48,13 +48,13 @@ pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \topic{Abstract}
 A backup can yield to a healthy primary after every false alarm and still take over infinitely often. Stateright's proposed liveness checks (PR \pr{94}) can establish recurring agreement. We extend Stateright with linear temporal logic over Rust states and actions to check whether agreement lasts once connectivity stabilizes.
 
-Starlight-TL executes the Rust model and returns replayable loops for progress failures. All nine configurations of four Rust protocols passed their safety checks, yet four could block progress. In a commit model, progress checks raised detection from 32 to 80 of 96 mutations.
+Stateright-TL executes the Rust model and returns replayable loops for progress failures. All nine configurations of four Rust protocols passed their safety checks, yet four could block progress. In a commit model, progress checks raised detection from 32 to 80 of 96 mutations.
 
-\topic{Starlight-TL and upstream PRs \#88--\#94}
+\topic{Stateright-TL and upstream PRs \#88--\#94}
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
 \toprule
-\textbf{Direct capability} & \textbf{PRs \#88--\#94} & \textbf{Starlight-TL}\\\midrule
+\textbf{Direct capability} & \textbf{PRs \#88--\#94} & \textbf{Stateright-TL}\\\midrule
 Eventual stabilization & No & \gain{Yes}\\
 Nested formulas over states and actions & No & \gain{Yes}\\
 Reusable graph with exact state equality & No & \gain{Yes}\\
@@ -68,7 +68,7 @@ Branching-time reachability ($AG\,EF\,P$) & Yes (\pr{93}) & No\\\bottomrule
 \end{center}
 {\small\textbf{Table 1.} We compare direct checks on unchanged models, including optional tools.}
 
-We tested two three-state models that differ by one transition. All 96 queries expressible with PR \pr{94}'s five constructors and fixed state predicates gave identical answers on the two models. Starlight-TL found an execution that violates permanent agreement in just one of them. TLC, the model checker for TLA+, confirmed the result.
+We tested two three-state models that differ by one transition. All 96 queries expressible with PR \pr{94}'s five constructors and fixed state predicates gave identical answers on the two models. Stateright-TL found an execution that violates permanent agreement in just one of them. TLC, the model checker for TLA+, confirmed the result.
 
 \vfill
 {\small\sffamily\color{ink} \textbf{Project resources}\hfill \href{https://github.com/ANRGUSC/stateright-tl}{Repository}\quad / \quad\repo{STATUS.md}{Evidence ledger}\quad / \quad\extra{stateright-maintainers.pdf}{Maintainer paper}}
@@ -102,7 +102,7 @@ Stabilizes & $\FG\,P$ & \code{<>[]P} & \code{p.always().eventually()} & Yes & \t
 \end{center}
 {\small\textbf{Table 2.} PR \pr{94} expresses recurrence as \code{true \textasciitilde{}> Agree}. Rust applies the inner operator first.}
 
-On the loop Starlight-TL found in Relapse, the replicas agree within one step of any position ($\GF\,P$). They also disagree within one step, so agreement never lasts ($\FG\,P$ fails). We replayed the loop. TLC confirmed all four verdicts.
+On the loop Stateright-TL found in Relapse, the replicas agree within one step of any position ($\GF\,P$). They also disagree within one step, so agreement never lasts ($\FG\,P$ fails). We replayed the loop. TLC confirmed all four verdicts.
 
 \topic{The 96 queries in the comparison}
 
@@ -132,7 +132,7 @@ In our \repo{examples/heartbeat.rs}{two-replica model}, the primary stays alive.
 
 With $k=1$, a gap followed by a heartbeat can repeat forever on a healthy link. The backup alternately promotes itself and steps down. The replicas agree infinitely often, yet the timeout causes infinitely many false takeovers. With $k=2$, the first heartbeat after permanent reconnection restores agreement and every subsequent gap is too short to break it.
 
-We checked recurrence and stabilization for each timeout on an always-connected link, then allowed arbitrary partitions and conditioned both goals on eventual permanent connectivity. \repo{validation/Heartbeat.tla}{TLC} and Starlight-TL agreed on all eight checks. Only stabilization at $k=1$ failed in each setting. Both replayed loops stayed connected and satisfied recurrence.
+We checked recurrence and stabilization for each timeout on an always-connected link, then allowed arbitrary partitions and conditioned both goals on eventual permanent connectivity. \repo{validation/Heartbeat.tla}{TLC} and Stateright-TL agreed on all eight checks. Only stabilization at $k=1$ failed in each setting. Both replayed loops stayed connected and satisfied recurrence.
 
 \topic{Distinguishing events with the same outcome}
 Suppose a receiver enters Done after either delivery or cancellation. A trace of states alone cannot distinguish the two. The following predicate records a delivery on the step where it occurs, even if both actions have the same endpoints.
@@ -145,7 +145,7 @@ let repeat = delivered.eventually().always();
 The closure receives the source state, the optional action and the destination state. Only the action matters here. Section 04 gives an example in which the graph structure also permits a state-only encoding.
 
 \topic{Reusing the graph}
-Starlight-TL retains every outgoing transition and compares states for equality when hashes match. We can change formulas or scheduling assumptions without running the handlers again. Section 08 reports the cost.
+Stateright-TL retains every outgoing transition and compares states for equality when hashes match. We can change formulas or scheduling assumptions without running the handlers again. Section 08 reports the cost.
 
 \topic{What the experiments measure}
 The 96 queries in Section 01 compare what the two APIs can express on unchanged models. Section 06 measures how many faults escape safety checks. A missed notification can violate even simple eventuality, which both APIs support.
@@ -182,14 +182,14 @@ In Figure 2(a), the path $0,1,3$ reaches state 3 with the bit cleared. If this p
 \topic{An infinite path that avoids the target}
 In Figure 2(b) all three states belong to one strongly connected component (SCC), a maximal set in which every state can reach every other. Although the component contains state 1, the path alternating between 0 and 2 never visits it.
 
-Starlight-TL starts at initial states where $P$ is false and follows only edges that keep it false. With terminal completion, a reachable cycle in this restricted graph is exactly a violation of $\F\,P$.
+Stateright-TL starts at initial states where $P$ is false and follows only edges that keep it false. With terminal completion, a reachable cycle in this restricted graph is exactly a violation of $\F\,P$.
 
 Iterative depth-first search distinguishes an edge to an active ancestor from a join. With constant-cost predicates, the search takes $O(|S|+|T|)$ time and $O(|S|)$ extra space for $|S|$ states and $|T|$ edges.
 
 \topic{Exhaustive comparison on three states}
 We tested all 512 directed graphs, seven nonempty initial sets and eight target sets. A separate calculation marked targets, then repeatedly marked states with at least one successor and all successors marked. It found 15,440 violations in 28,672 cases.
 
-Stateright 0.31.0 found 3,667 in each search order. For compatibility, Starlight-TL preserves the original breadth-first and depth-first entry points, including the same 11,773 misses. The Starlight-TL graph API and PRs \pr{88} and \pr{94} each \extra{results.csv}{found all 15,440} without false alarms.
+Stateright 0.31.0 found 3,667 in each search order. For compatibility, Stateright-TL preserves the original breadth-first and depth-first entry points, including the same 11,773 misses. The Stateright-TL graph API and PRs \pr{88} and \pr{94} each \extra{results.csv}{found all 15,440} without false alarms.
 \newpage
 \parttitle{04}{Fair delivery on an intermittent link}
 In the \emph{intermittent link} model, a sender has one pending request. It can deliver only while the link is up. After delivery the sender may submit another request. A silent step (stuttering) changes nothing and executes no labeled action. Section 10 specifies when it is allowed.
@@ -221,12 +221,12 @@ Strong delivery & Deliveries recur & Fails\\
 Strong delivery, weak submission & Deliveries recur & Holds\\\bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 3.} PR \pr{94}, Starlight-TL and TLC agree in all four cases. \extra{link.rs}{Rust model} and \extra{Link.tla}{TLA+ model}.}
+{\small\textbf{Table 3.} PR \pr{94}, Stateright-TL and TLC agree in all four cases. \extra{link.rs}{Rust model} and \extra{Link.tla}{TLA+ model}.}
 
 \topic{The last request}
 The third row of Table 3 has a short counterexample. Deliver the first request, then stay in Done forever. Every request has completed, and Done holds infinitely often, even though the sender delivered only once. Weak fairness of submission excludes this execution by requiring the application to submit another request.
 
-Only Deliver enters Done from outside, so two PR \pr{94} leads-to checks suffice here. Done must recur, and so must a state outside Done. If cancellation also enters Done (Section 02), those checks count cancellations as deliveries. Recording the last action in the state would distinguish them, but could split one protocol state into several. Starlight-TL reads the action directly from the edge.
+Only Deliver enters Done from outside, so two PR \pr{94} leads-to checks suffice here. Done must recur, and so must a state outside Done. If cancellation also enters Done (Section 02), those checks count cancellations as deliveries. Recording the last action in the state would distinguish them, but could split one protocol state into several. Stateright-TL reads the action directly from the edge.
 
 \newpage
 \parttitle{05}{Checking a wireless protocol}
@@ -264,7 +264,7 @@ An infinite failure has a finite description called a \emph{lasso}. A prefix $u$
 
 
 \topic{Refinement under a state mapping}
-A refinement map can send every retry state to an abstract state called Waiting. Starlight-TL checks initial states, observations and mapped steps, allowing permitted stuttering. Endless retries can still map to Waiting forever, so we check abstract fairness and progress separately. Section 10 covers the case without a map.
+A refinement map can send every retry state to an abstract state called Waiting. Stateright-TL checks initial states, observations and mapped steps, allowing permitted stuttering. Endless retries can still map to Waiting forever, so we check abstract fairness and progress separately. Section 10 covers the case without a map.
 
 Direct safety checks cover every reachable state or real edge, even if a prefix has no fair continuation. Reachability returns a witness or reports that the target is unreachable.
 \newpage
@@ -315,7 +315,7 @@ Total & 96 & 32 & 48 & 48 & 80\\\bottomrule
 \end{itemize}
 \newpage
 \parttitle{07}{Validation against TLC and independent checks}
-We generated Rust and TLA+ inputs from the same labeled transitions. Starlight-TL and TLC agreed on Tables 6 and 7. The next page explains two test harness corrections and the different verdicts when no fair execution exists.
+We generated Rust and TLA+ inputs from the same labeled transitions. Stateright-TL and TLC agreed on Tables 6 and 7. The next page explains two test harness corrections and the different verdicts when no fair execution exists.
 
 \topic{Individual comparisons and deterministic words}
 \begin{center}\small
@@ -336,7 +336,7 @@ The first 2,060 cases yielded 790 successes and 1,270 violations. The 28 named c
 The \repo{validation/word_counts.csv}{deterministic words} gave 57,347 successes and 52,653 failures in each run. Finite stuttering preserves these formulas, so TLC could check the predicted property or its negation on all runs. A false control for each template tested failure reporting.
 
 \topic{Branching systems}
-On three states with two action labels we alternated between eventual and recurring visits to state 2 from state 0. One label was weakly fair and the other strongly fair. Silent steps were possible everywhere. We first checked every Starlight-TL verdict against the independent algorithm on the next page.
+On three states with two action labels we alternated between eventual and recurring visits to state 2 from state 0. One label was weakly fair and the other strongly fair. Silent steps were possible everywhere. We first checked every Stateright-TL verdict against the independent algorithm on the next page.
 \begin{center}\small
 \begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
@@ -352,14 +352,14 @@ Total & 100,000 & 15,304 & 84,696\\\bottomrule
 A single fair counterexample settles a failure even when other paths succeed. Graph $j$ uses the 18-bit mask $(7919j+237)\bmod 2^{18}$ for $0\leq j<100000$. The constant offset 237 fixes the starting mask. The low bit of the mask alternates with the query, so the two failure rates describe different populations.
 \newpage
 \topic{Differences between the two tools}
-In a separate control, no execution satisfied the fairness assumptions. A universal statement over this empty set holds vacuously, which explains TLC's positive verdict. Starlight-TL checks for a fair execution first and returned \code{Inconclusive} with reason \code{NoFairBehavior}. We excluded this control from Table 6.
+In a separate control, no execution satisfied the fairness assumptions. A universal statement over this empty set holds vacuously, which explains TLC's positive verdict. Stateright-TL checks for a fair execution first and returned \code{Inconclusive} with reason \code{NoFairBehavior}. We excluded this control from Table 6.
 
 The TLC harness isolates discrepancies by removing edges, assumptions or predicate values. We corrected two issues before recording the results. Empty action sets needed a silent alternative, and the parser had to recognize diagnostics naming an invariant's inner predicate.
 
 \topic{Reference algorithms}
-In a finite graph, some states must recur. A separate Python program enumerates candidate sets of recurring states and checks whether a fair execution can stay within each set. This avoids relying on the component search in Starlight-TL. The reference agreed on all 6,912 exhaustive two-state cases, 10,000 seeded inputs and the branching cases of Table 7.
+In a finite graph, some states must recur. A separate Python program enumerates candidate sets of recurring states and checks whether a fair execution can stay within each set. This avoids relying on the component search in Stateright-TL. The reference agreed on all 6,912 exhaustive two-state cases, 10,000 seeded inputs and the branching cases of Table 7.
 
-On a further one million inputs sampled with replacement from twelve formula templates, Starlight-TL and the reference program agreed on 384,620 successes and 615,380 violations. A second run reproduced these totals.
+On a further one million inputs sampled with replacement from twelve formula templates, Stateright-TL and the reference program agreed on 384,620 successes and 615,380 violations. A second run reproduced these totals.
 
 
 
@@ -424,7 +424,7 @@ Regeneration & Eventuality, 100 million & 4.636 & ---\\\bottomrule
 \end{center}
 {\small\textbf{Table 10.} Single observations from the \repo{validation/million.csv}{tree trials} and \repo{validation/scale_extended.csv}{extended runs}. Restart time covers only the resumed process. Dashes indicate unrecorded RSS. The final three runs had a 96\,MiB virtual address limit, a different quantity from peak RSS.}
 
-Dense integer IDs let Starlight-TL regenerate successors for simple eventuality. At 100 million states and 200 million edges, two bits per state occupy 23.8\,MiB, plus stack and row storage. This path cannot check fair LTL.
+Dense integer IDs let Stateright-TL regenerate successors for simple eventuality. At 100 million states and 200 million edges, two bits per state occupy 23.8\,MiB, plus stack and row storage. This path cannot check fair LTL.
 
 For 1, 2, 4, 8, 16 and 32 workers the million-state search took 589, 728, 494, 679, 780 and 822\,ms. With serial exploration and 1, 2, 4 and 8 acceptance workers, fair stabilization on 100,000 states took 624, 479, 627 and 474\,ms (three-trial medians). Workers divide separate cyclic regions.
 \newpage
@@ -515,12 +515,12 @@ File limits of $1/1024$, 1 and 6\,MiB each produced an Inconclusive result. An u
 The handler experiments execute Rust code directly. The wireless proofs begin with an exported graph. Extending those proofs to the handlers would require a correspondence between Rust and graph states that covers every initial state and enabled event and preserves the predicates in the property.
 \newpage
 \parttitle{12}{Implementation and reproducibility}
-Starlight-TL supports Boolean combinations, next, always, eventually, until, release, weak until and leads-to. Weak until permits its first condition to persist forever if the second never arrives. Finite conjunctions and disjunctions cover fixed sets of nodes or requests.
+Stateright-TL supports Boolean combinations, next, always, eventually, until, release, weak until and leads-to. Weak until permits its first condition to persist forever if the second never arrives. Finite conjunctions and disjunctions cover fixed sets of nodes or requests.
 
 The in-memory implementation uses \href{https://docs.rs/tlx-live/0.3.0/tlx_live/}{tlx-live} for guarded accepting-cycle search and a separate translator for the full operator set. The \repo{docs/temporal/audit.md}{source audit} compares kla and Spot. Disk search uses a separate implementation. Symmetry and partial-order reductions remain disabled because they can change observable cycles or erase individual fairness obligations.
 
 \topic{Reproducing the results}
-Use \href{https://github.com/ANRGUSC/stateright-tl/tree/7da37c6bd7c29b37c3fb2a0392fb7ce6b4ed9469}{Starlight-TL revision \code{7da37c6b}} for the heartbeat and matched timing runs. The other experiments used \code{bb11c210} with the same checker. The \extra{README.md}{comparison guide} pins Stateright 0.31.0 and PRs \pr{88} and \pr{94}. The \repo{integration/handlers/README.md}{handler instructions} pin the protocol code.
+Use \href{https://github.com/ANRGUSC/stateright-tl/tree/7da37c6bd7c29b37c3fb2a0392fb7ce6b4ed9469}{Stateright-TL revision \code{7da37c6b}} for the heartbeat and matched timing runs. The other experiments used \code{bb11c210} with the same checker. The \extra{README.md}{comparison guide} pins Stateright 0.31.0 and PRs \pr{88} and \pr{94}. The \repo{integration/handlers/README.md}{handler instructions} pin the protocol code.
 
 The recorded Linux x86-64 environment used Rust 1.90, tlx-live 0.3.0, Python 3.12, Java 21, TLC 2.19 and Lean 4.19.0. From the repository root, with the dependencies installed, run
 \begin{small}

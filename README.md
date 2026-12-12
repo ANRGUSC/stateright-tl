@@ -3,7 +3,7 @@
 [![docs.rs](https://docs.rs/stateright/badge.svg)](https://docs.rs/stateright)
 [![LICENSE](https://img.shields.io/crates/l/stateright.svg)](https://github.com/stateright/stateright/blob/master/LICENSE)
 
-# Starlight-TL
+# Stateright-TL
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
@@ -11,7 +11,7 @@ ANRG at USC maintains this research fork of [Stateright](https://github.com/stat
 
 [Maintainer paper (PDF)](technical-report/maintainers/stateright-maintainers.pdf) · [Source, comparison scripts and raw results](technical-report/maintainers/)
 
-**What would still be missing if all 11 open PRs landed?** [PR #94](https://github.com/stateright/stateright/pull/94) already checks that replicas recover after every disagreement. Starlight-TL can also ask whether they eventually agree **and stay in agreement**, even conditional on the network eventually staying connected. Starlight-TL adds general propositional LTL over Rust states and actions, a reusable graph with exact state identity, refinement mappings, disk-backed temporal search and selected Lean certificate checks.
+**What would still be missing if all 11 open PRs landed?** [PR #94](https://github.com/stateright/stateright/pull/94) already checks that replicas recover after every disagreement. Stateright-TL can also ask whether they eventually agree **and stay in agreement**, even conditional on the network eventually staying connected. Stateright-TL adds general propositional LTL over Rust states and actions, a reusable graph with exact state identity, refinement mappings, disk-backed temporal search and selected Lean certificate checks.
 
 The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) compares all 11 proposals as of December 11, 2026, including the branching-time check available only in the PR series. The [paired experiment](technical-report/maintainers/) shows where the fork and TLC distinguish two systems with identical answers to the PR’s state-property queries.
 
