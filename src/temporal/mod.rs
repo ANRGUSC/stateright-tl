@@ -34,6 +34,7 @@ pub enum Reason {
     Unsupported(String),
     Invalid(String),
     Internal(String),
+    Storage(String),
     NoFairBehavior,
 }
 
@@ -363,3 +364,8 @@ where
     }
 }
 mod evidence;
+
+#[cfg(feature = "temporal-disk")]
+mod disk;
+#[cfg(feature = "temporal-disk")]
+pub use disk::DiskGraph;
