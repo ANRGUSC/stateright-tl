@@ -1,0 +1,18 @@
+# Synchronous fair trace inclusion
+
+Use `Graph::language(observe, assumptions)` on each complete graph and call `concrete.included_in(&spec, max_profiles, max_segments)`. See [executable tests](../../tests/inclusion.rs). Each completed step produces exactly one comparable letter. Include the initial observation in the first letter when needed, for example by emitting the source on every step. Observe the optional action or endpoint pair to detect event errors. The two systems may have different hidden state, action types and fairness constraints. The abstract system may choose a matching path nondeterministically, using the entire observed word. A violation returns an observable prefix and nonempty period. This differs from the concrete-edge trace returned by formula checking.
+
+This is an experimental decision procedure for finite synchronous languages. Repeating a letter counts as another observation. There is no epsilon hiding, asynchronous alignment, synthesis of history variables or arbitrary TLA+ quantification. Prefer simulation when an abstraction function is known. An empty fair concrete language yields NoFairBehavior. Exhaustion of either cap yields Inconclusive. Both caps count combinatorial objects, without bounding allocator overhead or total bytes.
+
+## Why the test works
+
+Following the Ramsey approach to language containment (Fogarty and Vardi, *Büchi Complementation and Size-Change Termination*, TACAS 2009), summarize each nonempty finite word on both systems. Keep every possible tuple (start, end, requests seen, responses seen). Strong fairness requests on enabling and responds on execution. Weak fairness requests everywhere and responds on disabling or execution. Concatenation joins matching endpoints and unions the two sets independently for each compatible pair of paths. Induction on length gives exactly the finite realizations. Discarding a word with no concrete path cannot remove any factor of a concrete run.
+
+Close the paired profiles under right extension by letters. Keep one representative per profile. Examine all linked pairs P,R with PR=P and RR=R. For any word with a prefix of profile P followed by infinitely many blocks of profile R, membership in either language is equivalent to an initial P path to some s and a diagonal R tuple at s whose requests are contained in its responses.
+
+* Sufficiency follows by choosing a realizing path for each successive block. Any request occurring infinitely often then gets infinitely many responses.
+* For necessity choose a state recurring at block cuts in a fair run, past all finitely occurring requests. Wait for each infinitely recurring request class to receive a response, then take the next return. The collected blocks have profile R by idempotence and the extended prefix still has profile P. This gives the diagonal tuple.
+
+Color every positive interval between positions of an infinite concrete word by its paired profile. Infinite Ramsey gives infinitely many cuts with all between-cut intervals the same color R. Choose cuts after the first position. Absorbing one block into the prefix gives PR=P and RR=R. Hence every difference is detected, and repeating a representative period witnesses that difference. This argument assumes exact enumeration and successful completion.
+
+For n vertices and k fairness pairs there are at most n²·4^k possible tuples per side. The paired relation space is exponential in the sum of the two tuple bounds. Enumeration and the quadratic linked-pair scan can be prohibitive even on small graphs. Tests cover 256 visible two-state graph pairs, different nondeterministic choice times, an intermittent fairness separation, infeasibility and a cap. No mechanized proof of this implementation is claimed.
