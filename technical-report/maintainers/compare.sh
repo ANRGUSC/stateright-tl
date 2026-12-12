@@ -1,12 +1,12 @@
 #!/bin/sh
-# From the fork root. Supply an existing checkout and bfs, dfs, graph, or link.
+# From the fork root. Supply an existing checkout and one of the engines below.
 set -eu
 here=$(CDPATH='' cd "$(dirname "$0")" && pwd)
 checkout=${1:?expected path to Stateright checkout}
-engine=${2:?expected bfs, dfs, graph or link}
+engine=${2:?expected bfs, dfs, patterns, stack, stable, graph or link}
 case "$engine" in
-  bfs|dfs) set -- ;;
-  graph|link) set -- --features temporal ;;
+  bfs|dfs|patterns|stack) set -- ;;
+  graph|link|stable) set -- --features temporal ;;
   *) exit 2 ;;
 esac
 work=$(mktemp -d)
@@ -23,9 +23,11 @@ print(files[0])
 PY
 )
 set --
-if [ "$engine" = graph ]; then set -- --cfg exact; fi
+if [ "$engine" = graph ] || [ "$engine" = stable ]; then set -- --cfg exact; fi
 source_file=probe.rs
+if [ "$engine" = patterns ] || [ "$engine" = stable ]; then source_file=agreement.rs; fi
 if [ "$engine" = link ]; then source_file=link.rs; fi
+if [ "$engine" = stack ]; then source_file=link.rs; set -- --cfg stack; fi
 rustc --edition=2021 "$@" --extern "stateright=$rlib" -L "dependency=$(dirname "$rlib")/deps" \
   -L "dependency=$(dirname "$rlib")" "$here/$source_file" -o "$work/probe"
 "$work/probe" "$engine"

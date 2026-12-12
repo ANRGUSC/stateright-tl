@@ -34,70 +34,82 @@
 {\sffamily\bfseries\color{teal} ANRG \quad / \quad MAINTAINER REVIEW \hfill DECEMBER 2026}\par
 {\color{ink}\rule{\linewidth}{1pt}}\par
 {\fontsize{25}{30}\selectfont\sffamily\bfseries\color{ink} Temporal checks for Stateright\par}
-{\Large\sffamily\color{ink}What changed in the fork and why it matters for Rust models\par}
+{\Large\sffamily\color{ink}What Stateright-TL adds beyond the open liveness proposals\par}
 \medskip
 {\large\bfseries Bhaskar Krishnamachari\textsuperscript{1} \quad Scott Moeller\textsuperscript{2}}\par
 {\small \textsuperscript{1}Autonomous Networks Research Group, University of Southern California\quad
 \textsuperscript{2}Independent researcher}\par
 \medskip
-A Rust actor retransmits until it receives an acknowledgment. Stateright can already ask whether any acknowledgment is premature. A developer also wants to know whether \emph{every} pending request eventually completes, which scheduling and delivery assumptions make that true, and what the actor does forever if it fails. Today that developer might maintain a second transition system in TLA+ to ask TLC those questions.
+Two replicas recover agreement every time they diverge. Can they still disagree infinitely often? Yes. This distinction matters to anyone shipping an election or routing protocol. Recovering after each disruption and eventually settling on one answer are different requirements.
 
-Stateright-TL adds an opt-in route from the existing \code{Model} implementation to those temporal checks. It retains every reachable transition once per graph, lets several properties use that graph under different assumptions, and returns an execution that the caller can replay against the Rust model. The developer still has to model the environment. A separate TLA+ version is useful for cross-checking but is unnecessary for running the Rust checker.
+\textbf{What the current proposals already solve.} ZeroDayTea's \pr{94} includes cycle-aware eventuality, explicit loop entry, weak and strong fairness, leads-to and branching-time reachability. In particular, \code{true \textasciitilde{}> Agree} already checks recurring agreement. The fork's most important addition is a \emph{compositional temporal language}. It can ask whether agreement eventually becomes permanent, or whether it becomes permanent on every execution where connectivity stabilizes.
 
 \begin{center}
-\begin{tikzpicture}[font=\small\sffamily,box/.style={draw=ink,rounded corners=2pt,align=center,minimum height=10mm,inner sep=4pt},arr/.style={->,>=stealth,thick,draw=ink}]
-\node[box,fill=ink!5,text width=29mm] (model) at (0,0) {Existing Rust\\Model or actors};
-\node[box,text width=45mm] (old) at (4.8,.85) {BFS, DFS or simulation\\existing entry points};
-\node[box,fill=teal!8,draw=teal,text width=45mm] (new) at (4.8,-.85) {Exact graph\\temporal queries};
-\node[box,text width=37mm] (path) at (10,.85) {Discovery map\\and finite Path};
-\node[box,fill=teal!8,draw=teal,text width=37mm] (result) at (10,-.85) {Explicit verdict\\and replayable loop};
-\draw[arr] (model.east) -- ++(.29,0) |- (old.west);
-\draw[arr,draw=teal] (model.east) -- ++(.29,0) |- (new.west);
-\draw[arr] (old)--(path);\draw[arr,draw=teal] (new)--(result);
+\begin{tikzpicture}[font=\small\sffamily,v/.style={rounded corners=3pt,draw=ink,minimum width=27mm,minimum height=9mm,fill=ink!4},a/.style={->,>=stealth,thick,draw=ink}]
+\node[v] (d) at (0,0) {Divided};
+\node[v,draw=teal,fill=teal!8] (a) at (5,0) {Agree};
+\node[v,draw=teal,fill=teal!8] (f) at (10,0) {Final};
+\draw[a] (-2.35,0) -- (d);
+\draw[a] (d) -- node[above]{Repair} (a);
+\draw[a] (a) -- node[above]{Finalize} (f);
+\draw[a] (a) to[loop above,looseness=4] (a);
+\draw[a] (f) to[loop above,looseness=4] (f);
+\draw[a,draw=clay,dashed] (a.south) to[bend left=28] node[below,text=clay]{Relapse model only} (d.south);
 \end{tikzpicture}
 \end{center}
-{\small\textbf{Figure 1.} The lower path is new in the fork. Enabling the Cargo feature makes it available. Existing calls to \code{spawn\_bfs} and \code{spawn\_dfs} keep their previous behavior, including their eventuality limitations.}
-
-\topic{The integration decision}
-ZeroDayTea's upstream \pr{88} addresses cycles and converging paths within the existing checker API. We ran its proposed pass and the fork against the same exhaustive small-model test. Both found every expected violation in that population. This is a useful point of agreement.
-
-The additional design question is whether Stateright should expose a reusable graph for general linear temporal logic (LTL), action fairness, refinement and evidence. These capabilities can be reviewed separately from a fix for \code{Property::eventually}. We recommend sharing the semantic tests first and keeping graph retention optional.
-
-\smallskip
-{\small\textbf{Reading guide.} Pages 2--3 give the behavioral contract. Pages 4--7 follow the code and identify integration choices. Appendices A--D give the measurements, direct comparisons, proofs and limits.}
-\vfill
-{\small\sffamily\color{teal} \hyperref[p01]{TLC correspondence}\quad / \quad\hyperref[p03]{Source map}\quad / \quad\hyperref[p06]{Upstream choices}\quad / \quad\hyperref[pA]{Quantitative appendices}\hfill AUTHOR DRAFT}
-
-\pagehead{01}{Which TLC questions move into Rust?}{The correspondence is between behaviors, assumptions and observations.}
-For a finite model, TLC takes an initial predicate and a next-state relation, explores reachable states and checks temporal properties on allowed behaviors. In Stateright, \code{init\_states} enumerates the roots and \code{actions} together with \code{next\_state} generate the relation. The fork supplies the missing operations on the resulting infinite behaviors. A developer can keep the same handler that the simulator calls and change the verification question independently.
+{\small\textbf{Figure 1.} Start divided. Both shaded states satisfy $P$, meaning the replicas agree. Both have self-loops. The dashed edge is the only difference between the models. Neither Rust model assumes fairness.}
 
 \begin{center}\small
-\begin{tabular}{@{}p{.285\linewidth}p{.28\linewidth}p{.365\linewidth}@{}}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}llcc@{}}
 \toprule
-Question & TLA+ / TLC & Rust entry point\\\midrule
-Can a bad state occur? & Invariant $P$ & \code{g.invariant(p)}\\
-Can a bad step occur? & Check allowed pairs of consecutive states & \code{g.step\_invariant(test)} on real edges\\
-Must $P$ occur once? & \code{<>P} & \code{g.eventually(p)}\\
-Does each request finish? & \code{P \textasciitilde{}> Q} & \code{p.leads\_to(q)}\\
-Must $P$ recur? & \code{[]<>P} & \code{p.eventually().always()}\\
-Does $P$ stabilize? & \code{<>[]P} & \code{p.always().eventually()}\\
-Can a scheduler starve a process? & Vary $\mathrm{WF}_v(A)$ or $\mathrm{SF}_v(A)$ & Pass weak or strong classes to \code{g.check} per query\\
-Where does a failure repeat? & Loop back to an earlier state or stutter & \code{Trace} records a prefix and a nonempty cycle\\
-Does an implementation refine an abstraction? & Map variables and check abstract obligations & \code{simulates}, then check pulled-back progress\\
+Question & Formula in Rust & Fixed & Relapse\\\midrule
+Does agreement recur? & \code{p.eventually().always()} & Yes & Yes\\
+Does agreement stabilize? & \code{p.always().eventually()} & Yes & \textbf{No}\\\bottomrule
+\end{tabular*}
+\end{center}
+The relapse execution repeats Divided, Agree, Divided, Agree forever. Every disagreement is repaired. No suffix stays in agreement. The fork returned this loop, replayed it and checked both formulas on it. TLC independently gave the same two verdicts on each model.
+
+\topic{The practical difference}
+We ran every state-predicate instance of the five property constructors in the \href{https://github.com/stateright/stateright/blob/6805536782f94639179e271ea56934424d7a2c3f/src/lib.rs}{cumulative PR} on these models. All 96 paired answers matched across the two systems with both BFS and DFS. Those checks answered their own questions correctly. None distinguishes the systems under the fixed observations and assumptions. Stateright-TL exposes the distinguishing query directly on the original Rust states.
+
+\smallskip
+{\small\textbf{Reading guide.} Pages 2--3 separate new capabilities from shared ones. Pages 4--7 map the code and integration choices. Appendices A--D give the experiments, proofs, costs and limits.}
+
+\vfill
+{\small\sffamily\color{teal} \hyperref[p01]{Capability comparison}\quad / \quad\hyperref[p03]{Source map}\quad / \quad\hyperref[p06]{Upstream choices}\quad / \quad\hyperref[pA1]{Appendices}\hfill AUTHOR DRAFT}
+
+\pagehead{01}{What remains after the open PRs?}{A comparison against the cumulative proposal, with the Rust model held fixed}
+We use \pr{94} at \code{68055367} as the comparison point. It contains \pr{88}--\pr{91} and \pr{93}. The independent \pr{92} addresses which discovery to retain. The fork and the PR series share the Stateright 0.31.0 baseline. The fork's new entry point is \code{temporal::Graph}. Enabling the feature alone leaves legacy BFS and DFS behavior unchanged.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}p{.33\linewidth}p{.36\linewidth}@{}}
+\toprule
+Capability & Cumulative PR \pr{94} & Stateright-TL graph API\\\midrule
+Eventuality and loops & Cycles and joins, recorded loop entry & Same goal, replayable prefix and cycle with edge slots\\
+Response and recurrence & \code{P \textasciitilde{}> Q} and \code{true \textasciitilde{}> Q} & Same goals as composable formulas\\
+Stabilization and nesting & Fixed state-property constructors & \code{<>[]P}, conditional progress, until, release, weak until and next\\
+State and action observations & State goals and action classes for fairness & Formula atoms over states or source, action and destination\\
+Fairness & Weak and strong classes on the model & Change classes per query, inspect endpoints, override enabledness, diagnose no fair run\\
+State identity and reuse & Fingerprint-indexed traversal per liveness property & Equality resolves collisions. The same graph serves many queries\\
+Refinement & No dedicated mapping checker in the series & Check a supplied map, then check abstract progress on concrete paths\\
+Branching time & \code{always\_reachable} checks $AG\,EF\,P$ & No corresponding CTL operator\\
 \bottomrule
 \end{tabular}
 \end{center}
-{\small\textbf{Table 1.} In the direct graph calls, lower-case arguments are Rust predicates. The chained operations build \code{Formula} values. Pass the latter to \code{g.check(\&formula, \&assumptions)}.}
+{\small\textbf{Table 1.} Direct interfaces matter here. Modelers can encode additional observations in a monitor or run another analysis. We make no claim about what arbitrary Rust code could compute.}
 
-\topic{The choice that changes the answer}
-Take a model whose sole real transition goes from waiting to done. In \code{Mode::Terminal} only a terminal gets a silent loop. Every maximal execution reaches done. In \code{Mode::Tlc}, waiting can also repeat silently forever. The same eventuality now fails. Weak fairness of the real transition restores progress. A deadlock check always examines the original outgoing steps.
+\topic{The question a protocol developer can now ask}
+TLA+ can specify \code{(<>[]Connected) => (<>[]Agree)}. In the fork the same question is
+\begin{small}
+\begin{verbatim}
+let goal = connected.always().eventually()
+    .implies(agree.always().eventually());
+let result = g.check(&goal, &fairness);
+\end{verbatim}
+\end{small}
+The implication is evaluated on each execution. Checking its two sides separately and combining the universal verdicts can hide a failure. One permanently partitioned run can make the premise false globally, while a connected run still violates stabilization. A temporal counterexample must show both eventual connectivity and infinitely many disagreements on the \emph{same} execution.
 
-A useful refinement test maps a concrete retry to an abstract stutter. Every mapped step can be legal even if retries continue forever. In the \src{tests/temporal.rs}{refinement test}, step simulation succeeds but the pulled-back abstract progress requirement fails until service is assumed.
-
-For the usual \code{Init} and \code{[][Next]\_v} interpretation, use the second mode and agree on the tuple $v$. For TLA+ fairness count only actions changing $v$, in both enabledness and execution. Real Rust actions can otherwise leave state unchanged. Distinguishing two actions with identical endpoints in TLA+ may require an auxiliary event variable. The Rust next operator counts silent steps. Read \code{[]} as always and \code{<>} as eventually. Method calls nest from the inside out, so \code{p.eventually().always()} means always eventually $P$.
-
-\tbox{\textbf{Scope.} The fork checks finite Rust systems. It does not parse TLA+, evaluate arbitrary TLA+ expressions, synthesize abstractions or implement temporal quantification. Matching results require aligned state, step, stutter, fairness and deadlock semantics and complete exploration on both sides.}
-
+\tbox{\textbf{TLC correspondence.} Use \code{Mode::Tlc} for silent steps everywhere and match the TLA+ variable tuple, including the nonstuttering condition on fair actions. \code{Mode::Terminal} adds silent steps only at dead ends. The fork checks finite Rust models. It does not interpret arbitrary TLA+ expressions.}
 
 \pagehead{02}{One model, two kinds of progress}{An executable comparison with TLC}
 A sender has at most one outstanding request. While a request is pending the link can toggle between up and down. The sender can deliver only when the link is up. The application may then submit another request. This small model distinguishes the network's responsibility from the application's.
@@ -138,8 +150,7 @@ assert_eq!(g.check(&response, &fs), Verdict::Verified);
 \topic{Delivery should happen infinitely often}
 After one delivery, the system can stutter at Done forever. The response property holds, yet there is only one delivery. Even $\GF\,\mathit{Done}$ would hold on that execution. The action formula \code{repeat} detects the difference. Its TLA+ counterpart is \code{[]<><<Deliver>>\_phase}. Weak fairness of Submit rules out this idle suffix, at the cost of assuming continuing demand.
 
-\tbox{\textbf{Why this matters to a model author.} Each query changes only a formula or a fairness slice. The Rust transition code stays fixed. \extra{link_check.py}{The paired runner} checks the outcomes in TLC and Rust and checks the two Rust witnesses for replay, fairness and falsity. Appendix A gives the results.}
-
+\tbox{\textbf{Where the PR also succeeds.} We obtained all four results on \pr{94}. Here only Deliver can enter Done from outside, so repeated delivery equals recurring Done \emph{and} recurring non-Done. Two leads-to checks suffice. We added explicit silent loops to match TLC. The fork states the event directly and reuses the same graph. This translation would break if another action could enter Done.}
 \pagehead{03}{Where the fork touches Stateright}{A source map for reviewing the change}
 We compare \up{src/lib.rs}{Stateright 0.31.0 at \code{ab8c8be9}} with \src{src/lib.rs}{the fork at \code{608276d9}}. The crate remains \code{stateright}. Neither \code{Model} nor the existing \code{Property} and \code{Path} types acquire fields or methods. The new \code{temporal} module borrows a model through its public methods. The core reuses the transition contract and actor implementations. It builds its own exploration queue and visited index.
 
@@ -223,33 +234,57 @@ Direct invariants and real-step checks apply even to prefixes without fair conti
 \tbox{\textbf{Code review shortcut.} Check \modfile{mod} for closure, \modfile{fair} for the full source row, then \modfile{product} for the key, acceptance marks and projection. The \src{docs/temporal/algorithms.md}{algorithm notes} give the corresponding correctness arguments.}
 
 
-\pagehead{06}{How this fits the upstream proposals}{Shared tests can establish a common contract before an API decision.}
-ZeroDayTea's proposals address several of the same needs. The \href{https://github.com/stateright/stateright/blob/140376f14d4a101702139c45f8fd8d9574464a6d/src/checker/liveness.rs}{implementation in \#88} adds a liveness worker alongside the exhaustive checkers. It uses Tarjan's algorithm over the states avoiding the goal, indexed by fingerprints. Existing callers receive discoveries through the familiar interface. The fork instead requests a complete graph explicitly, resolves collisions with equality and can amortize exploration over several queries. These tradeoffs matter most when Rust successors are expensive or graphs are large.
+\pagehead{06}{What is worth integrating?}{A shared liveness fix and a reusable temporal engine serve different callers.}
+The \href{https://github.com/stateright/stateright/blob/6805536782f94639179e271ea56934424d7a2c3f/src/checker/liveness.rs}{cumulative PR's liveness worker} runs alongside existing searches and builds a fingerprint index for each liveness property. Existing callers benefit without changing the call site. The fork deliberately pays to store a complete graph and the equality information needed during exploration. A caller can reuse expensive Rust transitions across many properties. A single short failing run may favor the PR's targeted search.
 
 \begin{center}\small
-\begin{tabular}{@{}p{.22\linewidth}p{.34\linewidth}p{.38\linewidth}@{}}
+\begin{tabular}{@{}p{.24\linewidth}p{.335\linewidth}p{.355\linewidth}@{}}
 \toprule
-Discussion & Upstream proposal & Fork and shared question\\\midrule
-\pr{88} eventuality & Separate traversal per property within BFS and DFS & Reusable graph plus avoiding DFS. Which tests should both routes share?\\
-\pr{89} loop entry & Record the loop start on \code{Path} & Explicit prefix and cycle. How should the reporter display silent steps?\\
-\pr{90}, \pr{94} fairness & Model-level action classes and fair SCC decomposition & Query-level classes can also inspect endpoints. Can a model supply defaults that a query can override?\\
-\pr{91} leads-to & Add a trigger to the property abstraction & Build a response formula compositionally. Could a convenience constructor cover both uses?\\
-\pr{92}, \pr{93} & First discoveries and branching-time reachability & Separate concerns. The fork promises no shortest lasso. Its LTL API does not implement CTL $AG\,EF$.\\
+Review decision & What the fork contributes & What to weigh\\\midrule
+Formula API & General propositional LTL over state and step atoms with product-based acceptance & Formula size can cause exponential growth. Fixed response patterns can retain specialized checks.\\
+Exploration contract & Exact reachable multigraph, explicit stutter policy and typed incomplete results & Additional equality and cloning bounds, memory for states and edges, stable action ordering\\
+Fairness and traces & Query-specific assumptions, independent word evaluation and JSON traces & Agree on the relation between a graph slot and \pr{89}'s loop index on \code{Path}.\\
+Refinement & Map roots, observations and steps, then pull back abstract progress and fairness & A legal abstract stutter can repeat forever. Check progress separately. Synchronous language inclusion is experimental.\\
+Scale and evidence & Restartable SQLite exploration, disk products, parallel component work and Lean evidence & Additional dependencies and separate proof obligations. These can evolve independently.\\
 \bottomrule
 \end{tabular}
 \end{center}
-{\small\textbf{Table 2.} These are proposals at the time of writing. Only the pinned \pr{88} implementation was executed in our direct comparison. The other rows describe the proposed interfaces.}
+{\small\textbf{Table 2.} No speed comparison with the proposals is claimed. Appendix B measures the original release and the fork.}
 
-\topic{A possible division of responsibility}
-\textbf{Start with common tests.} Agree on terminals, joins, valid self-actions, limit handling and what the absence of a discovery means. Appendix A's probe can run against an unmodified checkout. Upstream could adopt the regression cases independently of the graph engine.
+\topic{A concrete proposal for maintainers}
+\textbf{Keep the existing checker convenient.} The proposed cycle and fairness work covers the common patterns. Share conformance tests for joins, terminals, fair subcycles, loop entry and cutoff reporting. Preserve the proposed branching-time check as a distinct capability.
 
-\textbf{Decide where exact graphs belong.} A separate crate could consume the public \code{Model} trait. An optional module would make reuse of reports and Explorer easier. Either route should preserve safety-only memory costs. A public graph API would need an explicit stability policy for IDs, slot ordering, cancellation and the meaning of a completed run.
+\textbf{Expose a route for richer properties.} The main design decision is whether an optional module or a companion crate should provide \code{Formula}, an exact graph and a typed verification report. A companion crate could already consume the public \code{Model} interface. Action predicates, graph completion and trace projection merit review before settling on an API.
 
-\textbf{Review extensions separately.} The Rust formula layer, guarded acceptance dependency, disk store, parallel scheduling, refinement and Lean drivers raise different maintenance questions. Retaining them in the fork while the core contract settles would allow work on each to continue without blocking the simple eventuality fix.
+\note{Would the maintainers welcome a common test suite plus an optional formula checker that takes the models already used by the proposed liveness worker?}
 
-\note{Would a shared executable conformance suite and a small graph interface be useful alongside the current liveness work?}
+\pagehead{A1}{Why the two answers can differ}{Appendix A \quad / \quad Direct experiment on the cumulative PR and the fork}
+The models in Figure 1 share the same three labeled states, start, observation $P$ and empty fairness list. Write $D$ for Divided, $A$ for Agree and $Z$ for Final. Agreement holds in $A$ and $Z$. We vary only the real edge $A\to D$. Both models are total. No silent steps were added on the Rust side.
 
-\pagehead{A}{Direct comparisons}{Appendix A \quad / \quad A common Rust model and an independent finite oracle}
+\topic{Enumerating the state queries}
+We compiled \extra{agreement.rs}{one Rust model} against \pr{94} at \code{68055367} and the fork at \code{608276d9}. A fixed state predicate has $2^3=8$ possible truth tables. We enumerated all eight for each unary constructor and all $8^2=64$ ordered trigger and target pairs. We compared individual outcomes, including the witness convention for \code{sometimes}, against an independent expression for each row.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+PR constructor & Queries & Fixed holds & Relapse holds & Different answers\\\midrule
+\code{always} & 8 & 1 & 1 & 0\\
+\code{sometimes} & 8 & 7 & 7 & 0\\
+\code{eventually} & 8 & 6 & 6 & 0\\
+\code{always\_reachable} & 8 & 4 & 4 & 0\\
+\code{leads\_to} & 64 & 33 & 33 & 0\\\midrule
+Total per engine & 96 & 51 & 51 & 0\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table A1.} \extra{patterns.csv}{All paired verdicts} agree under both BFS and DFS. The two systems yield identical vectors of answers. Any Boolean combination of those verdicts must also agree.}
+
+\textbf{Why the equality holds.} The same states are reachable. Every path from $D$ visits $A$ next, and $A$ can repeat forever. An eventuality therefore holds exactly when its target contains $D$ or $A$. From each state one can reach $Z$, which cannot leave itself. Thus $AG\,EF\,Q$ holds exactly when $Z\in Q$. For leads-to, a trigger at $D$ requires $D$ or $A$ in the target. A trigger at $A$ or $Z$ requires that very state in the target because it can repeat forever. None of these conditions depends on the relapse edge.
+
+\textbf{The distinguishing formula.} On the fixed model $\FG P$ holds on every execution because all positions after the first satisfy $P$. The relapse model admits $(DA)^\omega$. The fork replayed the cycle and evaluated $\GF P$ as true and $\FG P$ as false on that word. In \extra{Agreement.tla}{TLA+}, weak fairness of Repair excludes permanent stutter at $D$ only. The remaining extra finite repetitions preserve both formulas. TLC 2.19 agreed on all four outcomes.
+
+\tbox{\textbf{Boundary of the claim.} This result concerns direct verdicts on the same state observations and fixed assumptions. It does not cover predicates inspecting model configuration, added monitor variables, changes of fairness, inspection of discovery paths or an external graph algorithm.}
+
+\pagehead{A2}{Common capabilities}{Appendix A \quad / \quad A common Rust model and an independent finite oracle}
 The \extra{probe.rs}{probe} enumerates all $2^9$ directed edge masks on three named states, all seven nonempty initial sets and all eight target sets. Each row lists destination actions in ascending order. There is no fairness, symmetry, pruning or cutoff. At a terminal the current state persists. For each of the 28,672 inputs we compute the least fixed point
 \[
  X_0=P,\qquad
@@ -266,28 +301,30 @@ Upstream \code{ab8c8be9} & BFS & 3,667 & 11,773 & 0\\
  & DFS & 3,667 & 11,773 & 0\\
 \pr{88} \code{140376f1} & BFS & 15,440 & 0 & 0\\
  & DFS & 15,440 & 0 & 0\\
+\pr{94} \code{68055367} & BFS & 15,440 & 0 & 0\\
+ & DFS & 15,440 & 0 & 0\\
 Fork \code{608276d9} & Legacy BFS & 3,667 & 11,773 & 0\\
  & Legacy DFS & 3,667 & 11,773 & 0\\
  & \code{Graph::properties} & 15,440 & 0 & 0\\
 \bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 3.} Of the 28,672 cases, 15,440 violate eventuality and 13,232 satisfy it. The probe requests one exploration worker for the discovery APIs. The proposed PR also spawns its liveness worker. A miss is an absent discovery on a violating input. It conveys no estimate of failure frequency on real protocols. The graph run additionally replays every lasso and checks all visited states avoid the goal.}
+{\small\textbf{Table 3.} Of the 28,672 cases, 15,440 violate eventuality and 13,232 satisfy it. The probe requests one exploration worker for the discovery APIs. Each PR adds a liveness worker. A miss is an absent discovery on a violating input. It conveys no estimate of failure frequency on real protocols. The graph run additionally replays every lasso and checks all visited states avoid the goal.}
 
-\topic{The link model in both tools}
+\topic{The link model in all three implementations}
 \begin{center}\small
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
 \toprule
-In addition to weak Toggle & Goal & Stateright-TL & TLC 2.19\\\midrule
-Weak Deliver & Response & Violated & Violated\\
-Strong Deliver & Response & Holds & Holds\\
-Strong Deliver & Repeated delivery & Violated & Violated\\
-Strong Deliver and weak Submit & Repeated delivery & Holds & Holds\\\bottomrule
+With weak Toggle & Goal & PR 94 & Stateright-TL & TLC 2.19\\\midrule
+Weak Deliver & Response & Violated & Violated & Violated\\
+Strong Deliver & Response & Holds & Holds & Holds\\
+Strong Deliver & Repeated delivery & Violated & Violated & Violated\\
+Strong Deliver and weak Submit & Repeated delivery & Holds & Holds & Holds\\\bottomrule
 \end{tabular*}
 \end{center}
 {\small\textbf{Table 4.} Three states, four real edges and three silent edges. TLC ran each configuration separately. Deadlock reporting was disabled for these temporal queries. Each real action changes the observed phase.}
 
-\textbf{Reproduce.} The \extra{README.md}{companion instructions} pin all three revisions and the TLC jar. Compare \extra{results.csv}{the recorded counts} with \extra{reproduce.sh}{the shell runner}. The first experiment compares Rust entry points. The second compares Rust with TLC. Neither establishes general semantic equivalence.
+\textbf{Reproduce.} The \extra{README.md}{companion instructions} pin all four revisions and the TLC jar. Compare \extra{results.csv}{the recorded counts} with \extra{reproduce.sh}{the shell runner}. These results measure overlap and cannot establish general equivalence or superiority.
 
 
 \pagehead{B}{Review size and runtime costs}{Appendix B \quad / \quad What is on the default path?}

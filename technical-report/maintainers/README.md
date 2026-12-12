@@ -2,43 +2,46 @@
 
 [Maintainer paper](stateright-maintainers.pdf) · [LaTeX source](stateright-maintainers.tex) · [Original research report](../stateright-tl.pdf)
 
-The first three pages cover the value to a Stateright user and the correspondence with TLC. Pages 4–7 explain the source changes, a missed violation, acceptance and options for upstream integration. Appendices A–D record the experiments and evidence boundaries. The two papers can be read independently.
+[PR #94](https://github.com/stateright/stateright/pull/94) includes the work in #88–91 and #93. It can already check recurring agreement with `true ~> Agree`. Stateright-TL can also ask whether agreement eventually lasts forever, or whether it lasts forever on every run where connectivity eventually stays up. Pages 1–3 compare these capabilities. Pages 4–7 map the code and discuss integration. Appendices A–D give the measurements and limits.
 
-## Run the paired example
+## What distinguishes the checkers?
 
-From the fork root, use Rust 1.90, Python 3.12 and Java 21. Follow the [jar acquisition and SHA-256 instructions](../../validation/README.md) for TLC 2.19 (v1.7.4). With the jar in target, run
+* **Agreement, Appendix A1.** [One Rust model](agreement.rs) has two configurations that differ by a single edge. With the same state observations and no Rust fairness assumptions, all 96 instances of the five PR constructors give identical verdicts on both configurations in BFS and DFS. Each yields 51 true and 45 false answers. The [raw table](patterns.csv) uses bit positions 0, 1 and 2 for Divided, Agree and Final. The fork checks recurrence and stabilization on each graph and replays the relapse cycle. [TLC](Agreement.tla) agrees on all four results. Weak fairness of Repair in TLA+ excludes infinite extra stuttering while divided. The comparison concerns direct property verdicts with fixed predicates. It leaves open encodings using monitors or changed assumptions.
+* **Delivery, Table 4.** [Rust](link.rs) and [TLA+](Link.tla) agree across four fairness and property combinations. PR #94 reproduces these results with explicit silent loops and leads-to. Only Deliver enters Done from outside, so repeated delivery here means recurring Done and recurring non-Done. The fork can ask about Deliver directly, even when multiple actions have the same endpoints.
+* **Eventuality, Table 3.** PRs #88 and #94 and the fork’s graph each detect all 15,440 violations among 28,672 inputs. This is common ground.
 
-```sh
-export TLC_JAR="$PWD/target/tla2tools.jar"
-python3 technical-report/maintainers/link_check.py
-```
+## Reproduce the comparisons
 
-[link.rs](link.rs) and [Link.tla](Link.tla) use the same three phases, real transitions, silent completion and fairness. The Python runner checks four configurations against the expected results, rejects unexpected TLC output and prints the Rust witnesses. The Rust program checks replay, fairness and falsity. To run only the Rust example, use `sh technical-report/maintainers/compare.sh . link`.
-
-## Reproduce Table 3
-
-Run from a clean fork checkout with this directory present. The library and manifest are those at [608276d9](https://github.com/ANRGUSC/stateright-tl/tree/608276d91539749f53c6d44307a69eaa96807ebf). The example commands create temporary detached worktrees. Inspect any external revision before building it. If upstream has changed, use the pinned commit IDs below. The comparison never calls GitHub to open a pull request or post results.
+From the fork root use Rust 1.90, Python 3.12 and Java 21. Follow the [jar acquisition and SHA-256 instructions](../../validation/README.md) for TLC 2.19 (v1.7.4). Place the jar in target. The library and manifest match [608276d9](https://github.com/ANRGUSC/stateright-tl/tree/608276d91539749f53c6d44307a69eaa96807ebf). Fetch the PR history and use detached worktrees at the pinned commits.
 
 ```sh
 set -eu
+export TLC_JAR="$PWD/target/tla2tools.jar"
 suite=technical-report/maintainers
 tmp=$(mktemp -d)
 base=ab8c8be9341505e0f71edbe5dd88ed275bd976a4
 proposal=140376f14d4a101702139c45f8fd8d9574464a6d
+stack=6805536782f94639179e271ea56934424d7a2c3f
 fork=608276d91539749f53c6d44307a69eaa96807ebf
 git diff --exit-code "$fork" -- Cargo.toml src
-git fetch https://github.com/stateright/stateright.git refs/pull/88/head
+git fetch https://github.com/stateright/stateright.git refs/pull/94/head
 git worktree add --detach "$tmp/base" "$base"
 git worktree add --detach "$tmp/proposal" "$proposal"
-sh "$suite/reproduce.sh" "$tmp/base" "$tmp/proposal" > "$tmp/counts.csv"
+git worktree add --detach "$tmp/stack" "$stack"
+python3 "$suite/agreement_check.py" "$tmp/stack"
+python3 "$suite/link_check.py"
+sh "$suite/reproduce.sh" "$tmp/base" "$tmp/proposal" "$tmp/stack" > "$tmp/counts.csv"
 diff -u "$suite/results.csv" "$tmp/counts.csv"
 git worktree remove "$tmp/base"
 git worktree remove "$tmp/proposal"
+git worktree remove "$tmp/stack"
 ```
 
-[probe.rs](probe.rs) contains the single Rust Model and the independent fixed-point calculation. [compare.sh](compare.sh) builds a chosen checkout and links the probe to the Cargo-selected library. The graph invocation enables the temporal feature. The other probes request one BFS or DFS worker. The pinned [PR 88](https://github.com/stateright/stateright/pull/88) also runs a dedicated liveness worker. Each of the seven runs checks the same 28,672 inputs.
+[agreement_check.py](agreement_check.py) checks the PR revision, runs the PR delivery and agreement probes, compares the matrix with the saved CSV and runs the fork and TLC on agreement. [link_check.py](link_check.py) runs the delivery checks on the fork and TLC. Both runners reject unexpected TLC output. To run the fork examples alone use `sh technical-report/maintainers/compare.sh . stable` and `sh technical-report/maintainers/compare.sh . link`.
 
-[results.csv](results.csv) records the Git tree ID of the checkout's committed src directory, engine and raw outcome counts. The first pair of rows uses upstream, the second pair uses the pinned proposal and the remaining rows use the fork. Equal discovery counts alone cannot detect offsetting errors. The probe compares each input with the oracle before counting. It additionally checks every graph witness for a nonempty cycle, replay and goal avoidance. No performance comparison between these implementations is inferred. Other PRs in the paper were reviewed as designs only.
+[probe.rs](probe.rs) contains the common Rust Model and an independent fixed-point calculation for eventuality. [compare.sh](compare.sh) builds a chosen checkout and links the probe to the Cargo-selected library. The graph invocation enables the temporal feature. The BFS and DFS probes request one exploration worker. The proposals also run a liveness worker.
+
+[results.csv](results.csv) records the committed src tree, engine and counts for nine runs. The first three pairs use upstream, PR #88 and PR #94 respectively. The last three rows use the fork. Each run checks all 28,672 inputs individually against the oracle. The graph probe additionally checks every witness for a nonempty cycle, replay and goal avoidance. These counts do not measure relative performance.
 
 ## Build the paper
 
