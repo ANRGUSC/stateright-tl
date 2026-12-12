@@ -13,3 +13,4 @@ Phase 6. Check mapped initials, observations, steps and abstract fairness. Refin
 Phase 7. Report scoped outcomes and reject incomplete searches. Limits, unsupported depth and constant hashes passed.
 Phase 8. Add deterministic parallel BFS and measure 10k and 100k graphs. Contended measurements retained pending isolated rerun.
 Phase 9. Add protocol and stutter translations, 28672 fixed-point checks and 2000 nested-word cases. All 28 named TLC comparisons agreed.
+Phase 10. Exercise four external production Protocol implementations with exact history replay. Nine finite environments passed expectations. Isolated benchmarks recorded.
