@@ -9,3 +9,4 @@ Compare six basic finite models with TLC 2.19. All agreed under global stutterin
 Phase 4. Add enabled and taken predicates, guarded fair search and vacuity detection. 12 TLC cases passed.
 Phase 5. Generate reachable generalized Buchi products and independently evaluate lassos. Initial operator tests passed.
 Expand differential tests. Subset oracle agreed on 6912 exhaustive instances and 10000 seeded cases. TLC campaign running.
+Phase 6. Check mapped initials, observations, steps and abstract fairness. Refinement tests passed.
