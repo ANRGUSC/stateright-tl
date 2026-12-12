@@ -19,7 +19,16 @@ def basic():
 def tla_set(values):
     return "{"+",".join(map(str,values))+"}"
 
+def fairness():
+    es=[(0,0,2),(2,0,0),(0,1,1)]
+    return [case("flapping",es,[1],fair=[(strong,1),(False,0)]) for strong in (True,False)]+[
+        case("continuous",[(0,0,0),(0,1,1)],[1],fair=[(False,1)]),
+        case("disabled",[(0,1,0)],[1],fair=[(True,2)]),
+        case("subcycle",es+[(2,3,2)],[1],fair=[(True,1),(False,3)]),
+        case("two",[(0,1,2),(2,2,1)],[1],fair=[(False,1),(False,2)])]
+
 def module(c):
+    fairness="".join(r" /\ %s_vars(Act(%d))"%("SF" if sf else "WF",label) for sf,label in c.get("fair",[]))
     edges = tla_set("<<%d,%d,%d>>"%tuple(e) for e in c["edges"])
     return rf"""---- MODULE Check ----
 VARIABLES x, a, b
@@ -29,7 +38,8 @@ Init == x \in {tla_set(c['init'])} /\ a = 0 /\ b = FALSE
 Step(e) == x=e[1] /\ x'=e[3] /\ a'=e[2] /\ b'= ~b
 Next == UNCHANGED vars \/ (\E e \in Edges : Step(e))
 P == x \in {tla_set(c['p'])}
-Spec == Init /\ [][Next]_vars
+Act(k) == \E e \in Edges : e[2]=k /\ Step(e)
+Spec == Init /\ [][Next]_vars{fairness}
 Goal == <>P
 ====
 """
@@ -60,4 +70,4 @@ def compare(cases):
         for c,v,w in zip(cases,results,pool.map(tlc,cases)):
             if v!=w:raise AssertionError((c,v,w))
     print(len(cases),"agree,",sum(results),"hold",flush=True)
-if __name__=="__main__":compare(basic())
+if __name__=="__main__":compare(basic()+fairness())

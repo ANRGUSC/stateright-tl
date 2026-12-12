@@ -7,6 +7,8 @@ struct Case {
     init: Vec<usize>,
     edges: Vec<(usize, usize, usize)>,
     p: Vec<usize>,
+    #[serde(default)]
+    fair: Vec<(bool, usize)>,
 }
 impl Model for Case {
     type State = usize;
@@ -25,9 +27,21 @@ fn main() {
     for line in io::stdin().lock().lines() {
         let m: Case = serde_json::from_str(&line.unwrap()).unwrap();
         let g = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
-        let v = g.eventually(|s| m.p.contains(s));
+        let fs: Vec<_> = m
+            .fair
+            .iter()
+            .map(|&(strong, label)| {
+                let test = move |_: &usize, a: &(usize, usize), _: &usize| a.0 == label;
+                if strong {
+                    Fairness::strong("sf", test)
+                } else {
+                    Fairness::weak("wf", test)
+                }
+            })
+            .collect();
+        let v = g.fair_eventually(|s| m.p.contains(s), &fs);
         if let Verdict::Violated(t) = &v {
-            assert!(g.replay(t) && !t.cycle.is_empty())
+            assert!(g.replay(t) && g.fair(t, &fs))
         }
         println!("{}", serde_json::to_string(&v).unwrap());
     }

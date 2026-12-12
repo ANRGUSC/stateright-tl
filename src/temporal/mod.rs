@@ -242,4 +242,6 @@ where
 mod basic;
 pub use basic::*;
 
+mod fair;
 mod replay;
+pub use fair::Fairness;
