@@ -1,0 +1,17 @@
+L-relay-both: states=986231 merged pairs compared=356696 mismatches=0
+L-relay-polka-only: states=653672 merged pairs compared=297679 mismatches=0
+L-relay-round-only: states=1033601 merged pairs compared=358979 mismatches=0
+L-relay-none: states=694774 merged pairs compared=300002 mismatches=0
+L-budget-0: states=23 merged pairs compared=0 mismatches=0
+L-budget-1: states=737 merged pairs compared=60 mismatches=0
+L-budget-2: states=12161 merged pairs compared=2223 mismatches=0
+L-budget-3: states=129753 merged pairs compared=35873 mismatches=0
+L-early-v0: states=1560486 merged pairs compared=298143 mismatches=0
+L-early-v1: states=1732712 merged pairs compared=393536 mismatches=0
+L-early-v2: states=688528 merged pairs compared=90783 mismatches=0
+L-early-v3: states=189536 merged pairs compared=33609 mismatches=0
+L-any-timer-order: states=284879 merged pairs compared=49311 mismatches=0
+L-nil-any-round: states=254977 merged pairs compared=131731 mismatches=0
+L-adversary-certificates: states=152141 merged pairs compared=39393 mismatches=0
+S-unordered: states=296336 merged pairs compared=971888 mismatches=0
+S-batch: states=695750 merged pairs compared=589984 mismatches=0

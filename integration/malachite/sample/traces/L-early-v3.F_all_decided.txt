@@ -1,0 +1,23 @@
+#0 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#0 --v0 processes its inbox--> #1 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#1 --v1 processes its inbox--> #6 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#6 --v2 processes its inbox--> #20 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#20 --v0 processes its inbox--> #71 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=1
+#71 --v1 gets prevote(r0, 2) from v3--> #264 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=1
+#264 --v1 Prevote timeout--> #812 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=1 turn=2
+#812 --v2 processes its inbox--> #1547 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=1 turn=0
+#1547 --v0 processes its inbox--> #2369 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=1 turn=1
+#2369 --v1 processes its inbox--> #3186 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=1@0 dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=1 turn=2
+#3186 --v2 Precommit timeout--> #4072 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=1@0 dec=-] [v2 r1 Propose lock=1@0 valid=1@0 dec=-] adversary=1 early=1 turn=0
+#4072 --v0 Precommit timeout--> #5030 [v0 r1 Propose lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=1@0 dec=-] [v2 r1 Propose lock=1@0 valid=1@0 dec=-] adversary=1 early=1 turn=1
+#5030 --v1 gets precommit(r0, 1) from v3--> #6071 [v0 r1 Propose lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Propose lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=2
+#6071 --v2 Propose timeout--> #7235 [v0 r1 Propose lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+#7235 --v0 processes its inbox--> #8566 [v0 r1 Propose lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=2
+#8566 --v2 yields--> #10042 [v0 r1 Propose lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+#10042 --v0 Propose timeout--> #11708 [v0 r1 Prevote lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=2
+#11708 --v2 processes its inbox--> #13824 [v0 r1 Prevote lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+#13824 --v0 gets prevote(r1, 1) from v3--> #16384 [v0 r1 Prevote lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=3 early=1 turn=0
+#16384 --v0 Prevote timeout--> #19268 [v0 r1 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=3 early=1 turn=2
+#19268 --v2 processes its inbox--> #22770 [v0 r1 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=3 early=1 turn=0
+Repeat forever
+#22770 --stutter--> #22770 [v0 r1 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Commit lock=- valid=1@0 dec=1@0] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=3 early=1 turn=0

@@ -1,0 +1,164 @@
+{
+  "name": "L-early-v3",
+  "property": "F all decided",
+  "config": {
+    "n": 4,
+    "faulty": 8,
+    "max_round": 5,
+    "values": 2,
+    "invalid": false,
+    "app_choice": false,
+    "relay": true,
+    "relay_round": true,
+    "adversary_certificates": false,
+    "adversary_nil": false,
+    "adversary_precommit": true,
+    "adversary_any_round": false,
+    "timely_from": null,
+    "timer_order": true,
+    "sched": "Turn",
+    "adversary_budget": 3,
+    "early_budget": 1,
+    "quorum": [
+      2,
+      3
+    ],
+    "honest": [
+      1,
+      3
+    ]
+  },
+  "prefix": [
+    {
+      "Drain": {
+        "to": 0
+      }
+    },
+    {
+      "Drain": {
+        "to": 1
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    },
+    {
+      "Drain": {
+        "to": 0
+      }
+    },
+    {
+      "Deliver": {
+        "to": 1,
+        "msg": {
+          "Vote": {
+            "from": 3,
+            "precommit": false,
+            "round": 0,
+            "value": 2
+          }
+        }
+      }
+    },
+    {
+      "Timeout": {
+        "node": 1,
+        "timer": "Prevote"
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    },
+    {
+      "Drain": {
+        "to": 0
+      }
+    },
+    {
+      "Drain": {
+        "to": 1
+      }
+    },
+    {
+      "Timeout": {
+        "node": 2,
+        "timer": "Precommit"
+      }
+    },
+    {
+      "Timeout": {
+        "node": 0,
+        "timer": "Precommit"
+      }
+    },
+    {
+      "Deliver": {
+        "to": 1,
+        "msg": {
+          "Vote": {
+            "from": 3,
+            "precommit": true,
+            "round": 0,
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "Timeout": {
+        "node": 2,
+        "timer": "Propose"
+      }
+    },
+    {
+      "Drain": {
+        "to": 0
+      }
+    },
+    {
+      "Pass": {
+        "node": 2
+      }
+    },
+    {
+      "Timeout": {
+        "node": 0,
+        "timer": "Propose"
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    },
+    {
+      "Deliver": {
+        "to": 0,
+        "msg": {
+          "Vote": {
+            "from": 3,
+            "precommit": false,
+            "round": 1,
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "Timeout": {
+        "node": 0,
+        "timer": "Prevote"
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    }
+  ],
+  "stutters": true
+}

@@ -1,0 +1,9 @@
+  0  start                                                      [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  1  v0 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=1
+  2  v1 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=2
+  3  v3 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v3 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+  4  v0 processes its inbox                                     [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v3 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=1
+  5  v1 gets prevote(r0, 1) from v2                             [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=1@0 valid=1@0 dec=-] [v3 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=1
+  6  v1 gets precommit(r0, 1) from v2                           [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=1@0 valid=1@0 dec=-] [v3 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=0 turn=1
+final: decisions [None, None, None], enabled honest steps 1, enabled adversary steps 0
+confirmed: this run of the Malachite drivers violates "F some decided without fairness"

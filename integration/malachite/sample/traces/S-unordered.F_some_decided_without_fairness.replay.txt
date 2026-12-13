@@ -1,0 +1,16 @@
+  0  start                                                      [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  1  v0 gets proposal(r0, 1, pol -1) from v0                    [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  2  v1 gets prevote(r0, 1) from v0                             [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  3  v1 gets proposal(r0, 1, pol -1) from v0                    [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  4  v0 gets prevote(r0, 1) from v1                             [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  5  v2 gets prevote(r0, 1) from v0                             [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  6  v2 gets prevote(r0, 1) from v1                             [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  7  v2 gets proposal(r0, 1, pol -1) from v0                    [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+  8  v0 gets prevote(r0, 1) from v2                             [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+  9  v0 gets precommit(r0, 1) from v2                           [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+ 10  v1 gets precommit(r0, 1) from v0                           [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+ 11  v1 gets prevote(r0, 1) from v2                             [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=1@0 valid=1@0 dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+ 12  v2 gets precommit(r0, 1) from v0                           [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=1@0 valid=1@0 dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+ 13  v0 gets prevote(r0, nil) from v3                           [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=1@0 valid=1@0 dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+final: decisions [None, None, None], enabled honest steps 3, enabled adversary steps 0
+confirmed: this run of the Malachite drivers violates "F some decided without fairness"

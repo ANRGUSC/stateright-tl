@@ -1,0 +1,161 @@
+{
+  "name": "L-relay-round-only",
+  "property": "F some decided without fairness",
+  "config": {
+    "n": 4,
+    "faulty": 1,
+    "max_round": 5,
+    "values": 2,
+    "invalid": false,
+    "app_choice": false,
+    "relay": false,
+    "relay_round": true,
+    "adversary_certificates": false,
+    "adversary_nil": false,
+    "adversary_precommit": true,
+    "adversary_any_round": false,
+    "timely_from": null,
+    "timer_order": true,
+    "sched": "Turn",
+    "adversary_budget": 4,
+    "early_budget": 0,
+    "quorum": [
+      2,
+      3
+    ],
+    "honest": [
+      1,
+      3
+    ]
+  },
+  "prefix": [
+    {
+      "Timeout": {
+        "node": 1,
+        "timer": "Propose"
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    },
+    {
+      "Drain": {
+        "to": 3
+      }
+    },
+    {
+      "Pass": {
+        "node": 1
+      }
+    },
+    {
+      "Timeout": {
+        "node": 2,
+        "timer": "Propose"
+      }
+    },
+    {
+      "Drain": {
+        "to": 3
+      }
+    },
+    {
+      "Drain": {
+        "to": 1
+      }
+    },
+    {
+      "Pass": {
+        "node": 2
+      }
+    },
+    {
+      "Timeout": {
+        "node": 3,
+        "timer": "Propose"
+      }
+    },
+    {
+      "Drain": {
+        "to": 1
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    },
+    {
+      "Drain": {
+        "to": 3
+      }
+    },
+    {
+      "Drain": {
+        "to": 1
+      }
+    },
+    {
+      "Timeout": {
+        "node": 2,
+        "timer": "Precommit"
+      }
+    },
+    {
+      "Timeout": {
+        "node": 3,
+        "timer": "Precommit"
+      }
+    },
+    {
+      "Timeout": {
+        "node": 1,
+        "timer": "Precommit"
+      }
+    },
+    {
+      "Drain": {
+        "to": 2
+      }
+    },
+    {
+      "Drain": {
+        "to": 3
+      }
+    },
+    {
+      "Drain": {
+        "to": 1
+      }
+    },
+    {
+      "Deliver": {
+        "to": 2,
+        "msg": {
+          "Vote": {
+            "from": 0,
+            "precommit": false,
+            "round": 1,
+            "value": 1
+          }
+        }
+      }
+    },
+    {
+      "Deliver": {
+        "to": 2,
+        "msg": {
+          "Vote": {
+            "from": 0,
+            "precommit": true,
+            "round": 1,
+            "value": 1
+          }
+        }
+      }
+    }
+  ],
+  "stutters": true
+}
