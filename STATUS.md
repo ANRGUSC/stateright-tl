@@ -6,7 +6,7 @@ The feature branch starts from stateright/stateright **ab8c8be9341505e0f71edbe5d
 
 ## WP1–WP3 update
 
-[Technical report](technical-report/stateright-tl.pdf) · [LaTeX](technical-report/stateright-tl.tex) · [Evaluated code](https://github.com/ANRGUSC/stateright-tl/tree/608276d91539749f53c6d44307a69eaa96807ebf)
+[Technical report, second edition](technical-report/stateright-tl-second-edition.pdf) · [LaTeX](technical-report/stateright-tl-second-edition.tex) · [Evaluated code](https://github.com/ANRGUSC/stateright-tl/tree/608276d91539749f53c6d44307a69eaa96807ebf)
 
 | Package | Implemented and exercised | Still open |
 |---|---|---|

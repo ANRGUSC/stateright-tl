@@ -1,6 +1,6 @@
 # What Stateright-TL adds beyond all 11 open PRs
 
-[Maintainer paper](stateright-maintainers.pdf) · [LaTeX source](stateright-maintainers.tex) · [Original research report](../stateright-tl.pdf)
+[Maintainer paper](stateright-maintainers.pdf) · [LaTeX source](stateright-maintainers.tex) · [Technical report, second edition](../stateright-tl-second-edition.pdf)
 
 **The main addition is general propositional LTL over Rust states and actions.** [PR #94](https://github.com/stateright/stateright/pull/94) can already check that agreement returns after every split. The fork checks whether the splits eventually stop. It can also ask whether agreement becomes permanent on every execution where connectivity eventually stays up.
 

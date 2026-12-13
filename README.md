@@ -7,7 +7,7 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`. The default branch `temporal` holds Stateright-TL; `master` mirrors upstream Stateright.
 
-[Technical report, second edition (PDF)](technical-report/stateright-tl-second-edition.pdf) · [LaTeX source](technical-report/stateright-tl-second-edition.tex) · [First edition](technical-report/stateright-tl.pdf) · [Validation results](STATUS.md)
+[Technical report, second edition (PDF)](technical-report/stateright-tl-second-edition.pdf) · [LaTeX source](technical-report/stateright-tl-second-edition.tex) · [Validation results](STATUS.md)
 
 [Maintainer paper (PDF)](technical-report/maintainers/stateright-maintainers.pdf) · [Source, comparison scripts and raw results](technical-report/maintainers/)
 
