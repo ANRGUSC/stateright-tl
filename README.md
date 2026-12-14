@@ -3,7 +3,11 @@
 [![docs.rs](https://docs.rs/stateright/badge.svg)](https://docs.rs/stateright)
 [![LICENSE](https://img.shields.io/crates/l/stateright.svg)](https://github.com/stateright/stateright/blob/master/LICENSE)
 
-## Temporal verification branch
+# Stateright-TL
+
+ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
+
+## Temporal verification
 
 This branch adds an optional exact finite-state checker for existing Rust models. Start with [the migration guide](docs/temporal/guide.md), [results and limits](STATUS.md), [formal semantics](docs/temporal/semantics.md) and [reproduction instructions](validation/README.md).
 

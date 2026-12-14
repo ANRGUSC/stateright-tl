@@ -103,4 +103,4 @@ There was no clear safety-only slowdown in this sample. The small differences do
 3. Review tlx-live pin, license, ID limits, memory accounting and witness acceptance against the differential harness. Submit fairness, then the compositional translator, then refinement and evidence in separate review units.
 4. Keep the external protocol adapter optional. Before recommending production use, run independent code review and wider hostile-formula tests, add allocation controls and product-size telemetry, test large real workloads, then benchmark CSR or disk-backed storage. Any reduction needs its own preservation argument. Hosted CI and upstream merge remain external follow-up.
 
-The immediate open questions are the long-term upstream API, hard resource enforcement and independent certification of graph construction and acceptance. No remote branch, release, issue or pull request was published.
+The immediate open questions are the long-term upstream API, hard resource enforcement and independent certification of graph construction and acceptance. The validation snapshot is commit `afc9704`.
