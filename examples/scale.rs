@@ -25,7 +25,9 @@ fn main() {
         .eventually();
     let service = [Fairness::strong("descend", |s, _, t| s != t)];
     let start = std::time::Instant::now();
-    let (stats, v) = if args[2] == "ram" {
+    let (stats, v) = if args[2] == "dense" {
+        dense_eventually(&model, n, Mode::Terminal, &Limits::default(), |s| p(&s)).unwrap()
+    } else if args[2] == "ram" {
         let g = Graph::parallel(
             &model,
             Mode::Terminal,
