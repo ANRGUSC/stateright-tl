@@ -29,7 +29,11 @@ fn main() {
             args[3].parse().unwrap(),
         )
         .unwrap();
-        (g.stats(), g.eventually(p))
+        let v = match args.get(4) {
+            Some(w) => g.parallel_eventually(w.parse().unwrap(), p),
+            None => g.eventually(p),
+        };
+        (g.stats(), v)
     } else {
         let mut g = DiskGraph::explore(
             &model,
