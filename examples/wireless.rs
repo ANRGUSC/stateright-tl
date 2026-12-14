@@ -96,6 +96,11 @@ fn main() {
         .eventually();
     let both = done.clone().and(stable.clone());
     assert_eq!(g.check(&both, &fair), Verdict::Verified);
+    std::fs::write(
+        "target/wireless-graph.json",
+        g.evidence(&both, &fair).unwrap().to_string(),
+    )
+    .unwrap();
     for (p, skip) in [(done, 2), (stable, 4)] {
         let removed = fair.remove(skip);
         let Verdict::Violated(t) = g.check(&p, &fair) else {
@@ -103,6 +108,11 @@ fn main() {
         };
         assert!(g.fair(&t, &fair) && g.replay(&t));
         println!("Without {}\n{}", removed.name, g.display(&t).unwrap());
+        std::fs::write(
+            format!("target/wireless-{skip}.json"),
+            g.trace_json(&t).unwrap().to_string(),
+        )
+        .unwrap();
         fair.insert(skip, removed);
     }
     println!("{:?}", g.stats());
