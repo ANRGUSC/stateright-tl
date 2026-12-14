@@ -99,3 +99,36 @@ fn replay() {
     t.cycle[0].1 = 99;
     assert!(!g.replay(&t));
 }
+
+#[test]
+fn fairness() {
+    let m = Net(vec![0], vec![(0, 2), (2, 0), (0, 1), (2, 255)], None);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let hit = |s: &u8| *s == 1;
+    let deliver = |_: &u8, a: &u8, _: &u8| *a == 1;
+    let wf = Fairness::weak("deliver", deliver);
+    let sf = Fairness::strong("deliver", deliver);
+    assert!(matches!(
+        g.fair_eventually(hit, &[wf]),
+        Verdict::Violated(_)
+    ));
+    assert_eq!(g.fair_eventually(hit, &[sf]), Verdict::Verified);
+    assert_eq!(
+        g.fair_eventually(
+            hit,
+            &[Fairness::weak("impossible", |_, _, _| false).enabled(|_| true)]
+        ),
+        Verdict::Inconclusive(Reason::NoFairBehavior)
+    );
+    let m = Net(vec![0], vec![(0, 2), (2, 0), (0, 1), (2, 2)], None);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let fs = [
+        Fairness::strong("deliver", deliver),
+        Fairness::weak("idle", |s, _, t| s == t),
+    ];
+    let Verdict::Violated(t) = g.fair_eventually(hit, &fs) else {
+        panic!()
+    };
+    assert!(g.replay(&t) && g.fair(&t, &fs));
+    assert!(t.cycle.iter().all(|&(i, _)| g.states()[i] == 2));
+}

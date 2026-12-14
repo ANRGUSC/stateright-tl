@@ -6,3 +6,4 @@ Phase 1. Retain exact reachable multigraph and enforce exploration limits. Graph
 Phase 2. Check legacy properties with filtered DFS and exact safety predicates. Join and cycle tests passed.
 Phase 3. Replay and export finite and infinite traces. Add Explorer JSON import. Tamper tests and JS syntax passed.
 Compare six basic finite models with TLC 2.19. All agreed under global stuttering.
+Phase 4. Add enabled and taken predicates, guarded fair search and vacuity detection. 12 TLC cases passed.
