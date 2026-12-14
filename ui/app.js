@@ -309,3 +309,18 @@ async function runToCompletion() {
 
 window.app = new App();
 ko.applyBindings(window.app);
+
+// Imported traces are untrusted display data. Replay against the model in Rust.
+document.getElementById('trace-file').addEventListener('change', async (event) => {
+    const stem = document.getElementById('trace-prefix');
+    const loop = document.getElementById('trace-cycle');
+    loop.textContent = '';
+    try {
+        const t = JSON.parse(await event.target.files[0].text());
+        if (t.schema !== 'stateright.trace/1') throw Error();
+        stem.textContent = ['Prefix', t.start, ...t.prefix].join('\n');
+        loop.textContent = t.cycle.length ? ['Repeat forever', ...t.cycle].join('\n') : 'End';
+    } catch {
+        stem.textContent = 'Invalid temporal trace';
+    }
+});
