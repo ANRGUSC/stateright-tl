@@ -6,16 +6,22 @@ The feature branch starts from stateright/stateright **ab8c8be9341505e0f71edbe5d
 
 ## WP1–WP3 update
 
-| Package | Implemented and validated | Still open |
+[Technical report](technical-report/stateright-tl.pdf) · [LaTeX](technical-report/stateright-tl.tex) · [Evaluated code](https://github.com/ANRGUSC/stateright-tl/tree/608276d91539749f53c6d44307a69eaa96807ebf)
+
+| Package | Implemented and exercised | Still open |
 |---|---|---|
-| [WP1 · Scale](docs/temporal/scale.md) | Exact SQLite BFS with restart, checkpoint audit, disk invariant and eventuality queries, witness replay, Linux address-space supervisor, concurrent queries, parallel SCC decomposition and avoiding-path search | Out-of-core fair/LTL products, parallel Streett acceptance, cgroup-wide memory control, storage fault campaigns and 100M trial |
-| [WP2 · Validation](validation/README.md#wp2--larger-campaigns) | 1M independent oracle comparisons, 110,000 deterministic input/formula comparisons in 66 TLC batches, 11 reversed verdict controls, eight checker mutants and 96 additional protocol mutants | Broad randomized branching campaigns at the same TLC scale, independent code review, sustained load testing and additional production deployments |
-| [WP3 · Certification](certification/README.md) | Lean 4.19.0 proofs for safety, fair progress, fair blocking lassos and generalized Büchi rejection on supplied products. Kernel-checked bounded commit example and five rejected corruptions | Certified tableau translation and product construction, strong fairness proof trees and correspondence to compiled Rust |
+| [WP1 · Scale](docs/temporal/scale.md) | Audited SQLite checkpoints, disk fair LTL products, parallel SCC and component-level acceptance, dense regeneration, Linux address-space guard, interrupted writes and recovery | Live delegated cgroup validation, giant-component parallelism, restart within temporal queries, sustained real workload testing |
+| [WP2 · Validation](validation/README.md#branching-campaign-and-independent-backends) | 1M subset oracle comparisons, 110k deterministic comparisons, 100k branching inputs, negative controls and mutations | Independent replication, broader randomized branching formulas, further deployments and independent code review |
+| [WP3 · Certification](certification/README.md) | Lean commit model, supplied generalized Büchi product, direct graph proofs of nonvacuous delivery and stabilization with Streett pairs, seven negative controls | Rust correspondence, extraction, surface formula and atom fidelity, scalability of kernel computation |
 
 ### Validation after the work packages
 
-The default suite passed 115 tests. All features passed 136 tests, including three disk and three parallel tests. Formatting, Clippy and Rustdoc passed. The optional handler integration and its separate omission mutation were rerun. The old milestone counts below remain as the initial baseline.
+The default suite passed 115 tests. All features passed 143. Formatting, Clippy and Rustdoc passed. The five [hosted checks](https://github.com/ANRGUSC/stateright-tl/actions/runs/48943103621) passed at the evaluated code revision. The optional handler integration and its separate omission mutation were rerun. The old milestone counts below remain as the initial baseline.
 
+* The separate disk and parallel fair backends each agreed with the serial and subset results on 6,912 exhaustive and 10,000 seeded inputs. The million-state disk fair stabilization query finished in 155.290 s. Dense simple eventuality with 100M states and 200M edges took 4.636 s. Both synthetic runs used a 96 MiB virtual address limit. Three injected file-size failures yielded Inconclusive, then recovery succeeded.
+* All 100k branching cases agreed with the independent subset oracle. TLC covered 15,304 positives by full search and 84,696 negatives by validating the proposed fair violating word. These were 197 batches. The counts describe inputs, not separate processes.
+* Lean checked both conjuncts separately for the 20-state wireless graph under five fairness assumptions. Each has an existence proof and a universal proof. A combined 222-vertex certificate attempt was killed. Kernel evaluation remains a bottleneck.
+* Experimental [fair trace inclusion](docs/temporal/inclusion.md) compares finite nondeterministic systems with one letter per completed step. Tests cover 256 visible pairs of two-state graphs and selected hidden-choice and fairness cases. No asynchronous hiding or general temporal quantification is claimed.
 * Disk and serial answers agreed on 384 two-state cases, including stutter alternatives. SCC labels matched transitive closure on 512 three-state graphs at four worker counts. Parallel eventuality agreed with DFS on 4,096 graph/goal combinations. Returned lassos replayed.
 * A million-state tree with two million edges used 15.2 MiB peak RSS on disk versus 256.8 MiB in memory, taking 14.038 s versus 0.589 s. These are single release observations. The 10M recovery test killed exploration after a committed batch and completed 20M edges on restart under a 96 MiB address-space limit. The repeat run resumed at state 12,288, spent 203.632 s in the resumed process and used 15,492 KiB peak child RSS and 849,739,776 database bytes. This exercises simple eventuality on a synthetic workload.
 * Two seeded runs reproduced 384,620 holds and 615,380 violations against the independent subset oracle. Two batched TLC campaigns reproduced 57,347 holds and 52,653 violations. All comparisons agreed. These deterministic paths have one fair behavior modulo stuttering. They extend the earlier individual TLC runs but cannot replace branching cases.
@@ -70,7 +76,7 @@ The branch contains docs/temporal/{audit,semantics,algorithms,guide,evidence}.md
 | Deterministic infinite words | 2,000 seeded nested formulas agreed with fixed-point lasso evaluation |
 | Serialized wireless evidence | Both witnesses closed and refuted the conjunction. Each broke exactly the removed assumption. |
 
-No unexplained verdict disagreement remains in the executed cases. These counts overlap by design. TLC 2.19 (v1.7.4, rev 5a47802) ran as a separate JVM for each comparison. Two harness issues were resolved before counting results. TLC rejected an empty enumerated Next, so the translation explicitly includes its permitted silent step. TLC sometimes names the inner predicate P when checking an invariant, so the parser accepts that diagnostic and rejects unrecognized output. The source audit separately used tlaplus/tlaplus 308bdb6df1b3f4e3cea97d274c9624d41c70d884. Seeded TLC tests select twelve formula templates. Arbitrary nesting and X were exercised separately. Resource cutoffs are negative Rust controls, not attempts to equate the two runtimes' limits. CI configuration was updated, but no hosted CI run is claimed.
+No unexplained verdict disagreement remains in the executed cases. These counts overlap by design. TLC 2.19 (v1.7.4, rev 5a47802) ran as a separate JVM for each comparison. Two harness issues were resolved before counting results. TLC rejected an empty enumerated Next, so the translation explicitly includes its permitted silent step. TLC sometimes names the inner predicate P when checking an invariant, so the parser accepts that diagnostic and rejects unrecognized output. The source audit separately used tlaplus/tlaplus 308bdb6df1b3f4e3cea97d274c9624d41c70d884. Seeded TLC tests select twelve formula templates. Arbitrary nesting and X were exercised separately. Resource cutoffs are negative Rust controls, not attempts to equate the two runtimes' limits. See the newer hosted run above.
 
 ## Protocol results
 
@@ -111,16 +117,15 @@ There was no clear safety-only slowdown in this sample. The small differences do
 | Infinite behavior | Terminal-only completion or silent loops everywhere | Match the TLA+ variable tuple, auxiliary labels, fairness and stutter policy explicitly. |
 | Temporal properties | Propositional LTL over source/step, weak and strong fairness | No TLA+ expression interpreter. U/R/W use history encodings in comparisons. X observes stutters. |
 | Diagnostics | Replayable lassos and separate feasibility result | No shortest guarantee. Explorer imports trace files, without interactive temporal search. |
-| Refinement | Forward simulation and checking mapped temporal obligations | No general trace inclusion, history/prophecy synthesis or temporal quantification. |
+| Refinement | Forward simulation, mapped temporal obligations, experimental synchronous trace inclusion | No asynchronous hiding, history/prophecy synthesis or temporal quantification. |
 | Resources | Logical graph budget, state/edge/depth caps, product caps, cooperative cancellation and deadlines | Optional disk search and address-space guard are described above. No incremental graph repair. Incomplete graphs conservatively withhold even early failures. |
 | Reductions and scale | Full exact graph, lazy reachable product, parallel transition generation | No temporal symmetry or partial-order reduction. Product growth can be exponential. Depth above 256 may be unsupported, with 32-bit backend IDs. |
-| Certification | Versioned finite data, independent witness reader and optional F rank | Lean pilot for finite checks and supplied Büchi products. No production conformance theorem. |
+| Certification | Versioned finite data, independent witness reader and optional F rank | Lean checks finite models, supplied Büchi products and core formulas on supplied marked graphs. No production conformance theorem. |
 
-## Contribution sequence
+## Upstream coordination and review
 
-1. Coordinate with the authors of open #88–94 before changing the public Property or Path types. Offer the minimized regressions and common semantic tests first. Keep the legacy limitations explicit.
-2. Propose the opt-in exact graph, typed outcomes, filtered DFS and replay as one independently useful series. Review action ordering, legacy boundaries and model contracts with actor users.
-3. Review tlx-live pin, license, ID limits, memory accounting and witness acceptance against the differential harness. Submit fairness, then the compositional translator, then refinement and evidence in separate review units.
-4. Keep the external protocol adapter optional. Before recommending production use, run independent code review and wider hostile-formula tests, add product-size telemetry and repeat disk measurements on large real workloads. Any reduction needs its own preservation argument. Hosted CI and upstream merge remain external follow-up.
+The first contact should be a single comment on [the existing liveness discussion](https://github.com/stateright/stateright/pull/88) linking the report, fork and reproducible examples. Acknowledge ZeroDayTea’s work on cycles, loop reporting, fairness and leads-to. Ask which shared semantics, tests or APIs would help. Avoid parallel proposals while the maintainers are considering related work.
 
-The immediate open questions are the long-term upstream API, aggregate resource accounting and independent certification of graph construction and full fair acceptance. Keep disk, parallel, qualification and Lean patches separately reviewable.
+If invited, start with the agreed regressions, then offer separately reviewable graph and replay, acceptance, formula and refinement changes. Preserve safety-only defaults. Review the dependency pin, model contract, limits and replay order with maintainers. Disk, parallel and Lean work can evolve independently of the core API.
+
+Current priorities are external replication, reviewing the trust boundary of restart and export, and model-to-code correspondence. Open design questions include upstream API ownership, treatment of simultaneous fairness assumptions in reduced graphs and how to validate long proofs without unbounded kernel work. No temporal reductions are enabled. Upstream acceptance and production qualification remain open.

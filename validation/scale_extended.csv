@@ -1,0 +1,16 @@
+mode,query,workers,limit_as_mib,edges,ms,states,verdict
+ram,fair_FG,1,1536,200000,530,100000,Verified
+ram,fair_FG,1,1536,200000,624,100000,Verified
+ram,fair_FG,1,1536,200000,657,100000,Verified
+ram,fair_FG,2,1536,200000,479,100000,Verified
+ram,fair_FG,2,1536,200000,489,100000,Verified
+ram,fair_FG,2,1536,200000,440,100000,Verified
+ram,fair_FG,4,1536,200000,627,100000,Verified
+ram,fair_FG,4,1536,200000,492,100000,Verified
+ram,fair_FG,4,1536,200000,650,100000,Verified
+ram,fair_FG,8,1536,200000,481,100000,Verified
+ram,fair_FG,8,1536,200000,451,100000,Verified
+ram,fair_FG,8,1536,200000,474,100000,Verified
+disk,fair_FG,1,96,200000,13209,100000,Verified
+disk,fair_FG,1,96,2000000,155290,1000000,Verified
+dense,F,1,96,200000000,4636,100000000,Verified

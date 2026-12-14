@@ -7,6 +7,8 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
+[Technical report (PDF)](technical-report/stateright-tl.pdf) · [LaTeX source](technical-report/stateright-tl.tex) · [Validation results](STATUS.md)
+
 ## Temporal verification
 
 The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The proofs cover a bounded model and supplied finite data.

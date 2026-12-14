@@ -83,4 +83,29 @@ TLC must exit successfully with its completion message and at least seven distin
 
 The union detected 80 of 96. All 16 survivors remove one ordering choice where two messages can arrive. After the other message arrives the original one is again enabled. The tested properties allow that order. No survivor is counted as a detection. Alongside the 12 earlier hand-written controls this yields 108 model-level mutations, separate from the external handler mutation. TLC consumes the Rust-emitted graph here. It cannot catch a wrong transition omitted by both translations.
 
-The [scale guide](../docs/temporal/scale.md) covers interruption and resource tests. The [Lean guide](../certification/README.md) covers five invalid certificate controls.
+The [scale guide](../docs/temporal/scale.md) covers interruption and resource tests. The [Lean guide](../certification/README.md) covers seven invalid certificate controls.
+
+## Branching campaign and independent backends
+
+From the root with the verified TLC_JAR above, run
+
+```sh
+cargo build --release --features temporal-disk --example finite
+export FINITE=target/release/examples/finite
+COMPARE_DISK=1 python3 validation/oracle.py
+COMPARE_PARALLEL=4 python3 validation/oracle.py
+JOBS=5 python3 validation/branching.py 100000
+```
+
+The first two runs each compare serial and alternative engines against 6,912 exhaustive and 10,000 seeded recurrent-subset answers. All agreed. The independent fixed-point formula tests and disk/parallel comparisons cover different populations.
+
+The branching campaign selects mask (7919 j + 237) modulo 2^18 for j starting at 0. Bit 6s+3k+t allows label k from s to t. Start at 0 with silent stutter everywhere. Even j asks F(2), odd j asks GF(2). Label 0 is weakly fair and label 1 is strongly fair. Label-based fairness counts real self-actions. Rust and the subset oracle must agree for each input before TLC runs.
+
+TLC independently decodes the mask with integer arithmetic. For predicted positives it explores every choice with the mask fixed. For predicted negatives it checks the selected observable lasso. It verifies the start, the original edges including closure, WF and SF on that word, and falsity of the original goal. A toggling auxiliary bit and fairness of position advance exclude a permanently frozen witness monitor. This is deliberately asymmetric. Searching for universal failure in a branching graph would reject valid mixed cases. The witness check uses Rust's proposed trace and does not independently discover it.
+
+| Goal | Full positive checks | Negative witness checks |
+|---|---:|---:|
+| F | 5,133 | 44,867 |
+| GF | 10,171 | 39,829 |
+
+All 197 batches passed. See [batch sizes and cumulative counts](branch_counts.csv). This campaign covers a fixed pair of fairness classes, one root and two formulas. The low bit is correlated with the goal because the multiplier is odd. Neither group represents an unbiased random sample. Additional coverage comes from the separate seeded comparisons above.

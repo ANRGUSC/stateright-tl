@@ -1,6 +1,6 @@
 # WP1 · Scaling finite checks
 
-Normal builds do not compile the temporal engine or SQLite. Enable `temporal` for in-memory graphs, parallel checking and general LTL. Use `temporal-disk` to add bundled SQLite for exact exploration, invariant queries and unconditional eventuality. The larger examples are experimental.
+Normal builds do not compile the temporal engine or SQLite. Enable `temporal` for in-memory graphs, parallel checking and general LTL. Use `temporal-disk` to add bundled SQLite for exact exploration, invariant queries, unconditional eventuality and fair LTL. The larger examples are experimental.
 
 ## Restartable exploration
 
@@ -32,7 +32,7 @@ Disk DFS stores its colors, parent and continuation slot in a temporary SQLite t
 * `Graph::parallel` distributes expensive transition generation over batches. Discovery order is stable.
 * `Graph::batch(workers, &queries)` takes a slice of functions or closures of a single type from a shared graph to Verdict. Results retain input order. Build formulas inside each query. Run limits apply separately to products and aggregate memory can multiply.
 * `Graph::components(workers)` labels each SCC by its minimum vertex ID. One worker uses iterative Kosaraju. More workers compute the forward and backward sets of a pivot concurrently. Their intersection is one SCC. Each remaining SCC lies wholly in one of the other three membership classes. Independent Kosaraju passes use a shared reverse adjacency index in compressed sparse row format. This bounded split costs linear work and memory and uses at most three simultaneous workers. Skewed partitions can leave workers idle.
-* `Graph::parallel_eventually(workers, p)` first marks states reachable from avoiding roots along avoiding paths. All SCC operations stay inside that mask. An internal edge identifies a cyclic SCC even for a singleton. Following internal edges until a vertex repeats gives a nonempty cycle. Use the avoiding discovery tree for the prefix. Fair acceptance and full LTL still use the serial acceptance backend. No reductions are enabled.
+* `Graph::parallel_eventually(workers, p)` first marks states reachable from avoiding roots along avoiding paths. All SCC operations stay inside that mask. An internal edge identifies a cyclic SCC even for a singleton. Following internal edges until a vertex repeats gives a nonempty cycle. Use the avoiding discovery tree for the prefix. No reductions are enabled.
 
 ## Hard address-space guard and experiments
 
@@ -54,4 +54,29 @@ The guard arguments are MiB of virtual address space, wall seconds, then a trust
 
 [Raw results](../../validation/million.csv) are one release run per configuration on the development host. Each vertex has two outgoing edges. Absent children give self-loops and the property is eventual arrival at a vertex with a missing child. The disk run used 15,548 KiB peak RSS and 81,870,848 database bytes, compared with 262,964 KiB peak RSS for serial in-memory exploration. Times were 14.038 s and 0.589 s respectively. With serial exploration and SCC analysis, one, two and three workers took 1.258, 0.874 and 0.737 s total. These single measurements do not demonstrate general speedups. The simple DFS remains the default.
 
-Outstanding work includes external-memory fair and LTL products, parallel Streett search, disk fault injection, aggregate cgroup limits, repeated large protocol benchmarks and the 100-million-state trial. The current disk and parallel paths should be evaluated separately.
+## LTL and regeneration trials
+
+`DiskGraph::check` regenerates action labels from the audited graph. It builds indexed temporary product tables and keeps DFS continuations, reachability and parent data in SQLite. Iterative Kosaraju passes identify recurrent components. Remove enabling states for unsatisfied strong pairs and repeat, retaining prefix access through those states. Weak requirements and until acceptance need a hit inside the component. Returned tours are projected and replayed against the model, including full source rows for enabledness. The query rolls back temporary data. Provide sufficient temporary storage. Query restart, simultaneous disk and parallel search, and a hard total disk quota are outside this API. Replaying a long trace or a very large neighborhood can still require substantial RAM.
+
+`Graph::check_parallel` distributes cyclic components across groups for both fairness feasibility and LTL acceptance. A recurring walk lies within one component. Preserve the original enabledness bits, solve inside the groups, and restore a reachable prefix from the full graph. A giant SCC still requires serial work within that SCC. The 100k tree trial for eventual permanent leaf arrival with strong fairness of descent took 624, 479, 627 and 474 ms median for 1, 2, 4 and 8 workers respectively with serial exploration. The workers are an upper bound. See [individual observations](../../validation/scale_extended.csv).
+
+`dense_eventually` takes models with State = usize in a caller-supplied range and regenerates successors in two passes. First check all reachable rows, then search the avoiding subgraph. Hop IDs are raw states. Depth is DFS stack depth, logical bytes cover two bits per possible state. Add stack, row and user allocations separately. This is for simple F without fairness. Results include 8,192 three-state graph/mode/predicate comparisons. A 100M-state test with 200M edges used 25,000,000 color bytes and completed in 4.636 seconds. Cheap integer callbacks and the shallow tree make this a specialized case.
+
+Use fresh database paths to measure build plus query. Set SQLITE_TMPDIR to a writable directory with sufficient space. The model guarantees progress even without the descent assumption. The fair query exercises overhead.
+
+```sh
+cargo build --release --features temporal-disk --example scale
+export SQLITE_TMPDIR="$PWD/target"
+python3 validation/guard.py 96 600 target/release/examples/scale 1000000 target/fair.db ltl
+python3 validation/guard.py 96 120 target/release/examples/scale 100000000 dense
+for w in 1 2 4 8
+do
+  for sample in 1 2 3
+  do
+    python3 validation/guard.py 1536 120 target/release/examples/scale 100000 ram 1 "$w" ltl
+  done
+done
+python3 validation/faults.py
+```
+
+In the fault trial, 1 KiB, 1 MiB and 6 MiB file limits each interrupted a worker and yielded Inconclusive. A later uncapped-file run completed with 60,000 states and 120,000 edges. For an optional Linux cgroup v2 trial, use `python3 validation/cgroup.py "$DELEGATED_PARENT" 128 120 target/release/examples/scale 100000 dense` with an already delegated memory controller. The supervisor creates a child group and also applies RLIMIT_AS. The missing-delegation test withheld success. Live group enforcement is untested here. Do not rely on it pending validation on a delegated host.
