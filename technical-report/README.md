@@ -1,4 +1,17 @@
-# Stateright-TL · Temporal verification of executable Rust models
+# Stateright-TL · Checking progress in executable Rust protocols
+
+[Second edition (PDF)](stateright-tl-second-edition.pdf) · [Standalone LaTeX](stateright-tl-second-edition.tex) · [Maintainer paper](maintainers/stateright-maintainers.pdf)
+
+The 14-page second edition (12 December 2026) opens with a lost notification and explains the difference between repeated recovery and permanent agreement. It incorporates the direct comparisons with upstream PRs #88 and #94, the review of all 11 proposals, protocol mutations, TLC campaigns, scale measurements and Lean results through [bb11c210](https://github.com/ANRGUSC/stateright-tl/tree/bb11c2105df9bd1645d348ab8d374e4ddd819790). The evaluated checker is unchanged. See the [comparison scripts and raw results](maintainers/) to reproduce the newer experiments.
+
+Build the second edition with two passes of pdfLaTeX from this directory.
+
+```sh
+pdflatex -halt-on-error stateright-tl-second-edition.tex
+pdflatex -halt-on-error stateright-tl-second-edition.tex
+```
+
+## First edition · Temporal verification of executable Rust models
 
 [Read the nine-page report](stateright-tl.pdf) · [LaTeX source](stateright-tl.tex) · [Evaluated revision](https://github.com/ANRGUSC/stateright-tl/tree/608276d91539749f53c6d44307a69eaa96807ebf)
 
