@@ -372,3 +372,5 @@ pub use disk::DiskGraph;
 mod dense;
 mod parallel;
 pub use dense::dense_eventually;
+mod inclusion;
+pub use inclusion::{Inclusion, TraceLanguage};
