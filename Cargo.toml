@@ -33,6 +33,7 @@ pico-args = "0.5"
 
 [features]
 temporal = ["dep:tlx-live"]
+temporal-disk = ["temporal", "dep:rusqlite"]
 
 [dependencies.tlx-live]
 version = "=0.3.0"
@@ -49,3 +50,12 @@ required-features = ["temporal"]
 [[example]]
 name = "wireless"
 required-features = ["temporal"]
+
+[dependencies.rusqlite]
+version = "0.32"
+features = ["bundled"]
+optional = true
+
+[[example]]
+name = "scale"
+required-features = ["temporal-disk"]
