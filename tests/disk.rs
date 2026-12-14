@@ -38,7 +38,10 @@ fn resume_and_reject() {
     let ram = Graph::explore(&model, Mode::Terminal, Limits::default()).unwrap();
     assert_eq!(disk.invariant(|x| *x != 3), ram.invariant(|x| *x != 3));
     assert_eq!(disk.eventually(|_| false), ram.eventually(|_| false));
+    disk.audit().unwrap();
     drop(disk);
+    let other = Net(vec![0], vec![(0, 1)], None);
+    assert!(DiskGraph::explore(&other, Mode::Terminal, Limits::default(), &path, "1", 1).is_err());
     assert_eq!(run(Mode::Terminal, cap, "1").err(), Some(Reason::States));
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute("DELETE FROM edges WHERE src=1", []).unwrap();
@@ -60,9 +63,16 @@ fn disk_agrees_on_small_graphs() {
                 let g = Graph::explore(&m, mode, Limits::default()).unwrap();
                 let mut d =
                     DiskGraph::explore(&m, mode, Limits::default(), ":memory:", "test", 3).unwrap();
+                d.audit().unwrap();
                 for bits in 0..4 {
                     let p = |v: &u8| bits & (1 << v) != 0;
-                    assert_eq!(g.eventually(p), d.eventually(p));
+                    let verdict = d.eventually(p);
+                    assert_eq!(g.eventually(p), verdict);
+                    if let Verdict::Violated(mut trace) = verdict {
+                        assert!(d.replay(&trace).unwrap());
+                        trace.cycle[0].1 = usize::MAX;
+                        assert!(!d.replay(&trace).unwrap());
+                    }
                     assert_eq!(g.invariant(p), d.invariant(p));
                 }
             }
