@@ -1,0 +1,281 @@
+name,arguments,states,transitions,depth,graph_s,property,verdict,check_s,trace_steps,oracle,peak_rss_mib,wall_s,replay
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,agreement,Verified,0.056,0,,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,valid decisions,Verified,0.053,0,,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,no driver fault,Verified,0.017,0,,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,no honest equivocation,Verified,0.841,0,,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,monotone lock valid round decision,Verified,0.158,0,,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,a decision is reachable,Witness,0.001,8,,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,F some decided without fairness,Violated,3.952,21,,1716.7,69.65,confirmed
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,F some decided,Verified,4.538,0,oracle agrees,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided,Verified,5.605,0,oracle agrees,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,F all decided,Verified,4.496,0,oracle agrees,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F all decided,Verified,5.643,0,oracle agrees,1716.7,69.65,
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided by round 0,Violated,6.263,22,oracle agrees,1716.7,69.65,confirmed
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided by round 1,Violated,5.940,45,oracle agrees,1716.7,69.65,confirmed
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided by round 2,Violated,5.878,95,oracle agrees,1716.7,69.65,confirmed
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided by round 3,Violated,6.274,95,oracle agrees,1716.7,69.65,confirmed
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided by round 4,Violated,7.289,95,oracle agrees,1716.7,69.65,confirmed
+L-relay-both,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=1 limit=5000000,986231,1490496,99,3.855,G timely => F some decided by round 5,Verified,5.781,0,oracle agrees,1716.7,69.65,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,agreement,Verified,0.034,0,,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,valid decisions,Verified,0.035,0,,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,no driver fault,Verified,0.011,0,,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,no honest equivocation,Verified,0.539,0,,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,monotone lock valid round decision,Verified,0.106,0,,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,a decision is reachable,Witness,0.001,8,,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,F some decided without fairness,Violated,2.615,21,,1098.1,43.59,confirmed
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,F some decided,Verified,2.944,0,oracle agrees,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided,Verified,3.641,0,oracle agrees,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,F all decided,Verified,2.964,0,oracle agrees,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F all decided,Verified,4.046,0,oracle agrees,1098.1,43.59,
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided by round 0,Violated,3.787,22,oracle agrees,1098.1,43.59,confirmed
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided by round 1,Violated,3.654,44,oracle agrees,1098.1,43.59,confirmed
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided by round 2,Violated,3.767,95,oracle agrees,1098.1,43.59,confirmed
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided by round 3,Violated,3.665,95,oracle agrees,1098.1,43.59,confirmed
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided by round 4,Violated,3.893,95,oracle agrees,1098.1,43.59,confirmed
+L-relay-polka-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=1 rcert=0 limit=5000000,653672,1048112,99,2.464,G timely => F some decided by round 5,Verified,3.659,0,oracle agrees,1098.1,43.59,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,agreement,Verified,0.052,0,,1817.5,69.57,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,valid decisions,Verified,0.052,0,,1817.5,69.57,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,no driver fault,Verified,0.016,0,,1817.5,69.57,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,no honest equivocation,Verified,0.924,0,,1817.5,69.57,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,monotone lock valid round decision,Verified,0.157,0,,1817.5,69.57,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,a decision is reachable,Witness,0.001,8,,1817.5,69.57,
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,F some decided without fairness,Violated,4.383,21,,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,F some decided,Violated,4.561,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided,Violated,5.769,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,F all decided,Violated,4.782,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F all decided,Violated,6.303,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided by round 0,Violated,6.140,22,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided by round 1,Violated,6.247,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided by round 2,Violated,6.150,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided by round 3,Violated,6.222,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided by round 4,Violated,5.945,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-round-only,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=1 limit=5000000,1033601,1540769,133,4.033,G timely => F some decided by round 5,Violated,6.284,116,oracle agrees,1817.5,69.57,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,agreement,Verified,0.037,0,,1187.6,45.59,
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,valid decisions,Verified,0.040,0,,1187.6,45.59,
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,no driver fault,Verified,0.013,0,,1187.6,45.59,
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,no honest equivocation,Verified,0.588,0,,1187.6,45.59,
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,monotone lock valid round decision,Verified,0.107,0,,1187.6,45.59,
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,a decision is reachable,Witness,0.001,8,,1187.6,45.59,
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,F some decided without fairness,Violated,2.708,21,,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,F some decided,Violated,3.089,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided,Violated,4.184,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,F all decided,Violated,3.331,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F all decided,Violated,4.131,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided by round 0,Violated,4.045,22,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided by round 1,Violated,3.913,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided by round 2,Violated,3.866,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided by round 3,Violated,3.917,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided by round 4,Violated,3.948,113,oracle agrees,1187.6,45.59,confirmed
+L-relay-none,faulty=0001 rounds=5 adversary=4 sched=turn early=0 nil=0 anyround=0 relay=0 rcert=0 limit=5000000,694774,1092149,133,2.799,G timely => F some decided by round 5,Violated,3.862,113,oracle agrees,1187.6,45.59,confirmed
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,agreement,Verified,0.000,0,,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,valid decisions,Verified,0.000,0,,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,no driver fault,Verified,0.000,0,,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,no honest equivocation,Verified,0.000,0,,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,monotone lock valid round decision,Verified,0.000,0,,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,a decision is reachable,Witness,0.000,20,,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,F some decided without fairness,Violated,0.000,19,,5.2,0.03,confirmed
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,F some decided,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,F all decided,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F all decided,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided by round 0,Violated,0.000,22,oracle agrees,5.2,0.03,confirmed
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided by round 1,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided by round 2,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided by round 3,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided by round 4,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-0,faulty=0001 rounds=5 adversary=0 sched=turn early=0 nil=0 anyround=0 limit=5000000,23,22,22,0.000,G timely => F some decided by round 5,Verified,0.000,0,oracle agrees,5.2,0.03,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,agreement,Verified,0.000,0,,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,valid decisions,Verified,0.000,0,,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,no driver fault,Verified,0.000,0,,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,no honest equivocation,Verified,0.000,0,,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,monotone lock valid round decision,Verified,0.000,0,,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,a decision is reachable,Witness,0.000,20,,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,F some decided without fairness,Violated,0.002,20,,6.5,0.07,confirmed
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,F some decided,Verified,0.002,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided,Verified,0.003,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,F all decided,Verified,0.003,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F all decided,Verified,0.003,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided by round 0,Violated,0.003,22,oracle agrees,6.5,0.07,confirmed
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided by round 1,Verified,0.003,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided by round 2,Verified,0.002,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided by round 3,Verified,0.002,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided by round 4,Verified,0.003,0,oracle agrees,6.5,0.07,
+L-budget-1,faulty=0001 rounds=5 adversary=1 sched=turn early=0 nil=0 anyround=0 limit=5000000,737,847,32,0.010,G timely => F some decided by round 5,Verified,0.003,0,oracle agrees,6.5,0.07,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,agreement,Verified,0.000,0,,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,valid decisions,Verified,0.000,0,,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,no driver fault,Verified,0.000,0,,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,no honest equivocation,Verified,0.008,0,,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,monotone lock valid round decision,Verified,0.001,0,,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,a decision is reachable,Witness,0.000,20,,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,F some decided without fairness,Violated,0.036,21,,27.8,0.68,confirmed
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,F some decided,Verified,0.038,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided,Verified,0.057,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,F all decided,Verified,0.048,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F all decided,Verified,0.058,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided by round 0,Violated,0.060,22,oracle agrees,27.8,0.68,confirmed
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided by round 1,Verified,0.051,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided by round 2,Verified,0.049,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided by round 3,Verified,0.049,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided by round 4,Verified,0.046,0,oracle agrees,27.8,0.68,
+L-budget-2,faulty=0001 rounds=5 adversary=2 sched=turn early=0 nil=0 anyround=0 limit=5000000,12161,15653,37,0.073,G timely => F some decided by round 5,Verified,0.049,0,oracle agrees,27.8,0.68,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,agreement,Verified,0.006,0,,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,valid decisions,Verified,0.008,0,,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,no driver fault,Verified,0.002,0,,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,no honest equivocation,Verified,0.112,0,,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,monotone lock valid round decision,Verified,0.015,0,,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,a decision is reachable,Witness,0.000,8,,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,F some decided without fairness,Violated,0.468,21,,233.1,7.80,confirmed
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,F some decided,Verified,0.524,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided,Verified,0.661,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,F all decided,Verified,0.513,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F all decided,Verified,0.692,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided by round 0,Violated,0.653,22,oracle agrees,233.1,7.80,confirmed
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided by round 1,Violated,0.628,44,oracle agrees,233.1,7.80,confirmed
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided by round 2,Verified,0.644,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided by round 3,Verified,0.625,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided by round 4,Verified,0.658,0,oracle agrees,233.1,7.80,
+L-budget-3,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 limit=5000000,129753,182375,47,0.521,G timely => F some decided by round 5,Verified,0.634,0,oracle agrees,233.1,7.80,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,agreement,Verified,0.085,0,,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,valid decisions,Verified,0.080,0,,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,no driver fault,Verified,0.027,0,,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,no honest equivocation,Verified,2.237,0,,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,monotone lock valid round decision,Verified,0.226,0,,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,a decision is reachable,Witness,0.001,8,,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,F some decided without fairness,Violated,6.281,32,,2889.7,38.81,confirmed
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,F some decided,Violated,6.725,102,oracle agrees,2889.7,38.81,confirmed
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided,Verified,1.105,0,oracle agrees,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,F all decided,Violated,6.712,35,oracle agrees,2889.7,38.81,confirmed
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F all decided,Verified,1.146,0,oracle agrees,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided by round 0,Violated,1.080,22,oracle agrees,2889.7,38.81,confirmed
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided by round 1,Violated,1.034,44,oracle agrees,2889.7,38.81,confirmed
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided by round 2,Verified,1.056,0,oracle agrees,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided by round 3,Verified,1.062,0,oracle agrees,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided by round 4,Verified,1.067,0,oracle agrees,2889.7,38.81,
+L-early-v0,faulty=0001 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1560486,1990147,114,5.679,G timely => F some decided by round 5,Verified,1.050,0,oracle agrees,2889.7,38.81,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,agreement,Verified,0.145,0,,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,valid decisions,Verified,0.142,0,,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,no driver fault,Verified,0.043,0,,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,no honest equivocation,Verified,4.505,0,,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,monotone lock valid round decision,Verified,0.260,0,,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,a decision is reachable,Witness,0.000,5,,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,F some decided without fairness,Violated,7.202,6,,3199.2,42.63,confirmed
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,F some decided,Verified,7.472,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided,Verified,0.780,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,F all decided,Violated,7.531,20,oracle agrees,3199.2,42.63,confirmed
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F all decided,Verified,0.780,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided by round 0,Verified,0.783,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided by round 1,Verified,0.743,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided by round 2,Verified,0.809,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided by round 3,Verified,0.759,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided by round 4,Verified,0.768,0,oracle agrees,3199.2,42.63,
+L-early-v1,faulty=0010 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,1732712,2288128,68,6.691,G timely => F some decided by round 5,Verified,0.702,0,oracle agrees,3199.2,42.63,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,agreement,Verified,0.035,0,,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,valid decisions,Verified,0.034,0,,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,no driver fault,Verified,0.013,0,,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,no honest equivocation,Verified,1.409,0,,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,monotone lock valid round decision,Verified,0.089,0,,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,a decision is reachable,Witness,0.000,5,,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,F some decided without fairness,Violated,2.057,6,,1460.2,11.51,confirmed
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,F some decided,Violated,1.547,104,oracle agrees,1460.2,11.51,confirmed
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided,Verified,0.192,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,F all decided,Violated,1.556,20,oracle agrees,1460.2,11.51,confirmed
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F all decided,Verified,0.187,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided by round 0,Verified,0.173,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided by round 1,Verified,0.163,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided by round 2,Verified,0.175,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided by round 3,Verified,0.176,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided by round 4,Verified,0.175,0,oracle agrees,1460.2,11.51,
+L-early-v2,faulty=0100 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,688528,818310,116,2.855,G timely => F some decided by round 5,Verified,0.162,0,oracle agrees,1460.2,11.51,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,agreement,Verified,0.006,0,,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,valid decisions,Verified,0.006,0,,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,no driver fault,Verified,0.002,0,,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,no honest equivocation,Verified,0.137,0,,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,monotone lock valid round decision,Verified,0.014,0,,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,a decision is reachable,Witness,0.000,5,,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,F some decided without fairness,Violated,0.368,6,,379.3,2.48,confirmed
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,F some decided,Violated,0.390,104,oracle agrees,379.3,2.48,confirmed
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided,Verified,0.054,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,F all decided,Violated,0.392,20,oracle agrees,379.3,2.48,confirmed
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F all decided,Verified,0.056,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided by round 0,Verified,0.050,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided by round 1,Verified,0.047,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided by round 2,Verified,0.045,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided by round 3,Verified,0.047,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided by round 4,Verified,0.047,0,oracle agrees,379.3,2.48,
+L-early-v3,faulty=1000 rounds=5 adversary=3 sched=turn early=1 nil=0 anyround=0 limit=5000000,189536,240440,108,0.618,G timely => F some decided by round 5,Verified,0.047,0,oracle agrees,379.3,2.48,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,agreement,Verified,0.009,0,,545.5,9.76,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,valid decisions,Verified,0.010,0,,545.5,9.76,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,no driver fault,Verified,0.003,0,,545.5,9.76,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,no honest equivocation,Verified,0.199,0,,545.5,9.76,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,monotone lock valid round decision,Verified,0.021,0,,545.5,9.76,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,a decision is reachable,Witness,0.000,8,,545.5,9.76,
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,F some decided without fairness,Violated,0.586,21,,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,F some decided,Violated,0.635,109,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided,Violated,0.803,109,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,F all decided,Violated,0.634,109,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F all decided,Violated,0.828,109,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided by round 0,Violated,0.794,22,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided by round 1,Violated,0.779,47,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided by round 2,Violated,0.766,64,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided by round 3,Violated,0.766,109,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided by round 4,Violated,0.781,109,oracle agrees,545.5,9.76,confirmed
+L-any-timer-order,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 order=0 limit=5000000,284879,355295,115,0.922,G timely => F some decided by round 5,Violated,0.768,109,oracle agrees,545.5,9.76,confirmed
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,agreement,Verified,0.007,0,,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,valid decisions,Verified,0.008,0,,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,no driver fault,Verified,0.003,0,,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,no honest equivocation,Verified,0.133,0,,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,monotone lock valid round decision,Verified,0.022,0,,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,a decision is reachable,Witness,0.000,8,,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,F some decided without fairness,Violated,0.627,22,,273.3,9.22,confirmed
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,F some decided,Verified,0.593,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided,Verified,0.798,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,F all decided,Verified,0.657,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F all decided,Verified,0.796,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided by round 0,Violated,0.773,22,oracle agrees,273.3,9.22,confirmed
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided by round 1,Violated,0.749,44,oracle agrees,273.3,9.22,confirmed
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided by round 2,Verified,0.773,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided by round 3,Verified,0.746,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided by round 4,Verified,0.755,0,oracle agrees,273.3,9.22,
+L-adversary-certificates,faulty=0001 rounds=5 adversary=3 sched=turn early=0 nil=0 anyround=0 certs=1 limit=5000000,152141,217541,47,0.562,G timely => F some decided by round 5,Verified,0.749,0,oracle agrees,273.3,9.22,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,agreement,Verified,0.021,0,,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,valid decisions,Verified,0.021,0,,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,no driver fault,Verified,0.006,0,,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,no honest equivocation,Verified,0.200,0,,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,monotone lock valid round decision,Verified,0.124,0,,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,a decision is reachable,Witness,0.002,8,,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,F some decided without fairness,Violated,2.397,13,,589.3,13.00,confirmed
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,F some decided,Violated,2.743,19,oracle agrees,589.3,13.00,confirmed
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,G timely => F some decided,Verified,0.545,0,oracle agrees,589.3,13.00,
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,F all decided,Violated,2.605,15,oracle agrees,589.3,13.00,confirmed
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,G timely => F all decided,Violated,0.561,12,oracle agrees,589.3,13.00,confirmed
+S-unordered,faulty=1000 rounds=0 sched=unordered adversary=1 order=0 limit=5000000,296336,1639973,22,2.811,G timely => F some decided by round 0,Verified,0.569,0,oracle agrees,589.3,13.00,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,agreement,Verified,0.008,0,,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,valid decisions,Verified,0.008,0,,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,no driver fault,Verified,0.002,0,,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,no honest equivocation,Verified,0.078,0,,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,monotone lock valid round decision,Verified,0.026,0,,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,a decision is reachable,Witness,0.006,18,,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,F some decided without fairness,Violated,0.626,21,,433.9,10.58,confirmed
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,F some decided,Verified,0.636,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided,Verified,0.763,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,F all decided,Verified,0.600,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F all decided,Verified,0.770,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided by round 0,Violated,0.827,22,oracle agrees,433.9,10.58,confirmed
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided by round 1,Verified,0.843,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided by round 2,Verified,0.885,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided by round 3,Verified,1.090,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided by round 4,Verified,0.869,0,oracle agrees,433.9,10.58,
+L-nil-any-round,faulty=0001 rounds=5 adversary=2 sched=turn early=0 limit=5000000,254977,408383,37,0.799,G timely => F some decided by round 5,Verified,0.903,0,oracle agrees,433.9,10.58,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,agreement,Verified,0.039,0,,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,valid decisions,Verified,0.034,0,,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,no driver fault,Verified,0.009,0,,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,no honest equivocation,Verified,0.527,0,,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,monotone lock valid round decision,Verified,0.120,0,,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,a decision is reachable,Witness,0.000,4,,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,F some decided without fairness,Violated,2.543,6,,1298.2,16.70,confirmed
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,F some decided,Violated,2.546,31,oracle agrees,1298.2,16.70,confirmed
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,G timely => F some decided,Verified,0.370,0,oracle agrees,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,F all decided,Violated,2.425,12,oracle agrees,1298.2,16.70,confirmed
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,G timely => F all decided,Verified,0.374,0,oracle agrees,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,G timely => F some decided by round 0,Verified,0.361,0,oracle agrees,1298.2,16.70,
+S-batch,faulty=1000 rounds=1 sched=batch early=1 adversary=2 limit=5000000,695750,1930169,31,6.436,G timely => F some decided by round 1,Verified,0.362,0,oracle agrees,1298.2,16.70,

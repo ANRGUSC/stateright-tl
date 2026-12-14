@@ -1,0 +1,9 @@
+#0 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#0 --v1 processes its inbox--> #2 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#2 --v2 processes its inbox--> #83 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#83 --v0 processes its inbox--> #1670 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#1670 --v2 processes its inbox--> #8087 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#8087 --v0 gets prevote(r0, nil) from v3--> #23681 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#23681 --v0 gets prevote(r1, nil) from v3--> #49997 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=0 turn=0
+Repeat forever
+#49997 --stutter--> #49997 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=0 turn=0

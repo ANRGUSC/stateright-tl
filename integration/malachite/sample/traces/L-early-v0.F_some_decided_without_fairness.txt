@@ -1,0 +1,35 @@
+#0 [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#0 --v1 Propose timeout--> #1 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#1 --v2 processes its inbox--> #8 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#8 --v3 processes its inbox--> #36 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#36 --v1 yields--> #153 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#153 --v2 Propose timeout--> #678 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#678 --v3 processes its inbox--> #2491 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#2491 --v1 processes its inbox--> #5595 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#5595 --v2 yields--> #9861 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] [v3 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#9861 --v3 Propose timeout--> #15709 [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] [v3 r0 Precommit lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#15709 --v1 processes its inbox--> #22539 [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] [v3 r0 Precommit lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#22539 --v2 processes its inbox--> #30753 [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=- valid=- dec=-] [v3 r0 Precommit lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#30753 --v3 processes its inbox--> #40553 [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=- valid=- dec=-] [v3 r0 Precommit lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#40553 --v1 processes its inbox--> #51079 [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=- valid=- dec=-] [v3 r0 Precommit lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#51079 --v2 Precommit timeout--> #65255 [v1 r0 Precommit lock=- valid=- dec=-] [v2 r1 Propose lock=- valid=- dec=-] [v3 r0 Precommit lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#65255 --v3 Precommit timeout--> #82641 [v1 r0 Precommit lock=- valid=- dec=-] [v2 r1 Propose lock=- valid=- dec=-] [v3 r1 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#82641 --v1 Precommit timeout--> #102041 [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Propose lock=- valid=- dec=-] [v3 r1 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=1
+#102041 --v2 processes its inbox--> #122939 [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Prevote lock=- valid=- dec=-] [v3 r1 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=2
+#122939 --v3 processes its inbox--> #147781 [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Prevote lock=- valid=- dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=0 early=0 turn=0
+#147781 --v1 processes its inbox--> #177662 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Prevote lock=- valid=- dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=0 early=0 turn=1
+#177662 --v2 gets prevote(r1, 1) from v0--> #208798 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Prevote lock=- valid=- dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=1 early=0 turn=1
+#208798 --v2 Prevote timeout--> #242201 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Precommit lock=- valid=- dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=2
+#242201 --v3 processes its inbox--> #281756 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Precommit lock=- valid=- dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=0
+#281756 --v1 processes its inbox--> #320687 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Precommit lock=- valid=- dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=1
+#320687 --v2 processes its inbox--> #354261 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Precommit lock=- valid=2@1 dec=-] [v3 r1 Precommit lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=2
+#354261 --v3 Precommit timeout--> #386950 [v1 r1 Precommit lock=2@1 valid=2@1 dec=-] [v2 r1 Precommit lock=- valid=2@1 dec=-] [v3 r2 Propose lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=0
+#386950 --v1 Precommit timeout--> #420666 [v1 r2 Propose lock=2@1 valid=2@1 dec=-] [v2 r1 Precommit lock=- valid=2@1 dec=-] [v3 r2 Propose lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=1
+#420666 --v2 Precommit timeout--> #457082 [v1 r2 Propose lock=2@1 valid=2@1 dec=-] [v2 r2 Prevote lock=- valid=2@1 dec=-] [v3 r2 Propose lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=2
+#457082 --v3 processes its inbox--> #498126 [v1 r2 Propose lock=2@1 valid=2@1 dec=-] [v2 r2 Prevote lock=- valid=2@1 dec=-] [v3 r2 Prevote lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=0
+#498126 --v1 processes its inbox--> #539572 [v1 r2 Precommit lock=2@2 valid=2@2 dec=-] [v2 r2 Prevote lock=- valid=2@1 dec=-] [v3 r2 Prevote lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=1
+#539572 --v2 processes its inbox--> #577920 [v1 r2 Precommit lock=2@2 valid=2@2 dec=-] [v2 r2 Precommit lock=2@2 valid=2@2 dec=-] [v3 r2 Prevote lock=2@1 valid=2@1 dec=-] adversary=1 early=1 turn=2
+#577920 --v3 gets prevote(r2, 1) from v0--> #614943 [v1 r2 Precommit lock=2@2 valid=2@2 dec=-] [v2 r2 Precommit lock=2@2 valid=2@2 dec=-] [v3 r2 Prevote lock=2@1 valid=2@1 dec=-] adversary=2 early=1 turn=2
+#614943 --v3 gets precommit(r2, 1) from v0--> #651981 [v1 r2 Precommit lock=2@2 valid=2@2 dec=-] [v2 r2 Precommit lock=2@2 valid=2@2 dec=-] [v3 r2 Prevote lock=2@1 valid=2@1 dec=-] adversary=3 early=1 turn=2
+Repeat forever
+#651981 --stutter--> #651981 [v1 r2 Precommit lock=2@2 valid=2@2 dec=-] [v2 r2 Precommit lock=2@2 valid=2@2 dec=-] [v3 r2 Prevote lock=2@1 valid=2@1 dec=-] adversary=3 early=1 turn=2

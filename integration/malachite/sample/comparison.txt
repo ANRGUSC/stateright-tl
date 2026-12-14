@@ -1,0 +1,50 @@
+Verdicts where both tools answered. Rows are build, search and how the property
+was stated (see baseline.rs).
+
+build search  how         same  differ
+base  bfs     direct       119       0
+base  bfs     encoded      158       0
+base  bfs     history      124       0
+base  dfs     direct       119       0
+base  dfs     encoded      158       0
+base  dfs     history      124       0
+prs   bfs     direct       119       0
+prs   bfs     encoded      158       0
+prs   bfs     history      124       0
+prs   dfs     direct       119       0
+prs   dfs     encoded      158       0
+prs   dfs     history      124       0
+
+Differences:
+  none
+
+Not expressible, by build, property family and reason, with configurations:
+  base: G timely => F all decided (a condition on actions and the state records no early timer): 1
+  base: G timely => F some decided (a condition on actions and the state records no early timer): 1
+  base: monotone lock valid round decision (a property of two consecutive states): 17
+  prs: G timely => F all decided (a condition on actions and the state records no early timer): 1
+  prs: G timely => F some decided (a condition on actions and the state records no early timer): 1
+  prs: monotone lock valid round decision (a property of two consecutive states): 17
+
+Reported paths re-executed on the model: 572, failed: 0
+
+Cost. Seconds are exploration plus all checks. Memory is peak RSS in MiB.
+
+name                         states    Stateright-TL         base bfs         base dfs          prs bfs          prs dfs
+L-relay-both                 986231       69.7s 1717         5.3s 117          6.7s 26       120.5s 420       116.9s 401
+L-relay-polka-only           653672       43.6s 1098          1.9s 78          3.5s 16        76.3s 280        76.6s 269
+L-relay-round-only          1033601       69.6s 1818         3.2s 147          6.4s 27        79.6s 242        81.2s 221
+L-relay-none                 694774       45.6s 1188          3.5s 71          3.0s 18        51.9s 153        49.3s 141
+L-budget-0                       23           0.0s 5           0.0s 5           0.0s 5           0.0s 5           0.0s 5
+L-budget-1                      737           0.1s 6           0.0s 5           0.0s 5           0.1s 5           0.1s 6
+L-budget-2                    12161          0.7s 28           0.1s 7           0.2s 5          1.4s 11          1.2s 10
+L-budget-3                   129753         7.8s 233          0.4s 22           0.9s 9         16.3s 61         16.1s 57
+L-early-v0                  1560486       38.8s 2890         7.3s 103          6.4s 28        41.8s 293        38.8s 273
+L-early-v1                  1732712       42.6s 3199         5.6s 188          9.3s 27        63.9s 634        63.3s 609
+L-early-v2                   688528       11.5s 1460          2.5s 67          3.9s 17        19.9s 141        19.0s 132
+L-early-v3                   189536         2.5s 379          0.7s 24           1.3s 9          4.4s 42          2.7s 38
+L-any-timer-order            284879         9.8s 546          1.0s 27          2.0s 13          8.7s 71          9.4s 64
+L-adversary-certificates     152141         9.2s 273          0.5s 26           1.4s 8         21.6s 75         22.2s 71
+S-unordered                  296336        13.0s 589          1.5s 62          2.4s 12        21.9s 164        21.3s 160
+L-nil-any-round              254977        10.6s 434          0.9s 25          0.9s 11        34.5s 120        35.8s 114
+S-batch                      695750       16.7s 1298         6.2s 116          7.5s 17        31.3s 197        30.7s 188

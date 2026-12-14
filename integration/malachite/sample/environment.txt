@@ -1,0 +1,5 @@
+stateright-tl 7f5a2614bce4dbb0fa1ce799d2f4d45017052abc plus the uncommitted integration/malachite directory
+malachite 0a7347f3a73202336459626563dfef1bdf9546d1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Windows-11-10.0.26300-SP0
+Intel64 Family 6 Model 154 Stepping 4, GenuineIntel

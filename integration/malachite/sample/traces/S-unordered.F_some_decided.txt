@@ -1,0 +1,22 @@
+#0 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#0 --v1 gets prevote(r0, 1) from v0--> #2 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#2 --v1 gets proposal(r0, 1, pol -1) from v0--> #50 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#50 --v0 gets prevote(r0, 1) from v1--> #312 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#312 --v2 gets prevote(r0, 1) from v0--> #1260 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#1260 --v2 gets prevote(r0, 1) from v1--> #3702 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+#3702 --v2 gets proposal(r0, 1, pol -1) from v0--> #8604 [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#8604 --v0 gets prevote(r0, 1) from v2--> #17310 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#17310 --v0 gets precommit(r0, 1) from v2--> #31748 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#31748 --v1 gets precommit(r0, 1) from v0--> #53430 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#53430 --v1 gets precommit(r0, 1) from v2--> #82084 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#82084 --v2 gets precommit(r0, 1) from v0--> #115486 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=0 early=0 turn=0
+#115486 --v1 gets prevote(r0, nil) from v3--> #150770 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#150770 --v1 Prevote timeout--> #185177 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#185177 --v0 gets precommit(r0, nil) from v1--> #215274 [v0 r0 Precommit lock=1@0 valid=1@0 dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#215274 --v0 Precommit timeout--> #239067 [v0 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#239067 --v1 gets prevote(r0, 1) from v2--> #257993 [v0 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] [v1 r0 Precommit lock=- valid=1@0 dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#257993 --v1 Precommit timeout--> #273677 [v0 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] [v1 r1 Unstarted lock=- valid=1@0 dec=- EXHAUSTED] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#273677 --v2 gets precommit(r0, nil) from v1--> #285450 [v0 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] [v1 r1 Unstarted lock=- valid=1@0 dec=- EXHAUSTED] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=1 early=0 turn=0
+#285450 --v2 Precommit timeout--> #292447 [v0 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] [v1 r1 Unstarted lock=- valid=1@0 dec=- EXHAUSTED] [v2 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] adversary=1 early=0 turn=0
+Repeat forever
+#292447 --stutter--> #292447 [v0 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] [v1 r1 Unstarted lock=- valid=1@0 dec=- EXHAUSTED] [v2 r1 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] adversary=1 early=0 turn=0

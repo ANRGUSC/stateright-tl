@@ -1,0 +1,34 @@
+  0  start                                                      [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Propose lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  1  v1 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Propose lock=- valid=- dec=-] adversary=0 early=0 turn=0
+  2  v2 Propose timeout                                         [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] adversary=0 early=1 turn=0
+  3  v2 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] adversary=0 early=1 turn=0
+  4  v0 gets prevote(r0, nil) from v3                           [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Prevote lock=- valid=- dec=-] adversary=1 early=1 turn=0
+  5  v2 gets prevote(r0, 1) from v3                             [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+  6  v1 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+  7  v0 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+  8  v1 Prevote timeout                                         [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+  9  v0 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 10  v2 processes its inbox                                     [v0 r0 Prevote lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 11  v0 Prevote timeout                                         [v0 r0 Precommit lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 12  v1 processes its inbox                                     [v0 r0 Precommit lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 13  v2 processes its inbox                                     [v0 r0 Precommit lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 14  v0 Precommit timeout                                       [v0 r1 Propose lock=- valid=- dec=-] [v1 r0 Precommit lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 15  v1 Precommit timeout                                       [v0 r1 Propose lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 16  v0 processes its inbox                                     [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r0 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 17  v2 processes its inbox                                     [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 18  v0 processes its inbox                                     [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 19  v1 processes its inbox                                     [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Prevote lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 20  v2 Prevote timeout                                         [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 21  v0 processes its inbox                                     [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 22  v1 processes its inbox                                     [v0 r1 Prevote lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 23  v0 Prevote timeout                                         [v0 r1 Precommit lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 24  v1 processes its inbox                                     [v0 r1 Precommit lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 25  v2 processes its inbox                                     [v0 r1 Precommit lock=- valid=- dec=-] [v1 r1 Prevote lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 26  v1 Prevote timeout                                         [v0 r1 Precommit lock=- valid=- dec=-] [v1 r1 Precommit lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 27  v0 processes its inbox                                     [v0 r1 Precommit lock=- valid=- dec=-] [v1 r1 Precommit lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 28  v2 processes its inbox                                     [v0 r1 Precommit lock=- valid=- dec=-] [v1 r1 Precommit lock=- valid=- dec=-] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 29  v1 Precommit timeout                                       [v0 r1 Precommit lock=- valid=- dec=-] [v1 r2 Unstarted lock=- valid=- dec=- EXHAUSTED] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 30  v0 Precommit timeout                                       [v0 r2 Unstarted lock=- valid=- dec=- EXHAUSTED] [v1 r2 Unstarted lock=- valid=- dec=- EXHAUSTED] [v2 r1 Precommit lock=1@0 valid=1@0 dec=-] adversary=2 early=1 turn=0
+ 31  v2 Precommit timeout                                       [v0 r2 Unstarted lock=- valid=- dec=- EXHAUSTED] [v1 r2 Unstarted lock=- valid=- dec=- EXHAUSTED] [v2 r2 Unstarted lock=1@0 valid=1@0 dec=- EXHAUSTED] adversary=2 early=1 turn=0
+final: decisions [None, None, None], enabled honest steps 0, enabled adversary steps 0
+confirmed: this run of the Malachite drivers violates "F some decided"
