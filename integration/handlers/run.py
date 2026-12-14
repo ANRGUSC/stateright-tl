@@ -10,7 +10,7 @@ if (
     subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=esp, text=True).strip()
     != rev
 ):
-    raise SystemExit(f"Expected espnow-protocols-rust revision {rev}")
+    raise SystemExit(f"Expected protocol source revision {rev}")
 subprocess.run(
     [
         "git",
