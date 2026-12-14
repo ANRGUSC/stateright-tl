@@ -369,3 +369,4 @@ mod evidence;
 mod disk;
 #[cfg(feature = "temporal-disk")]
 pub use disk::DiskGraph;
+mod parallel;
