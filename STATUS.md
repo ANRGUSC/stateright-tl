@@ -1,0 +1,4 @@
+# Temporal branch | work log
+
+1. Baseline ab8c8be9341505e0f71edbe5dd88ed275bd976a4. Rust 1.90.0. 91 library tests and 3 baseline reproducers passed. Upstream has open overlapping PRs. See docs/temporal.
+2. Next work in order: exact exploration, eventuality, witnesses, fairness, LTL, refinement, result review, measurements, TLC campaign, protocols and evidence. Main risks are inconsistent models, product growth and semantic drift between tools.
