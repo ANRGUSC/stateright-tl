@@ -109,3 +109,16 @@ TLC independently decodes the mask with integer arithmetic. For predicted positi
 | GF | 10,171 | 39,829 |
 
 All 197 batches passed. See [batch sizes and cumulative counts](branch_counts.csv). This campaign covers a fixed pair of fairness classes, one root and two formulas. The low bit is correlated with the goal because the multiplier is odd. Neither group represents an unbiased random sample. Additional coverage comes from the separate seeded comparisons above.
+
+### Heartbeat timeout and matched query costs
+
+With TLC_JAR set as above, run from the crate root on Linux.
+
+```sh
+python3 validation/heartbeat.py
+python3 validation/matched.py > target/matched.csv
+```
+
+The first command checks the Rust model and runs TLC separately for each combination of timeout (one or two missed slots), connectivity (always connected or eventually connected as a premise) and property (recurrence or stabilization). A slot is a heartbeat, a connected gap or a partition. Adjacent connected gaps are forbidden. The primary stays alive. The backup promotes itself at the threshold and yields on reception. In Rust weak fairness of the whole tick class excludes infinite silent waiting. The TLA+ phase bit changes on every tick so WF also counts repeated heartbeats and repeated partition ticks. Only one-slot stabilization fails in each connectivity regime. The Rust example checks both failing loops by replay and direct formula evaluation. These eight comparisons are separate from the earlier campaigns.
+
+The second command reports six fresh release processes per configuration per size. Compare against [matched.csv](matched.csv). Each starts at zero and uses the same two transitions as temporal_bench. The target is s >= n/2 - 1. Below it both choices strictly increase s without wrapping. Every infinite execution therefore visits the target infinitely often. WF of choice 1 adds a fairness check without changing any verdict. The special row calls fair_eventually (which delegates to eventually without fairness). F and GF use the general product. Times separate graph construction from checking. Peak RSS is the process high-water mark from /proc/self/status, in KiB. Use medians within each configuration. Hardware and system load affect timings.

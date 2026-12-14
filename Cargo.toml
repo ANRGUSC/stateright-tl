@@ -63,3 +63,11 @@ required-features = ["temporal-disk"]
 [[example]]
 name = "commit"
 required-features = ["temporal"]
+
+[[example]]
+name = "heartbeat"
+required-features = ["temporal"]
+
+[[example]]
+name = "matched"
+required-features = ["temporal"]
