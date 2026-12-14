@@ -161,7 +161,44 @@ fn cases(model: &Commit, name: &str) {
     }
     println!("{}", json!(cases));
 }
+fn certificates() {
+    let mut runs = vec![];
+    for loss in [false, true] {
+        let model = Commit {
+            loss,
+            mutation: None,
+        };
+        let g = Graph::explore(&model, Mode::Terminal, Limits::default()).unwrap();
+        assert_eq!(g.invariant(State::safe), Verdict::Verified);
+        let fair = Graph::explore(&model, Mode::Tlc, Limits::default()).unwrap();
+        let v = fair.fair_eventually(State::done, &[service()]);
+        assert_eq!(failed(&fair, v), loss);
+        let (rank, trace) = match g.ranking(State::done) {
+            Ok(r) => {
+                assert!(!loss);
+                (Some(r), None)
+            }
+            Err(Verdict::Violated(t)) => {
+                assert!(loss && g.replay(&t) && g.fair(&t, &[service()]));
+                (None, Some(t))
+            }
+            Err(v) => panic!("{v:?}"),
+        };
+        let graph = g
+            .evidence(
+                &Formula::state("decided", State::done).eventually(),
+                &[service()],
+            )
+            .unwrap();
+        runs.push(json!({"loss":loss,"graph":graph,"rank":rank,"trace":trace}));
+    }
+    println!("{}", json!({"schema":"stateright.commit/1","runs":runs}));
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--evidence") {
+        return certificates();
+    }
     let base = Commit::default();
     cases(&base, "commit-Clean");
     let g = Graph::explore(&base, Mode::Terminal, Limits::default()).unwrap();
