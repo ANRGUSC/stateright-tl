@@ -37,3 +37,7 @@ temporal = ["dep:tlx-live"]
 [dependencies.tlx-live]
 version = "=0.3.0"
 optional = true
+
+[[example]]
+name = "finite"
+required-features = ["temporal"]
