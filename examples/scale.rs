@@ -34,6 +34,9 @@ fn main() {
         )
         .unwrap();
         let v = match args.get(4) {
+            Some(w) if args.get(5).is_some_and(|s| s == "ltl") => {
+                g.check_parallel(&goal, &service, w.parse().unwrap())
+            }
             Some(w) => g.parallel_eventually(w.parse().unwrap(), p),
             None => g.eventually(p),
         };

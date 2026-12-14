@@ -86,6 +86,17 @@ fn main() {
             _ => panic!("unsupported formula"),
         };
         let v = g.check(&f, &fs);
+        if let Ok(w) = std::env::var("COMPARE_PARALLEL") {
+            let result = g.check_parallel(&f, &fs, w.parse().unwrap());
+            assert_eq!(
+                std::mem::discriminant(&v),
+                std::mem::discriminant(&result),
+                "{result:?}"
+            );
+            if let Verdict::Violated(t) = &result {
+                assert!(g.replay(t) && g.fair(t, &fs) && g.holds(t, &f) == Some(false));
+            }
+        }
         #[cfg(feature = "temporal-disk")]
         if std::env::var_os("COMPARE_DISK").is_some() {
             let d = DiskGraph::explore(&m, g.mode(), Limits::default(), ":memory:", "test", 128)

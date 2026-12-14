@@ -79,3 +79,48 @@ fn parallel_avoiding_paths() {
         }
     }
 }
+
+#[test]
+fn parallel_fairness_keeps_enabling_exits() {
+    let m = Net(
+        vec![0],
+        vec![
+            (0, 2),
+            (0, 4),
+            (2, 3),
+            (3, 2),
+            (2, 1),
+            (3, 3),
+            (4, 4),
+            (4, 1),
+        ],
+        None,
+    );
+    let g = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
+    let fs = [
+        Fairness::strong("exit", |_, a, _| *a == 1),
+        Fairness::weak("service", |_, _, _| true),
+    ];
+    let f = Formula::state("done", |s| *s == 1).always().eventually();
+    for workers in [1, 2, 3, 8] {
+        let v = g.check_parallel(&f, &fs, workers);
+        let Verdict::Violated(t) = &v else {
+            panic!("{v:?}");
+        };
+        assert!(g.replay(t) && g.fair(t, &fs));
+        assert!(t.cycle.iter().all(|&(i, _)| g.states()[i] == 3));
+        assert_eq!(g.check_parallel(&f, &fs, workers), v);
+        assert_eq!(
+            g.check_parallel(
+                &f,
+                &[Fairness::weak("impossible", |_, _, _| false).enabled(|_| true)],
+                workers
+            ),
+            Verdict::Inconclusive(Reason::NoFairBehavior)
+        );
+    }
+    assert!(matches!(
+        g.check_parallel(&f, &fs, 0),
+        Verdict::Inconclusive(Reason::Invalid(_))
+    ));
+}
