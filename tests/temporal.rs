@@ -332,3 +332,76 @@ fn parallel() {
         )
     }
 }
+
+#[test]
+fn exhaustive_three_state_eventuality() {
+    // Least fixed point P or (nonterminal and every successor in X).
+    for graph in 0..512u16 {
+        let edges: Vec<(u8, u8)> = (0..9)
+            .filter(|k| graph & (1 << k) != 0)
+            .map(|k| (k / 3, k % 3))
+            .collect();
+        for roots in 1..8u8 {
+            let m = Net(
+                (0..3).filter(|s| roots & (1 << s) != 0).collect(),
+                edges.clone(),
+                None,
+            );
+            let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+            for p in 0..8u8 {
+                let mut good = p;
+                for _ in 0..3 {
+                    for s in 0..3 {
+                        let mut succ = 0u8;
+                        for &(x, y) in &edges {
+                            if x == s {
+                                succ |= 1 << y
+                            }
+                        }
+                        if succ != 0 && succ & !good == 0 {
+                            good |= 1 << s
+                        }
+                    }
+                }
+                let result = g.eventually(|s| p & (1 << s) != 0);
+                match result {
+                    Verdict::Verified => assert_eq!(roots & !good, 0),
+                    Verdict::Violated(t) => {
+                        assert_ne!(roots & !good, 0);
+                        assert!(g.replay(&t));
+                        assert!(t
+                            .prefix
+                            .iter()
+                            .chain(&t.cycle)
+                            .all(|&(s, _)| p & (1 << g.states()[s]) == 0))
+                    }
+                    other => panic!("{other:?}"),
+                }
+            }
+        }
+    }
+}
+#[test]
+fn partial_graph_does_not_justify_a_pass() {
+    // Even a known initial failure before cutoff is conservatively withheld here.
+    let m = Net(vec![0], vec![(0, 2), (2, 3)], None);
+    let v = verify(
+        &m,
+        Mode::Terminal,
+        Limits {
+            states: Some(1),
+            ..Default::default()
+        },
+        Scope::Modeled,
+        "bad at root",
+        &Formula::state("nonzero", |s| *s != 0).always(),
+        &[],
+    );
+    assert_eq!(v.verdict, Verdict::Inconclusive(Reason::States));
+    assert!(v.complete_graph.is_none());
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let Verdict::Violated(t) = g.invariant(|s| *s != 0) else {
+        panic!()
+    };
+    assert!(t.prefix.is_empty() && g.replay(&t));
+}

@@ -4,6 +4,10 @@ use stateright::{temporal::*, Model};
 use std::io::{self, BufRead};
 #[derive(Deserialize)]
 struct Case {
+    #[serde(default)]
+    terminal: bool,
+    #[serde(default)]
+    impossible: bool,
     init: Vec<usize>,
     edges: Vec<(usize, usize, usize)>,
     p: Vec<usize>,
@@ -32,8 +36,17 @@ impl Model for Case {
 fn main() {
     for line in io::stdin().lock().lines() {
         let m: Case = serde_json::from_str(&line.unwrap()).unwrap();
-        let g = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
-        let fs: Vec<_> = m
+        let g = Graph::explore(
+            &m,
+            if m.terminal {
+                Mode::Terminal
+            } else {
+                Mode::Tlc
+            },
+            Limits::default(),
+        )
+        .unwrap();
+        let mut fs: Vec<_> = m
             .fair
             .iter()
             .map(|&(strong, label)| {
@@ -46,6 +59,9 @@ fn main() {
             })
             .collect();
 
+        if m.impossible {
+            fs.push(Fairness::weak("impossible", |_, _, _| false).enabled(|_| true))
+        }
         let pp = m.p.clone();
         let qq = m.q.clone();
         let label = m.label;
