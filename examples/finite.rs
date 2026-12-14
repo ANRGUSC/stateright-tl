@@ -8,6 +8,12 @@ struct Case {
     edges: Vec<(usize, usize, usize)>,
     p: Vec<usize>,
     #[serde(default)]
+    q: Vec<usize>,
+    #[serde(default)]
+    op: String,
+    #[serde(default)]
+    label: usize,
+    #[serde(default)]
     fair: Vec<(bool, usize)>,
 }
 impl Model for Case {
@@ -39,7 +45,35 @@ fn main() {
                 }
             })
             .collect();
-        let v = g.fair_eventually(|s| m.p.contains(s), &fs);
+
+        let pp = m.p.clone();
+        let qq = m.q.clone();
+        let label = m.label;
+        let p = Formula::state("P", move |s| pp.contains(s));
+        let q = Formula::state("Q", move |s| qq.contains(s));
+        let a = Formula::step("A", move |_, a: Option<&(usize, usize)>, _| {
+            a.is_some_and(|a| a.0 == label)
+        });
+        let f = match m.op.as_str() {
+            "" | "F" => p.eventually(),
+            "G" => p.always(),
+            "GF" => p.eventually().always(),
+            "FG" => p.always().eventually(),
+            "lead" => p.leads_to(q),
+            "U" => p.until(q),
+            "R" => p.release(q),
+            "W" => p.weak_until(q),
+            "action" => a.eventually().always(),
+            "nested" => p.eventually().always().implies(q.always().eventually()),
+            "choice" => p.eventually().or(q.eventually()).always(),
+            "response" => p.leads_to(q.always()),
+            _ => panic!("unsupported formula"),
+        };
+        let v = g.check(&f, &fs);
+        if matches!(m.op.as_str(), "" | "F") {
+            let other = g.fair_eventually(|s| m.p.contains(s), &fs);
+            assert_eq!(std::mem::discriminant(&v), std::mem::discriminant(&other));
+        }
         if let Verdict::Violated(t) = &v {
             assert!(g.replay(t) && g.fair(t, &fs))
         }
