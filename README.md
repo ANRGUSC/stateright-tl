@@ -11,7 +11,7 @@ ANRG at USC maintains this research fork of [Stateright](https://github.com/stat
 
 [Maintainer paper (PDF)](technical-report/maintainers/stateright-maintainers.pdf) · [Source, comparison scripts and raw results](technical-report/maintainers/)
 
-The maintainer paper maps TLC questions to Rust APIs, walks through the upstream diff and compares cycle-aware eventuality checks on the same finite models.
+[Upstream PR #94](https://github.com/stateright/stateright/pull/94) already covers cycle-aware eventuality, weak and strong fairness, leads-to and recurrence. What does the fork add? Its optional graph API composes temporal formulas over states and transitions. For example, replicas can repair every disagreement yet keep splitting forever. The [paired experiment](technical-report/maintainers/) shows why the PR’s state-property verdicts agree on two models while Stateright-TL and TLC distinguish them on eventual permanent agreement.
 
 ## Temporal verification
 
