@@ -5,7 +5,7 @@
 \definecolor{ink}{HTML}{193953}
 \definecolor{teal}{HTML}{006F68}
 \definecolor{clay}{HTML}{A84020}
-\usepackage[colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={Temporal checks for Stateright | A maintainer's guide to the fork},pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
+\usepackage[colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={What Stateright-TL adds beyond all 11 open pull requests},pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \pagestyle{myheadings}
 \markright{\sffamily\small\color{ink}STATERIGHT-TL\quad / \quad MAINTAINER REVIEW\hfill DECEMBER 2026\qquad}
 \setlength{\parindent}{0pt}
@@ -28,21 +28,83 @@
 \newcommand{\until}{\mathbin{\mathsf{U}}}
 \newcommand{\nextop}{\mathsf{X}}
 \newcommand{\tbox}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{teal!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\newcommand{\gain}[1]{{\sffamily\bfseries\color{teal}#1}}
 \begin{document}
 \thispagestyle{empty}
 \pdfbookmark[1]{What the fork adds}{title}
 {\sffamily\bfseries\color{teal} ANRG \quad / \quad MAINTAINER REVIEW \hfill DECEMBER 2026}\par
 {\color{ink}\rule{\linewidth}{1pt}}\par
-{\fontsize{25}{30}\selectfont\sffamily\bfseries\color{ink} Temporal checks for Stateright\par}
-{\Large\sffamily\color{ink}What Stateright-TL adds beyond the open liveness proposals\par}
+{{\fontsize{25}{30}\selectfont\sffamily\bfseries\color{ink} What Stateright-TL adds\par}
+{\Large\sffamily\color{ink}Beyond all 11 open Stateright pull requests, including \pr{94}\par}
 \medskip
 {\large\bfseries Bhaskar Krishnamachari\textsuperscript{1} \quad Scott Moeller\textsuperscript{2}}\par
 {\small \textsuperscript{1}Autonomous Networks Research Group, University of Southern California\quad
 \textsuperscript{2}Independent researcher}\par
 \medskip
-Two replicas recover agreement every time they diverge. Can they still disagree infinitely often? Yes. This distinction matters to anyone shipping an election or routing protocol. Recovering after each disruption and eventually settling on one answer are different requirements.
+\textbf{What would still be missing if all 11 PRs landed?} With \pr{94}, developers can ask whether replicas recover after \emph{every} disagreement. Stateright-TL adds a stronger question. \textbf{Must the replicas eventually agree and stay in agreement forever?}
 
-\textbf{What the current proposals already solve.} ZeroDayTea's \pr{94} includes cycle-aware eventuality, explicit loop entry, weak and strong fairness, leads-to and branching-time reachability. In particular, \code{true \textasciitilde{}> Agree} already checks recurring agreement. The fork's most important addition is a \emph{compositional temporal language}. It can ask whether agreement eventually becomes permanent, or whether it becomes permanent on every execution where connectivity stabilizes.
+\tbox{\textbf{The main contribution is general propositional linear temporal logic (LTL).} Developers can combine properties of states and actions in one formula over a single execution. For example, \emph{if the network eventually stays connected, must the replicas eventually stay in agreement?}}
+
+\topic{Which checks would a Stateright user gain?}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+\textbf{Direct capability} & \textbf{All open PRs} & \textbf{Stateright-TL}\\\midrule
+Cycle-aware eventuality and loop reporting & Yes & Yes\\
+Weak and strong fairness & Yes & Yes\\
+Leads-to and recurrence ($\GF\,P$) & Yes & Yes\\\midrule
+\textbf{Eventual stabilization} ($\FG\,P$) & No & \gain{Yes}\\
+\textbf{Nested temporal formulas} over states and actions & No & \gain{Yes}\\
+\textbf{Reusable graph} with equality checks on collisions & No & \gain{Yes}\\
+\textbf{Refinement} under a supplied state mapping & No & \gain{Yes}\\
+\textbf{Disk-backed} temporal search & No & \gain{Yes}\\
+\textbf{Lean checks} of selected finite certificates & No & \gain{Yes}\\\midrule
+Branching-time reachability ($AG\,EF\,P$) & Yes (\pr{93}) & No\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 1.} The middle column credits all 11 proposals. “No” means no direct API with the model unchanged. The fork column includes optional tools.}
+
+\topic{What the experiment showed}
+On two three-state models, we ran \textbf{all 96 queries} expressible with \pr{94}'s five constructors and fixed state predicates. Every paired verdict matched under both BFS and DFS. Only one system eventually stays in agreement. \textbf{Stateright-TL and TLC both identified which one.} Page 3 shows the single edge responsible and the repeating counterexample.
+
+\textbf{What we would contribute upstream.} Keep the common checks in the PR series. Offer the formula API and reusable graph for richer questions. Review disk storage and certificates separately.
+
+\vfill
+{\small\sffamily\color{teal} \hyperref[p01]{All 11 PRs}\quad / \quad\hyperref[p02]{Experiment}\quad / \quad\hyperref[p04]{Source map}\quad / \quad\hyperref[pA1]{Appendices}\hfill AUTHOR DRAFT}
+
+\pagehead{01}{What each open PR contributes}{Stateright on GitHub \quad / \quad 11 December 2026 \quad / \quad 10 regular PRs and one draft}
+\pr{94} contains five earlier proposals. We credit the combined capabilities of those six and the five independent PRs below. The comparison uses their published code. It does not assume that the branches merge cleanly. Each revision links to the source we inspected.
+
+\begin{center}\small
+\begin{tabular}{@{}llp{.225\linewidth}p{.51\linewidth}@{}}
+\toprule
+\textbf{PR} & \textbf{Revision} & \textbf{Proposed change} & \textbf{How the fork compares}\\\midrule
+\multicolumn{4}{@{}l}{\gain{Included in the head of PR \#94}}\\[3pt]
+\pr{94} & \href{https://github.com/stateright/stateright/commit/6805536782f94639179e271ea56934424d7a2c3f}{\code{68055367}} & Strong fairness & Shared. The fork also lets each query choose fairness and inspect both endpoints of a step.\\
+\pr{93} & \href{https://github.com/stateright/stateright/commit/b4b9f4ee12f85dff1d3075c5ae275df14e87c2c2}{\code{b4b9f4ee}} & Always reachable & The PR checks whether a goal remains reachable from every reachable state. The fork lacks this branching-time operator.\\
+\pr{91} & \href{https://github.com/stateright/stateright/commit/1458dcb46de2663b8408a818fa34cbc37601715b}{\code{1458dcb4}} & Leads-to & Shared. A true trigger already gives recurrence. The fork permits temporal expressions on either side.\\
+\pr{90} & \href{https://github.com/stateright/stateright/commit/2e130f8083615347a94489fcd054806f0057f50a}{\code{2e130f80}} & Weak fairness & Shared. The fork can also report that the assumptions leave no fair execution.\\
+\pr{89} & \href{https://github.com/stateright/stateright/commit/176c3c2cb48039ed707581aa33ddce45af11dcc8}{\code{176c3c2c}} & Loop entry and replay & Both identify loops. The fork can separately evaluate formulas and fairness on the returned loop.\\
+\pr{88} & \href{https://github.com/stateright/stateright/commit/140376f14d4a101702139c45f8fd8d9574464a6d}{\code{140376f1}} & Cycles and joins & Shared. Both detect all 15,440 violations in the same 28,672 eventuality cases (Appendix A2).\\
+\midrule
+\multicolumn{4}{@{}l}{\gain{Five independent proposals}}\\[3pt]
+\pr{92} & \href{https://github.com/stateright/stateright/commit/f8592040e8aa2630aace24784a679cf1fb4ac1ca}{\code{f8592040}} & First discovery & Preserves the first witness in existing checkers. The fork makes no promise of a shortest temporal loop.\\
+\pr{86} & \href{https://github.com/stateright/stateright/commit/878d1e8e0da1b4504e0633fb452fd5acd23cb409}{\code{878d1e8e}} & Iterator lifetimes & Identical changes to two network iterators appear in the fork. They have no effect on temporal checks.\\
+\pr{75} & \href{https://github.com/stateright/stateright/commit/c6ada6fde384bb1db05620edd95a190e08a8ef49}{\code{c6ada6fd}} & Cache properties & Reuses property definitions. The fork reuses explored states and transitions across queries.\\
+\pr{54} & \href{https://github.com/stateright/stateright/commit/7e4da5319a2e76e0c11ba42604e4d84f5012d73d}{\code{7e4da531}} & Clone actions & Simplifies \code{next\_steps} with a trait-wide bound. The fork requires cloning at graph construction and leaves \code{Model} unchanged.\\
+\pr{45} & \href{https://github.com/stateright/stateright/commit/6dd8791c5f2df66a1de178538351f2996473c93b}{\code{6dd8791c}} & State degrees (draft) & Counts incoming and outgoing edges. The fork retains their sources, labels and destinations to check whole executions.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{What we ran.} We tested the heads of \pr{88} and \pr{94} against the fork. We checked the other proposals by source comparison and Git ancestry. Appendix A identifies the tests and their scope. No benchmark here assumes a hypothetical combined build.
+
+\textbf{Why use both approaches?} The PR series integrates common properties into existing BFS and DFS calls. The fork's optional \code{temporal::Graph} stores each reachable state and its outgoing transitions. This costs memory, but lets a developer change the formula or fairness assumptions without rerunning the protocol. Enabling the feature alone leaves the original BFS and DFS behavior intact.
+
+\pagehead{02}{Does agreement eventually last?}{The difference between recurrence and stabilization}
+Start with two divided replicas. Their next step restores agreement. In the fixed model they can remain there or finalize. The relapse model adds one choice. The replicas can split again.
+
 
 \begin{center}
 \begin{tikzpicture}[font=\small\sffamily,v/.style={rounded corners=3pt,draw=ink,minimum width=27mm,minimum height=9mm,fill=ink!4},a/.style={->,>=stealth,thick,draw=ink}]
@@ -69,34 +131,7 @@ Does agreement stabilize? & \code{p.always().eventually()} & Yes & \textbf{No}\\
 \end{center}
 The relapse execution repeats Divided, Agree, Divided, Agree forever. Every disagreement is repaired. No suffix stays in agreement. The fork returned this loop, replayed it and checked both formulas on it. TLC independently gave the same two verdicts on each model.
 
-\topic{The practical difference}
-We ran every state-predicate instance of the five property constructors in the \href{https://github.com/stateright/stateright/blob/6805536782f94639179e271ea56934424d7a2c3f/src/lib.rs}{cumulative PR} on these models. All 96 paired answers matched across the two systems with both BFS and DFS. Those checks answered their own questions correctly. None distinguishes the systems under the fixed observations and assumptions. Stateright-TL exposes the distinguishing query directly on the original Rust states.
-
-\smallskip
-{\small\textbf{Reading guide.} Pages 2--3 separate new capabilities from shared ones. Pages 4--7 map the code and integration choices. Appendices A--D give the experiments, proofs, costs and limits.}
-
-\vfill
-{\small\sffamily\color{teal} \hyperref[p01]{Capability comparison}\quad / \quad\hyperref[p03]{Source map}\quad / \quad\hyperref[p06]{Upstream choices}\quad / \quad\hyperref[pA1]{Appendices}\hfill AUTHOR DRAFT}
-
-\pagehead{01}{What remains after the open PRs?}{A comparison against the cumulative proposal, with the Rust model held fixed}
-We use \pr{94} at \code{68055367} as the comparison point. It contains \pr{88}--\pr{91} and \pr{93}. The independent \pr{92} addresses which discovery to retain. The fork and the PR series share the Stateright 0.31.0 baseline. The fork's new entry point is \code{temporal::Graph}. Enabling the feature alone leaves legacy BFS and DFS behavior unchanged.
-
-\begin{center}\small
-\begin{tabular}{@{}p{.24\linewidth}p{.33\linewidth}p{.36\linewidth}@{}}
-\toprule
-Capability & Cumulative PR \pr{94} & Stateright-TL graph API\\\midrule
-Eventuality and loops & Cycles and joins, recorded loop entry & Same goal, replayable prefix and cycle with edge slots\\
-Response and recurrence & \code{P \textasciitilde{}> Q} and \code{true \textasciitilde{}> Q} & Same goals as composable formulas\\
-Stabilization and nesting & Fixed state-property constructors & \code{<>[]P}, conditional progress, until, release, weak until and next\\
-State and action observations & State goals and action classes for fairness & Formula atoms over states or source, action and destination\\
-Fairness & Weak and strong classes on the model & Change classes per query, inspect endpoints, override enabledness, diagnose no fair run\\
-State identity and reuse & Fingerprint-indexed traversal per liveness property & Equality resolves collisions. The same graph serves many queries\\
-Refinement & No dedicated mapping checker in the series & Check a supplied map, then check abstract progress on concrete paths\\
-Branching time & \code{always\_reachable} checks $AG\,EF\,P$ & No corresponding CTL operator\\
-\bottomrule
-\end{tabular}
-\end{center}
-{\small\textbf{Table 1.} Direct interfaces matter here. Modelers can encode additional observations in a monitor or run another analysis. We make no claim about what arbitrary Rust code could compute.}
+\textbf{What \pr{94} can ask.} Use \code{true \textasciitilde{}> Agree} to check that agreement always returns. This is $\GF\,P$. The relapse run satisfies it. The stronger question $\FG\,P$ asks for a point after which agreement never fails. Appendix A1 shows why no combination of the 96 verdicts on the same state predicates, with fairness held fixed, separates this pair.
 
 \topic{The question a protocol developer can now ask}
 TLA+ can specify \code{(<>[]Connected) => (<>[]Agree)}. In the fork the same question is
@@ -111,7 +146,7 @@ The implication is evaluated on each execution. Checking its two sides separatel
 
 \tbox{\textbf{TLC correspondence.} Use \code{Mode::Tlc} for silent steps everywhere and match the TLA+ variable tuple, including the nonstuttering condition on fair actions. \code{Mode::Terminal} adds silent steps only at dead ends. The fork checks finite Rust models. It does not interpret arbitrary TLA+ expressions.}
 
-\pagehead{02}{One model, two kinds of progress}{An executable comparison with TLC}
+\pagehead{03}{Delivery checks both approaches can run}{An executable comparison with TLC}
 A sender has at most one outstanding request. While a request is pending the link can toggle between up and down. The sender can deliver only when the link is up. The application may then submit another request. This small model distinguishes the network's responsibility from the application's.
 
 \begin{center}
@@ -151,7 +186,7 @@ assert_eq!(g.check(&response, &fs), Verdict::Verified);
 After one delivery, the system can stutter at Done forever. The response property holds, yet there is only one delivery. Even $\GF\,\mathit{Done}$ would hold on that execution. The action formula \code{repeat} detects the difference. Its TLA+ counterpart is \code{[]<><<Deliver>>\_phase}. Weak fairness of Submit rules out this idle suffix, at the cost of assuming continuing demand.
 
 \tbox{\textbf{Where the PR also succeeds.} We obtained all four results on \pr{94}. Here only Deliver can enter Done from outside, so repeated delivery equals recurring Done \emph{and} recurring non-Done. Two leads-to checks suffice. We added explicit silent loops to match TLC. The fork states the event directly and reuses the same graph. This translation would break if another action could enter Done.}
-\pagehead{03}{Where the fork touches Stateright}{A source map for reviewing the change}
+\pagehead{04}{Where the fork touches Stateright}{A source map for reviewing the change}
 We compare \up{src/lib.rs}{Stateright 0.31.0 at \code{ab8c8be9}} with \src{src/lib.rs}{the fork at \code{608276d9}}. The crate remains \code{stateright}. Neither \code{Model} nor the existing \code{Property} and \code{Path} types acquire fields or methods. The new \code{temporal} module borrows a model through its public methods. The core reuses the transition contract and actor implementations. It builds its own exploration queue and visited index.
 
 The serial graph constructor requires \code{State: Clone + Eq + Hash} and \code{Action: Clone}. Replay additionally needs action equality. These bounds apply at the new call sites. Equality must preserve future choices and all observations. Keep initial-state and action ordering stable for replay.
@@ -179,7 +214,7 @@ Review location & What changed and why\\\midrule
 \note{Should the graph and simple checks compile without the acceptance dependency? They share a feature in the fork today. The simple avoiding-path algorithm itself needs no external temporal library.}
 
 
-\pagehead{04}{Follow a missed violation through the code}{Why the graph retains an edge to a state it already knows}
+\pagehead{05}{A shared fix for converging paths}{Shared with \pr{88} and \pr{94} \quad / \quad A join missed in Stateright 0.31.0}
 Use the \src{tests/baseline.rs}{baseline join test}. State 0 is initial. Its actions lead to 1 and 2, in that order. Both lead to terminal 3. The existing declaration is \code{Property::eventually("hit", |\_, s| *s == 1)}. Every maximal execution must visit 1. The path through 2 never does.
 
 \begin{center}
@@ -200,7 +235,9 @@ Use the \src{tests/baseline.rs}{baseline join test}. State 0 is initial. Its act
 \topic{What the original search stores}
 A \up{src/checker/bfs.rs}{BFS job} carries \code{EventuallyBits}. Visiting 1 clears the bit. State 3 enters the generated map with the upper path as its first predecessor. Processing 2 then finds the same fingerprint for 3, marks 2 nonterminal and skips the successor job. The lower path therefore has no terminal check. Reordering the actions reverses the observed result. \up{src/checker/dfs.rs}{DFS} similarly deduplicates without the pending bits. Adding bits to the key would distinguish these histories, but an infinite unsatisfied loop still requires a cycle check.
 
-\topic{What the new search stores}
+\topic{How the two searches handle the join}
+\pr{94} runs a dedicated search for a path avoiding the goal. The visit through 1 cannot hide the path through 2. The fork retains both incoming edges for later queries.
+
 \code{Graph::build} first calls \code{intern} to find or allocate a destination ID. Whether that ID is new or old, the caller appends an edge to the source row. The predecessor tree still serves reachability. For eventuality the checker starts a fresh depth-first traversal from roots outside the goal and never enters a goal state. This traversal takes $0,2,3$ and encounters the active 3 again. A revisit to a finished vertex would be an ordinary join.
 
 \begin{small}
@@ -215,7 +252,7 @@ The original \code{model.checker().spawn\_bfs().join()} remains available. To mi
 
 \note{Could a common trace adapter preserve loop entry and silent completion without inventing a Rust action or changing existing \code{Path} consumers?}
 
-\pagehead{05}{What the temporal engine must preserve}{Three invariants for reviewers tracing a query through the implementation}
+\pagehead{06}{What the temporal engine must preserve}{Three invariants for reviewers tracing a query through the implementation}
 \topic{1 \quad Resolve enabledness before filtering the graph}
 In the link example, every call to \code{actions} lists Toggle, Deliver and Submit. Only \code{next\_state} determines which candidates produce a successor. At Down, delivery is absent. At Up, the edge to Done enables it even if we are looking for a cycle that stays pending. Computing enabledness on that cycle alone would incorrectly classify the toggle loop as strongly fair.
 
@@ -234,7 +271,7 @@ Direct invariants and real-step checks apply even to prefixes without fair conti
 \tbox{\textbf{Code review shortcut.} Check \modfile{mod} for closure, \modfile{fair} for the full source row, then \modfile{product} for the key, acceptance marks and projection. The \src{docs/temporal/algorithms.md}{algorithm notes} give the corresponding correctness arguments.}
 
 
-\pagehead{06}{What is worth integrating?}{A shared liveness fix and a reusable temporal engine serve different callers.}
+\pagehead{07}{What is worth integrating?}{A shared liveness fix and a reusable temporal engine serve different callers.}
 The \href{https://github.com/stateright/stateright/blob/6805536782f94639179e271ea56934424d7a2c3f/src/checker/liveness.rs}{cumulative PR's liveness worker} runs alongside existing searches and builds a fingerprint index for each liveness property. Existing callers benefit without changing the call site. The fork deliberately pays to store a complete graph and the equality information needed during exploration. A caller can reuse expensive Rust transitions across many properties. A single short failing run may favor the PR's targeted search.
 
 \begin{center}\small
