@@ -49,3 +49,38 @@ python3 validation/evidence.py
 ```
 
 The control-model suite emits the same graph for the TLC interpretation of each fault. The three columns measure legacy BFS safety, FG(done) on terminal completion, and FG(done) in TLC mode with weak service fairness excluding Skip. A 1 indicates a detected violation. Losses in the delivery example are limited to one dropped frame or ACK. The decision and election controls isolate notification and stable-leader behavior. These models intentionally isolate specific faults and do not reimplement full protocol stacks. The distinct [production control](../integration/handlers/README.md) executes a changed Rust handler in a temporary source copy.
+
+## WP2 · Larger campaigns
+
+Use the same pinned TLC jar and Java settings as above. The following runs take several minutes and allocate temporary build and TLC directories. Use ordinary Python with assertions enabled.
+
+```sh
+cargo build --release --features temporal --example finite
+export FINITE=target/release/examples/finite
+python3 validation/campaign.py 123719 1000000
+python3 validation/words_tlc.py 10000
+python3 validation/checker_mutants.py
+cargo build --features temporal --example commit
+python3 validation/mutations.py target/debug/examples/commit > target/commit.csv
+diff -u validation/commit.csv target/commit.csv
+```
+
+**Independent recurrent-set oracle.** Seed 123719 gave 384,620 holds and 615,380 violations with zero discrepancies across one million generated cases. The generator samples with replacement. These are comparisons, not one million distinct transition systems or separate JVM runs. The oracle uses the twelve templates above. The script preserves the first discrepant JSON record.
+
+**Batched TLC.** Eleven stutter-invariant templates each use 10,000 distinct pairs of seven-bit P and Q masks. One deterministic word visits positions 0 through 6 then loops to 2. Each real step changes position. Weak fairness of Step guarantees progress, so each ID has a fair path and a unique valuation word up to finite stutters. Rust evaluates each input separately. TLC selects an immutable ID at initialization. In a batch where Rust says true, TLC checks the property universally. In a batch where Rust says false, TLC checks its negation universally. Uniqueness up to stutter and existence of a fair run are essential here. Do not apply this grouping argument to branching systems, X or vacuous assumptions. The pending monitor for U/W/R uses the same translation as the small suite.
+
+TLC must exit successfully with its completion message and at least seven distinct states per input across the batch. The 66 batches covered 110,000 input/formula pairs, with 57,347 holds and 52,653 violations, all in agreement. P-only formulas repeat observations when only Q varies. See [counts](word_counts.csv). Two complete runs reproduced the same counts. An additional negative control per template requires a violated goal when both atoms are always true and the positive formula is deliberately negated. A failed ordinary batch preserves its TLA+ source. These results complement the individual branching and action-level TLC runs. They do not prove equivalence.
+
+**Checker mutations.** The script copies the relevant source tree to a temporary directory, verifies the original tests, builds one semantic change at a time offline and requires the designated test to fail. Build failures and timeouts do not count as kills. All eight were detected. They ignore loops, conflate avoiding histories at joins, merge different obligations at one protocol state, weaken strong fairness, discard a valid subcycle on which a strong action is disabled, pass a cutoff, erase until acceptance, or accept a nonclosing cycle.
+
+**Protocol mutations.** In the two-phase commit control, each of 32 reachable source/slot pairs is separately suppressed, replaced by a self-loop or given an inverted message bit. Clean and mutated protocols are checked for valid votes and decisions, stabilization under terminal completion and stabilization with weak service fairness. Rust and TLC agreed on all 291 checks. The [full table](commit.csv) includes all surviving mutations.
+
+| Change | Cases | Safety detected | Raw progress detected | Fair progress detected |
+|---|---:|---:|---:|---:|
+| Suppress a message | 32 | 0 | 16 | 16 |
+| Repeat the current state | 32 | 0 | 32 | 32 |
+| Invert the payload | 32 | 32 | 0 | 0 |
+
+The union detected 80 of 96. All 16 survivors remove one ordering choice where two messages can arrive. After the other message arrives the original one is again enabled. The tested properties allow that order. No survivor is counted as a detection. Alongside the 12 earlier hand-written controls this yields 108 model-level mutations, separate from the external handler mutation. TLC consumes the Rust-emitted graph here. It cannot catch a wrong transition omitted by both translations.
+
+The [scale guide](../docs/temporal/scale.md) covers interruption and resource tests. The [Lean guide](../certification/README.md) covers five invalid certificate controls.
