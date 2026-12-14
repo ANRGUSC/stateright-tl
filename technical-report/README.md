@@ -1,4 +1,4 @@
-# Starlight-TL · Checking progress in executable Rust protocols
+# Stateright-TL · Checking progress in executable Rust protocols
 
 [Second edition (PDF)](stateright-tl-second-edition.pdf) · [Standalone LaTeX](stateright-tl-second-edition.tex) · [Maintainer paper](maintainers/stateright-maintainers.pdf)
 
