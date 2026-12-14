@@ -14,7 +14,7 @@ fn codec(e: serde_json::Error) -> Reason {
     Reason::Invalid(e.to_string())
 }
 
-/// Complete SQLite graph for exact invariants and unconditional eventualities.
+/// Complete SQLite graph for exact invariants, eventualities and fair LTL.
 /// Use a private local file and change revision on any change to the model,
 /// action ordering, codec, architecture or Rust toolchain. See the storage guide.
 pub struct DiskGraph<'a, M: Model> {
@@ -475,3 +475,5 @@ where
         Ok(Verdict::Verified)
     }
 }
+
+mod omega;

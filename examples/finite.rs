@@ -86,6 +86,20 @@ fn main() {
             _ => panic!("unsupported formula"),
         };
         let v = g.check(&f, &fs);
+        #[cfg(feature = "temporal-disk")]
+        if std::env::var_os("COMPARE_DISK").is_some() {
+            let d = DiskGraph::explore(&m, g.mode(), Limits::default(), ":memory:", "test", 128)
+                .unwrap();
+            let result = d.check(&f, &fs);
+            assert_eq!(
+                std::mem::discriminant(&v),
+                std::mem::discriminant(&result),
+                "{result:?}"
+            );
+            if let Verdict::Violated(t) = &result {
+                assert!(g.replay(t) && g.fair(t, &fs) && g.holds(t, &f) == Some(false));
+            }
+        }
         if matches!(m.op.as_str(), "" | "F") {
             let other = g.fair_eventually(|s| m.p.contains(s), &fs);
             assert_eq!(std::mem::discriminant(&v), std::mem::discriminant(&other));

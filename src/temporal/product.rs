@@ -12,12 +12,21 @@ enum Node<'a, S, A> {
     U(usize, usize),
     R(usize, usize),
 }
-struct Arena<'a, S, A> {
+pub(super) struct Arena<'a, S, A> {
     nodes: Vec<Node<'a, S, A>>,
     ids: HashMap<(usize, bool), usize>,
-    untils: Vec<usize>,
+    pub(super) untils: Vec<usize>,
 }
 impl<'a, S, A> Arena<'a, S, A> {
+    pub(super) fn negated(p: &'a Formula<S, A>) -> Result<(Self, usize), Reason> {
+        let mut a = Self {
+            nodes: vec![],
+            ids: HashMap::new(),
+            untils: vec![],
+        };
+        let root = a.nnf(p, true, 0)?;
+        Ok((a, root))
+    }
     fn nnf(&mut self, f: &'a Formula<S, A>, neg: bool, depth: usize) -> Result<usize, Reason> {
         if depth > 256 {
             return Err(Reason::Unsupported("formula depth exceeds 256".into()));
@@ -61,7 +70,7 @@ struct Branch {
 }
 impl<'a, S, A> Arena<'a, S, A> {
     /// For one letter, enumerate consistent successor obligations and postponed untils.
-    fn expand(
+    pub(super) fn expand(
         &self,
         obligations: &[usize],
         letter: (&S, Option<&A>, &S),
@@ -167,12 +176,7 @@ impl<M: Model> Graph<'_, M> {
         fs: &[Fairness<M::State, M::Action>],
         snapshot: Option<&mut serde_json::Value>,
     ) -> Result<Verdict, Reason> {
-        let mut a = Arena {
-            nodes: vec![],
-            ids: HashMap::new(),
-            untils: vec![],
-        };
-        let root = a.nnf(p, true, 0)?;
+        let (a, root) = Arena::negated(p)?;
         let (base, mut classes) = self.valuations(fs)?;
         if !fs.is_empty() && fair::search(&self.limits, &base, &Ltl::False, &classes)?.is_none() {
             return Err(Reason::NoFairBehavior);
