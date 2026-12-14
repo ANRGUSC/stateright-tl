@@ -116,7 +116,23 @@ fn main() {
             assert_eq!(std::mem::discriminant(&v), std::mem::discriminant(&other));
         }
         if let Verdict::Violated(t) = &v {
-            assert!(g.replay(t) && g.fair(t, &fs))
+            assert!(g.replay(t) && g.fair(t, &fs));
+            if std::env::var_os("EMIT_WORD").is_some() {
+                let word = t
+                    .prefix
+                    .iter()
+                    .chain(&t.cycle)
+                    .map(|&(i, k)| {
+                        let e = &g.edges(i)[k];
+                        (g.states()[i], e.action.map(|a| a.0))
+                    })
+                    .collect::<Vec<_>>();
+                println!(
+                    "{}",
+                    serde_json::json!({"entry":t.prefix.len(),"word":word})
+                );
+                continue;
+            }
         }
         println!("{}", serde_json::to_string(&v).unwrap());
     }
