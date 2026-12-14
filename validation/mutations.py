@@ -3,7 +3,8 @@
 from compare import tlc
 import concurrent.futures, json, csv, subprocess, sys
 
-data = subprocess.check_output(["target/debug/examples/mutations"], text=True)
+binary = sys.argv[1] if len(sys.argv) > 1 else "target/debug/examples/mutations"
+data = subprocess.check_output([binary], text=True)
 groups = [json.loads(line) for line in data.splitlines()]
 out = csv.writer(sys.stdout, lineterminator="\n")
 out.writerow(
