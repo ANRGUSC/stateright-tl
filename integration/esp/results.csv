@@ -1,0 +1,10 @@
+protocol,loss_budget,states,edges_including_stutter,safety,stabilization
+Coap,0,4,7,pass,holds
+Coap,1,14,27,pass,holds
+Coap,10,218,435,pass,violated
+Commit,0,528,1328,pass,holds
+Commit,1,1416,3872,pass,violated
+Election,0,41,95,pass,holds
+Election,1,316,771,pass,violated
+Route,0,8,16,pass,holds
+Route,1,17,36,pass,violated
