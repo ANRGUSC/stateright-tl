@@ -1,6 +1,6 @@
 # Checking a Rust model
 
-Enable the optional feature on this checkout. The crates.io release of Stateright 0.31.0 does not contain this extension.
+Use Rust 1.90 or stable for the optional temporal feature. The default build supports Rust 1.85. The crates.io release of Stateright 0.31.0 does not contain this extension.
 
 ```toml
 [dependencies]
@@ -20,7 +20,7 @@ The example uses one outstanding request, a lossy channel, a retry opportunity, 
 
 Keep init_states, actions, next_state, properties and the actor implementation. A candidate returning None is absent. Return Some(equal_state) for an executed no-op. Supply Clone + Eq + Hash for states and Clone for actions. Stable initial and action order plus PartialEq on actions enable replay. Do not use hidden random choices, I/O, real time, mutable global counters or equality that discards relevant history.
 
-The legacy checker is still the default for fast searches. **Switch the call site** to check cycles and joins. Graph::properties reuses the original Property functions. It checks each initial eventuality independently without fairness. For new formulas use Graph::check. The following complete example shows why the distinction matters.
+On `temporal-rebased`, BFS and DFS already check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. Graph::properties reuses the original Property functions. It checks each initial eventuality independently without fairness. For new formulas use Graph::check. The following complete example shows why the distinction matters.
 
 ```rust
 use stateright::{Model, Property, temporal::*};
@@ -56,7 +56,7 @@ A false send can repeat forever. The final assertion assumes that a continuously
 
 | Question | API and interpretation |
 |---|---|
-| Can this state occur? | reach returns Witness or Unreachable. Legacy sometimes is existential. |
+| Can this state occur? | reach returns Witness or Unreachable. The default checker’s sometimes is existential. |
 | Can a bad state occur? | invariant checks all reachable states including initials. |
 | Can an action violate a rule? | step_invariant takes source, real action and target. |
 | Can the system get stuck? | deadlocks accepts a predicate marking permitted terminal states. A self-loop is an enabled step. |

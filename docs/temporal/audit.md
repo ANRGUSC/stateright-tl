@@ -1,6 +1,6 @@
 # Phase 0 | source audit and design decision
 
-Baseline [0.31.0 master](https://github.com/stateright/stateright/tree/ab8c8be9341505e0f71edbe5dd88ed275bd976a4), 27 July 2025. Source audit 11 December 2026. Reproduce with cargo test --lib and cargo test --test baseline. The latter pins the old behavior as a control.
+Baseline [0.31.0 master](https://github.com/stateright/stateright/tree/ab8c8be9341505e0f71edbe5dd88ed275bd976a4), 27 July 2025. Source audit 11 December 2026. To reproduce the original control, run `cargo test --test baseline` at fork revision `0dd29ef`. On `temporal-rebased` the same cases now assert that upstream BFS and DFS find the violations and mark loop entry correctly.
 
 ## Stateright
 
