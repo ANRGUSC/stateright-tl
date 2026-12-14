@@ -1,5 +1,5 @@
 //! Matched temporal queries. Run via python3 validation/matched.py on Linux.
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 use std::time::Instant;
 
 struct Ring(usize);
@@ -20,7 +20,7 @@ impl Model for Ring {
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let n: usize = args[1].parse().unwrap();
-    assert!(n >= 2 && n.is_multiple_of(2) && n <= usize::MAX / 2);
+    assert!(n >= 2 && n % 2 == 0 && n <= usize::MAX / 2);
     let model = Ring(n);
     let start = Instant::now();
     let g = Graph::explore(&model, Mode::Terminal, Limits::default()).unwrap();

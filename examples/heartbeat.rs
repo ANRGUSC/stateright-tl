@@ -1,6 +1,6 @@
 //! Two replicas. The primary stays alive. Its backup promotes itself on timeout
 //! and steps down on a heartbeat. Examine both a healthy link and partitions.
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 struct State {

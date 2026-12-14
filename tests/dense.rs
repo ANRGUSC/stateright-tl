@@ -1,5 +1,5 @@
 #![cfg(feature = "temporal")]
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 struct Machine(usize);
 impl Model for Machine {
     type State = usize;

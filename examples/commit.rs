@@ -2,7 +2,7 @@
 //! delivery order. A lost decision has no retransmission in this model.
 use serde::Serialize;
 use serde_json::json;
-use stateright::{temporal::*, Checker, Model, Property};
+use stateright::{Checker, Model, Property, temporal::*};
 
 #[derive(Clone, Copy, Debug, Hash, Eq, PartialEq, Serialize)]
 struct State {

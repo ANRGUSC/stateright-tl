@@ -288,6 +288,8 @@ impl<M: Model> Property<M> {
     ///
     /// The BFS and DFS checkers search for these paths on an additional thread, while the
     /// simulation checker only checks the paths that it simulates.
+    /// With the optional temporal feature, use `temporal::Graph::properties`
+    /// to check the same declarations with exact state equality.
     pub fn eventually(name: &'static str, condition: fn(&M, &M::State) -> bool) -> Property<M> {
         Property {
             expectation: Expectation::Eventually,

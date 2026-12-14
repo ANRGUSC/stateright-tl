@@ -1,6 +1,6 @@
 //! Versioned, independently consumable finite evidence. See docs/temporal/evidence.md.
 use super::{ltl::Expr, *};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::VecDeque;
 
 impl<M: Model> Graph<'_, M> {

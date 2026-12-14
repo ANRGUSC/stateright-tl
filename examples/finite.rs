@@ -1,6 +1,6 @@
 //! JSON-lines adapter for differential tests. See validation/compare.py.
 use serde::Deserialize;
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 use std::io::{self, BufRead};
 #[derive(Deserialize)]
 struct Case {

@@ -1,5 +1,5 @@
 //! Serial and checkpointed benchmark with the same binary tree and leaf loops.
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 struct Tree(usize);
 impl Model for Tree {
     type State = usize;

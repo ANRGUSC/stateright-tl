@@ -20,7 +20,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rust: ["1.85.0", stable]
+        include:
+          # The default crate keeps upstream's MSRV. Optional tlx-base 0.3
+          # requires integer is_multiple_of, unavailable on Rust 1.85.
+          - rust: "1.85.0"
+            features: ""
+          - rust: "1.90.0"
+            features: "--all-features"
+          - rust: stable
+            features: "--all-features"
     env:
       RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
     steps:
@@ -36,17 +44,19 @@ jobs:
           cargo fmt --all --check
           cargo clippy --all-targets --all-features -- -D warnings
       - name: Build all targets
-        run: cargo build --all-targets --all-features
+        run: cargo build --all-targets ${{ matrix.features }}
       - name: Run tests and doctests
-        run: cargo test --all-features
+        run: cargo test ${{ matrix.features }}
       - name: Test examples
-        run: cargo test --examples --all-features
+        run: cargo test --examples ${{ matrix.features }}
       - name: Check documentation
-        run: cargo doc --no-deps --all-features
+        run: cargo doc --no-deps ${{ matrix.features }}
   temporal:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: cargo test --all-features
       - run: python3 validation/guard_test.py
       - run: cargo build --features temporal-disk --example finite
@@ -66,7 +76,9 @@ jobs:
   certificates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
           archive=lean-4.19.0-linux.tar.zst

@@ -2,7 +2,7 @@
 mod common;
 use common::Net;
 use serde::{Deserialize, Serialize};
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 use std::hash::Hash;
 
 #[test]

@@ -68,11 +68,12 @@ fn parallel_avoiding_paths() {
             );
             if let Verdict::Violated(t) = verdict {
                 assert!(g.replay(&t) && !t.cycle.is_empty());
-                assert!(t
-                    .prefix
-                    .iter()
-                    .chain(&t.cycle)
-                    .all(|&(i, _)| !p(&g.states()[i])));
+                assert!(
+                    t.prefix
+                        .iter()
+                        .chain(&t.cycle)
+                        .all(|&(i, _)| !p(&g.states()[i]))
+                );
             } else {
                 assert_eq!(verdict, Verdict::Verified);
             }
