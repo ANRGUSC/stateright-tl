@@ -196,6 +196,15 @@ fn certificates() {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--product") {
+        let model = Commit::default();
+        let g = Graph::explore(&model, Mode::Tlc, Limits::default()).unwrap();
+        let p = Formula::state("done", State::done).always().eventually();
+        let (v, snapshot) = g.product_evidence(&p, &[service()]).unwrap();
+        assert_eq!(v, Verdict::Verified);
+        println!("{snapshot}");
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--evidence") {
         return certificates();
     }

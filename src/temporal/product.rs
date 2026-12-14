@@ -147,12 +147,25 @@ impl<M: Model> Graph<'_, M> {
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
     ) -> Verdict {
-        self.product(p, fs).unwrap_or_else(Verdict::Inconclusive)
+        self.product(p, fs, None)
+            .unwrap_or_else(Verdict::Inconclusive)
+    }
+    /// Check and export the reachable negated product, including acceptance
+    /// classes and projection. Opt-in because this retains a second copy.
+    pub fn product_evidence(
+        &self,
+        p: &Formula<M::State, M::Action>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<(Verdict, serde_json::Value), Reason> {
+        let mut snapshot = serde_json::Value::Null;
+        let verdict = self.product(p, fs, Some(&mut snapshot))?;
+        Ok((verdict, snapshot))
     }
     fn product(
         &self,
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
+        snapshot: Option<&mut serde_json::Value>,
     ) -> Result<Verdict, Reason> {
         let mut a = Arena {
             nodes: vec![],
@@ -224,6 +237,29 @@ impl<M: Model> Graph<'_, M> {
             i += 1;
         }
         drop(ids);
+        if let Some(snapshot) = snapshot {
+            use serde_json::json;
+            let mut rows = vec![];
+            for (i, row) in live.edges.iter().enumerate() {
+                self.limits.poll()?;
+                let enabled: Vec<_> = classes
+                    .iter()
+                    .map(|c| live.state_bits[i].get(c.enabled))
+                    .collect();
+                let edges: Vec<_> = row
+                    .iter()
+                    .enumerate()
+                    .map(|(k, (dst, bits))| {
+                        let taken: Vec<_> = classes.iter().map(|c| bits.get(c.taken)).collect();
+                        json!({"to":dst,"slot":projection[i][k].1,"taken":taken})
+                    })
+                    .collect();
+                rows.push(json!({"state":keys[i].0,"obligations":keys[i].1,"enabled":enabled,"edges":edges}));
+            }
+            let strong: Vec<_> = classes.iter().map(|c| c.strong).collect();
+            *snapshot = json!({"schema":"stateright.product/1","initial":live.init,"strong":strong,
+                "user_classes":offset,"until":a.untils,"rows":rows});
+        }
         drop(keys);
         drop(base);
         let Some(l) = fair::search(&self.limits, &live, &Ltl::False, &classes)? else {
