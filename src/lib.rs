@@ -385,3 +385,7 @@ mod stable {
         RandomState::with_seeds(KEY1, KEY2, KEY3, KEY4)
     }
 }
+
+/// Exact finite-state checking with explicit completion and temporal properties.
+#[cfg(feature = "temporal")]
+pub mod temporal;
