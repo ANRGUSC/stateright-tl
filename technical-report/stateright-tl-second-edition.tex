@@ -40,15 +40,16 @@ pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 {\color{ink}\rule{\linewidth}{1pt}}\par\medskip
 {\fontsize{28}{32}\selectfont\bfseries\sffamily\color{ink} Stateright-TL\par
 \fontsize{21}{25}\selectfont Checking progress in executable Rust protocols\par}
-\bigskip
+\medskip
 {\large\bfseries Bhaskar Krishnamachari\textsuperscript{1} \quad Scott Moeller\textsuperscript{2}}\par
 {\small \textsuperscript{1}\,Autonomous Networks Research Group, University of Southern California\par
 \textsuperscript{2}\,Independent researcher\par}
-\medskip
 \topic{Abstract}
-A backup can yield to a healthy primary after every false alarm and still take over infinitely often. Stateright's proposed liveness checks (PR \pr{94}) can establish recurring agreement. We extend Stateright with linear temporal logic over Rust states and actions to check whether agreement lasts once connectivity stabilizes.
+A backup can yield after every false alarm and still take over infinitely often. Stateright's proposed checks (PR \pr{94}) can establish that agreement recurs. Stateright-TL uses linear temporal logic over Rust states and actions to check whether agreement lasts once connectivity stabilizes.
 
-Stateright-TL executes the Rust model and returns replayable loops for progress failures. All nine configurations of four Rust protocols passed their safety checks, yet four could block progress. In a commit model, progress checks raised detection from 32 to 80 of 96 mutations.
+A lost decision notice can leave a participant waiting forever even when all recorded decisions agree. In a two-phase commit model, adding progress checks to safety checks raised detection from 32 to 80 of 96 mutations.
+
+Stateright-TL and TLC agreed in all 2,136 individual comparisons. In one separate control, no execution satisfied the fairness assumptions. TLC reported success because no execution could violate the property under those assumptions. Stateright-TL reported \code{Inconclusive}.
 
 \topic{Stateright-TL and upstream PRs \#88--\#94}
 \begin{center}\small
