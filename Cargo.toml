@@ -41,3 +41,7 @@ optional = true
 [[example]]
 name = "finite"
 required-features = ["temporal"]
+
+[[example]]
+name = "mutations"
+required-features = ["temporal"]
