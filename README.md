@@ -9,6 +9,10 @@ ANRG at USC maintains this research fork of [Stateright](https://github.com/stat
 
 [Technical report (PDF)](technical-report/stateright-tl.pdf) · [LaTeX source](technical-report/stateright-tl.tex) · [Validation results](STATUS.md)
 
+[Maintainer paper (PDF)](technical-report/maintainers/stateright-maintainers.pdf) · [Source, comparison scripts and raw results](technical-report/maintainers/)
+
+The maintainer paper maps TLC questions to Rust APIs, walks through the upstream diff and compares cycle-aware eventuality checks on the same finite models.
+
 ## Temporal verification
 
 The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The proofs cover a bounded model and supplied finite data.
