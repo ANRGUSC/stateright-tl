@@ -248,3 +248,4 @@ pub use fair::Fairness;
 mod ltl;
 pub use ltl::Formula;
 mod product;
+mod refinement;

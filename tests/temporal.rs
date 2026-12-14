@@ -165,3 +165,36 @@ fn ltl() {
         assert_eq!(g.holds(&t, &f), Some(false));
     }
 }
+
+#[test]
+fn refinement() {
+    let a = Net(vec![0], vec![(0, 1)], None);
+    let c = Net(vec![0], vec![(0, 2), (2, 2), (2, 1)], None);
+    let spec = Graph::explore(&a, Mode::Tlc, Limits::default()).unwrap();
+    let g = Graph::explore(&c, Mode::Terminal, Limits::default()).unwrap();
+    let map = |s: &u8| u8::from(*s == 1);
+    let label = |_: &u8, a: Option<&u8>, _: &u8| a.copied().filter(|x| *x == 1);
+    assert_eq!(
+        g.simulates(&spec, map, label, |_, _| true),
+        Verdict::Verified
+    );
+    for v in [
+        g.simulates(&spec, |_| 1, label, |_, _| true),
+        g.simulates(&spec, map, |_, a, _| a.copied(), |_, _| true),
+        g.simulates(&spec, map, label, |s, _| *s != 2),
+    ] {
+        let Verdict::Violated(t) = v else { panic!() };
+        assert!(g.replay(&t))
+    }
+    let af = spec
+        .fairness_formula(&[Fairness::weak("decide", |_, _, _| true)])
+        .unwrap();
+    let progress = af
+        .and(Formula::state("decided", |s: &u8| *s == 1).eventually())
+        .pullback(map, label);
+    assert!(matches!(g.check(&progress, &[]), Verdict::Violated(_)));
+    assert_eq!(
+        g.check(&progress, &[Fairness::weak("send", |_, a, _| *a == 1)]),
+        Verdict::Verified
+    );
+}
