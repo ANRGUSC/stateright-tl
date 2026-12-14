@@ -132,6 +132,7 @@ impl<'a, M: Model> Graph<'a, M> {
         Ok(())
     }
 }
+type Row<M> = Vec<(usize, <M as Model>::Action, <M as Model>::State)>;
 impl<'a, M: Model> Graph<'a, M>
 where
     M::State: Clone + Hash + Eq,
@@ -139,6 +140,75 @@ where
 {
     /// Fails closed on boundary pruning, including excluded initials.
     pub fn explore(model: &'a M, mode: Mode, limits: Limits) -> Result<Self, Reason> {
+        Self::build(model, mode, limits, 1, |slice, l| {
+            Ok(vec![Self::row(model, &slice[0], l)?])
+        })
+    }
+    fn row(model: &M, state: &M::State, l: &Limits) -> Result<Row<M>, Reason> {
+        let mut actions = vec![];
+        model.actions(state, &mut actions);
+        let mut row = vec![];
+        for (k, a) in actions.into_iter().enumerate() {
+            l.poll()?;
+            if let Some(t) = model.next_state(state, a.clone()) {
+                if l.edges.is_some_and(|n| row.len() >= n) {
+                    return Err(Reason::Edges);
+                }
+                row.push((k, a, t));
+            }
+        }
+        Ok(row)
+    }
+    /// Parallelize transition generation within a BFS layer. Commit rows in discovery order.
+    pub fn parallel(
+        model: &'a M,
+        mode: Mode,
+        limits: Limits,
+        workers: usize,
+    ) -> Result<Self, Reason>
+    where
+        M: Sync,
+        M::State: Send + Sync,
+        M::Action: Send,
+    {
+        if workers == 0 {
+            return Err(Reason::Invalid("zero workers".into()));
+        }
+        Self::build(model, mode, limits, 8192, |slice, l| {
+            let chunk = slice.len().div_ceil(workers).max(64);
+            if chunk >= slice.len() {
+                return slice.iter().map(|s| Self::row(model, s, l)).collect();
+            }
+            std::thread::scope(|scope| {
+                let jobs: Vec<_> = slice
+                    .chunks(chunk)
+                    .map(|block| {
+                        scope.spawn(move || {
+                            block
+                                .iter()
+                                .map(|s| Self::row(model, s, l))
+                                .collect::<Result<Vec<_>, _>>()
+                        })
+                    })
+                    .collect();
+                let mut rows = vec![];
+                for job in jobs {
+                    rows.extend(
+                        job.join()
+                            .map_err(|_| Reason::Internal("worker panicked".into()))??,
+                    )
+                }
+                Ok(rows)
+            })
+        })
+    }
+    fn build(
+        model: &'a M,
+        mode: Mode,
+        limits: Limits,
+        batch: usize,
+        expand: impl Fn(&[M::State], &Limits) -> Result<Vec<Row<M>>, Reason>,
+    ) -> Result<Self, Reason> {
         let mut g = Self {
             model,
             mode,
@@ -169,11 +239,8 @@ where
                 end = g.states.len()
             }
             g.limits.poll()?;
-            let mut actions = vec![];
-            model.actions(&g.states[i], &mut actions);
-            for (k, a) in actions.into_iter().enumerate() {
-                g.limits.poll()?;
-                if let Some(t) = model.next_state(&g.states[i], a.clone()) {
+            for row in expand(&g.states[i..end.min(i + batch)], &g.limits)? {
+                for (k, a, t) in row {
                     let slot = g.out[i].len();
                     let to = g.intern(&mut ids, t, Some((i, slot)), depth + 1)?;
                     g.edge(
@@ -185,18 +252,18 @@ where
                         },
                     )?;
                 }
+                if mode == Mode::Tlc || g.out[i].is_empty() {
+                    g.edge(
+                        i,
+                        Edge {
+                            to: i,
+                            index: None,
+                            action: None,
+                        },
+                    )?
+                }
+                i += 1;
             }
-            if mode == Mode::Tlc || g.out[i].is_empty() {
-                g.edge(
-                    i,
-                    Edge {
-                        to: i,
-                        index: None,
-                        action: None,
-                    },
-                )?
-            }
-            i += 1;
         }
         g.limits.poll()?;
         Ok(g)

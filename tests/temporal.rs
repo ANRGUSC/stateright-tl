@@ -314,3 +314,21 @@ fn collisions() {
     assert_eq!(g.stats().states, 101);
     assert_eq!(g.eventually(|s| s.0 == 100), Verdict::Verified);
 }
+#[test]
+fn parallel() {
+    let m = Net(
+        (0..200).collect(),
+        (0..200).flat_map(|x| [(x, 0), (x, x), (x, 201)]).collect(),
+        None,
+    );
+    let a = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
+    let b = Graph::parallel(&m, Mode::Tlc, Limits::default(), 3).unwrap();
+    assert_eq!(a.stats(), b.stats());
+    assert_eq!(a.states(), b.states());
+    for i in 0..a.stats().states {
+        assert_eq!(
+            serde_json::to_value(a.edges(i)).unwrap(),
+            serde_json::to_value(b.edges(i)).unwrap()
+        )
+    }
+}
