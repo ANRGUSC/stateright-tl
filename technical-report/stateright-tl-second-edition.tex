@@ -13,7 +13,7 @@
 pdftitle={Stateright-TL | Checking progress in executable Rust protocols},
 pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \pagestyle{myheadings}
-\markright{\sffamily\small\color{ink} Stateright-TL \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 12 DECEMBER 2026\qquad}
+\markright{\sffamily\small\color{ink} Stateright-TL \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 13 DECEMBER 2026\qquad}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5.8pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{1.2em}
@@ -31,12 +31,13 @@ pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \newcommand{\R}{\mathbin{\mathsf{R}}}
 \newcommand{\pr}[1]{\href{https://github.com/stateright/stateright/pull/#1}{\##1}}
 \newcommand{\extra}[2]{\repo{technical-report/maintainers/#1}{#2}}
+\newcommand{\mal}[2]{\href{https://github.com/ANRGUSC/stateright-tl/blob/0379a8228b77cc8320efb468ed43b8553ed37edc/integration/malachite/#1}{#2}}
 \newcommand{\tbox}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
 \newcommand{\gain}[1]{{\sffamily\bfseries\color{sea}#1}}
 \begin{document}
 \pdfbookmark[1]{Stateright-TL | Second edition}{cover}
 \thispagestyle{empty}
-{\sffamily\bfseries\color{sea} ANRG \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 12 DECEMBER 2026}\par
+{\sffamily\bfseries\color{sea} ANRG \quad / \quad TECHNICAL REPORT   /   SECOND EDITION \hfill 13 DECEMBER 2026}\par
 {\color{ink}\rule{\linewidth}{1pt}}\par\medskip
 {\fontsize{28}{32}\selectfont\bfseries\sffamily\color{ink} Stateright-TL\par
 \fontsize{21}{25}\selectfont Checking progress in executable Rust protocols\par}
@@ -50,6 +51,8 @@ A backup can yield after every false alarm and still take over infinitely often.
 A lost decision notice can leave a participant waiting forever even when all recorded decisions agree. In a two-phase commit model, adding progress checks to safety checks raised detection from 32 to 80 of 96 mutations.
 
 Stateright-TL and TLC agreed in all 2,136 individual comparisons. In one separate control, no execution satisfied the fairness assumptions. TLC reported success because no execution could violate the property under those assumptions. Stateright-TL reported \code{Inconclusive}.
+
+Section 12 checks three unmodified drivers of the Malachite BFT engine against one Byzantine validator, in 17 bounded configurations of up to 1.7 million states. We found no bug in Malachite.
 
 \topic{Stateright-TL and upstream PRs \#88--\#94}
 \begin{center}\small
@@ -238,7 +241,8 @@ Model & What runs & Where used\\\midrule
 Intermittent link & One recurring request, three states & Figure 3\\
 Wireless pair & Retries and leader announcements & Section 05 and Table 11\\
 Commit handler & Three participants, timed Rust events & Table 4 and handler edit\\
-Commit model & Two participants, four vote pairs & Tables 5 and 11, Lean proofs\\\bottomrule
+Commit model & Two participants, four vote pairs & Tables 5 and 11, Lean proofs\\
+Malachite driver & Three honest validators, one Byzantine & Section 12\\\bottomrule
 \end{tabular*}
 \end{center}
 Enable \code{temporal} and call \code{Graph::explore}. For existing \code{Property::eventually} declarations, use \code{g.properties()} on the completed graph without fairness.
@@ -515,7 +519,139 @@ File limits of $1/1024$, 1 and 6\,MiB each produced an Inconclusive result. An u
 \topic{Connecting the model to the implementation}
 The handler experiments execute Rust code directly. The wireless proofs begin with an exported graph. Extending those proofs to the handlers would require a correspondence between Rust and graph states that covers every initial state and enabled event and preserves the predicates in the property.
 \newpage
-\parttitle{12}{Implementation and reproducibility}
+\parttitle{12}{Malachite BFT with a Byzantine validator}
+Malachite is a Byzantine fault tolerant (BFT) consensus engine written in Rust \cite{malachite,decentralize}. Its repository describes it as a state-of-the-art implementation of the Tendermint algorithm \cite{tendermint} and as the consensus foundation for Arc, a blockchain developed by Circle. The maintainers label the software alpha. We ran Malachite's own consensus code for three honest validators against one Byzantine validator and checked it with Stateright-TL. \textbf{We found no bug in Malachite.} The checks show which mechanisms its termination guarantee relies on.
+
+\topic{Tendermint in brief}
+Validators agree on one value per height. A height proceeds in rounds, and each round has one proposer. The proposer broadcasts a value. Every validator \emph{prevotes} for that value or for nil, then \emph{precommits}. Prevotes for one value from more than two thirds of the voting power form a \emph{polka}. A validator that sees a polka locks the value and precommits it. Precommits from more than two thirds decide the value. A locked validator rejects other values until it sees a newer polka. Timeouts move a validator to the next round.
+
+With four equal validators the algorithm tolerates one Byzantine validator. \emph{Agreement} (no two honest validators decide differently) and \emph{validity} (no honest validator decides a value its application rejects) must hold always. \emph{Termination} (honest validators eventually decide) is required only under synchrony.
+
+\topic{What runs}
+The three honest validators are unmodified \code{malachitebft\_core\_driver::Driver} instances at \href{https://github.com/circlefin/malachite/tree/0a7347f3a73202336459626563dfef1bdf9546d1}{Malachite revision \code{0a7347f3}}. Each contains Malachite's vote keeper, proposal keeper and round state machine. The model calls \code{Driver::process} on real inputs, so there is no separate abstract specification. Our \mal{model.rs}{adapter} stands in for the layer between network and driver. It feeds back round changes, applies a validator's own proposal and votes, tracks timers and relays certificates.
+
+The fourth validator is the adversary. It may send a proposal in any round it leads, and any prevote or precommit, to each honest validator separately. It can therefore equivocate. A budget bounds the number of adversary messages delivered in one execution. Every configuration fixes one height and two values. Validator $r \bmod 4$ proposes in round $r$, and at most rounds 0 to 5 are explored.
+
+\code{Driver} implements neither \code{Clone} nor \code{Hash}. A model state therefore stores each validator's input history, from which its driver is rebuilt, and a snapshot of the driver read through public accessors, which defines state equality.
+
+\topic{Properties}
+Four safety properties read one state: agreement, validity, no driver error or panic, and no equivocation by an honest validator. A fifth reads two consecutive states: a validator's lock, valid round, round and decision never regress. Termination is $\F\,\mathit{decided}$, where $\mathit{decided}$ means that some honest validator has decided. A decided validator halts in the model and Malachite's value sync is not modeled, so we do not require all three to decide. Honest steps are weakly fair, and the adversary is never obliged to act.
+
+Synchrony is a condition on actions. A timer expiry is \emph{timely} when no honest message is in flight and the timer is the oldest one pending. Termination under synchrony is then
+\[
+   (\G\,\mathit{timely})\Rightarrow(\F\,\mathit{decided}).
+\]
+The premise holds on an execution in which no timer fires early. A bounded variant asks for a decision in round $r$ or earlier.
+\pagebreak
+
+In Rust the query reads as follows.
+\begin{small}
+\begin{verbatim}
+let timely = Formula::step("timely", |s, a, _| {
+    a.is_none_or(|a| !m.premature(s, a, 0))
+});
+let goal = timely.always().implies(decided.eventually());
+let fair = [Fairness::weak("honest steps", |s, a, _| !m.adversarial(s, a))];
+let verdict = g.check(&goal, &fair);
+\end{verbatim}
+\end{small}
+\topic{Termination relies on the polka certificate}
+When a proposer proposes a value again in a later round, Malachite's consensus layer publishes the \emph{polka certificate} that justifies it. A validator entering a later round likewise publishes a \emph{round certificate}. The model can switch each relay off. In Table 12 validator 0 is Byzantine, the adversary may deliver four messages and no timer fires early.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrcl@{}}
+\toprule
+Certificates relayed & Reachable states & $\F\,\mathit{decided}$ & Latest first decision\\\midrule
+Polka and round & 986,231 & Holds & Round 5\\
+Polka only & 653,672 & Holds & Round 5\\
+Round only & 1,033,601 & \textbf{Fails} & None within the bound\\
+Neither & 694,774 & \textbf{Fails} & None within the bound\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 12.} Agreement, validity and the other three safety properties hold in all four rows. With polka certificates, ``decided by round 4'' fails and ``decided by round 5'' holds, so the bound is tight.}
+
+Without the polka certificate, the adversary shows one validator a prevote that the others never see. That validator locks a value the others cannot accept, and no later round gathers a quorum. The \mal{sample/traces/}{counterexample} is a \emph{hidden lock}. With the certificate, the adversary can still build two hidden locks on different values and waste rounds 1 to 4. The validator with the newer lock leads round 5, and its certificate releases the older lock. A failure means that some fair execution exhausts rounds 0 to 5 undecided. The bounded model cannot tell a long delay from a permanent stall.
+
+\topic{Other scopes}
+\begin{figure}[t]
+\begin{center}\small\renewcommand{\arraystretch}{1.01}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrccl@{}}
+\toprule
+Byzantine validator and scope & States & $\F\,\mathit{decided}$ & If timely & Decided by\\\midrule
+v0, no adversary message & 23 & Yes & Yes & Round 1\\
+v0, 1 message & 737 & Yes & Yes & Round 1\\
+v0, 2 messages & 12,161 & Yes & Yes & Round 1\\
+v0, 3 messages & 129,753 & Yes & Yes & Round 2\\
+v0, 3 messages, 1 early timer & 1,560,486 & No & Yes & Round 2\\
+v1, 3 messages, 1 early timer & 1,732,712 & Yes & Yes & Round 0\\
+v2, 3 messages, 1 early timer & 688,528 & No & Yes & Round 0\\
+v3, 3 messages, 1 early timer & 189,536 & No & Yes & Round 0\\
+v0, 3 messages, timers in any order & 284,879 & No & No & None\\
+v0, 2 messages, nil votes, any round & 254,977 & Yes & Yes & Round 1\\
+v0, 3 messages, adversary certificates & 152,141 & Yes & Yes & Round 2\\
+v3, round 0, unordered delivery, 1 message & 296,336 & No & Yes & Round 0\\
+v3, rounds 0--1, batched delivery, 2 messages, 1 early timer & 695,750 & No & Yes & Round 0\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 13.} ``If timely'' is $(\G\,\mathit{timely})\Rightarrow(\F\,\mathit{decided})$ and ``Decided by'' is its tightest round bound. The first eleven rows explore rounds 0 to 5 with validators stepping in address order. All five safety properties hold in every row (\mal{sample/results.csv}{all 280 checks}).}
+\end{figure}
+Table 13 varies the Byzantine validator, the adversary's message budget, the timers and the scheduler. Three observations follow.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \emph{One early timer suffices to delay a decision.} With three adversary messages it pushes the decision past round 5 for three of the four Byzantine positions. On timely executions the same graphs guarantee a decision by round 0 or 2.
+\item \emph{Timer order matters.} If timely timers may expire in any order, termination fails even on an idle network. The synchrony assumption must order timer expiry across validators.
+\item \emph{Each adversary message multiplies the state space.} From zero to four messages the factors are 32, 17, 11 and 8. A budget of five messages exceeded five million states and was not checked.
+\end{itemize}
+
+\topic{The same model under upstream Stateright}
+We ran the unchanged model under Stateright 0.31.0 and under 0.31.0 with ten of its eleven open PRs merged, each breadth first and depth first, on all 17 configurations. The merged build includes \pr{88}--\pr{94}. PR \pr{45}, a 2023 draft that changes no property semantics, conflicts with 0.31.0 and is left out. The \mal{prs.py}{merge script} records our resolutions of two conflicts.
+
+Every state count equals that of Stateright-TL. A \mal{baseline.rs}{baseline driver} states each Stateright-TL check in up to three ways. \emph{Direct} uses the checker's own \code{always}, \code{sometimes} and \code{eventually}. \emph{History} rewrites the synchrony premise as a state predicate over a counter of early timers. \emph{Encoded} restates fair termination by hand as an invariant: the goal is reached or some honest step is enabled. That encoding is sound only because this graph is acyclic and decisions are stable. Neither checker verifies the argument.
+\begin{center}\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+How the baseline states the check & Checks per build and search order & Same verdict\\\midrule
+Direct & 119 & 119\\
+History counter in the state & 124 & 124\\
+Hand-encoded invariant & 158 & 158\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 14.} Both builds and both search orders give the same counts. We re-executed all 572 paths the baselines reported. Every one is a real execution of the model.}
+
+Wherever a baseline could state a property, its verdict equals that of Stateright-TL. However, three checks have no direct form in either build.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \emph{The two-state safety property} cannot be stated in any of the 17 configurations, because a property reads one state.
+\item \emph{The synchrony premise} is a condition on actions. In 16 configurations the model happens to count early timers in its state, which permits the history form. In the remaining one it cannot be stated without changing the model.
+\item \emph{Fairness of honest steps only.} The built-in \code{eventually} ranges over maximal paths, so the adversary must act while it can. The fairness classes of PR \pr{94} are predicates on an action alone and constrain cycles. This graph has no cycle, and whether a delivery belongs to the adversary depends on the state. On this model the two readings gave the same verdicts.
+\end{itemize}
+In the other direction, the merged build checks a branching-time property that LTL cannot express: a decision stays reachable from every reachable state ($AG\,EF\,\mathit{decided}$). It holds in 9 configurations and fails in 8, including both rows of Table 12 without polka certificates.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Configuration & States & Stateright-TL & 0.31.0 & Ten PRs merged\\\midrule
+Table 12, both certificates & 986,231 & 69.7\,s, 1,717 & 5.3\,s, 117 & 120.5\,s, 420\\
+Table 12, neither & 694,774 & 45.6\,s, 1,188 & 3.5\,s, 71 & 51.9\,s, 153\\
+v0, 3 messages & 129,753 & 7.8\,s, 233 & 0.4\,s, 22 & 16.3\,s, 61\\
+v1, 3 messages, 1 early timer & 1,732,712 & 42.6\,s, 3,199 & 5.6\,s, 188 & 63.9\,s, 634\\
+v3, unordered delivery & 296,336 & 13.0\,s, 589 & 1.5\,s, 62 & 21.9\,s, 164\\
+v3, batched delivery & 695,750 & 16.7\,s, 1,298 & 6.2\,s, 116 & 31.3\,s, 197\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table 15.} Wall-clock time for exploration plus all checks, and peak resident memory in MiB. Single runs, twelve threads, breadth first for the baselines. \mal{sample/comparison.txt}{All 17 configurations} are listed in the repository.}
+
+Stateright 0.31.0 is the cheapest of the three. On the configurations above 100,000 states it ran 2 to 23 times faster than Stateright-TL and used 9 to 118 times less memory. Stateright-TL keeps the whole graph in memory, while 0.31.0 keeps fingerprints. The merged build explores the model again for each liveness property. On this model the benefit of Stateright-TL is therefore expressiveness: it states the three checks above directly, with no counter added to the state and no hand-derived invariant.
+
+\topic{Evidence}
+A separate search that shares no code with the temporal checker recomputed 161 temporal verdicts, and all agree. All 79 counterexamples replay on the model graph. A \mal{check.rs}{replay command} then re-executes each one on fresh Malachite drivers, without the graph or the checker, and confirms the end condition. No reachable state raised a driver error, a panic or a Malachite debug assertion.
+
+The baselines exposed one error in our adapter, which we have fixed. Depth-first and breadth-first search reached different state counts in one configuration, because the snapshot ignored which of two votes arrived first. The corrected model changed no verdict. An \mal{sample/audit.txt}{audit} that compares the successors of every pair of histories merged into one state now finds no mismatch in any configuration.
+
+\topic{Limits}
+Every scope is bounded in rounds, adversary messages, early timers and scheduling. Unordered delivery was exhausted only for round 0 with one adversary message. The results cover the driver, vote keeper and round state machine together with our adapter. Signature checks, the write-ahead log, value sync and the network lie outside the model. We ran 17 of 33 planned configurations. The remaining ones include controls with two Byzantine validators and five single-edit mutants of Malachite, which would measure how sensitive the safety checks are. Malachite's repository contains its own Quint specifications and model-based tests. Our experiment complements them by exploring the Rust driver exhaustively within these bounds.
+\topic{Reproducing this experiment}
+The experiment ran on a different host from the rest of the report: Windows 11 on an Intel Core i7-1255U with 16\,GB, Rust 1.100.1 and twelve exploration threads. It used Stateright-TL revision \code{7f5a2614}, \href{https://github.com/ANRGUSC/stateright-tl/tree/0379a8228b77cc8320efb468ed43b8553ed37edc/integration/malachite}{the integration at \code{0379a822}} and Malachite revision \code{0a7347f3}. The \mal{README.md}{integration guide} gives the commands for the model, the two baselines and the audit, and lists the configurations that have not run.
+\newpage
+\parttitle{13}{Implementation and reproducibility}
 Stateright-TL supports Boolean combinations, next, always, eventually, until, release, weak until and leads-to. Weak until permits its first condition to persist forever if the second never arrives. Finite conjunctions and disjunctions cover fixed sets of nodes or requests.
 
 The in-memory implementation uses \href{https://docs.rs/tlx-live/0.3.0/tlx_live/}{tlx-live} for guarded accepting-cycle search and a separate translator for the full operator set. The \repo{docs/temporal/audit.md}{source audit} compares kla and Spot. Disk search uses a separate implementation. Symmetry and partial-order reductions remain disabled because they can change observable cycles or erase individual fairness obligations.
@@ -538,9 +674,9 @@ sh certification/run.sh
 The default and all-feature suites passed 115 and 143 tests respectively. The release run with temporal support passed 139 tests. Formatting, Clippy, Rustdoc and five hosted checks passed. The \repo{validation/README.md}{validation guide} gives the TLC jar checksum, batch commands and random seeds (237 for small cases and 123719 for the million-input run). The \repo{docs/temporal/scale.md}{scale guide} covers process limits and restart. We recomputed counts and medians from saved tables. Timings reflect the recorded host.
 
 \topic{AI use}
-The human authors defined the research questions, wrote the prompts and directed the technical work and revisions. OpenAI ChatGPT, acting as Codex, contributed to the implementation, designed and ran tests, developed Lean proofs, analyzed results and helped write and typeset the report.
+The human authors defined the research questions, wrote the prompts and directed the technical work and revisions. OpenAI ChatGPT, acting as Codex, contributed to the implementation, designed and ran tests, developed Lean proofs, analyzed results and helped write and typeset the report. Anthropic Claude, acting as Claude Code, built the Malachite model and baselines of Section 12, ran those experiments and drafted that section.
 
-\begingroup\small
+\begingroup\footnotesize
 \renewcommand{\refname}{\large\sffamily\color{ink}References}
 \begin{thebibliography}{9}
 \setlength{\itemsep}{2pt}
@@ -549,6 +685,9 @@ The human authors defined the research questions, wrote the prompts and directed
 \bibitem{vardi} M. Y. Vardi and P. Wolper. An Automata-Theoretic Approach to Automatic Program Verification. LICS, 1986.
 \bibitem{gerth} R. Gerth, D. Peled, M. Y. Vardi and P. Wolper. \href{https://orbi.uliege.be/bitstream/2268/116644/1/GPVW95-pstv.pdf}{Simple On-the-fly Automatic Verification of Linear Temporal Logic}. PSTV, 1995.
 \bibitem{ramsey} S. Fogarty and M. Y. Vardi. \href{https://www.cs.rice.edu/~vardi/papers/tacas09r1.pdf}{B\"uchi Complementation and Size-Change Termination}. TACAS, 2009.
+\bibitem{tendermint} E. Buchman, J. Kwon and Z. Milosevic. \href{https://arxiv.org/abs/1807.04938}{The latest gossip on BFT consensus}. arXiv:1807.04938, 2018.
+\bibitem{malachite} Circle Internet Group. \href{https://github.com/circlefin/malachite}{Malachite: Flexible BFT consensus engine in Rust}. Software repository, revision \code{0a7347f3}.
+\bibitem{decentralize} Informal Systems. \href{https://informal.systems/blog/malachite-decentralize-whatever}{Malachite: Decentralize Whatever}. Blog post.
 \end{thebibliography}
 \endgroup
 \end{document}
