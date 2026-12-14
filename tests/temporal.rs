@@ -198,3 +198,119 @@ fn refinement() {
         Verdict::Verified
     );
 }
+
+#[test]
+fn incomplete() {
+    use std::sync::{atomic::AtomicBool, Arc};
+    let m = Net(vec![0], vec![(0, 1)], None);
+    let run = |m: &Net, limits| {
+        verify(
+            m,
+            Mode::Terminal,
+            limits,
+            Scope::Modeled,
+            "true",
+            &Formula::constant(true),
+            &[],
+        )
+    };
+    for (l, r) in [
+        (
+            Limits {
+                deadline: Some(std::time::Instant::now()),
+                ..Default::default()
+            },
+            Reason::Timeout,
+        ),
+        (
+            Limits {
+                cancel: Some(Arc::new(AtomicBool::new(true))),
+                ..Default::default()
+            },
+            Reason::Cancelled,
+        ),
+        (
+            Limits {
+                product_nodes: Some(0),
+                ..Default::default()
+            },
+            Reason::Product,
+        ),
+        (
+            Limits {
+                depth: Some(0),
+                ..Default::default()
+            },
+            Reason::Depth,
+        ),
+        (
+            Limits {
+                states: Some(1),
+                ..Default::default()
+            },
+            Reason::States,
+        ),
+        (
+            Limits {
+                bytes: Some(1),
+                ..Default::default()
+            },
+            Reason::Memory,
+        ),
+    ] {
+        assert_eq!(run(&m, l).verdict, Verdict::Inconclusive(r))
+    }
+    assert_eq!(
+        run(&Net(vec![0], vec![(0, 1)], Some(1)), Limits::default()).verdict,
+        Verdict::Inconclusive(Reason::Boundary)
+    );
+    assert!(matches!(
+        run(&Net(vec![], vec![], None), Limits::default()).verdict,
+        Verdict::Inconclusive(Reason::Invalid(_))
+    ));
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let mut p = Formula::constant(true);
+    for _ in 0..260 {
+        p = p.next()
+    }
+    assert!(matches!(
+        g.check(&p, &[]),
+        Verdict::Inconclusive(Reason::Unsupported(_))
+    ));
+    assert!(matches!(g.deadlocks(|_| false), Verdict::Violated(_)));
+    assert!(matches!(g.reach(|_| false), Verdict::Unreachable));
+    assert!(matches!(
+        g.step_invariant(|_, _, _| false),
+        Verdict::Violated(_)
+    ));
+}
+#[test]
+fn collisions() {
+    use stateright::Model;
+    #[derive(Clone, Eq, PartialEq)]
+    struct Bad(u8);
+    impl std::hash::Hash for Bad {
+        fn hash<H: std::hash::Hasher>(&self, h: &mut H) {
+            h.write_u8(0)
+        }
+    }
+    struct M;
+    impl Model for M {
+        type State = Bad;
+        type Action = ();
+        fn init_states(&self) -> Vec<Bad> {
+            vec![Bad(0)]
+        }
+        fn actions(&self, s: &Bad, a: &mut Vec<()>) {
+            if s.0 < 100 {
+                a.push(())
+            }
+        }
+        fn next_state(&self, s: &Bad, _: ()) -> Option<Bad> {
+            Some(Bad(s.0 + 1))
+        }
+    }
+    let g = Graph::explore(&M, Mode::Terminal, Limits::default()).unwrap();
+    assert_eq!(g.stats().states, 101);
+    assert_eq!(g.eventually(|s| s.0 == 100), Verdict::Verified);
+}
