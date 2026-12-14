@@ -1091,6 +1091,63 @@ mod test {
         checker.assert_no_discovery("delta within 1");
     }
 
+    #[cfg(feature = "temporal")]
+    #[test]
+    fn exact_ping_pong() {
+        use crate::temporal::{Graph, Limits, Mode, Verdict};
+        // This original actor model has unbounded counters. Deliberately define
+        // a *different*, restricted environment that disables increments past five.
+        struct Finite<M>(M);
+        impl<M: Model> Model for Finite<M> {
+            type Action = M::Action;
+            type State = M::State;
+            fn init_states(&self) -> Vec<Self::State> {
+                self.0.init_states()
+            }
+            fn actions(&self, s: &Self::State, a: &mut Vec<Self::Action>) {
+                self.0.actions(s, a)
+            }
+            fn next_state(&self, s: &Self::State, a: Self::Action) -> Option<Self::State> {
+                self.0
+                    .next_state(s, a)
+                    .filter(|t| self.0.within_boundary(t))
+            }
+        }
+        for lossy in [false, true] {
+            let model = PingPongCfg {
+                max_nat: 5,
+                maintains_history: false,
+            }
+            .into_model();
+            let model = if lossy {
+                model.lossy_network(LossyNetwork::Yes)
+            } else {
+                model
+                    .init_network(Network::new_unordered_nonduplicating([]))
+                    .lossy_network(LossyNetwork::No)
+            };
+            assert!(matches!(
+                Graph::explore(&model, Mode::Terminal, Limits::default()),
+                Err(crate::temporal::Reason::Boundary)
+            ));
+            let finite = Finite(model);
+            let g = Graph::explore(&finite, Mode::Terminal, Limits::default()).unwrap();
+            assert_eq!(g.stats().states, if lossy { 4094 } else { 11 });
+            let p = finite
+                .0
+                .properties()
+                .into_iter()
+                .find(|p| p.name == "must reach max")
+                .unwrap();
+            let v = g.eventually(|s| (p.condition)(&finite.0, s));
+            match v {
+                Verdict::Violated(t) if lossy => assert!(g.replay(&t)),
+                Verdict::Verified if !lossy => (),
+                _ => panic!("unexpected actor verdict {v:?}"),
+            }
+        }
+    }
+
     #[test]
     fn may_never_reach_max_on_lossy_network() {
         let checker = PingPongCfg {
