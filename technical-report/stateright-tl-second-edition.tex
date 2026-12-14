@@ -21,7 +21,7 @@ pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \newcommand{\parttitle}[2]{\pdfbookmark[1]{#2}{sec#1}\noindent{\color{sea}\sffamily\bfseries #1}\quad{\LARGE\sffamily\bfseries\color{ink}#2}\par\medskip}
 \newcommand{\topic}[1]{\par\smallskip{\sffamily\bfseries\large\color{ink}#1}\par\nobreak}
 \newcommand{\code}[1]{\texttt{\small #1}}
-\newcommand{\repo}[2]{\href{https://github.com/ANRGUSC/stateright-tl/blob/bb11c2105df9bd1645d348ab8d374e4ddd819790/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/ANRGUSC/stateright-tl/blob/7da37c6bd7c29b37c3fb2a0392fb7ce6b4ed9469/#1}{#2}}
 \newcommand{\GF}{\mathsf{G}\mathsf{F}}
 \newcommand{\FG}{\mathsf{F}\mathsf{G}}
 \newcommand{\F}{\mathsf{F}}
@@ -46,9 +46,9 @@ pdfauthor={Bhaskar Krishnamachari and Scott Moeller}]{hyperref}
 \textsuperscript{2}\,Independent researcher\par}
 \medskip
 \topic{Abstract}
-Two replicas may recover from every disagreement and still disagree infinitely often. The liveness checks proposed for Stateright in PR \pr{94} can establish that agreement recurs. Stateright-TL lets us ask whether agreement eventually lasts, or whether it lasts on every execution in which the network eventually stays connected.
+A backup can yield to a healthy primary after every false alarm and still take over infinitely often. Stateright's proposed liveness checks (PR \pr{94}) can establish recurring agreement. We extend Stateright with linear temporal logic over Rust states and actions to check whether agreement lasts once connectivity stabilizes.
 
-We extend Stateright with propositional linear temporal logic (LTL) over states and actions. The checker builds a graph by executing the Rust model, then reuses it across formulas and fairness assumptions. For a failed temporal property it returns a finite path and a repeating sequence of actions that can be replayed against the model.
+The checker executes the Rust model and returns replayable loops for progress failures. All nine configurations of four Rust protocols passed their safety checks, yet four could block progress. In a commit model, progress checks raised detection from 32 to 80 of 96 mutations.
 
 \topic{Stateright-TL and upstream PRs \#88--\#94}
 \begin{center}\small
@@ -125,7 +125,12 @@ let goal = connected.always().eventually()
 let result = g.check(&goal, &fairness);
 \end{verbatim}
 \end{small}
-In a counterexample, the entire repeating part must have connectivity, and at least one state in that part must show disagreement. The prefix can include any number of disconnections. This gives the developer a precise interval of the trace to inspect.
+\topic{Choosing a heartbeat timeout}
+In our \repo{examples/heartbeat.rs}{two-replica model}, the primary stays alive. After $k$ consecutive misses the backup declares itself primary. The next heartbeat restores agreement on the original primary. While connected, the channel can skip one slot but never two in succession. Weak fairness of the clock means that slots keep passing.
+
+With $k=1$, a gap followed by a heartbeat can repeat forever on a healthy link. The backup alternately promotes itself and steps down. The replicas agree infinitely often, yet the timeout causes infinitely many false takeovers. With $k=2$, the first heartbeat after permanent reconnection restores agreement and every subsequent gap is too short to break it.
+
+We checked recurrence and stabilization for each timeout on an always-connected link, then allowed arbitrary partitions and conditioned both goals on eventual permanent connectivity. \repo{validation/Heartbeat.tla}{TLC} and Rust agreed on all eight checks. Only stabilization at $k=1$ failed in each setting. Both replayed loops stayed connected and satisfied recurrence.
 
 \topic{Distinguishing events with the same outcome}
 Suppose a receiver enters Done after either delivery or cancellation. A trace of states alone cannot distinguish the two. The following predicate records a delivery on the step where it occurs, even if both actions have the same endpoints.
@@ -140,8 +145,8 @@ The closure receives the source state, the optional action and the destination s
 \topic{Reusing the graph}
 The graph retains all outgoing transitions. When two states have the same hash, the checker compares their values before merging them. Once exploration finishes, we can change the formula or the scheduling assumptions without calling the handlers again. Section 09 reports the storage cost.
 
-\topic{Protocol experiments}
-In four Rust implementations, all nine modeled environments passed their safety checks. Four nevertheless admitted an execution that blocked progress. In a separate commit model, safety checks detected 32 of 96 mutations. Checking progress as well raised the count to 80 (Section 06).
+\topic{What the experiments measure}
+The 96 queries in Section 01 compare what the two APIs can express on unchanged models. Section 06 measures how many faults escape safety checks. A missed notification can violate even simple eventuality, which both APIs support.
 
 {\small\emph{Upstream revisions.} We examined all 11 PRs open on 11 December 2026. PR \pr{94} incorporates \pr{88}--\pr{91} and \pr{93}. PR \pr{92} independently changes which discovery is retained. The branching-time query in \pr{93} asks whether a goal remains reachable from every reachable state, a question outside our LTL API. The \extra{stateright-maintainers.pdf}{maintainer paper} compares all 11 revisions.}
 \newpage
@@ -233,7 +238,7 @@ let both = done.clone().and(stable.clone());
 assert_eq!(g.check(&both, &fair), Verdict::Verified);
 \end{verbatim}
 \end{small}
-The model assumes weak fairness for connectivity changes and strong fairness for retry while up, reception, acknowledgment and announcement. Across 20 reachable states, an acknowledgment implies exactly one effect and no state records a duplicate. Removing reception fairness admits an infinite retry loop. Removing announcement fairness allows completion without learning the winner. Neither failure produces a duplicate.
+The model assumes weak fairness for connectivity changes and strong fairness for retry while up, reception, acknowledgment and announcement. Across 20 states, acknowledgment implies exactly one effect and no duplicate occurs. Removing reception fairness permits endless retries. Removing announcement fairness permits completion without learning the winner. Here \code{knows\_best} never reverts, so eventual learning suffices for stabilization. The backup in Section 02 can change its mind repeatedly.
 
 \topic{How to read a counterexample}
 An infinite failure has a finite description called a \emph{lasso}. A prefix $u$ leads to a nonempty loop $v$ that repeats forever. Replay checks each outgoing choice against the model and verifies that the loop closes. A separate evaluator checks fairness and the formula on $uv^\omega$. Read the trace as text, save it as JSON or import it into the Explorer to inspect the prefix and cycle separately.
@@ -248,7 +253,7 @@ Direct safety checks cover every reachable state or real edge, even if a prefix 
 \parttitle{06}{Protocol failures and mutation tests}
 Suppose three participants vote to commit. The coordinator makes the correct decision, but its final notification is lost. Two participants commit and the third waits forever. The recorded decisions agree, so the execution satisfies the safety property. It violates the liveness requirement that every participant reach a decision.
 
-We ran four existing Rust handlers in nine finite environments. The \repo{integration/handlers/README.md}{adapter} reconstructs private state by replaying timed events and explores all orders of simultaneous events. Weak service fairness prevents the scheduler from ignoring pending work forever. It cannot recover a discarded message.
+Across nine environments, each Rust handler passed its safety checks. Progress failed in four environments. The \repo{integration/handlers/README.md}{adapter} reconstructs private state by replaying timed events and explores all orders of simultaneous events. Weak service fairness prevents indefinite neglect of pending work.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrl@{}}
@@ -266,7 +271,7 @@ Stable AODV relay route & 0, 1 & 8, 17 & yes, no\\
 CoAP can retry after one loss. In commit, a lost final notice can leave a participant waiting indefinitely. All four reliable cases also admit a failure if the scheduler may stutter forever.
 
 \topic{Mutations of the commit model}
-We changed one outgoing choice at a time in a separate commit model. Inverting a message bit violated vote integrity or agreement. Replacing a step by a self-loop could prevent completion without corrupting a vote. The two progress columns test permanent completion under terminal stuttering and weak service fairness, respectively.
+We changed one outgoing choice at a time in a separate commit model. Safety caught 32 bit inversions. Progress caught 48 additional faults that could leave a participant waiting. We checked permanent completion under terminal stuttering and under weak service fairness.
 \begin{center}\small
 \begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -332,6 +337,7 @@ In a finite graph, some states must recur. A separate Python program enumerates 
 On a further one million inputs sampled with replacement from twelve formula templates, Rust and the reference program agreed on 384,620 successes and 615,380 violations. A second run reproduced these totals.
 
 The TLC harness isolates discrepancies by removing edges, assumptions or predicate values. We corrected two issues before recording the results. Empty action sets needed a silent alternative, and the parser had to recognize diagnostics naming an invariant's inner predicate.
+
 The arrival calculation in Section 03 covers all 28,672 three-state cases. On a different population of 2,000 nested formulas, we repeatedly updated truth values on a finite prefix and loop until they stopped changing. This also checked $\X P$, meaning that $P$ holds at the very next position. A silent step counts as a position, so changing the stuttering policy can change this answer.
 
 \topic{Storage and parallel search}
@@ -357,22 +363,26 @@ A separate \repo{validation/evidence.py}{Python evaluator} checked the exported 
 In a separate control, no execution satisfied the fairness assumptions. A universal statement over this empty set holds vacuously, which explains TLC's positive verdict. Stateright-TL checks for a fair execution first and returned \code{NoFairBehavior}. We excluded this control from Table 6.
 \newpage
 \parttitle{09}{Time, memory and recovery}
-We used $n$ integer states with successors $(2s+1)\bmod n$ and $(2s+2)\bmod n$. In a separate safety-only control at 100,000 states, median time was 35.88\,ms upstream and 33.71\,ms with the extension enabled. Table 9 measures the temporal graph itself. $\F$ targets $n-1$, fair $\F$ assumes weak fairness of the first choice, and $\GF$ checks recurring satisfaction of the state range.
+We start at 0. Choice $a\in\{1,2\}$ leads from $s$ to $(2s+a)\bmod n$. Every query uses $P(s)\equiv s\ge n/2-1$. Below this threshold both choices strictly increase $s$ without wrapping, so every run visits $P$ infinitely often. Weak fairness (WF) of choice 1 adds work without changing any verdict.
 
 \begin{center}\small
-\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lcrrr@{}}
 \toprule
-Configuration & 10k time (ms) & 100k time (ms) & 100k peak RSS (MiB)\\\midrule
-Exact graph and $\F$ & 3.13 & 32.92 & 25.6\\
-Four-worker graph and $\F$ & 4.99 & 39.10 & 27.1\\
-Exact graph and fair $\F$ & 6.07 & 130.11 & 45.1\\
-Exact graph and general $\GF$ & 15.46 & 304.29 & 78.2\\\bottomrule
+Query & WF & 10k check (ms) & 100k check (ms) & 100k peak RSS (MiB)\\\midrule
+Specialized $\F\,P$ & No & 0.11 & 1.34 & 25.4\\
+Specialized $\F\,P$ & Yes & 2.87 & 42.61 & 43.5\\
+General LTL $\F\,P$ & No & 10.33 & 99.95 & 72.9\\
+General LTL $\F\,P$ & Yes & 9.93 & 126.19 & 73.1\\
+General LTL $\GF\,P$ & No & 24.79 & 304.60 & 110.8\\
+General LTL $\GF\,P$ & Yes & 25.89 & 355.27 & 110.9\\\bottomrule
 \end{tabular*}
 \end{center}
-{\small\textbf{Table 9.} \repo{validation/bench.csv}{Medians of five release processes} per configuration on Linux x86-64. Peak resident set size (RSS) measures physical memory in use.}
+{\small\textbf{Table 9.} \repo{validation/matched.csv}{Medians of six fresh Linux release processes per row and size}. Check times exclude graph construction (median 27.57\,ms across the 36 larger runs). Peak resident memory covers the entire process.}
+
+At 100,000 states, the specialized search took 1.34\,ms for the same eventuality that took the general product search 99.95\,ms. With fairness both paths check that a fair run exists, narrowing the ratio from about $75$ to $3$. In a \repo{validation/bench.csv}{separate safety-only control}, upstream took 35.88\,ms and the extension 33.71\,ms.
 
 \topic{Memory use on a binary tree}
-On a million-state binary tree, SQLite reduced peak RSS from 256.8 to 15.2\,MiB. The search took 14.038\,s on disk and 0.589\,s in RAM. A missing child produces a self-loop and marks the parent as a target. Every path reaches a target even without fairness.
+On a million-state binary tree, SQLite cut peak memory from 256.8 to 15.2\,MiB at a cost of about $24$ times the runtime. Every path reaches a node with a missing child, which has a self-loop.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
@@ -391,21 +401,31 @@ Regeneration & Eventuality, 100 million & 4.636 & ---\\\bottomrule
 
 Dense integer IDs let the checker regenerate successors for simple eventuality. At 100 million states and 200 million edges, two bits per state occupy 23.8\,MiB, plus stack and row storage. This path cannot check fair LTL.
 
-The million-state arrival test took 589, 728, 494, 679, 780 and 822\,ms for 1, 2, 4, 8, 16 and 32 workers respectively. With serial exploration and 1, 2, 4 and 8 acceptance workers, median totals for fair stabilization on 100,000 states were 624, 479, 627 and 474\,ms over three trials each. Workers can divide separate cyclic regions. One large component can dominate the run.
+For 1, 2, 4, 8, 16 and 32 workers the million-state search took 589, 728, 494, 679, 780 and 822\,ms. With serial exploration and 1, 2, 4 and 8 acceptance workers, fair stabilization on 100,000 states took 624, 479, 627 and 474\,ms (three-trial medians). Workers divide separate cyclic regions.
 \newpage
 \parttitle{10}{Proofs in Lean}
-Lean checks a certificate for each claim independently of the Rust search. The certificate supplies the finite data needed to prove the claim. Lean's trusted kernel evaluates finite conditions directly, a process called \emph{kernel reduction}. Induction extends those checks to infinite executions. The \repo{certification/run.sh}{proof suite} rejected seven deliberately corrupted certificates covering roots, transitions, rankings, loop closure, rejection rounds and fair-path evidence.
+Lean's kernel evaluates finite checks on a certificate independently of the Rust search. Induction extends the result to infinite executions. The \repo{certification/run.sh}{proof suite} rejected seven corrupted certificates, including a wrong rank and a loop that failed to close.
 \topic{Two-phase commit}
-For two participants, one transaction and four vote assignments, \repo{certification/Commit.lean}{Lean defines its own roots, successors and predicates}. It checks that the exported state set contains those roots, satisfies the safety predicate and is closed under those successors. Recorded decisions agree with the votes. In the reliable case, every avoiding state enables service and each real step that avoids completion strictly decreases a natural rank. Infinite stuttering at an avoiding state contradicts weak service fairness. A fair execution also exists. With loss, a checked walk instead witnesses permanent blocking.
+Consider \repo{certification/Commit.lean}{Lean's example execution}. Two participants vote no. The coordinator receives both votes, then sends each participant the abort decision. The certificate assigns ranks to unfinished states.
+\[
+\underbrace{3}_{\text{start}}\ \longrightarrow\
+\underbrace{2}_{\text{one vote}}\ \longrightarrow\
+\underbrace{1}_{\text{both votes}}\ \longrightarrow\
+\underbrace{0}_{\text{one notified}}\ \longrightarrow\
+\text{both notified}.
+\]
+At rank zero the last notification is still pending. Every real step either lowers the rank or finishes the transaction. Service remains enabled until completion, so weak fairness excludes waiting forever at any rank. If the last notice is lost, service can cease with one participant still waiting.
+
+Lean defines the initial states and successors for all four vote assignments. It checks that the exported set contains every initial state, is closed under those steps and records decisions consistent with the votes. It also verifies a fair reliable run and a blocking run with loss.
 
 \topic{Certificates for a labeled graph}
-The following result is relative to a supplied transition table, Boolean atoms and fairness marks. Write a fairness pair as \copyas{GF request => GF response}{$\GF\,\mathit{request}\;\Longrightarrow\;\GF\,\mathit{response}$}. In words, infinitely many requests require infinitely many responses. Weak fairness requests at every step and counts disabling or execution as a response. Strong fairness requests when enabled and counts only execution.
+For a general formula, each fairness pair requires $\GF\,\mathit{request}\Rightarrow\GF\,\mathit{response}$. Weak fairness requests at every step and counts disabling or execution as a response. Strong fairness requests when enabled and counts only execution.
 
 \textbf{Certificate implication.} If the formula coverage, root, closure and rejection checks succeed, every fair run of the supplied labeled graph satisfies the core formula. A separate feasibility check establishes that some fair run exists.
 
-\textbf{Proof outline.} Suppose a fair run violates the goal. At each position attach the semantic truth values of the goal, each until, and each operand needed by next. The \repo{certification/Temporal.lean}{truth-vector theorem} proves that the one-step equations preserve these values and every true until obtains a witness. Enumerating all candidate vectors therefore includes the violating run from a false-goal root. Closure keeps that path inside the supplied domain.
+\textbf{Proof outline.} Suppose a fair run violates the goal. Attach truth values for the goal, each until and the operands of next at each position (Section 11). The \repo{certification/Temporal.lean}{truth-vector theorem} establishes the one-step equations and eventual fulfillment of each true until. The candidate vectors thus include this run starting at a false goal. Closure keeps it in the domain.
 
-In each \repo{certification/Streett.lean}{rejection round}, ranks never increase on internal edges. An infinite suffix must stay at a constant rank. A designated response is absent on all flat edges of that rank. Fairness then implies that its request eventually ceases. The certificate retains the sources of all such request-free flat edges for the next round. Induction leaves an infinite suffix in the empty domain, a contradiction. The proof bypasses the Rust tableau (formula expansion into obligations) and SCC search.
+In each \repo{certification/Streett.lean}{rejection round}, ranks cannot increase, so the run eventually stays at one rank. A designated response is absent on all edges preserving that rank. Fairness forces its requests to stop. Retaining the sources of those equal-rank edges without requests therefore preserves an infinite suffix. Iterating gives a suffix in the empty domain, a contradiction.
 
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
@@ -475,19 +495,21 @@ The opt-in Rust checker supports Boolean combinations, next, always, eventually,
 The in-memory implementation uses \href{https://docs.rs/tlx-live/0.3.0/tlx_live/}{tlx-live} for guarded accepting-cycle search and a separate translator for the full operator set. The \repo{docs/temporal/audit.md}{source audit} compares kla and Spot. Disk search uses a separate implementation. Symmetry and partial-order reductions remain disabled because they can change observable cycles or erase individual fairness obligations.
 
 \topic{Reproducing the results}
-Use \href{https://github.com/ANRGUSC/stateright-tl/tree/bb11c2105df9bd1645d348ab8d374e4ddd819790}{\code{ANRGUSC/stateright-tl} at \code{bb11c210}} for the experiments. Its checker matches \code{608276d9}. The \extra{README.md}{comparison guide} pins Stateright 0.31.0 (\code{ab8c8be9}), PR \pr{88} (\code{140376f1}) and PR \pr{94} (\code{68055367}). The \repo{integration/handlers/README.md}{handler adapter} pins the separate protocol repository at \code{f54dda2}.
+Use \href{https://github.com/ANRGUSC/stateright-tl/tree/7da37c6bd7c29b37c3fb2a0392fb7ce6b4ed9469}{\code{ANRGUSC/stateright-tl} at \code{7da37c6b}} for the heartbeat and matched timing runs, and \code{bb11c210} for the other experiments. Its checker matches \code{608276d9}. The \extra{README.md}{comparison guide} pins Stateright 0.31.0 (\code{ab8c8be9}), PR \pr{88} (\code{140376f1}) and PR \pr{94} (\code{68055367}). The \repo{integration/handlers/README.md}{handler adapter} pins the separate protocol repository at \code{f54dda2}.
 
 The recorded Linux x86-64 environment used Rust 1.90, tlx-live 0.3.0, Python 3.12, Java 21, TLC 2.19 and Lean 4.19.0. From the repository root, with the dependencies installed, run
 \begin{small}
 \begin{verbatim}
 cargo test
 cargo test --all-features
+python3 validation/heartbeat.py     # set TLC_JAR as in validation/README.md
+python3 validation/matched.py > target/matched.csv
 cargo run --features temporal --example wireless
 python3 validation/evidence.py
 sh certification/run.sh
 \end{verbatim}
 \end{small}
-The default and all-feature suites passed 115 and 143 tests respectively. An earlier temporal-only suite passed 130. Formatting, Clippy, Rustdoc and five hosted checks passed. The \repo{validation/README.md}{validation guide} gives the TLC jar checksum, batch commands and seeds (237 for small cases and 123719 for the million-input run). The \repo{docs/temporal/scale.md}{scale guide} covers process limits and restart. We recomputed counts and medians from saved tables. Timings reflect the recorded host.
+The default and all-feature suites passed 115 and 143 tests respectively. The release run with temporal support passed 139 tests. Formatting, Clippy, Rustdoc and five hosted checks passed. The \repo{validation/README.md}{validation guide} gives the TLC jar checksum, batch commands and seeds (237 for small cases and 123719 for the million-input run). The \repo{docs/temporal/scale.md}{scale guide} covers process limits and restart. We recomputed counts and medians from saved tables. Timings reflect the recorded host.
 
 \topic{AI use}
 The human authors defined the research questions, wrote the prompts and directed the technical work and revisions. OpenAI ChatGPT, acting as Codex, contributed to the implementation, designed and ran tests, developed Lean proofs, analyzed results and helped write and typeset the report.
