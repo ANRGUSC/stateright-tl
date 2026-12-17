@@ -132,7 +132,7 @@ impl<'a, S, A> Arena<'a, S, A> {
     }
 }
 type Key = (usize, Vec<usize>);
-fn insert(
+pub(super) fn insert(
     keys: &mut Vec<Key>,
     ids: &mut HashMap<Key, u32>,
     key: Key,

@@ -1,0 +1,249 @@
+//! Branching-time model checking by bottom-up labeling of the completed graph.
+use super::{Graph, Model, Reason, Verdict};
+use std::{collections::HashMap, ops::Not, rc::Rc};
+
+#[derive(Clone, Copy)]
+enum Paths {
+    All,
+    Exists,
+}
+
+enum Expr<S> {
+    Constant(bool),
+    State(String, Box<dyn Fn(&S) -> bool>),
+    Not(Ctl<S>),
+    And(Ctl<S>, Ctl<S>),
+    Or(Ctl<S>, Ctl<S>),
+    Next(Paths, Ctl<S>),
+    Until(Paths, Ctl<S>, Ctl<S>),
+    Globally(Paths, Ctl<S>),
+}
+
+/// A CTL state formula. Cloning shares subformulas. Atomic predicates must be pure.
+#[doc = include_str!("../../docs/ctl.md")]
+pub struct Ctl<S>(Rc<Expr<S>>);
+
+impl<S> Clone for Ctl<S> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+impl<S> Not for Ctl<S> {
+    type Output = Self;
+    fn not(self) -> Self {
+        Self(Rc::new(Expr::Not(self)))
+    }
+}
+
+impl<S> Ctl<S> {
+    pub fn constant(value: bool) -> Self {
+        Self(Rc::new(Expr::Constant(value)))
+    }
+
+    pub fn state(name: impl Into<String>, predicate: impl Fn(&S) -> bool + 'static) -> Self {
+        Self(Rc::new(Expr::State(name.into(), Box::new(predicate))))
+    }
+
+    /// Descriptive name only. Distinct atoms may have the same name.
+    pub fn atom_name(&self) -> Option<&str> {
+        match &*self.0 {
+            Expr::State(name, _) => Some(name),
+            _ => None,
+        }
+    }
+
+    pub fn and(self, other: Self) -> Self {
+        Self(Rc::new(Expr::And(self, other)))
+    }
+    pub fn or(self, other: Self) -> Self {
+        Self(Rc::new(Expr::Or(self, other)))
+    }
+    pub fn implies(self, other: Self) -> Self {
+        (!self).or(other)
+    }
+    /// Some successor satisfies this formula.
+    pub fn ex(self) -> Self {
+        Self(Rc::new(Expr::Next(Paths::Exists, self)))
+    }
+    /// Every successor satisfies this formula.
+    pub fn ax(self) -> Self {
+        Self(Rc::new(Expr::Next(Paths::All, self)))
+    }
+    /// E [self U goal], strong until on some path.
+    pub fn eu(self, goal: Self) -> Self {
+        Self(Rc::new(Expr::Until(Paths::Exists, self, goal)))
+    }
+    /// A [self U goal], strong until on every path.
+    pub fn au(self, goal: Self) -> Self {
+        Self(Rc::new(Expr::Until(Paths::All, self, goal)))
+    }
+    /// Some path satisfies this formula eventually, possibly now.
+    pub fn ef(self) -> Self {
+        Self::constant(true).eu(self)
+    }
+    /// Every path satisfies this formula eventually, possibly now.
+    pub fn af(self) -> Self {
+        Self::constant(true).au(self)
+    }
+    /// Some infinite path satisfies this formula throughout.
+    pub fn eg(self) -> Self {
+        Self(Rc::new(Expr::Globally(Paths::Exists, self)))
+    }
+    /// Every infinite path satisfies this formula throughout.
+    pub fn ag(self) -> Self {
+        Self(Rc::new(Expr::Globally(Paths::All, self)))
+    }
+
+    fn id(&self) -> *const Expr<S> {
+        Rc::as_ptr(&self.0)
+    }
+}
+
+impl<M: Model> Graph<'_, M> {
+    /// Check CTL at all initial states, without fairness. For AG, the finite
+    /// prefix reaches a nearest state falsifying its operand. Otherwise it
+    /// identifies a failing initial state. A trace alone cannot prove a
+    /// branching-time violation. Use [Self::ctl_labels] to inspect operands.
+    pub fn check_ctl(&self, formula: &Ctl<M::State>) -> Verdict {
+        let global = matches!(*formula.0, Expr::Globally(Paths::All, _));
+        let target = match &*formula.0 {
+            Expr::Globally(Paths::All, inner) => inner,
+            _ => formula,
+        };
+        let labels = match self.ctl_labels(target) {
+            Ok(labels) => labels,
+            Err(reason) => return Verdict::Inconclusive(reason),
+        };
+        let failure = if global {
+            // Every state in Graph is reachable, numbered in BFS order.
+            labels.iter().position(|&ok| !ok)
+        } else {
+            self.initial().iter().copied().find(|&s| !labels[s])
+        };
+        match failure {
+            None => Verdict::Verified,
+            Some(i) => Verdict::Violated(self.path(i)),
+        }
+    }
+
+    /// Truth of a CTL formula at each state in [Self::states] order.
+    pub fn ctl_labels(&self, formula: &Ctl<M::State>) -> Result<Vec<bool>, Reason> {
+        use Expr::*;
+        self.limits.poll()?;
+        let n = self.states.len();
+        let mut reverse = vec![Vec::new(); n];
+        for (s, row) in self.out.iter().enumerate() {
+            self.limits.poll()?;
+            for edge in row {
+                reverse[edge.to].push(s);
+            }
+        }
+        // Postorder over the formula DAG, keyed by identity, never by atom name.
+        let mut values: HashMap<_, Vec<bool>> = HashMap::new();
+        let mut work = vec![(formula, false)];
+        while let Some((term, ready)) = work.pop() {
+            self.limits.poll()?;
+            if values.contains_key(&term.id()) {
+                continue;
+            }
+            if !ready {
+                work.push((term, true));
+                match &*term.0 {
+                    Constant(_) | State(..) => (),
+                    Not(a) | Next(_, a) | Globally(_, a) => work.push((a, false)),
+                    And(a, b) | Or(a, b) | Until(_, a, b) => {
+                        work.push((b, false));
+                        work.push((a, false));
+                    }
+                }
+                continue;
+            }
+            let labels = |f: &Ctl<_>| &values[&f.id()];
+            let value = match &*term.0 {
+                Constant(v) => vec![*v; n],
+                State(_, test) => {
+                    let mut value = Vec::with_capacity(n);
+                    for state in &self.states {
+                        self.limits.poll()?;
+                        value.push(test(state));
+                    }
+                    value
+                }
+                Not(a) => labels(a).iter().map(|v| !v).collect(),
+                And(a, b) => labels(a)
+                    .iter()
+                    .zip(labels(b))
+                    .map(|(x, y)| *x && *y)
+                    .collect(),
+                Or(a, b) => labels(a)
+                    .iter()
+                    .zip(labels(b))
+                    .map(|(x, y)| *x || *y)
+                    .collect(),
+                Next(paths, a) => {
+                    let child = labels(a);
+                    self.out
+                        .iter()
+                        .map(|row| match paths {
+                            Paths::All => row.iter().all(|e| child[e.to]),
+                            Paths::Exists => row.iter().any(|e| child[e.to]),
+                        })
+                        .collect()
+                }
+                Until(paths, guard, goal) => {
+                    self.ctl_until(&reverse, *paths, Some(labels(guard)), labels(goal).clone())?
+                }
+                Globally(paths, a) => {
+                    // EG p = !AF !p, AG p = !EF !p.
+                    let dual = match paths {
+                        Paths::All => Paths::Exists,
+                        Paths::Exists => Paths::All,
+                    };
+                    let bad = labels(a).iter().map(|v| !v).collect();
+                    self.ctl_until(&reverse, dual, None, bad)?
+                        .into_iter()
+                        .map(|v| !v)
+                        .collect()
+                }
+            };
+            values.insert(term.id(), value);
+        }
+        self.limits.poll()?;
+        Ok(values.remove(&formula.id()).unwrap())
+    }
+
+    // Least fixed point of goal OR (guard AND pre(result)). The universal
+    // predecessor counts every edge, including parallel actions and stutters.
+    fn ctl_until(
+        &self,
+        reverse: &[Vec<usize>],
+        paths: Paths,
+        guard: Option<&[bool]>,
+        mut result: Vec<bool>,
+    ) -> Result<Vec<bool>, Reason> {
+        let mut work: Vec<_> = (0..result.len()).filter(|&s| result[s]).collect();
+        let mut needed: Vec<_> = self
+            .out
+            .iter()
+            .map(|row| match paths {
+                Paths::All => row.len(),
+                Paths::Exists => 1,
+            })
+            .collect();
+        while let Some(i) = work.pop() {
+            self.limits.poll()?;
+            for &pred in &reverse[i] {
+                if result[pred] || guard.is_some_and(|g| !g[pred]) {
+                    continue;
+                }
+                needed[pred] -= 1;
+                if needed[pred] == 0 {
+                    result[pred] = true;
+                    work.push(pred);
+                }
+            }
+        }
+        Ok(result)
+    }
+}

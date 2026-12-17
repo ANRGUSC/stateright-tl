@@ -310,6 +310,8 @@ where
 
 mod basic;
 pub use basic::*;
+mod ctl;
+pub use ctl::Ctl;
 
 mod fair;
 mod replay;
@@ -374,3 +376,7 @@ mod parallel;
 pub use dense::dense_eventually;
 mod inclusion;
 pub use inclusion::{Inclusion, TraceLanguage};
+mod symmetry;
+pub use symmetry::Symmetry;
+mod ctl_star;
+pub use ctl_star::CtlStar;

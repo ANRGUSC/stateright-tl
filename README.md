@@ -9,7 +9,9 @@ ANRG at USC maintains this research fork of [Stateright](https://github.com/stat
 
 **Develop on [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch.** Each push [fast-forwards](.github/workflows/mirror-temporal.yml) [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) to the same commit. Send changes to `temporal`. If the branches diverge, the workflow stops to preserve independent commits.
 
-The fork includes upstream through [`82a0b94`](https://github.com/stateright/stateright/commit/82a0b9433b314999f80e02574ff8bef6229533e8). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). This is one branching-time property. General nested CTL formulas remain unsupported.
+The fork includes upstream through [`82a0b94`](https://github.com/stateright/stateright/commit/82a0b9433b314999f80e02574ff8bef6229533e8). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). The in-memory temporal graph also supports [nested CTL](docs/ctl.md) and [CTL*](docs/ctl-star.md) over state predicates. CTL* can ask whether one execution visits two checkpoints infinitely often while keeping an escape route available at every step.
+
+Use [audited symmetry reduction](docs/symmetry.md) to explore interchangeable replicas. The [history checkers](docs/history.md) test completed register operations, session guarantees and versioned transactions. These checks depend on the observations and fault choices supplied by the model.
 
 For reproducibility, [`master`](https://github.com/ANRGUSC/stateright-tl/tree/master) holds upstream 0.31.0. The original [`temporal` snapshot](https://github.com/ANRGUSC/stateright-tl/commit/0dd29efec94915701699186725b6426235737f91) and [rebased snapshot](https://github.com/ANRGUSC/stateright-tl/commit/045dbc2ac9237a65071793c9524f23d5794a88a5) remain in the history. Use the revisions pinned in the reports to reproduce earlier results.
 
