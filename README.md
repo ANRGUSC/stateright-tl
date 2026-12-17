@@ -5,9 +5,11 @@
 
 # Stateright-TL
 
-ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`. This branch, `temporal-rebased`, replays the fork through [0dd29ef](https://github.com/ANRGUSC/stateright-tl/commit/0dd29ef) on [upstream 6db37d6](https://github.com/stateright/stateright/commit/6db37d614a0f5a3e21b76075c9b65c90709c65d3). The default branch remains `temporal`.
+ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
-Upstream BFS and DFS now check eventuality on cycles and converging paths and mark where a counterexample loops. The reports and comparative measurements below use their original pinned revisions.
+**Use [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch, for development.** It includes the 14 upstream commits through [`6db37d6`](https://github.com/stateright/stateright/commit/6db37d614a0f5a3e21b76075c9b65c90709c65d3). BFS and DFS now check eventuality on cycles and converging paths and mark where a counterexample loops.
+
+The merge preserved both histories. [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) retains the rebased snapshot at [`045dbc2`](https://github.com/ANRGUSC/stateright-tl/commit/045dbc2ac9237a65071793c9524f23d5794a88a5), and [`master`](https://github.com/ANRGUSC/stateright-tl/tree/master) holds the upstream 0.31.0 baseline. To reproduce earlier results, use the revisions pinned in the reports. The last commit on `temporal` before the merge was [`0dd29ef`](https://github.com/ANRGUSC/stateright-tl/commit/0dd29efec94915701699186725b6426235737f91).
 
 [Technical report, second edition (PDF)](technical-report/stateright-tl-second-edition.pdf) · [LaTeX source](technical-report/stateright-tl-second-edition.tex) · [Validation results](STATUS.md)
 

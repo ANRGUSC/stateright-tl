@@ -20,7 +20,7 @@ The example uses one outstanding request, a lossy channel, a retry opportunity, 
 
 Keep init_states, actions, next_state, properties and the actor implementation. A candidate returning None is absent. Return Some(equal_state) for an executed no-op. Supply Clone + Eq + Hash for states and Clone for actions. Stable initial and action order plus PartialEq on actions enable replay. Do not use hidden random choices, I/O, real time, mutable global counters or equality that discards relevant history.
 
-On `temporal-rebased`, BFS and DFS already check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. Graph::properties reuses the original Property functions. It checks each initial eventuality independently without fairness. For new formulas use Graph::check. The following complete example shows why the distinction matters.
+On the default branch `temporal`, BFS and DFS check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. Graph::properties reuses the original Property functions. It checks each initial eventuality independently without fairness. For new formulas use Graph::check. The following complete example shows why the distinction matters.
 
 ```rust
 use stateright::{Model, Property, temporal::*};
