@@ -5,7 +5,9 @@
 
 # Stateright-TL
 
-ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`. The default branch `temporal` holds Stateright-TL; `master` mirrors upstream Stateright.
+ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`. This branch, `temporal-rebased`, replays the fork through [0dd29ef](https://github.com/ANRGUSC/stateright-tl/commit/0dd29ef) on [upstream 6db37d6](https://github.com/stateright/stateright/commit/6db37d614a0f5a3e21b76075c9b65c90709c65d3). The default branch remains `temporal`.
+
+Upstream BFS and DFS now check eventuality on cycles and converging paths and mark where a counterexample loops. The reports and comparative measurements below use their original pinned revisions.
 
 [Technical report, second edition (PDF)](technical-report/stateright-tl-second-edition.pdf) · [LaTeX source](technical-report/stateright-tl-second-edition.tex) · [Validation results](STATUS.md)
 
@@ -30,7 +32,7 @@ cargo test --features temporal
 cargo run --features temporal --example wireless
 ```
 
-Use temporal::Graph for cycle-aware eventuality, LTL, weak and strong fairness, replayable counterexamples and refinement mappings. Legacy BFS, DFS and simulation keep their original discovery semantics. Their absence of a discovery cannot certify liveness.
+The default build supports Rust 1.85. For the optional features use Rust 1.90 or stable, as tested in CI. Use `temporal::Graph` for exact state equality, compositional LTL, weak and strong fairness, replay and refinement mappings. Simulation checks sampled paths only.
 
 ## Stateright
 
@@ -117,7 +119,7 @@ Stateright contains a general purpose model checker offering:
 
 - Invariant checks via "always" properties.
 - Nontriviality checks via "sometimes" properties.
-- Cycle-aware liveness through the optional temporal feature. Legacy "eventually" searches remain incomplete.
+- Cycle-aware eventuality in BFS and DFS. The optional temporal feature adds general LTL and fairness.
 - A web browser UI for interactively exploring state space.
 - [Linearizability](https://en.wikipedia.org/wiki/Linearizability)
   and [sequential consistency](https://en.wikipedia.org/wiki/Sequential_consistency)

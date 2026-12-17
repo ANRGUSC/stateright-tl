@@ -1,5 +1,16 @@
 # Stateright temporal branch | engineering report
 
+## Rebase on upstream 6db37d6
+
+The separate `temporal-rebased` branch incorporates the 14 upstream commits since ab8c8be. It retains the Malachite integration from `temporal` at 0dd29ef. Upstream now handles cycles and converging paths for basic eventuality. The old comparison below remains a dated baseline.
+
+* All 28,672 three-state cases agreed with the independent fixed point in BFS, DFS and the exact graph API. Each detected 15,440 violations with no false alarms. Run `sh technical-report/maintainers/compare.sh . bfs`, then repeat with `dfs` and `graph`.
+* Rust 1.85 passed the default suite and examples. Rust 1.90 and 1.100.1 passed the all-feature suite (153 tests plus six example tests each). The optional tlx-base dependency needs a newer compiler than 1.85.
+* The CI-sized TLC comparisons, independent oracle, guard tests and Lean 4.19 certificate checks passed locally. These are regression checks on the new branch. The larger measurement campaigns below retain their original revisions.
+* Three Malachite adapter tests passed. The weak-quorum test process received SIGKILL during full graph construction. In a separate diagnostic run with the same parameters, stopping the negative control at the first disagreement gave a replayable six-step path. The normal-quorum control verified agreement over 5,019,309 states. The original integration tests are unchanged.
+
+## Original evaluation
+
 **11 December 2026 · Review candidate · Rust 1.90.0 · Linux x86-64**
 
 The feature branch starts from stateright/stateright **ab8c8be9341505e0f71edbe5dd88ed275bd976a4** (0.31.0). The new opt-in checker executes the existing Rust Model transition interface. The tested fragment covers exact reachable finite graphs, universal propositional LTL including action predicates, weak and strong fairness, and mapped refinement obligations. This is an engineering implementation with conditional correctness arguments and empirical validation. The Lean pilot below covers specific finite obligations. General TLC equivalence, production qualification and upstream acceptance remain open.

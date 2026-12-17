@@ -263,7 +263,7 @@ pub trait Model: Sized {
 /// checker would find an example) or "an epoch *always* has at most one leader" (for which the
 /// model checker would find a counterexample) or "a proposal is *eventually* accepted" (for
 /// which the model checker would find a counterexample path leading from the initial state
-/// through to a terminal state).
+/// through to a terminal state or a cycle).
 pub struct Property<M: Model> {
     pub expectation: Expectation,
     pub name: &'static str,
@@ -284,15 +284,12 @@ impl<M: Model> Property<M> {
     /// An invariant that defines a [liveness
     /// property](https://en.wikipedia.org/wiki/Liveness). The model checker will try to
     /// discover a counterexample path leading from the initial state through to a
-    /// terminal state.
+    /// terminal state or a cycle.
     ///
-    /// With the temporal feature use `temporal::Graph::properties` for exhaustive
-    /// checking including cycles and DAG joins. Legacy searches can miss a violation
-    /// even on a DAG when histories differ at a join. In particular, acyclic
-    /// paths must also preserve outstanding obligations at joins. A path
-    /// ending in a cycle is not viewed as _terminating_ in that cycle, as the checker does not
-    /// differentiate cycles from DAG joins, and so an `eventually` property that has not been met
-    /// by the cycle-closing edge will be ignored -- a false negative.
+    /// The BFS and DFS checkers search for these paths on an additional thread, while the
+    /// simulation checker only checks the paths that it simulates.
+    /// With the optional temporal feature, use `temporal::Graph::properties`
+    /// to check the same declarations with exact state equality.
     pub fn eventually(name: &'static str, condition: fn(&M, &M::State) -> bool) -> Property<M> {
         Property {
             expectation: Expectation::Eventually,

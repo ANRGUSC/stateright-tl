@@ -1,8 +1,8 @@
 //! Private module for selective re-export.
 
 use crate::actor::{
-    is_no_op, is_no_op_with_timer, Actor, ActorModelState, Command, Envelope, Id, Network, Out,
-    RandomChoices,
+    Actor, ActorModelState, Command, Envelope, Id, Network, Out, RandomChoices, is_no_op,
+    is_no_op_with_timer,
 };
 use crate::{Expectation, Model, Path, Property};
 use std::borrow::Cow;
@@ -867,8 +867,8 @@ where
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::actor::actor_test_util::ping_pong::{PingPongCfg, PingPongMsg, PingPongMsg::*};
     use crate::actor::ActorModelAction::*;
+    use crate::actor::actor_test_util::ping_pong::{PingPongCfg, PingPongMsg, PingPongMsg::*};
     use crate::{Checker, PathRecorder, StateRecorder};
     use std::collections::{BTreeSet, HashSet};
     use std::sync::Arc;
@@ -1206,7 +1206,8 @@ mod test {
                 .unwrap()
                 .last_state()
                 .actor_states,
-            vec![Arc::new(5), Arc::new(5)]
+            // BFS keeps the first example it finds, where one actor reaches the max
+            vec![Arc::new(4), Arc::new(5)]
         );
     }
 

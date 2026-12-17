@@ -1,7 +1,7 @@
 //! Transactional BFS. The first unexpanded row is the queue head, and new IDs
 //! form the queue tail. Only one expansion and the page cache need reside in RAM.
 use super::*;
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::de::DeserializeOwned;
 use std::{collections::hash_map::DefaultHasher, hash::Hasher, path::Path};
 

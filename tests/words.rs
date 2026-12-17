@@ -2,7 +2,7 @@
 #![cfg(feature = "temporal")]
 mod common;
 use common::Net;
-use rand::{rngs::StdRng, Rng, SeedableRng};
+use rand::{RngExt, SeedableRng, rngs::StdRng};
 use stateright::temporal::*;
 fn formula(r: &mut StdRng, d: u8) -> Formula<u8, u8> {
     if d == 0 {

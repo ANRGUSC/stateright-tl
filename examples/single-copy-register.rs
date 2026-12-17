@@ -4,8 +4,8 @@
 use stateright::actor::register::{RegisterActor, RegisterMsg, RegisterMsg::*};
 use stateright::actor::{Actor, ActorModel, Id, Network, Out};
 use stateright::report::WriteReporter;
-use stateright::semantics::register::Register;
 use stateright::semantics::LinearizabilityTester;
+use stateright::semantics::register::Register;
 use stateright::{Checker, Expectation, Model};
 use std::borrow::Cow;
 
@@ -148,6 +148,7 @@ fn main() -> Result<(), pico_args::Error> {
 
     env_logger::init_from_env(env_logger::Env::default().default_filter_or("info")); // `RUST_LOG=${LEVEL}` env variable to override
 
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
@@ -163,7 +164,7 @@ fn main() -> Result<(), pico_args::Error> {
             }
             .into_model()
             .checker()
-            .threads(num_cpus::get())
+            .threads(threads)
             .spawn_dfs()
             .report(&mut WriteReporter::new(&mut std::io::stdout()));
         }
@@ -185,7 +186,7 @@ fn main() -> Result<(), pico_args::Error> {
             }
             .into_model()
             .checker()
-            .threads(num_cpus::get())
+            .threads(threads)
             .serve(address);
         }
         Some("spawn") => {

@@ -1,6 +1,6 @@
 //! Emit baseline and mutated control models for validation/mutations.py.
 use serde_json::json;
-use stateright::{temporal::*, Checker, Model, Property};
+use stateright::{Checker, Model, Property, temporal::*};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Fault {
     Clean,

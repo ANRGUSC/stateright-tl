@@ -1,12 +1,11 @@
+use stateright::Checker;
 use stateright::actor::model_timeout;
 use stateright::actor::{Actor, ActorModel, Id, Network, Out};
 use stateright::report::WriteReporter;
-use stateright::Checker;
 use stateright::{Expectation, Model};
 use std::borrow::Cow;
 use std::cmp::min;
-use std::collections::HashSet;
-use std::hash::Hash;
+use std::collections::{BTreeSet, HashSet};
 
 #[derive(PartialEq, Hash, Eq, Clone, Debug, PartialOrd, Ord)]
 pub enum Role {
@@ -21,7 +20,7 @@ pub struct LogEntry {
     pub(crate) payload: Vec<u8>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub struct NodeState {
     pub id: usize,
     pub current_term: usize,
@@ -30,29 +29,11 @@ pub struct NodeState {
     pub commit_length: usize,
     pub current_role: Role,
     pub current_leader: Option<usize>,
-    pub votes_received: HashSet<usize>,
+    pub votes_received: BTreeSet<usize>,
     pub sent_length: Vec<usize>,
     pub acked_length: Vec<usize>,
     pub delivered_messages: Vec<Vec<u8>>,
     pub buffer: Vec<Vec<u8>>,
-}
-
-impl Hash for NodeState {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        self.id.hash(state);
-        self.current_term.hash(state);
-        self.voted_for.hash(state);
-        self.log.hash(state);
-        self.commit_length.hash(state);
-        self.current_role.hash(state);
-        self.current_leader.hash(state);
-        // sort the votes_received to make sure the hash is deterministic
-        let mut votes_received: Vec<usize> = self.votes_received.iter().cloned().collect();
-        votes_received.sort();
-        votes_received.hash(state);
-        self.sent_length.hash(state);
-        self.acked_length.hash(state);
-    }
 }
 
 impl NodeState {
@@ -65,7 +46,7 @@ impl NodeState {
             commit_length: 0,
             current_role: Role::Follower,
             current_leader: None,
-            votes_received: HashSet::new(),
+            votes_received: BTreeSet::new(),
             sent_length: vec![0; peers_len],
             acked_length: vec![0; peers_len],
             delivered_messages: vec![],
@@ -514,6 +495,7 @@ impl RaftModelCfg {
 fn main() -> Result<(), pico_args::Error> {
     env_logger::init_from_env(env_logger::Env::default().default_filter_or("info")); // `RUST_LOG=${LEVEL}` env variable to override
 
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
@@ -530,7 +512,7 @@ fn main() -> Result<(), pico_args::Error> {
             .into_model()
             .checker()
             .target_max_depth(depth)
-            .threads(num_cpus::get())
+            .threads(threads)
             .spawn_bfs()
             .report(&mut WriteReporter::new(&mut std::io::stdout()));
         }
@@ -549,7 +531,7 @@ fn main() -> Result<(), pico_args::Error> {
             }
             .into_model()
             .checker()
-            .threads(num_cpus::get())
+            .threads(threads)
             .serve(address);
         }
         _ => {
@@ -563,4 +545,20 @@ fn main() -> Result<(), pico_args::Error> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn visits_expected_number_of_unique_states() {
+    let checker = RaftModelCfg {
+        server_count: 2,
+        network: Network::new_unordered_duplicating([]),
+    }
+    .into_model()
+    .checker()
+    .target_max_depth(7)
+    .spawn_bfs()
+    .join();
+
+    assert_eq!(checker.unique_state_count(), 1_360);
 }

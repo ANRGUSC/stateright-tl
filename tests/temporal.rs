@@ -201,7 +201,7 @@ fn refinement() {
 
 #[test]
 fn incomplete() {
-    use std::sync::{atomic::AtomicBool, Arc};
+    use std::sync::{Arc, atomic::AtomicBool};
     let m = Net(vec![0], vec![(0, 1)], None);
     let run = |m: &Net, limits| {
         verify(
@@ -369,11 +369,12 @@ fn exhaustive_three_state_eventuality() {
                     Verdict::Violated(t) => {
                         assert_ne!(roots & !good, 0);
                         assert!(g.replay(&t));
-                        assert!(t
-                            .prefix
-                            .iter()
-                            .chain(&t.cycle)
-                            .all(|&(s, _)| p & (1 << g.states()[s]) == 0))
+                        assert!(
+                            t.prefix
+                                .iter()
+                                .chain(&t.cycle)
+                                .all(|&(s, _)| p & (1 << g.states()[s]) == 0)
+                        )
                     }
                     other => panic!("{other:?}"),
                 }

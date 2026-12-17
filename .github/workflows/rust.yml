@@ -2,39 +2,61 @@ name: Rust
 
 on:
   push:
-    branches: [ master, temporal ]
+    branches: [master, temporal, temporal-rebased]
   pull_request:
-    branches: [ master, temporal ]
+    branches: [master, temporal, temporal-rebased]
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: "-Dwarnings"
+  RUSTDOCFLAGS: "-Dwarnings"
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The default crate keeps upstream's MSRV. Optional tlx-base 0.3
+          # requires integer is_multiple_of, unavailable on Rust 1.85.
+          - rust: "1.85.0"
+            features: ""
+          - rust: "1.90.0"
+            features: "--all-features"
+          - rust: stable
+            features: "--all-features"
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
     steps:
-    - uses: actions/checkout@v3
-    - name: Build
-      run: cargo build --verbose
-    - name: Run tests
-      run: cargo test --verbose
-  format:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - name: Check formatting
-        run: cargo fmt --all --check
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - name: Run Clippy
-        run: cargo clippy --all-targets --all-features
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+      - name: Check formatting and lints
+        if: matrix.rust == 'stable'
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --all --check
+          cargo clippy --all-targets --all-features -- -D warnings
+      - name: Build all targets
+        run: cargo build --all-targets ${{ matrix.features }}
+      - name: Run tests and doctests
+        run: cargo test ${{ matrix.features }}
+      - name: Test examples
+        run: cargo test --examples ${{ matrix.features }}
+      - name: Check documentation
+        run: cargo doc --no-deps ${{ matrix.features }}
   temporal:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: cargo test --all-features
       - run: python3 validation/guard_test.py
       - run: cargo build --features temporal-disk --example finite
@@ -54,7 +76,9 @@ jobs:
   certificates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install pinned Lean toolchain
         run: |
           archive=lean-4.19.0-linux.tar.zst

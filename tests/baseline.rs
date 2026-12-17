@@ -1,51 +1,38 @@
-//! Pin the legacy API's behavior. These tests record misses, not expected temporal semantics.
+//! Exercise upstream's cycle-aware search through the default API.
 mod common;
 use common::Net;
 use stateright::{Checker, Model};
-#[test]
-fn legacy_cycles() {
-    for edges in [vec![(0, 0)], vec![(0, 2), (2, 0), (2, 1)]] {
-        let n = Net(vec![0], edges, None);
-        assert!(n
-            .clone()
-            .checker()
-            .threads(1)
-            .spawn_bfs()
-            .join()
-            .discovery("hit")
-            .is_none());
-        assert!(n
-            .checker()
-            .threads(1)
-            .spawn_dfs()
-            .join()
-            .discovery("hit")
-            .is_none());
+
+fn check_avoiding_paths(n: Net, expected: &[u8], loop_start: Option<usize>) {
+    let bfs = n.clone().checker().threads(1).spawn_bfs().join();
+    let dfs = n.checker().threads(1).spawn_dfs().join();
+    for path in [bfs.discovery("hit"), dfs.discovery("hit")] {
+        let path = path.expect("missing eventuality counterexample");
+        assert_eq!(path.loop_start(), loop_start);
+        assert_eq!(path.into_states(), expected);
     }
 }
+
 #[test]
-fn legacy_join() {
-    let n = Net(vec![0], vec![(0, 1), (0, 2), (1, 3), (2, 3)], None);
-    assert!(n
-        .clone()
-        .checker()
-        .threads(1)
-        .spawn_bfs()
-        .join()
-        .discovery("hit")
-        .is_none());
-    let mut reversed = n;
-    reversed.1.swap(0, 1);
-    assert!(reversed
-        .checker()
-        .threads(1)
-        .spawn_bfs()
-        .join()
-        .discovery("hit")
-        .is_some());
+fn avoiding_cycles() {
+    check_avoiding_paths(Net(vec![0], vec![(0, 0)], None), &[0, 0], Some(0));
+    check_avoiding_paths(
+        Net(vec![0], vec![(0, 2), (2, 0), (2, 1)], None),
+        &[0, 2, 0],
+        Some(0),
+    );
 }
+
 #[test]
-fn legacy_limits() {
+fn unsatisfied_join_in_either_order() {
+    let mut n = Net(vec![0], vec![(0, 1), (0, 2), (1, 3), (2, 3)], None);
+    check_avoiding_paths(n.clone(), &[0, 2, 3], None);
+    n.1.swap(0, 1);
+    check_avoiding_paths(n, &[0, 2, 3], None);
+}
+
+#[test]
+fn upstream_limits() {
     let n = Net(vec![0], vec![(0, 1)], Some(1));
     assert!(n.checker().spawn_bfs().join().discovery("hit").is_some());
     let n = Net(vec![0], vec![(0, 2)], None);

@@ -1,7 +1,7 @@
 //! One outstanding message on a flapping link. Also demonstrates stable leader
 //! information on a pair of nodes under recurring announcements.
 use serde::Serialize;
-use stateright::{temporal::*, Model};
+use stateright::{Model, temporal::*};
 #[derive(Hash, Clone, Eq, PartialEq, Debug, Serialize)]
 struct State {
     up: bool,
