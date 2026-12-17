@@ -44,11 +44,15 @@ function getProperty(p, done) {
                     case 'Sometimes':
                         return '✅ Example found: ';
                     case 'Eventually':
+                    case 'Reachable':
                         return '⚠️ Counterexample found: ';
                     default:
                         throw new Error(`Invalid expectation ${expectation}.`);
                 }
             } else {
+                if (expectation === 'Reachable') {
+                    return 'ℹ️ Not checked (use BFS or DFS): ';
+                }
                 if (!done) {
                     return '🔎 Searching: '
                 }
@@ -95,6 +99,7 @@ function getPropertyForState(p, path) {
                     case 'Sometimes':
                         return ['✅', ' Example found: '];
                     case 'Eventually':
+                    case 'Reachable':
                         return ['⚠️', ' Counterexample found: '];
                     default:
                         throw new Error(`Invalid expectation ${expectation}.`);
@@ -108,6 +113,8 @@ function getPropertyForState(p, path) {
                     return ['⚠️', ' Example not found: '];
                 case 'Eventually':
                     return ['✅', ' Liveness holds: '];
+                case 'Reachable':
+                    return ['ℹ️', ' Not checked (use BFS or DFS): '];
                 default:
                     throw new Error(`Invalid expectation ${expectation}.`);
             }

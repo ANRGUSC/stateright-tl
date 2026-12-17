@@ -1,0 +1,31 @@
+name: Mirror temporal to temporal-rebased
+
+on:
+  push:
+    branches: [temporal]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror-temporal
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'ANRGUSC/stateright-tl' && github.ref == 'refs/heads/temporal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: temporal
+          fetch-depth: 0
+      - name: Fast-forward the mirror and verify its commit
+        run: |
+          set -euo pipefail
+          # Never overwrite independent work on the mirror.
+          git push origin HEAD:refs/heads/temporal-rebased
+          mirror=$(git ls-remote --exit-code origin refs/heads/temporal-rebased | cut -f1)
+          test "$mirror" = "$(git rev-parse HEAD)"

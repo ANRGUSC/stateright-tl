@@ -273,7 +273,7 @@ where
                         }
                     }
                     Property {
-                        expectation: Expectation::Eventually,
+                        expectation: Expectation::Eventually | Expectation::Reachable,
                         ..
                     } => {
                         // Checked by the liveness thread, so this only keeps counting states.
@@ -365,6 +365,10 @@ where
 
     fn handles(&mut self) -> Vec<JoinHandle<()>> {
         std::mem::take(&mut self.handles)
+    }
+
+    fn checks_reachability(&self) -> bool {
+        true
     }
 
     fn is_done(&self) -> bool {

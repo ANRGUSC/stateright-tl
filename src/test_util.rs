@@ -57,7 +57,11 @@ pub mod dgraph {
         inits: BTreeSet<u8>,
         edges: BTreeMap<u8, BTreeSet<u8>>,
         property: Vec<Property<DGraph>>,
+        /// Each fairness class's actions, and whether it is strong.
+        fairness: Vec<(Class, bool)>,
     }
+
+    type Class = fn(&DGraph, &u8) -> bool;
 
     impl DGraph {
         pub fn with_properties(properties: Vec<Property<DGraph>>) -> Self {
@@ -65,7 +69,21 @@ pub mod dgraph {
                 inits: Default::default(),
                 edges: Default::default(),
                 property: properties,
+                fairness: Vec::new(),
             }
+        }
+
+        /// Adds weak fairness for the actions, which are the states they lead to, that satisfy
+        /// `condition`.
+        pub fn with_fairness(mut self, condition: Class) -> Self {
+            self.fairness.push((condition, false));
+            self
+        }
+
+        /// Adds strong fairness for the actions that satisfy `condition`.
+        pub fn with_strong_fairness(mut self, condition: Class) -> Self {
+            self.fairness.push((condition, true));
+            self
         }
 
         pub fn with_property(property: Property<DGraph>) -> Self {
@@ -87,6 +105,7 @@ pub mod dgraph {
                     self.edges
                 },
                 property: self.property,
+                fairness: self.fairness,
             }
         }
 
@@ -115,6 +134,17 @@ pub mod dgraph {
 
         fn properties(&self) -> Vec<Property<Self>> {
             self.property.clone()
+        }
+
+        fn fairness(&self) -> Vec<Fairness<Self>> {
+            let fair = |&(f, strong): &(_, bool)| {
+                if strong {
+                    Fairness::strong(f)
+                } else {
+                    Fairness::weak(f)
+                }
+            };
+            self.fairness.iter().map(fair).collect()
         }
     }
 }

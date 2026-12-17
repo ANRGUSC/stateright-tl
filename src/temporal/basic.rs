@@ -33,8 +33,9 @@ impl<M: Model> Graph<'_, M> {
             cycle: vec![],
         }
     }
-    /// Check existing Model properties over the closed graph without fairness.
+    /// Check model declarations. Model fairness applies to eventuality and leads-to.
     pub fn properties(&self) -> Vec<(&'static str, Verdict)> {
+        let fairness = self.model.fairness();
         self.model
             .properties()
             .into_iter()
@@ -45,11 +46,50 @@ impl<M: Model> Graph<'_, M> {
                     match p.expectation {
                         Expectation::Always => self.invariant(test),
                         Expectation::Sometimes => self.reach(test),
-                        Expectation::Eventually => self.eventually(test),
+                        Expectation::Reachable => self.always_reachable(test),
+                        Expectation::Eventually if p.trigger.is_none() && fairness.is_empty() => {
+                            self.eventually(test)
+                        }
+                        Expectation::Eventually => self
+                            .model_progress(&p, &fairness)
+                            .unwrap_or_else(Verdict::Inconclusive),
                     },
                 )
             })
             .collect()
+    }
+    /// CTL AG EF p. A violation is a shortest path to a state with no route to p.
+    pub fn always_reachable(&self, p: impl Fn(&M::State) -> bool) -> Verdict {
+        let mut reverse = vec![Vec::new(); self.states.len()];
+        let mut marked = vec![false; self.states.len()];
+        let mut work = Vec::new();
+        for (i, s) in self.states.iter().enumerate() {
+            if let Err(r) = self.limits.poll() {
+                return Verdict::Inconclusive(r);
+            }
+            if p(s) {
+                marked[i] = true;
+                work.push(i);
+            }
+            for edge in &self.out[i] {
+                reverse[edge.to].push(i);
+            }
+        }
+        while let Some(i) = work.pop() {
+            if let Err(r) = self.limits.poll() {
+                return Verdict::Inconclusive(r);
+            }
+            for &pred in &reverse[i] {
+                if !marked[pred] {
+                    marked[pred] = true;
+                    work.push(pred);
+                }
+            }
+        }
+        match marked.iter().position(|&reaches| !reaches) {
+            Some(i) => Verdict::Violated(self.path(i)),
+            None => Verdict::Verified,
+        }
     }
     pub fn invariant(&self, p: impl Fn(&M::State) -> bool) -> Verdict {
         match self.reach(|s| !p(s)) {

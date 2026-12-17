@@ -14,7 +14,7 @@ mod visitor;
 
 use crate::has_discoveries::HasDiscoveries;
 use crate::report::{ReportData, ReportDiscovery, Reporter};
-use crate::{Expectation, Fingerprint, Model};
+use crate::{Expectation, Fingerprint, Model, Property};
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::{Debug, Display};
 use std::hash::Hash;
@@ -349,6 +349,12 @@ pub trait Checker<M: Model> {
     /// have been visited.
     fn is_done(&self) -> bool;
 
+    /// Whether this checker supports [`Property::always_reachable`].
+    /// Defaults to `false` so that checkers must explicitly opt in.
+    fn checks_reachability(&self) -> bool {
+        false
+    }
+
     /// Looks up a discovery by property name. Panics if the property does not exist.
     fn discovery(&self, name: &'static str) -> Option<Path<M::State, M::Action>>
     where
@@ -468,15 +474,18 @@ pub trait Checker<M: Model> {
         let properties = self.model().properties();
         let property = properties.iter().find(|p| p.name == name).unwrap();
         match property.expectation {
-            Expectation::Always | Expectation::Eventually => {
+            Expectation::Always | Expectation::Eventually | Expectation::Reachable => {
                 DiscoveryClassification::Counterexample
             }
             Expectation::Sometimes => DiscoveryClassification::Example,
         }
     }
 
-    /// A helper that verifies examples exist for all `sometimes` properties and no counterexamples
-    /// exist for any `always`/`eventually` properties.
+    /// Verifies that examples exist for all `sometimes` properties and that no
+    /// counterexamples exist for the remaining properties.
+    ///
+    /// Panics if the model declares an `always_reachable` property that this
+    /// checker does not support.
     fn assert_properties(&self)
     where
         M::Action: Debug + Clone + PartialEq,
@@ -486,6 +495,7 @@ pub trait Checker<M: Model> {
             match p.expectation {
                 Expectation::Always => self.assert_no_discovery(p.name),
                 Expectation::Eventually => self.assert_no_discovery(p.name),
+                Expectation::Reachable => self.assert_no_discovery(p.name),
                 Expectation::Sometimes => {
                     self.assert_any_discovery(p.name);
                 }
@@ -509,12 +519,23 @@ pub trait Checker<M: Model> {
         panic!("Discovery for \"{name}\" not found.");
     }
 
-    /// Panics if a particular discovery is found.
+    /// Panics if a discovery is found or if this checker does not support
+    /// the specified property.
     fn assert_no_discovery(&self, name: &'static str)
     where
         M::Action: Debug + Clone + PartialEq,
         M::State: Debug + Clone + PartialEq,
     {
+        if !self.checks_reachability() {
+            assert!(
+                !self
+                    .model()
+                    .properties()
+                    .iter()
+                    .any(|p| p.name == name && p.expectation == Expectation::Reachable),
+                "Cannot verify {name:?}: always_reachable requires BFS or DFS"
+            );
+        }
         if let Some(found) = self.discovery(name) {
             panic!(
                 "Unexpected \"{}\" {} {}Last state: {:?}\n",
@@ -534,7 +555,7 @@ pub trait Checker<M: Model> {
     /// name.
     fn assert_discovery(&self, name: &'static str, actions: Vec<M::Action>)
     where
-        M::State: Debug + PartialEq + Clone,
+        M::State: Debug + Hash + PartialEq + Clone,
         M::Action: Debug + PartialEq + Clone,
     {
         let mut additional_info: Vec<&'static str> = Vec::new();
@@ -550,32 +571,24 @@ pub trait Checker<M: Model> {
                         }
                     }
                     Expectation::Eventually => {
-                        let states = path.into_states();
-                        let is_liveness_satisfied =
-                            states.iter().any(|s| (property.condition)(self.model(), s));
-                        let is_path_terminal = {
-                            let mut actions = Vec::new();
-                            self.model().actions(states.last().unwrap(), &mut actions);
-                            actions.is_empty()
-                        };
-                        let is_path_cyclic =
-                            states[..states.len() - 1].contains(&states[states.len() - 1]);
-                        if !is_liveness_satisfied && (is_path_terminal || is_path_cyclic) {
+                        if falsifies(self.model(), &property, &path.into_vec()) {
                             return;
                         }
-                        if is_liveness_satisfied {
-                            additional_info
-                                .push("incorrect counterexample satisfies eventually property");
-                        }
-                        if !is_path_terminal && !is_path_cyclic {
-                            additional_info
-                                .push("incorrect counterexample is nonterminal and acyclic");
-                        }
+                        additional_info.push(
+                            "incorrect counterexample satisfies eventually property, \
+                             or neither ends nor ends in a fair cycle",
+                        );
                     }
                     Expectation::Sometimes => {
                         if (property.condition)(self.model(), path.last_state()) {
                             return;
                         }
+                    }
+                    Expectation::Reachable => {
+                        if !reaches(self.model(), path.last_state(), property.condition) {
+                            return;
+                        }
+                        additional_info.push("a path from its last state satisfies the property");
                     }
                 }
             }
@@ -607,13 +620,121 @@ type EventuallyBits = id_set::IdSet;
 // action returns to.
 type Discovery = (Vec<usize>, Option<usize>);
 
+/// Whether some path from `state` reaches a state satisfying `condition`.
+fn reaches<M: Model>(model: &M, state: &M::State, condition: fn(&M, &M::State) -> bool) -> bool
+where
+    M::State: Hash + Clone,
+{
+    let mut seen = std::collections::HashSet::new();
+    let mut pending = vec![state.clone()];
+    while let Some(s) = pending.pop() {
+        if condition(model, &s) {
+            return true;
+        }
+        if seen.insert(crate::fingerprint(&s)) {
+            let next = model.next_states(&s).into_iter();
+            pending.extend(next.filter(|t| model.within_boundary(t)));
+        }
+    }
+    false
+}
+
+/// Whether a path from an init state falsifies an `eventually` property: its condition never holds
+/// after the init state, or after a state satisfying its trigger, on a path that ends in a state
+/// with no successors or in a cycle that is fair to each class of [`Model::fairness`]. A cycle
+/// repeats, so its condition must not hold anywhere on it.
+fn falsifies<M: Model>(
+    model: &M,
+    property: &Property<M>,
+    path: &[(M::State, Option<M::Action>)],
+) -> bool
+where
+    M::State: PartialEq,
+    M::Action: PartialEq,
+{
+    let fairness = model.fairness();
+    let next = |s: &M::State| -> Vec<M::Action> {
+        let steps = model.next_steps(s).into_iter();
+        steps
+            .filter(|(_, t)| model.within_boundary(t))
+            .map(|(a, _)| a)
+            .collect()
+    };
+    let (last, rest) = path.split_last().unwrap();
+    let ends = next(&last.0).is_empty().then_some(rest.len());
+    let loops = (0..rest.len()).filter(|&j| {
+        rest[j].0 == last.0
+            && fairness.iter().all(|f| {
+                let cycle = &path[j..];
+                let enabled = |s: &M::State| next(s).iter().any(|a| (f.0)(model, a));
+                // Ignored actions appear in simulation paths but cannot
+                // satisfy weak or strong fairness.
+                cycle.iter().any(|(s, a)| {
+                    a.as_ref()
+                        .is_some_and(|a| (f.0)(model, a) && next(s).contains(a))
+                }) || if f.1 {
+                    !cycle.iter().any(|(s, _)| enabled(s))
+                } else {
+                    cycle.iter().any(|(s, _)| !enabled(s))
+                }
+            })
+    });
+    ends.into_iter().chain(loops).any(|end| {
+        (0..path.len()).any(|i| {
+            property.trigger.map_or(i == 0, |t| t(model, &path[i].0))
+                && path[i.min(end)..]
+                    .iter()
+                    .all(|(s, _)| !(property.condition)(model, s))
+        })
+    })
+}
+
 #[cfg(test)]
 mod test_eventually_property_checker {
+    use super::falsifies;
     use crate::test_util::dgraph::DGraph;
-    use crate::{Checker, Model, Property};
+    use crate::{Checker, Model, Path, Property};
 
     fn eventually_odd() -> Property<DGraph> {
         Property::eventually("odd", |_, s| s % 2 == 1)
+    }
+
+    fn two_leads_to_odd() -> Property<DGraph> {
+        Property::leads_to("odd", |_, s| *s == 2, |_, s| s % 2 == 1)
+    }
+
+    #[test]
+    fn can_validate_leads_to() {
+        // 0 never reaches an odd state, but 2 does.
+        DGraph::with_property(two_leads_to_odd())
+            .with_path(vec![0, 0])
+            .with_path(vec![4, 2, 3, 2])
+            .check()
+            .assert_properties();
+    }
+
+    #[test]
+    fn can_discover_leads_to_counterexample() {
+        // 1 is odd, but no state after 2 is.
+        let path = DGraph::with_property(two_leads_to_odd())
+            .with_path(vec![1, 2, 4, 2])
+            .check()
+            .discovery("odd")
+            .unwrap();
+        assert_eq!(
+            (path.loop_start(), path.into_states()),
+            (Some(1), vec![1, 2, 4, 2])
+        );
+        // 4 starts the path before 5 and starts the cycle after 2.
+        let path = DGraph::with_property(two_leads_to_odd())
+            .with_path(vec![4, 5, 2, 4, 6, 4])
+            .check()
+            .discovery("odd")
+            .unwrap();
+        assert_eq!(
+            (path.loop_start(), path.into_states()),
+            (Some(3), vec![4, 5, 2, 4, 6, 4])
+        );
     }
 
     #[test]
@@ -713,7 +834,165 @@ mod test_eventually_property_checker {
             .assert_properties();
     }
     #[test]
-    fn agrees_with_a_fixpoint_on_random_graphs() {
+    fn can_discover_counterexample_only_on_fair_cycles() {
+        // 0 and 2 cycle, and both can move to 1.
+        let graph = || {
+            DGraph::with_property(eventually_odd())
+                .with_path(vec![0, 2, 0, 1])
+                .with_path(vec![2, 1])
+        };
+        let path = graph().check().discovery("odd").unwrap();
+        assert_eq!(
+            (path.loop_start(), path.into_states()),
+            (Some(0), vec![0, 2, 0])
+        );
+        // A fair move to 1 is never taken although it stays enabled.
+        graph()
+            .with_fairness(|_, a| *a == 1)
+            .check()
+            .assert_properties();
+        // A fair move to an even state is taken.
+        let path = graph()
+            .with_fairness(|_, a| a % 2 == 0)
+            .check()
+            .discovery("odd")
+            .unwrap();
+        assert_eq!(path.into_states(), vec![0, 2, 0]);
+        // Passing 4 disables the fair move to 1.
+        let path = DGraph::with_property(eventually_odd())
+            .with_path(vec![0, 2, 4, 0, 1])
+            .with_path(vec![2, 1])
+            .with_fairness(|_, a| *a == 1)
+            .check()
+            .discovery("odd")
+            .unwrap();
+        assert_eq!(
+            (path.loop_start(), path.into_states()),
+            (Some(0), vec![0, 2, 4, 0])
+        );
+    }
+
+    #[test]
+    fn can_ignore_cycles_that_strong_fairness_rules_out() {
+        // 0 and 1 alternate, and only 1 can move to 3: the move is enabled again and again, but not
+        // throughout.
+        let graph = || {
+            DGraph::with_property(Property::eventually("three", |_, s| *s == 3))
+                .with_path(vec![0, 1, 0])
+                .with_path(vec![1, 3])
+        };
+        let path = graph()
+            .with_fairness(|_, a| *a == 3)
+            .check()
+            .discovery("three")
+            .unwrap();
+        assert_eq!(
+            (path.loop_start(), path.into_states()),
+            (Some(0), vec![0, 1, 0])
+        );
+        graph()
+            .with_strong_fairness(|_, a| *a == 3)
+            .check()
+            .assert_properties();
+    }
+
+    #[test]
+    fn can_discover_a_fair_cycle_inside_a_component_that_strong_fairness_rules_out() {
+        // A cycle through 2, which can move to 5, is unfair, but 0 and 4 still cycle without it.
+        let path = DGraph::with_property(Property::eventually("five", |_, s| *s == 5))
+            .with_path(vec![0, 2, 0, 4, 0])
+            .with_path(vec![2, 5])
+            .with_strong_fairness(|_, a| *a == 5)
+            .check()
+            .discovery("five")
+            .unwrap();
+        let (start, states) = (path.loop_start().unwrap(), path.into_states());
+        assert!(!states[start..].contains(&2), "{states:?}");
+    }
+
+    #[test]
+    fn can_validate_counterexamples_against_fairness() {
+        let graph = DGraph::with_property(eventually_odd())
+            .with_path(vec![0, 2, 0, 1])
+            .with_path(vec![2, 1]);
+        let path = Path::from_actions(&graph, 0, &[2, 0]).unwrap().into_vec();
+        assert!(falsifies(&graph, &eventually_odd(), &path));
+        let fair = graph.with_fairness(|_, a| *a == 1);
+        assert!(!falsifies(&fair, &eventually_odd(), &path));
+        // On a cycle through 0 and 2, only 0 can move to 1.
+        let flicker = || DGraph::with_property(eventually_odd()).with_path(vec![0, 2, 0, 1]);
+        let path = Path::from_actions(&flicker(), 0, &[2, 0])
+            .unwrap()
+            .into_vec();
+        let weak = flicker().with_fairness(|_, a| *a == 1);
+        assert!(falsifies(&weak, &eventually_odd(), &path));
+        let strong = flicker().with_strong_fairness(|_, a| *a == 1);
+        assert!(!falsifies(&strong, &eventually_odd(), &path));
+    }
+
+    type Condition = fn(&DGraph, &u8) -> bool;
+
+    /// Whether a cycle through `set` is fair: one on which each weak class is taken or disabled
+    /// somewhere, and each strong class enabled anywhere is taken. A component with a strong class
+    /// that is enabled but never taken is tried again without the states that enable it.
+    fn fair_cycle(
+        set: &[usize],
+        edges: &[(u8, u8)],
+        weak: &[Condition],
+        strong: &[Condition],
+        graph: &DGraph,
+    ) -> bool {
+        let successors = |s: usize| {
+            edges
+                .iter()
+                .filter(move |e| e.0 as usize == s)
+                .map(|e| e.1 as usize)
+        };
+        let mut reach = vec![vec![false; 7]; 7];
+        for &(a, b) in edges {
+            let (a, b) = (a as usize, b as usize);
+            reach[a][b] |= set.contains(&a) && set.contains(&b);
+        }
+        for k in 0..7 {
+            for i in 0..7 {
+                for j in 0..7 {
+                    reach[i][j] |= reach[i][k] && reach[k][j];
+                }
+            }
+        }
+        set.iter().filter(|&&u| reach[u][u]).any(|&u| {
+            let members: Vec<usize> = set
+                .iter()
+                .copied()
+                .filter(|&m| reach[u][m] && reach[m][u])
+                .collect();
+            let enabled = |m: usize, f: &Condition| successors(m).any(|t| f(graph, &(t as u8)));
+            let taken = |f: &Condition| {
+                members
+                    .iter()
+                    .any(|&m| successors(m).any(|t| members.contains(&t) && f(graph, &(t as u8))))
+            };
+            if !weak
+                .iter()
+                .all(|f| taken(f) || members.iter().any(|&m| !enabled(m, f)))
+            {
+                return false;
+            }
+            let unmet: Vec<&Condition> = strong
+                .iter()
+                .filter(|f| !taken(f) && members.iter().any(|&m| enabled(m, f)))
+                .collect();
+            let rest: Vec<usize> = members
+                .iter()
+                .copied()
+                .filter(|&m| !unmet.iter().any(|f| enabled(m, f)))
+                .collect();
+            unmet.is_empty() || fair_cycle(&rest, edges, weak, strong, graph)
+        })
+    }
+
+    #[test]
+    fn agrees_with_an_oracle_on_random_graphs() {
         let mut seed = 7u64;
         let mut random = |n: u64| {
             seed = seed
@@ -721,40 +1000,77 @@ mod test_eventually_property_checker {
                 .wrapping_add(1442695040888963407);
             (seed >> 33) % n
         };
-        for _ in 0..2_000 {
-            let mut graph = DGraph::with_property(eventually_odd());
+        let classes: [Condition; 3] = [|_, a| a % 3 == 0, |_, a| *a < 3, |_, a| *a == 5];
+        let triggers: [Option<Condition>; 3] =
+            [None, Some(|_, s| *s == 2), Some(|_, s| s % 3 == 0)];
+        for _ in 0..4_000 {
+            let trigger = triggers[random(3) as usize];
+            let mut graph = DGraph::with_property(match trigger {
+                None => eventually_odd(),
+                Some(trigger) => Property::leads_to("odd", trigger, |_, s| s % 2 == 1),
+            });
             let (mut inits, mut edges) = (Vec::new(), Vec::new());
+            let (mut weak, mut strong) = (Vec::new(), Vec::new());
             for _ in 0..1 + random(3) {
                 let path: Vec<u8> = (0..1 + random(6)).map(|_| random(7) as u8).collect();
                 inits.push(path[0]);
                 edges.extend(path.windows(2).map(|w| (w[0], w[1])));
                 graph = graph.with_path(path);
             }
-            let successors = |s: u8| edges.iter().filter(move |e| e.0 == s).map(|e| e.1);
-            // The states from which every path reaches an odd state.
-            let mut reaches: Vec<bool> = (0..7).map(|s| s % 2 == 1).collect();
-            for _ in 0..7 {
-                for s in 0..7 {
-                    reaches[s as usize] |= successors(s).next().is_some()
-                        && successors(s).all(|t| reaches[t as usize]);
+            for class in classes {
+                match random(4) {
+                    0 => {
+                        weak.push(class);
+                        graph = graph.with_fairness(class);
+                    }
+                    1 => {
+                        strong.push(class);
+                        graph = graph.with_strong_fairness(class);
+                    }
+                    _ => {}
                 }
             }
-            let discovery = graph.check().discovery("odd");
+            // The states reachable from an even init state, or an even reachable state satisfying
+            // the trigger, through even states.
+            let mut reachable: Vec<bool> = (0..7).map(|s| inits.contains(&(s as u8))).collect();
+            for _ in 0..7 {
+                for &(a, b) in &edges {
+                    reachable[b as usize] |= reachable[a as usize];
+                }
+            }
+            let mut region: Vec<bool> = (0..7)
+                .map(|s| {
+                    s % 2 == 0
+                        && match trigger {
+                            None => inits.contains(&(s as u8)),
+                            Some(trigger) => reachable[s] && trigger(&graph, &(s as u8)),
+                        }
+                })
+                .collect();
+            for _ in 0..7 {
+                for &(a, b) in &edges {
+                    region[b as usize] |= region[a as usize] && b % 2 == 0;
+                }
+            }
+            let states: Vec<usize> = (0..7).filter(|&s| region[s]).collect();
+            let falsified = states
+                .iter()
+                .any(|&s| !edges.iter().any(|e| e.0 as usize == s))
+                || fair_cycle(&states, &edges, &weak, &strong, &graph);
+            let checker = graph.clone().check();
+            let discovery = checker.discovery("odd");
             assert_eq!(
                 discovery.is_some(),
-                inits.iter().any(|&s| !reaches[s as usize]),
-                "inits={inits:?} edges={edges:?}"
+                falsified,
+                "inits={inits:?} edges={edges:?} weak={} strong={}",
+                weak.len(),
+                strong.len()
             );
             if let Some(path) = discovery {
-                let loop_start = path.loop_start();
-                let states = path.into_states();
-                let last = *states.last().unwrap();
-                assert!(states.windows(2).all(|w| edges.contains(&(w[0], w[1]))));
-                assert!(states.iter().all(|s| s % 2 == 0));
-                match loop_start {
-                    Some(i) => assert_eq!(states[i], last),
-                    None => assert!(successors(last).next().is_none()),
+                if let Some(i) = path.loop_start() {
+                    assert_eq!(path.clone().into_states()[i], *path.last_state());
                 }
+                checker.assert_discovery("odd", path.into_actions());
             }
         }
     }
@@ -802,6 +1118,129 @@ mod test_first_discovery {
             dfs.discovery("below 2").unwrap().into_states(),
             vec![0, 1, 2]
         );
+    }
+}
+
+#[cfg(test)]
+mod test_reachable_property_checker {
+    use crate::test_util::dgraph::DGraph;
+    use crate::{Checker, Model, Property};
+
+    fn zero_reachable() -> Property<DGraph> {
+        Property::always_reachable("zero", |_, s| *s == 0)
+    }
+
+    fn zero_becomes_unreachable() -> DGraph {
+        DGraph::with_property(zero_reachable()).with_path(vec![0, 1])
+    }
+
+    #[test]
+    fn both_exhaustive_checkers_detect_that_zero_becomes_unreachable() {
+        let bfs = zero_becomes_unreachable().checker().spawn_bfs().join();
+        let dfs = zero_becomes_unreachable().checker().spawn_dfs().join();
+        assert!(bfs.checks_reachability() && dfs.checks_reachability());
+        bfs.assert_discovery("zero", vec![1]);
+        dfs.assert_discovery("zero", vec![1]);
+    }
+
+    #[test]
+    #[should_panic(expected = "always_reachable requires BFS or DFS")]
+    fn simulation_cannot_assert_skipped_reachability() {
+        zero_becomes_unreachable()
+            .checker()
+            .target_state_count(4)
+            .spawn_simulation(0, crate::UniformChooser)
+            .join()
+            .assert_properties();
+    }
+
+    #[test]
+    #[should_panic(expected = "always_reachable requires BFS or DFS")]
+    fn on_demand_cannot_assert_skipped_reachability() {
+        let checker = zero_becomes_unreachable().checker().spawn_on_demand();
+        checker.run_to_completion();
+        while !checker.is_done() {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        checker.assert_no_discovery("zero");
+    }
+
+    #[test]
+    fn can_validate() {
+        DGraph::with_property(zero_reachable())
+            .with_path(vec![0, 1, 2, 0])
+            .with_path(vec![0, 3, 0])
+            .check()
+            .assert_properties();
+    }
+
+    #[test]
+    fn can_discover_a_dead_end_or_a_cycle_that_never_returns() {
+        let checker = DGraph::with_property(zero_reachable())
+            .with_path(vec![0, 1, 0])
+            .with_path(vec![0, 2])
+            .check();
+        assert_eq!(checker.discovery("zero").unwrap().into_states(), vec![0, 2]);
+        checker.assert_discovery("zero", vec![2]);
+        let checker = DGraph::with_property(zero_reachable())
+            .with_path(vec![0, 1, 2, 1])
+            .check();
+        assert_eq!(checker.discovery("zero").unwrap().into_states(), vec![0, 1]);
+    }
+
+    #[test]
+    fn treats_states_past_the_target_depth_as_reaching_it() {
+        DGraph::with_property(zero_reachable())
+            .with_path(vec![0, 1, 2, 3, 0])
+            .checker()
+            .target_max_depth(3)
+            .spawn_bfs()
+            .join()
+            .assert_no_discovery("zero");
+    }
+
+    #[test]
+    fn agrees_with_a_transitive_closure_on_random_graphs() {
+        let mut seed = 11u64;
+        let mut random = |n: u64| {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 33) % n
+        };
+        for _ in 0..2_000 {
+            let mut graph = DGraph::with_property(zero_reachable());
+            let (mut inits, mut edges) = (Vec::new(), Vec::new());
+            for _ in 0..1 + random(3) {
+                let path: Vec<u8> = (0..1 + random(6)).map(|_| random(5) as u8).collect();
+                inits.push(path[0] as usize);
+                edges.extend(path.windows(2).map(|w| (w[0] as usize, w[1] as usize)));
+                graph = graph.with_path(path);
+            }
+            let mut reach: Vec<Vec<bool>> =
+                (0..5).map(|s| (0..5).map(|t| s == t).collect()).collect();
+            for &(a, b) in &edges {
+                reach[a][b] = true;
+            }
+            for k in 0..5 {
+                for i in 0..5 {
+                    for j in 0..5 {
+                        reach[i][j] |= reach[i][k] && reach[k][j];
+                    }
+                }
+            }
+            let trapped = (0..5).any(|s| inits.iter().any(|&i| reach[i][s]) && !reach[s][0]);
+            let checker = graph.check();
+            let discovery = checker.discovery("zero");
+            assert_eq!(
+                discovery.is_some(),
+                trapped,
+                "inits={inits:?} edges={edges:?}"
+            );
+            if let Some(path) = discovery {
+                checker.assert_discovery("zero", path.into_actions());
+            }
+        }
     }
 }
 

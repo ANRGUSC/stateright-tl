@@ -244,6 +244,12 @@ pub trait Model: Sized {
         }
     }
 
+    /// Returns the weak and strong fairness assumptions used when checking
+    /// [`Property::eventually`] and [`Property::leads_to`] properties.
+    fn fairness(&self) -> Vec<Fairness<Self>> {
+        Vec::new()
+    }
+
     /// Indicates whether a state is within the state space that should be model checked.
     fn within_boundary(&self, _state: &Self::State) -> bool {
         true
@@ -268,6 +274,9 @@ pub struct Property<M: Model> {
     pub expectation: Expectation,
     pub name: &'static str,
     pub condition: fn(&M, &M::State) -> bool,
+    /// For an `eventually` property, the states from which its condition must eventually hold,
+    /// or the init states if `None`.
+    pub trigger: Option<fn(&M, &M::State) -> bool>,
 }
 impl<M: Model> Property<M> {
     /// An invariant that defines a [safety
@@ -278,16 +287,17 @@ impl<M: Model> Property<M> {
             expectation: Expectation::Always,
             name,
             condition,
+            trigger: None,
         }
     }
 
-    /// An invariant that defines a [liveness
-    /// property](https://en.wikipedia.org/wiki/Liveness). The model checker will try to
-    /// discover a counterexample path leading from the initial state through to a
-    /// terminal state or a cycle.
+    /// A [liveness property](https://en.wikipedia.org/wiki/Liveness) requiring `condition`
+    /// to eventually hold. The model checker looks for a path from an initial state to a
+    /// terminal state or a cycle along which `condition` never holds.
     ///
-    /// The BFS and DFS checkers search for these paths on an additional thread, while the
-    /// simulation checker only checks the paths that it simulates.
+    /// A cycle is only a counterexample if it is fair to each class of [`Model::fairness`]. The
+    /// BFS and DFS checkers search for these paths on an additional thread, while the simulation
+    /// checker only checks the paths that it simulates.
     /// With the optional temporal feature, use `temporal::Graph::properties`
     /// to check the same declarations with exact state equality.
     pub fn eventually(name: &'static str, condition: fn(&M, &M::State) -> bool) -> Property<M> {
@@ -295,6 +305,42 @@ impl<M: Model> Property<M> {
             expectation: Expectation::Eventually,
             name,
             condition,
+            trigger: None,
+        }
+    }
+
+    /// A [liveness property](https://en.wikipedia.org/wiki/Liveness) that each state satisfying
+    /// `trigger` leads to one satisfying `condition`, i.e. TLA+'s `trigger ~> condition`, which
+    /// holds at once if both hold in the same state. The model checker will try to discover a
+    /// counterexample path through a state satisfying `trigger`, after which `condition` never holds,
+    /// to a terminal state or a cycle, as for [`Property::eventually`].
+    pub fn leads_to(
+        name: &'static str,
+        trigger: fn(&M, &M::State) -> bool,
+        condition: fn(&M, &M::State) -> bool,
+    ) -> Property<M> {
+        Property {
+            expectation: Expectation::Eventually,
+            name,
+            condition,
+            trigger: Some(trigger),
+        }
+    }
+
+    /// Something that stays possible: from every reachable state some path leads to a state
+    /// satisfying `condition`, i.e. CTL's `AG EF condition`, such as a system that can always be
+    /// reset. The model checker will try to discover a path to a state from which no path does.
+    /// BFS and DFS run this check on an additional thread. The optional
+    /// `temporal::Graph::properties` checks it on the complete reachable graph.
+    pub fn always_reachable(
+        name: &'static str,
+        condition: fn(&M, &M::State) -> bool,
+    ) -> Property<M> {
+        Property {
+            expectation: Expectation::Reachable,
+            name,
+            condition,
+            trigger: None,
         }
     }
 
@@ -305,6 +351,7 @@ impl<M: Model> Property<M> {
             expectation: Expectation::Sometimes,
             name,
             condition,
+            trigger: None,
         }
     }
 }
@@ -314,11 +361,36 @@ impl<M: Model> Clone for Property<M> {
             expectation: self.expectation.clone(),
             name: self.name,
             condition: self.condition,
+            trigger: self.trigger,
         }
     }
 }
 
-/// Indicates whether a property is always, eventually, or sometimes true.
+/// A fairness assumption about a class of actions, such as all the steps
+/// a particular process can take.
+///
+/// An action is enabled if it leads to a state within the model boundary.
+/// A class is enabled if any of its actions is enabled.
+///
+/// - [Weak fairness](Self::weak) (TLA+'s `WF`) requires an action in the class
+///   to eventually be taken if the class remains continuously enabled.
+/// - [Strong fairness](Self::strong) (TLA+'s `SF`) requires actions in the class
+///   to be taken infinitely often if the class is enabled infinitely often.
+pub struct Fairness<M: Model>(fn(&M, &M::Action) -> bool, bool);
+
+impl<M: Model> Fairness<M> {
+    /// Weak fairness for the actions that satisfy `condition`.
+    pub fn weak(condition: fn(&M, &M::Action) -> bool) -> Self {
+        Fairness(condition, false)
+    }
+
+    /// Strong fairness for the actions that satisfy `condition`.
+    pub fn strong(condition: fn(&M, &M::Action) -> bool) -> Self {
+        Fairness(condition, true)
+    }
+}
+
+/// Indicates how a property is evaluated.
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize, serde::Serialize)]
 pub enum Expectation {
     /// The property is true for all reachable states.
@@ -327,6 +399,8 @@ pub enum Expectation {
     Eventually,
     /// The property is true for at least one reachable state.
     Sometimes,
+    /// The property can become true again from every reachable state.
+    Reachable,
 }
 
 impl Expectation {
@@ -335,6 +409,7 @@ impl Expectation {
             Expectation::Always => true,
             Expectation::Eventually => true,
             Expectation::Sometimes => false,
+            Expectation::Reachable => true,
         }
     }
 }

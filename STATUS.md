@@ -1,8 +1,12 @@
 # Stateright temporal branch | engineering report
 
+## Upstream sync through 82a0b94
+
+The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.
+
 ## Rebase on upstream 6db37d6
 
-The default branch `temporal` now includes the 14 upstream commits since ab8c8be. The merge preserved the previous history through 0dd29ef, including the Malachite integration. The following checks were run on the rebased snapshot, preserved on `temporal-rebased` at 045dbc2. Upstream now handles cycles and converging paths for basic eventuality. The original evaluation below uses its own pinned revisions.
+The initial rebase incorporated 14 upstream commits after ab8c8be. The merge preserved the previous history through 0dd29ef, including the Malachite integration. The following checks were run on the rebased snapshot, preserved at 045dbc2. Upstream now handles cycles and converging paths for basic eventuality. The original evaluation below uses its own pinned revisions.
 
 * All 28,672 three-state cases agreed with the independent fixed point in BFS, DFS and the exact graph API. Each detected 15,440 violations with no false alarms. Run `sh technical-report/maintainers/compare.sh . bfs`, then repeat with `dfs` and `graph`.
 * Rust 1.85 passed the default suite and examples. Rust 1.90 and 1.100.1 passed the all-feature suite (153 tests plus six example tests each). The optional tlx-base dependency needs a newer compiler than 1.85.

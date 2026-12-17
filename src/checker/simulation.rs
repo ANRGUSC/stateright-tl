@@ -1,6 +1,6 @@
 //! Private module for selective re-export.
 
-use crate::checker::{Checker, Discovery, Expectation, Path};
+use crate::checker::{Checker, Discovery, Expectation, Path, falsifies};
 use crate::{CheckerBuilder, CheckerVisitor, Model, Property, fingerprint};
 use dashmap::DashMap;
 use rand::RngExt;
@@ -253,6 +253,7 @@ where
             for (i, p) in model.properties().iter().enumerate() {
                 if let Property {
                     expectation: Expectation::Eventually,
+                    trigger: None,
                     ..
                 } = p
                 {
@@ -261,6 +262,9 @@ where
             }
             ebits
         };
+        if !model.within_boundary(&state) {
+            return;
+        }
         'outer: loop {
             if action_path.len() - 1 > current_max_depth {
                 let _ = global_max_depth.compare_exchange(
@@ -283,12 +287,6 @@ where
                 }
             }
 
-            // Skip if outside boundary.
-            if !model.within_boundary(&state) {
-                log::trace!("Found state outside of boundary");
-                break;
-            }
-
             // check that we haven't already seen this state
             let seen = if let Some(representative) = symmetry {
                 generated.insert(fingerprint(&representative(&state)), action_path.len() - 1)
@@ -298,7 +296,14 @@ where
             if let Some(start) = seen {
                 // found a loop, which with symmetry may return to an equivalent state instead
                 log::trace!("Found a loop");
-                loop_start = symmetry.is_none().then_some(start);
+                // A leads-to condition that holds before its trigger in the cycle
+                // will hold again after the trigger when the cycle repeats.
+                if symmetry.is_none()
+                    || !model.fairness().is_empty()
+                    || ebits.iter().any(|i| properties[i].trigger.is_some())
+                {
+                    loop_start = Some(start);
+                }
                 break;
             }
 
@@ -350,8 +355,16 @@ where
                         }
                     }
                     Property {
+                        expectation: Expectation::Reachable,
+                        ..
+                    } => {
+                        // Only the BFS and DFS checkers check these.
+                        is_awaiting_discoveries = true;
+                    }
+                    Property {
                         expectation: Expectation::Eventually,
                         condition: eventually,
+                        trigger,
                         ..
                     } => {
                         // The checker early exits after finding discoveries for every property,
@@ -360,6 +373,9 @@ where
                         // discovery regardless of whether the eventually property is now satisfied
                         // (i.e. it might be falsifiable via a different path).
                         is_awaiting_discoveries = true;
+                        if trigger.is_some_and(|t| t(model, &state)) {
+                            ebits.insert(i);
+                        }
                         if eventually(model, &state) {
                             ebits.remove(i);
                         }
@@ -397,6 +413,7 @@ where
                         action_path.push(index);
                         log::trace!("No next state");
                     }
+                    Some(next_state) if !model.within_boundary(&next_state) => continue,
                     Some(next_state) => {
                         action_path.push(index);
                         // now clear the actions for the next round
@@ -407,9 +424,38 @@ where
                 };
             }
         }
-        // check the eventually properties
+        // check the eventually properties, on a run that ends in a cycle only if it is fair
+        let path = if let Some(start) = loop_start.filter(|_| !ebits.is_empty()) {
+            let path =
+                Path::from_action_indices(model, VecDeque::from(action_path.clone())).into_vec();
+            if path[start].0 == state {
+                Some(path)
+            } else {
+                // Only symmetry reduction allows us to treat distinct states
+                // as equivalent. Fairness requires returning to the same state.
+                if symmetry.is_none() || !model.fairness().is_empty() {
+                    return;
+                }
+
+                // Only the symmetry representatives match. Check whether the
+                // leads-to condition holds anywhere in the cycle without
+                // marking the reported path as a loop.
+                loop_start = None;
+                for (i, p) in properties.iter().enumerate() {
+                    if ebits.contains(i)
+                        && p.trigger.is_some()
+                        && path[start..].iter().any(|(s, _)| (p.condition)(model, s))
+                    {
+                        ebits.remove(i);
+                    }
+                }
+                None
+            }
+        } else {
+            None
+        };
         for (i, property) in properties.iter().enumerate() {
-            if ebits.contains(i) {
+            if ebits.contains(i) && path.as_ref().is_none_or(|p| falsifies(model, property, p)) {
                 // Races other threads, but that's fine.
                 discoveries.insert(property.name, (action_path.clone(), loop_start));
             }
@@ -535,6 +581,197 @@ mod test {
             .unwrap();
         assert_eq!(path.loop_start(), Some(1));
         assert_eq!(path.into_states(), vec![0, 2, 4, 2]);
+    }
+
+    #[test]
+    fn can_discover_a_loop_after_a_leads_to_trigger() {
+        let odd = || Property::leads_to("odd", |_, s| *s == 2, |_, s| s % 2 == 1);
+        let path = DGraph::with_property(odd())
+            .with_path(vec![1, 2, 4, 2])
+            .checker()
+            .spawn_simulation(0, UniformChooser)
+            .join()
+            .discovery("odd")
+            .unwrap();
+        assert_eq!(
+            (path.loop_start(), path.into_states()),
+            (Some(1), vec![1, 2, 4, 2])
+        );
+        // The cycle passes 1 before reaching the trigger.
+        DGraph::with_property(odd())
+            .with_path(vec![0, 1, 2, 4, 0])
+            .checker()
+            .target_state_count(1_000)
+            .spawn_simulation(0, UniformChooser)
+            .join()
+            .assert_no_discovery("odd");
+    }
+
+    #[test]
+    fn symmetry_checks_the_entire_leads_to_cycle() {
+        let check = |states| {
+            DGraph::with_property(Property::leads_to("answer", |_, s| *s == 2, |_, s| *s == 1))
+                .with_path(states)
+                .checker()
+                .symmetry_fn(|s| *s)
+                .target_state_count(10)
+                .spawn_simulation(0, First)
+                .join()
+        };
+        // Each request at 2 is answered at 1 on the next lap.
+        check(vec![0, 1, 2, 0]).assert_no_discovery("answer");
+        // An answer in the prefix alone does not satisfy a recurring request.
+        let path = check(vec![1, 2, 0, 2]).assert_any_discovery("answer");
+        assert_eq!(path.loop_start(), Some(1));
+        assert_eq!(path.into_states(), vec![1, 2, 0, 2]);
+    }
+
+    #[test]
+    fn a_response_before_the_trigger_counts_on_a_reduced_cycle() {
+        // States 0 and 3 are interchangeable. Both lead to the response at 1.
+        DGraph::with_property(Property::leads_to("answer", |_, s| *s == 2, |_, s| *s == 1))
+            .with_path(vec![0, 1, 2, 3, 1])
+            .checker()
+            .symmetry_fn(|s| s % 3)
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_no_discovery("answer");
+    }
+
+    #[test]
+    fn a_pending_trigger_does_not_hide_an_independent_eventually_failure() {
+        // The representative repeats at 2, before the concrete cycle closes.
+        let checker = DGraph::with_properties(vec![
+            Property::eventually("odd", |_, s| s % 2 == 1),
+            Property::leads_to("response", |_, _| true, |_, s| s % 2 == 1),
+        ])
+        .with_path(vec![0, 2, 0])
+        .checker()
+        .symmetry_fn(|s| s % 2)
+        .target_state_count(10)
+        .spawn_simulation(0, First)
+        .join();
+        assert_eq!(checker.assert_any_discovery("odd").loop_start(), None);
+        assert_eq!(checker.assert_any_discovery("response").loop_start(), None);
+    }
+
+    #[test]
+    fn ignores_loops_that_are_unfair() {
+        // 0 and 2 cycle, and both can take the fair move to 1.
+        DGraph::with_property(Property::eventually("odd", |_, s| s % 2 == 1))
+            .with_path(vec![0, 2, 0, 1])
+            .with_path(vec![2, 1])
+            .with_fairness(|_, a| *a == 1)
+            .checker()
+            .target_state_count(1_000)
+            .spawn_simulation(0, UniformChooser)
+            .join()
+            .assert_no_discovery("odd");
+    }
+
+    #[test]
+    fn symmetry_does_not_bypass_fairness() {
+        // Identity symmetry must give the same result as no reduction.
+        DGraph::with_property(Property::eventually("done", |_, s| *s == 1))
+            .with_path(vec![0, 0, 1])
+            .with_fairness(|_, a| *a == 1)
+            .checker()
+            .symmetry_fn(|s| *s)
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_no_discovery("done");
+    }
+
+    #[test]
+    fn equivalent_states_alone_do_not_establish_a_fair_cycle() {
+        // 0 and 2 are interchangeable. The move to 3 stays enabled at both.
+        DGraph::with_property(Property::eventually("done", |_, s| *s == 3))
+            .with_path(vec![0, 2, 0, 3])
+            .with_path(vec![2, 3])
+            .with_fairness(|_, a| *a == 3)
+            .checker()
+            .symmetry_fn(|s| s % 2)
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_no_discovery("done");
+    }
+
+    // From 0, action 0 loops, 1 finishes, 2 leaves the boundary and 3 is ignored.
+    struct FairRun(&'static [u8]);
+
+    impl Model for FairRun {
+        type State = u8;
+        type Action = u8;
+
+        fn init_states(&self) -> Vec<u8> {
+            vec![0]
+        }
+
+        fn actions(&self, s: &u8, actions: &mut Vec<u8>) {
+            if *s == 0 {
+                actions.extend_from_slice(self.0);
+            }
+        }
+
+        fn next_state(&self, _: &u8, a: u8) -> Option<u8> {
+            (a != 3).then_some(a)
+        }
+
+        fn within_boundary(&self, s: &u8) -> bool {
+            *s != 2
+        }
+
+        fn fairness(&self) -> Vec<crate::Fairness<Self>> {
+            vec![crate::Fairness::weak(|_, a| *a == 1 || *a == 3)]
+        }
+
+        fn properties(&self) -> Vec<Property<Self>> {
+            vec![Property::eventually("done", |_, s| *s == 1)]
+        }
+    }
+
+    #[test]
+    fn ignored_attempt_does_not_satisfy_fairness() {
+        // First tries 3, then 0. The enabled move to 1 is never taken.
+        FairRun(&[3, 1, 0])
+            .checker()
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_no_discovery("done");
+    }
+
+    #[test]
+    fn simulation_only_uses_in_bounds_successors() {
+        FairRun(&[2, 1])
+            .checker()
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_no_discovery("done");
+        // No in-bounds successor means the initial state itself is terminal.
+        FairRun(&[2])
+            .checker()
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_discovery("done", vec![]);
+    }
+
+    #[test]
+    fn symmetry_preserves_a_concrete_fair_loop() {
+        let path = FairRun(&[0])
+            .checker()
+            .symmetry_fn(|s| *s)
+            .target_state_count(10)
+            .spawn_simulation(0, First)
+            .join()
+            .assert_any_discovery("done");
+        assert_eq!(path.loop_start(), Some(0));
+        assert_eq!(path.into_states(), vec![0, 0]);
     }
 
     #[test]

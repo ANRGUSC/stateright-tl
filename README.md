@@ -7,9 +7,11 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
-**Use [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch, for development.** It includes the 14 upstream commits through [`6db37d6`](https://github.com/stateright/stateright/commit/6db37d614a0f5a3e21b76075c9b65c90709c65d3). BFS and DFS now check eventuality on cycles and converging paths and mark where a counterexample loops.
+**Develop on [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch.** Each push [fast-forwards](.github/workflows/mirror-temporal.yml) [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) to the same commit. Send changes to `temporal`. If the branches diverge, the workflow stops to preserve independent commits.
 
-The merge preserved both histories. [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) retains the rebased snapshot at [`045dbc2`](https://github.com/ANRGUSC/stateright-tl/commit/045dbc2ac9237a65071793c9524f23d5794a88a5), and [`master`](https://github.com/ANRGUSC/stateright-tl/tree/master) holds the upstream 0.31.0 baseline. To reproduce earlier results, use the revisions pinned in the reports. The last commit on `temporal` before the merge was [`0dd29ef`](https://github.com/ANRGUSC/stateright-tl/commit/0dd29efec94915701699186725b6426235737f91).
+The fork includes upstream through [`82a0b94`](https://github.com/stateright/stateright/commit/82a0b9433b314999f80e02574ff8bef6229533e8). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). This is one branching-time property. General nested CTL formulas remain unsupported.
+
+For reproducibility, [`master`](https://github.com/ANRGUSC/stateright-tl/tree/master) holds upstream 0.31.0. The original [`temporal` snapshot](https://github.com/ANRGUSC/stateright-tl/commit/0dd29efec94915701699186725b6426235737f91) and [rebased snapshot](https://github.com/ANRGUSC/stateright-tl/commit/045dbc2ac9237a65071793c9524f23d5794a88a5) remain in the history. Use the revisions pinned in the reports to reproduce earlier results.
 
 [Technical report, second edition (PDF)](technical-report/stateright-tl-second-edition.pdf) · [LaTeX source](technical-report/stateright-tl-second-edition.tex) · [Validation results](STATUS.md)
 
@@ -21,7 +23,7 @@ The merge preserved both histories. [`temporal-rebased`](https://github.com/ANRG
 
 **What does Stateright-TL add beyond the upstream proposals?** [PR #94](https://github.com/stateright/stateright/pull/94) already checks that replicas recover after every disagreement. Stateright-TL can also ask whether they eventually agree **and stay in agreement**, even conditional on the network eventually staying connected. Stateright-TL adds general propositional LTL over Rust states and actions, a reusable graph with exact state identity, refinement mappings, disk-backed temporal search and selected Lean certificate checks.
 
-The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) compares all 11 proposals as of December 11, 2026, including the branching-time check available only in the PR series. The [paired experiment](technical-report/maintainers/) shows where the fork and TLC distinguish two systems with identical answers to the PR’s state-property queries.
+The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) compares all 11 proposals as of December 11, 2026, including the branching-time check that was then available only in the PR series. The [paired experiment](technical-report/maintainers/) shows where the fork and TLC distinguish two systems with identical answers to the PR’s state-property queries.
 
 ## Temporal verification
 
@@ -41,7 +43,7 @@ The default build supports Rust 1.85. For the optional features use Rust 1.90 or
 Correctly implementing distributed algorithms such as the
 [Paxos](https://en.wikipedia.org/wiki/Paxos_%28computer_science%29) and
 [Raft](https://en.wikipedia.org/wiki/Raft_%28computer_science%29) consensus
-protocols is notoriously difficult due to inherent nondetermism such as message
+protocols is notoriously difficult due to inherent nondeterminism such as message
 reordering by network devices. Stateright is a
 [Rust](https://www.rust-lang.org/) actor library that aims to solve this
 problem by providing an embedded [model
@@ -119,9 +121,12 @@ benchmarking the performance impact of changes to the library.
 
 Stateright contains a general purpose model checker offering:
 
-- Invariant checks via "always" properties.
-- Nontriviality checks via "sometimes" properties.
-- Cycle-aware eventuality in BFS and DFS. The optional temporal feature adds general LTL and fairness.
+- Invariant checks via `always` properties.
+- Nontriviality checks via `sometimes` properties.
+- Liveness checks via `eventually` and `leads_to` properties,
+  with support for weak and strong fairness assumptions.
+- Reachability checks via `always_reachable` properties, such as
+  verifying that a system can always be reset.
 - A web browser UI for interactively exploring state space.
 - [Linearizability](https://en.wikipedia.org/wiki/Linearizability)
   and [sequential consistency](https://en.wikipedia.org/wiki/Sequential_consistency)
