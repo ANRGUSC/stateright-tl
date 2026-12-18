@@ -126,6 +126,8 @@ def tlc(c):
         r = subprocess.run(
             [
                 "java",
+                # TLC extracts standard modules here; isolate concurrent runs.
+                f"-Djava.io.tmpdir={d}",
                 "-XX:TieredStopAtLevel=1",
                 "-XX:+UseSerialGC",
                 "-Xmx180m",

@@ -35,6 +35,8 @@ Goal == {prop}
         r = subprocess.run(
             [
                 "java",
+                # TLC extracts standard modules here; isolate concurrent runs.
+                f"-Djava.io.tmpdir={d}",
                 "-XX:TieredStopAtLevel=1",
                 "-XX:+UseSerialGC",
                 "-Xmx512m",
