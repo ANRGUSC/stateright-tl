@@ -156,13 +156,11 @@ your implementation, and in contrast with model checkers such as TLC for
 using Stateright can also be run on a real network without being reimplemented
 in a different language.
 
-## Contribution
+## Contributing
 
-Contributions are welcome! Please [fork the
-library](https://github.com/stateright/stateright/fork), push changes to your
-fork, and send a [pull
-request](https://help.github.com/articles/creating-a-pull-request-from-a-fork/).
-All contributions are shared under an MIT license unless explicitly stated
+We welcome contributions, including AI-assisted work. See [CONTRIBUTING.md](CONTRIBUTING.md) for project-specific starting points and review guidelines.
+
+Please fork [ANRGUSC/stateright-tl](https://github.com/ANRGUSC/stateright-tl/fork) to contribute to this research fork. All contributions are shared under an MIT license unless explicitly stated
 otherwise in the pull request.
 
 ## License
