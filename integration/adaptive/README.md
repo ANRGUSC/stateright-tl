@@ -1,5 +1,7 @@
 # Adaptive bounded safety experiment
 
+[Follow-up on source extraction](extract/README.md) applies this scheduler to native TiKV Raft and smoltcp TCP Reno methods.
+
 This optional integration races Stateright's single-thread BFS against an
 incremental Z3 checker. It takes a finite transition model and a step bound.
 The output is BOUNDED_SAFE, a concretely replayed VIOLATION, or UNKNOWN.

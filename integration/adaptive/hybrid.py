@@ -162,11 +162,17 @@ def run(scope, mode="auto", delay=.025, budget=30, solver_ms=8000):
         raise ValueError("unsupported scope")
     if name == "malachite" and (not 4 <= n <= 12 or depth > 24 or mutant):
         raise ValueError("use the original runner for tally fixtures")
+    def command(engine):
+        return (rust(scope, "bfs") if engine == "bfs" else
+                [sys.executable, __file__, "_worker", json.dumps(scope), str(solver_ms)])
+    return schedule(command, lambda engine, out: validate(scope, engine, out), mode, delay, budget)
+
+
+def schedule(command, accept, mode, delay, budget):
     start = time.monotonic()
     running, errors, launched = {}, {}, []
     def launch(engine):
-        cmd = (rust(scope, "bfs") if engine == "bfs" else
-               [sys.executable, __file__, "_worker", json.dumps(scope), str(solver_ms)])
+        cmd = command(engine)
         launched.append(engine)
         try:
             running[engine] = subprocess.Popen(cmd, stdout=subprocess.PIPE,
@@ -189,7 +195,7 @@ def run(scope, mode="auto", delay=.025, budget=30, solver_ms=8000):
                 if proc.returncode:
                     errors[engine] = err[-400:] or f"exit {proc.returncode}"
                     continue
-                answer = validate(scope, engine, out)
+                answer = accept(engine, out)
                 if answer:
                     done.append((engine, answer))
                 else:

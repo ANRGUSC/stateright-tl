@@ -9,3 +9,10 @@ name = "adaptive-demo"
 path = "main.rs"
 [dependencies]
 stateright = { path = "../.." }
+
+[features]
+extracted = []
+[[bin]]
+name = "native-slices"
+path = "extract/native.rs"
+required-features = ["extracted"]
