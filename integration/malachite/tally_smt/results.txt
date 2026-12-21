@@ -1,0 +1,23 @@
+Malachite pin: 0a7347f3a73202336459626563dfef1bdf9546d1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Fresh-process timings, median of 25 runs (build and differential excluded):
+explicit result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.000784111
+  wall median=0.002427s range=[0.001864,0.004593]s CPU median=0.001831s
+  check_s median=0.000581521s
+  instructions/cycles: unavailable (perf not installed)
+  Callgrind Ir (one whole-process run)=2,481,213
+SMT result=UNSAT z3=4.15.4 setup_s=0.019876024 solve_s=0.010408599 total_s=0.030284623
+  wall median=0.097197s range=[0.086441,0.242395]s CPU median=0.096706s
+  setup_s median=0.015240511s
+  solve_s median=0.009783493s
+  total_s median=0.024521391s
+  instructions/cycles: unavailable (perf not installed)
+  Callgrind Ir (one whole-process run)=418,424,564
+Negative control (explicit): result=FAIL unique_states=48 generated_states=81 max_depth=3 check_s=0.000864800
+Negative control (SMT): SAT witness 2257
+action=2 weights=[1, 0] oracle=[0, 1, 0, 0] default=[false, false] fixture=[false, false]
+action=2 weights=[1, 0] oracle=[0, 1, 0, 0] default=[false, false] fixture=[false, false]
+action=5 weights=[1, 1] oracle=[0, 1, 2, 0] default=[false, false] fixture=[false, false]
+action=7 weights=[1, 2] oracle=[0, 1, 2, 2] default=[false, false] fixture=[false, true]
+fixture witness replayed: FAIL; default: PASS
+Differential: 4681 prefixes, all six output fields matched; wall=2.534s (not included in benchmark)
