@@ -1,7 +1,7 @@
 //! Compositional formulas and a lasso evaluator independent of tableau expansion.
 use super::*;
 use std::ops::Not;
-type Test<S, A> = dyn Fn(&S, Option<&A>, &S) -> bool;
+pub(super) type Test<S, A> = dyn Fn(&S, Option<&A>, &S) -> bool;
 pub(super) enum Expr<S, A> {
     Const(bool),
     Atom(String, Box<Test<S, A>>),
@@ -127,56 +127,61 @@ impl<M: Model> Graph<'_, M> {
             return None;
         }
         let steps: Vec<_> = t.prefix.iter().chain(&t.cycle).copied().collect();
-        Some(self.word(&steps, t.prefix.len(), p)[0])
+        let w = word(steps.len(), t.prefix.len(), p, &|test, i| {
+            let (s, k) = steps[i];
+            let e = &self.out[s][k];
+            test(&self.states[s], e.action.as_ref(), &self.states[e.to])
+        });
+        Some(w[0])
     }
-    fn word(&self, h: &[Hop], loop_at: usize, p: &Formula<M::State, M::Action>) -> Vec<bool> {
-        use Expr::*;
-        let sub = |a| self.word(h, loop_at, a);
-        let n = h.len();
-        match p.0.as_ref() {
-            Const(v) => vec![*v; n],
-            Atom(_, test) => h
-                .iter()
-                .map(|&(s, k)| {
-                    let e = &self.out[s][k];
-                    test(&self.states[s], e.action.as_ref(), &self.states[e.to])
-                })
-                .collect(),
-            Not(a) => sub(a).into_iter().map(|x| !x).collect(),
-            And(a, b) => sub(a)
-                .into_iter()
-                .zip(sub(b))
-                .map(|(x, y)| x && y)
-                .collect(),
-            Or(a, b) => sub(a)
-                .into_iter()
-                .zip(sub(b))
-                .map(|(x, y)| x || y)
-                .collect(),
-            Next(a) => {
-                let mut w = sub(a);
-                w.push(w[loop_at]);
-                w.remove(0);
-                w
+}
+/// Truth at each of n positions of a word that returns from the last to
+/// loop_at. The callback evaluates an atom at a position.
+pub(super) fn word<S, A>(
+    n: usize,
+    loop_at: usize,
+    p: &Formula<S, A>,
+    atom: &dyn Fn(&Test<S, A>, usize) -> bool,
+) -> Vec<bool> {
+    use Expr::*;
+    let sub = |a| word(n, loop_at, a, atom);
+    match p.0.as_ref() {
+        Const(v) => vec![*v; n],
+        Atom(_, test) => (0..n).map(|i| atom(&**test, i)).collect(),
+        Not(a) => sub(a).into_iter().map(|x| !x).collect(),
+        And(a, b) => sub(a)
+            .into_iter()
+            .zip(sub(b))
+            .map(|(x, y)| x && y)
+            .collect(),
+        Or(a, b) => sub(a)
+            .into_iter()
+            .zip(sub(b))
+            .map(|(x, y)| x || y)
+            .collect(),
+        Next(a) => {
+            let mut w = sub(a);
+            w.push(w[loop_at]);
+            w.remove(0);
+            w
+        }
+        Until(a, b) | Release(a, b) => {
+            let x = sub(a);
+            let y = sub(b);
+            let greatest = matches!(p.0.as_ref(), Release(..));
+            let mut value = greatest;
+            let mut w = vec![false; n];
+            // A monotone unary Boolean function is constant or identity. One sweep
+            // of the loop fixes its entry, a second fills the loop and prefix.
+            for i in (loop_at..n).rev().chain((0..n).rev()) {
+                value = if greatest {
+                    y[i] && (x[i] || value)
+                } else {
+                    y[i] || (x[i] && value)
+                };
+                w[i] = value;
             }
-            Until(a, b) | Release(a, b) => {
-                let x = sub(a);
-                let y = sub(b);
-                let greatest = matches!(p.0.as_ref(), Release(..));
-                let mut value = greatest;
-                let mut w = vec![false; n];
-                // A monotone unary Boolean function is constant or identity. One sweep
-                // of the loop fixes its entry, a second fills the loop and prefix.
-                for i in (loop_at..n).rev().chain((0..n).rev()) {
-                    value = if greatest {
-                        y[i] && (x[i] || value)
-                    } else {
-                        y[i] || (x[i] && value)
-                    };
-                    w[i] = value;
-                }
-                w
-            }
+            w
         }
     }
 }

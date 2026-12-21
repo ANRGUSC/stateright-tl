@@ -69,5 +69,9 @@ name = "heartbeat"
 required-features = ["temporal"]
 
 [[example]]
+name = "leader"
+required-features = ["temporal"]
+
+[[example]]
 name = "matched"
 required-features = ["temporal"]

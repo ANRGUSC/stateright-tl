@@ -1,11 +1,13 @@
 //! CTL* by eliminating innermost path quantifiers. Each path formula uses
-//! one generalized Büchi product shared by all possible starting states.
+//! one product shared by all possible starting states. Its acceptance combines
+//! a Büchi set per until with a Streett pair per fairness class.
 use super::{
+    ltl::word,
     product::{Arena, insert},
     *,
 };
 use std::{ops::Not, rc::Rc};
-use tlx_live::Bits;
+use tlx_live::{Bits, Fairness as Class, Graph as Live};
 
 enum Expr<S> {
     Atom(String, Box<dyn Fn(&S) -> bool>),
@@ -83,12 +85,87 @@ impl<S> CtlStar<S> {
 
 type Letter = Formula<usize, ()>;
 type Labels = Rc<Vec<bool>>;
+
+/// An infinite path satisfying a path formula, with a route to its first state.
+/// The formula holds from hop `from` of the prefix followed by the cycle.
+/// The whole trace starts in an initial state, so [Graph::replay],
+/// [Graph::display] and [Graph::fair] apply to it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PathWitness {
+    pub trace: Trace,
+    pub from: usize,
+}
+
+struct Step {
+    to: u32,
+    slot: u32,
+    /// Fairness classes taken, then untils not postponed.
+    bits: Bits,
+}
+impl parallel::Target for Step {
+    fn target(&self) -> usize {
+        self.to as usize
+    }
+}
+/// Product of the graph and a path formula, with every accepting region.
+struct Product {
+    /// The first nodes are the seeds, in order.
+    state: Vec<usize>,
+    out: Vec<Vec<Step>>,
+    /// Least member of the accepting region containing a node.
+    region: Vec<Option<usize>>,
+    classes: usize,
+    untils: usize,
+}
+/// Fairness classes evaluated on the full graph. Absent without fairness.
+type Assumptions = Option<(Live, Vec<Class>)>;
+
 struct Evaluator<'a, 'm, M: Model> {
     graph: &'a Graph<'m, M>,
+    fair: Assumptions,
     labels: HashMap<*const Expr<M::State>, Labels>,
     paths: HashMap<*const Expr<M::State>, Letter>,
 }
-impl<M: Model> Evaluator<'_, '_, M> {
+impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
+    fn new(graph: &'a Graph<'m, M>, fs: &[Fairness<M::State, M::Action>]) -> Result<Self, Reason> {
+        Ok(Self {
+            graph,
+            fair: if fs.is_empty() {
+                None
+            } else {
+                Some(graph.valuations(fs)?)
+            },
+            labels: HashMap::new(),
+            paths: HashMap::new(),
+        })
+    }
+    fn witness(
+        &mut self,
+        path: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+        id: usize,
+    ) -> Result<Option<PathWitness>, Reason> {
+        let letter = self.path(path, 0)?;
+        let g = self.graph;
+        let p = g.star_product(letter.clone(), &self.fair, id..id + 1)?;
+        let Some((prefix, cycle)) = p.lasso(&self.fair, &g.limits)? else {
+            return Ok(None);
+        };
+        let hop = |(i, k): (usize, usize)| (p.state[i], p.out[i][k].slot as usize);
+        let mut trace = g.path(id);
+        let from = trace.prefix.len();
+        trace.prefix.extend(prefix.into_iter().map(hop));
+        trace.cycle = cycle.into_iter().map(hop).collect();
+        let steps: Vec<_> = trace.prefix.iter().chain(&trace.cycle).collect();
+        let truth = word(steps.len(), trace.prefix.len(), &letter, &|test, i| {
+            let &(s, k) = steps[i];
+            test(&s, None, &g.out[s][k].to)
+        });
+        if !g.fair(&trace, fs) || !truth[from] {
+            return Err(Reason::Internal("witness failed semantic check".into()));
+        }
+        Ok(Some(PathWitness { trace, from }))
+    }
     fn enter(&self, d: usize) -> Result<(), Reason> {
         self.graph.limits.poll()?;
         if d > 256 {
@@ -123,7 +200,7 @@ impl<M: Model> Evaluator<'_, '_, M> {
             }
             Exists(p) => {
                 let path = self.path(p, d + 1)?;
-                self.graph.existential_labels(path)?
+                self.graph.existential_labels(path, &self.fair)?
             }
             _ => return Err(Reason::Invalid("unquantified CTL* path formula".into())),
         };
@@ -160,43 +237,159 @@ impl<M: Model> Evaluator<'_, '_, M> {
     }
 }
 
+/// A path formula whose satisfaction from one state explains why `f` has
+/// the given truth value there. None when no single path is enough.
+fn evidence<S>(
+    f: &CtlStar<S>,
+    value: bool,
+    at: &impl Fn(&CtlStar<S>) -> Option<bool>,
+) -> Option<CtlStar<S>> {
+    use Expr::*;
+    match (&*f.0, value) {
+        (Not(p), _) => evidence(p, !value, at),
+        (Exists(p), true) => Some(p.clone()),
+        // One operand decides the result. Prefer one that has a path.
+        (And(p, q), false) | (Or(p, q), true) => [p, q]
+            .into_iter()
+            .filter(|g| at(g) == Some(value))
+            .find_map(|g| evidence(g, value, at)),
+        _ => None,
+    }
+}
+
 impl<M: Model> Graph<'_, M> {
     /// Evaluate a CTL* state formula at every reachable state, in graph order.
     /// Path quantifiers range over all completed paths, without fairness.
     /// Product limits apply separately to each distinct quantifier.
     pub fn ctl_star_labels(&self, f: &CtlStar<M::State>) -> Result<Vec<bool>, Reason> {
-        let mut ev = Evaluator {
-            graph: self,
-            labels: HashMap::new(),
-            paths: HashMap::new(),
-        };
+        self.fair_ctl_star_labels(f, &[])
+    }
+
+    /// Evaluate with **every** path quantifier, however deeply nested,
+    /// restricted to paths satisfying all the fairness assumptions. Where a
+    /// state has no fair path, `exists` is false and `forall` is vacuously
+    /// true. [Self::check_fair_ctl_star] detects that case.
+    pub fn fair_ctl_star_labels(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Vec<bool>, Reason> {
+        let mut ev = Evaluator::new(self, fs)?;
         let result = ev.state(f, 0)?;
         drop(ev);
         Ok(Rc::unwrap_or_clone(result))
     }
 
-    /// Check all initial states. A violation identifies a failing initial
-    /// state, not a linear counterexample to a branching-time claim.
+    /// Check all initial states without fairness. See
+    /// [Self::check_fair_ctl_star] for the meaning of the trace.
     pub fn check_ctl_star(&self, f: &CtlStar<M::State>) -> Verdict {
-        match self.ctl_star_labels(f) {
-            Err(e) => Verdict::Inconclusive(e),
-            Ok(v) => self
-                .initial()
-                .iter()
-                .find(|&&i| !v[i])
-                .map_or(Verdict::Verified, |&i| Verdict::Violated(self.path(i))),
-        }
+        self.check_fair_ctl_star(f, &[])
     }
 
-    fn existential_labels(&self, path: Letter) -> Result<Vec<bool>, Reason> {
+    /// Check all initial states, with every path quantifier restricted to
+    /// fair paths. A violation starts in a failing initial state. If its cycle
+    /// is nonempty, the trace is a fair path that refutes a universal claim
+    /// and has been checked again by the lasso evaluator. An empty cycle only
+    /// identifies the state, as no single path refutes an existential claim.
+    ///
+    /// The result is `NoFairBehavior` when some initial state has no fair path
+    /// and no other initial state fails. Every state along a fair path has a
+    /// fair path, so nested quantifiers are never vacuous where they matter.
+    pub fn check_fair_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        let run = || {
+            let mut ev = Evaluator::new(self, fs)?;
+            let labels = ev.state(f, 0)?;
+            let feasible = match ev.fair {
+                None => vec![true; self.states.len()],
+                Some(_) => self.existential_labels(Letter::constant(true), &ev.fair)?,
+            };
+            let bad = |&&i: &&usize| feasible[i] && !labels[i];
+            let Some(&i) = self.initial().iter().find(bad) else {
+                return if self.initial().iter().all(|&i| feasible[i]) {
+                    Ok(Verdict::Verified)
+                } else {
+                    Err(Reason::NoFairBehavior)
+                };
+            };
+            let value = |g: &CtlStar<_>| ev.labels.get(&Rc::as_ptr(&g.0)).map(|v| v[i]);
+            let Some(path) = evidence(f, false, &value) else {
+                return Ok(Verdict::Violated(self.path(i)));
+            };
+            let w = ev
+                .witness(&path, fs, i)?
+                .ok_or_else(|| Reason::Internal("label without a path".into()))?;
+            Ok(Verdict::Violated(w.trace))
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
+    }
+
+    /// Find a fair path from the state with index `id` satisfying a path
+    /// formula, or None if there is none. This is evidence for
+    /// `path.exists()`, or against `(!path).forall()`, at any reachable state.
+    /// The path is checked again without using the product. That check takes
+    /// the truth of nested quantifiers from the labels. To examine one, ask for
+    /// a witness at a state along the path.
+    pub fn ctl_star_witness(
+        &self,
+        path: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+        id: usize,
+    ) -> Result<Option<PathWitness>, Reason> {
+        if id >= self.states.len() {
+            return Err(Reason::Invalid("no such state".into()));
+        }
+        Evaluator::new(self, fs)?.witness(path, fs, id)
+    }
+
+    /// States from which some fair path satisfies the formula.
+    fn existential_labels(&self, path: Letter, fair: &Assumptions) -> Result<Vec<bool>, Reason> {
+        let n = self.states.len();
+        let p = self.star_product(path, fair, 0..n)?;
+        let l = &self.limits;
+        let mut reverse = vec![vec![]; p.out.len()];
+        for (i, row) in p.out.iter().enumerate() {
+            l.poll()?;
+            for e in row {
+                reverse[e.to as usize].push(i as u32);
+            }
+        }
+        let mut good: Vec<_> = p.region.iter().map(Option::is_some).collect();
+        let mut work: Vec<_> = (0..good.len()).filter(|&i| good[i]).collect();
+        while let Some(j) = work.pop() {
+            l.poll()?;
+            for &i in &reverse[j] {
+                if !good[i as usize] {
+                    good[i as usize] = true;
+                    work.push(i as usize)
+                }
+            }
+        }
+        // First n product keys correspond to the seeds.
+        good.truncate(n);
+        Ok(good)
+    }
+
+    fn star_product(
+        &self,
+        path: Letter,
+        fair: &Assumptions,
+        seeds: std::ops::Range<usize>,
+    ) -> Result<Product, Reason> {
         // Arena builds the negation. Here we want accepting runs for path.
         let neg = !path;
         let (a, root) = Arena::negated(&neg)?;
-        let n = self.states.len();
         let l = &self.limits;
+        let offset = fair.as_ref().map_or(0, |(_, classes)| classes.len());
+        if offset + a.untils.len() >= u32::MAX as usize {
+            return Err(Reason::Product);
+        }
         let mut keys = Vec::new();
         let mut ids = HashMap::new();
-        for s in 0..n {
+        for s in seeds {
             l.poll()?;
             insert(&mut keys, &mut ids, (s, vec![root]), l)?;
         }
@@ -206,68 +399,209 @@ impl<M: Model> Graph<'_, M> {
             l.poll()?;
             let (s, obligations) = keys[out.len()].clone();
             let mut row = Vec::new();
-            for edge in &self.out[s] {
+            for (k, edge) in self.out[s].iter().enumerate() {
+                let slot = u32::try_from(k).map_err(|_| Reason::Edges)?;
                 a.expand(&obligations, (&s, None, &edge.to), l, |next, defer| {
                     if l.product_edges.is_some_and(|cap| count >= cap) {
                         return Err(Reason::Product);
                     }
-                    let t = insert(&mut keys, &mut ids, (edge.to, next), l)?;
-                    let mut bits = Bits::default();
+                    let to = insert(&mut keys, &mut ids, (edge.to, next), l)?;
+                    let mut bits = fair
+                        .as_ref()
+                        .map_or_else(Bits::default, |(base, _)| base.edges[s][k].1.clone());
                     for (i, &u) in a.untils.iter().enumerate() {
-                        bits.set(i as u32, !defer[u]);
+                        bits.set((offset + i) as u32, !defer[u]);
                     }
-                    row.push((t, bits));
+                    row.push(Step { to, slot, bits });
                     count += 1;
                     Ok(())
                 })?;
             }
             out.push(row);
         }
-        drop(keys);
         drop(ids);
-        let size = out.len();
-        let component = parallel::partition(&out, l, 1, &vec![true; size])?;
-        // An accepting SCC must contain an internal edge (even with no
-        // untils), and for each until an internal edge not postponing it.
-        // Strong connectivity lets a single walk visit all such edges.
-        let mut reverse = vec![vec![]; size];
-        let mut cyclic = vec![false; size];
-        let mut seen = vec![Bits::default(); size];
-        for (i, row) in out.iter().enumerate() {
-            l.poll()?;
-            let c = component[i];
-            for (to, bits) in row {
-                let j = *to as usize;
-                reverse[j].push(i);
-                if component[j] == c {
-                    cyclic[c] = true;
-                    for k in 0..a.untils.len() as u32 {
-                        if bits.get(k) {
-                            seen[c].set(k, true)
+        let state: Vec<_> = keys.into_iter().map(|(s, _)| s).collect();
+        let region = self.regions(&state, &out, fair, a.untils.len())?;
+        Ok(Product {
+            state,
+            out,
+            region,
+            classes: offset,
+            untils: a.untils.len(),
+        })
+    }
+
+    /// All maximal sets of product nodes that one accepting run can visit
+    /// forever. Strong connectivity lets a single walk use every internal edge,
+    /// so a set is accepting iff it has an internal edge and
+    /// * for each until, an internal edge not postponing it,
+    /// * for each weak class, an internal edge taking it or a disabled node,
+    /// * for each strong class, an internal edge taking it or no enabled node.
+    ///
+    /// A strong class must meet the weak condition too. Failing any of the first
+    /// three rules out every subset. Failing only the last rules out just the
+    /// enabled nodes, so remove them and decompose the rest again. That class
+    /// is never enabled there again, so there are at most as many further
+    /// rounds as strong classes.
+    fn regions(
+        &self,
+        state: &[usize],
+        out: &[Vec<Step>],
+        fair: &Assumptions,
+        untils: usize,
+    ) -> Result<Vec<Option<usize>>, Reason> {
+        let l = &self.limits;
+        let n = out.len();
+        let none = vec![];
+        let classes = fair.as_ref().map_or(&none, |(_, classes)| classes);
+        let enabled = |i: usize, k: usize| {
+            fair.as_ref()
+                .is_some_and(|(base, _)| base.state_bits[state[i]].get(k as u32))
+        };
+        let mut region = vec![None; n];
+        let mut active = vec![true; n];
+        let mut left = n;
+        while left > 0 {
+            let label = parallel::partition(out, l, 1, &active)?;
+            let mut cyclic = vec![false; n];
+            let mut taken = vec![Bits::default(); n];
+            let mut on = vec![Bits::default(); n];
+            let mut off = vec![Bits::default(); n];
+            for i in (0..n).filter(|&i| active[i]) {
+                l.poll()?;
+                let c = label[i];
+                for e in &out[i] {
+                    let j = e.to as usize;
+                    // Inactive nodes carry an arbitrary label.
+                    if active[j] && label[j] == c {
+                        cyclic[c] = true;
+                        for k in 0..(classes.len() + untils) as u32 {
+                            if e.bits.get(k) {
+                                taken[c].set(k, true)
+                            }
                         }
                     }
                 }
-            }
-        }
-        let mut work = Vec::new();
-        let mut good = vec![false; size];
-        for c in 0..size {
-            if cyclic[c] && (0..a.untils.len() as u32).all(|k| seen[c].get(k)) {
-                good[c] = true;
-                work.push(c);
-            }
-        }
-        while let Some(j) = work.pop() {
-            l.poll()?;
-            for &i in &reverse[j] {
-                if !good[i] {
-                    good[i] = true;
-                    work.push(i)
+                for k in 0..classes.len() {
+                    let seen = if enabled(i, k) { &mut on } else { &mut off };
+                    seen[c].set(k as u32, true);
                 }
             }
+            for i in 0..n {
+                if !active[i] {
+                    continue;
+                }
+                l.poll()?;
+                let c = label[i];
+                let missing = |k: usize| !taken[c].get(k as u32);
+                let dead = !cyclic[c]
+                    || (classes.len()..classes.len() + untils).any(missing)
+                    || (0..classes.len()).any(|k| missing(k) && !off[c].get(k as u32));
+                let starved = |k: usize| classes[k].strong && missing(k) && on[c].get(k as u32);
+                if !dead {
+                    if !(0..classes.len()).any(starved) {
+                        region[i] = Some(c);
+                    } else if !(0..classes.len()).any(|k| starved(k) && enabled(i, k)) {
+                        continue;
+                    }
+                }
+                active[i] = false;
+                left -= 1;
+            }
         }
-        // First n product keys correspond to the roots seeded above.
-        good.truncate(n);
-        Ok(good)
+        Ok(region)
+    }
+}
+
+type Walk = Vec<(usize, usize)>;
+impl Product {
+    /// Shortest walk from a node to an edge accepted by the test, inclusive.
+    /// With a region, stay inside it.
+    fn walk(
+        &self,
+        from: usize,
+        region: Option<usize>,
+        l: &Limits,
+        accept: impl Fn(usize, &Step) -> bool,
+    ) -> Result<Option<Walk>, Reason> {
+        let mut parent = HashMap::from([(from, None)]);
+        let mut queue = vec![from];
+        let mut head = 0;
+        while head < queue.len() {
+            l.poll()?;
+            let i = queue[head];
+            head += 1;
+            for (k, e) in self.out[i].iter().enumerate() {
+                let to = e.to as usize;
+                if region.is_some() && self.region[to] != region {
+                    continue;
+                }
+                if accept(i, e) {
+                    let mut walk = vec![(i, k)];
+                    let mut at = i;
+                    while let Some(step) = parent[&at] {
+                        walk.push(step);
+                        at = step.0;
+                    }
+                    walk.reverse();
+                    return Ok(Some(walk));
+                }
+                parent.entry(to).or_insert_with(|| {
+                    queue.push(to);
+                    Some((i, k))
+                });
+            }
+        }
+        Ok(None)
+    }
+
+    /// From seed 0 to an accepting region and around a cycle there.
+    fn lasso(&self, fair: &Assumptions, l: &Limits) -> Result<Option<(Walk, Walk)>, Reason> {
+        let mut prefix = vec![];
+        if self.region[0].is_none() {
+            match self.walk(0, None, l, |_, e| self.region[e.to as usize].is_some())? {
+                Some(walk) => prefix = walk,
+                None => return Ok(None),
+            }
+        }
+        let end = |w: &Walk, start| w.last().map_or(start, |&(i, k)| self.out[i][k].to as usize);
+        let entry = end(&prefix, 0);
+        let region = self.region[entry];
+        let broken = || Reason::Internal("broken accepting region".into());
+        let mut cycle: Walk = vec![];
+        // Skip a requirement that the cycle built so far already meets.
+        let extend = |cycle: &mut Walk, accept: &dyn Fn(usize, &Step) -> bool| {
+            if !cycle.iter().any(|&(i, k)| accept(i, &self.out[i][k])) {
+                let walk = self.walk(end(cycle, entry), region, l, accept)?;
+                cycle.extend(walk.ok_or_else(broken)?);
+            }
+            Ok::<_, Reason>(())
+        };
+        let members: Vec<_> = (0..self.out.len())
+            .filter(|&i| self.region[i] == region)
+            .collect();
+        for k in 0..(self.classes + self.untils) as u32 {
+            l.poll()?;
+            let takes = |_: usize, e: &Step| e.bits.get(k);
+            let internal = |e: &&Step| self.region[e.to as usize] == region;
+            if members
+                .iter()
+                .any(|&i| self.out[i].iter().filter(internal).any(|e| takes(i, e)))
+            {
+                extend(&mut cycle, &takes)?;
+            } else if let Some((base, classes)) = fair {
+                // Nothing takes a strong class only if nothing here enables it.
+                if !classes.get(k as usize).ok_or_else(broken)?.strong {
+                    extend(&mut cycle, &|i, _| !base.state_bits[self.state[i]].get(k))?;
+                }
+            } else {
+                return Err(broken());
+            }
+        }
+        if cycle.is_empty() || end(&cycle, entry) != entry {
+            let home = self.walk(end(&cycle, entry), region, l, |_, e| e.to as usize == entry)?;
+            cycle.extend(home.ok_or_else(broken)?);
+        }
+        Ok(Some((prefix, cycle)))
     }
 }
