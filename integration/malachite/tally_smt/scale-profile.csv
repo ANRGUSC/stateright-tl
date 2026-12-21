@@ -1,0 +1,4 @@
+validators,depth,mode,outcome,guest_instructions
+9,9,explicit,PASS,2800764910
+9,9,incremental,UNSAT,716390075
+9,9,lemmas,UNSAT,759453012

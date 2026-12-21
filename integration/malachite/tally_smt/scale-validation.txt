@@ -1,0 +1,9 @@
+All-prefix differential, optimized BV encoding:
+  N=4, D=4: 4681 matched
+  N=5, D=3: 1111 matched
+  N=6, D=3: 1885 matched
+Local wrong threshold tests, N=6, D=6:
+  cold: SAT, replay PASS ('99937')
+  rebuild: SAT, replay PASS ('91;')
+  incremental: SAT, replay PASS (':02')
+  lemmas: SAT, replay PASS ('284')

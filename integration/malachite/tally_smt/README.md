@@ -4,6 +4,9 @@
 handwritten model of one component, **not** a Rust-to-SMT translator or consensus
 engine verification.
 
+Follow-up: [scaling and persistent-solver crossover experiment](SCALING.md). The
+original four-validator measurements below are retained as the initial baseline.
+
 ## Reproduce
 
 From the Stateright-TL repository root on Linux, with Rust/Cargo, Python 3 and
