@@ -7,7 +7,8 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = HERE.parents[2]
+TALLY_DIR = HERE.parent / "examples/malachite"
 BIN = ROOT / "target/adaptive/release/adaptive-demo"
 TALLY = ROOT / "target/malachite/tally-smt/target/release/tally"
 MODELS = ("ack", "allocation", "queue", "lock", "monitor", "malachite")
@@ -15,11 +16,11 @@ MODELS = ("ack", "allocation", "queue", "lock", "monitor", "malachite")
 
 def build(checkout=None):
     subprocess.run(["cargo", "build", "--release", "--locked", "--target-dir",
-                    ROOT / "target/adaptive"], cwd=HERE, check=True)
+                    ROOT / "target/adaptive"], cwd=HERE.parent, check=True)
     if checkout:
         import runpy
-        sys.path.insert(0, str(ROOT / "integration/malachite/tally_smt"))
-        runpy.run_path(str(ROOT / "integration/malachite/tally_smt/run.py"))["build"](checkout)
+        sys.path.insert(0, str(TALLY_DIR))
+        runpy.run_path(str(TALLY_DIR / "run.py"))["build"](checkout)
 
 
 def rust(scope, mode, *actions):
@@ -120,7 +121,7 @@ class Region:
 
 def symbolic(scope, ms):
     if scope[0] == "malachite":
-        sys.path.insert(0, str(ROOT / "integration/malachite/tally_smt"))
+        sys.path.insert(0, str(TALLY_DIR))
         from scale_smt import check
         r = check(scope[1], scope[2], "incremental", ms, scope[3])
         if r["result"] == "SAT":

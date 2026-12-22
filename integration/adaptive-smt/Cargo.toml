@@ -6,7 +6,7 @@ edition = "2021"
 publish = false
 [[bin]]
 name = "adaptive-demo"
-path = "main.rs"
+path = "engine/main.rs"
 [dependencies]
 stateright = { path = "../.." }
 
@@ -14,5 +14,5 @@ stateright = { path = "../.." }
 extracted = []
 [[bin]]
 name = "native-slices"
-path = "extract/native.rs"
+path = "extraction/native.rs"
 required-features = ["extracted"]

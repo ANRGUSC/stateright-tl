@@ -12,8 +12,8 @@ import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
-sys.path.insert(0, str(HERE.parent))
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / "integration/malachite"))
 from run import pinned, REV
 
 

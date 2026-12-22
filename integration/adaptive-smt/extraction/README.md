@@ -12,11 +12,11 @@ source revisions on 64-bit Linux.
 From the Stateright-TL repository root with Git, stable Rust and Python 3.10+:
 
 ```sh
-python3 -m pip install -r integration/adaptive/extract/requirements.txt
-python3 integration/adaptive/extract/run.py raft 2048 6
-python3 integration/adaptive/extract/run.py reno 2048 6
-python3 integration/adaptive/extract/verify.py
-python3 integration/adaptive/extract/benchmark.py
+python3 -m pip install -r integration/adaptive-smt/extraction/requirements.txt
+python3 integration/adaptive-smt/extraction/run.py raft 2048 6
+python3 integration/adaptive-smt/extraction/run.py reno 2048 6
+python3 integration/adaptive-smt/extraction/verify.py
+python3 integration/adaptive-smt/benchmarks/extracted.py
 ```
 
 The first build fetches both Git revisions into target/adaptive/upstream,
@@ -85,7 +85,7 @@ upstream suites are not invoked. Larger benchmarks compare verdicts only.
 
 ## Timings
 
-[Raw measurements](measurements.csv) from Linux x86-64, AMD EPYC 9V74,
+[Raw measurements](../benchmarks/extracted.csv) from Linux x86-64, AMD EPYC 9V74,
 Rust 1.100.1, Python 3.12.16 and Z3 4.15.4. All 90 runs used depth six.
 Wall times in milliseconds are medians of three rotated runs per mode,
 including worker startup, per-worker parsing and solver setup, scheduling

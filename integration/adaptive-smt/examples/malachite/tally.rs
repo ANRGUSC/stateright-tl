@@ -1,5 +1,5 @@
 //! One round/phase of the real pinned Malachite VoteCount; no driver.
-#[path = "../context.rs"]
+#[path = "../../../malachite/context.rs"]
 #[allow(dead_code)]
 mod context;
 

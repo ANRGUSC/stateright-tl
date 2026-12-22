@@ -9,7 +9,7 @@ import sys
 from lower import PINS, fetch, methods, text, Lower
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "engine"))
 from hybrid import ROOT, schedule
 
 TARGET = ROOT / "target/adaptive"

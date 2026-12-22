@@ -74,7 +74,7 @@ def main():
     p.add_argument("--explicit-timeout", type=float, default=45)
     p.add_argument("--modes", default="explicit,cold,rebuild,incremental,lemmas")
     p.add_argument("--output", type=Path,
-                   default=HERE.parents[2] / "target/malachite/tally-smt/scale-results.csv")
+                   default=HERE.parents[3] / "target/malachite/tally-smt/scale-results.csv")
     p.add_argument("--skip-validation", action="store_true", help="skip repeated differential validation only")
     args = p.parse_args()
     ns = list(map(int, args.validators.split(",")))

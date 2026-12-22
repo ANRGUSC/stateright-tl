@@ -10,19 +10,19 @@ original four-validator measurements below are retained as the initial baseline.
 ## Reproduce
 
 From the Stateright-TL repository root on Linux, with Rust/Cargo, Python 3 and
-an external Malachite checkout (the same setup as the [existing integration](../README.md)):
+an external Malachite checkout (the same setup as the [existing integration](../../../malachite/README.md)):
 
 ```sh
 git clone https://github.com/circlefin/malachite.git ../malachite
 git -C ../malachite checkout 0a7347f3a73202336459626563dfef1bdf9546d1
-python3 -m pip install -r integration/malachite/tally_smt/requirements.txt
+python3 -m pip install -r integration/adaptive-smt/examples/malachite/requirements.txt
 ```
 
 Then **one command** builds the release binary, runs both safety checks, checks
 the negative control, replays the SMT witness, compares every prefix, and reports timing:
 
 ```sh
-python3 integration/malachite/tally_smt/run.py ../malachite
+python3 integration/adaptive-smt/examples/malachite/run.py ../malachite
 ```
 
 Optional: append `--repetitions 25 --perf --callgrind` to repeat timings and
@@ -39,7 +39,7 @@ Pinned Malachite **v0.9.0 plus later commits**, commit
 The smallest relevant API is
 [`VoteCount<Ctx>`](https://github.com/circlefin/malachite/blob/0a7347f3a73202336459626563dfef1bdf9546d1/code/crates/core-votekeeper/src/count.rs):
 `add`, `get`, `sum`, `is_threshold_met`. We reuse the integration's
-[`context.rs`](../context.rs) and directly depend on the two needed Malachite crates
+[`context.rs`](../../../malachite/context.rs) and directly depend on the two needed Malachite crates
 (core-types and core-votekeeper, plus peer transitively), not the driver. Existing upstream tests are
 [`vote_count_nil`, `vote_count_value`](https://github.com/circlefin/malachite/blob/0a7347f3a73202336459626563dfef1bdf9546d1/code/crates/core-votekeeper/src/count_tests.rs)
 and

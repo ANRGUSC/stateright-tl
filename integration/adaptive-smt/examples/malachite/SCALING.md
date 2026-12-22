@@ -13,7 +13,7 @@ Use the same pinned checkout and prerequisites as the original demo. From the
 repository root:
 
 ```sh
-python3 integration/malachite/tally_smt/scale.py ../malachite
+python3 integration/adaptive-smt/examples/malachite/scale.py ../malachite
 ```
 
 Defaults: N=D=4..12, 3 alternating-order fresh-process repetitions for each
@@ -95,7 +95,7 @@ prefix through D. A timeout is not an UNSAT result.
 | 11 | 826,675 | 14,289,638 | 4.4830 | 1.8473 | 6.5231 | 0.2409 | 0.2657 | 18.61x |
 | 12 | 2,657,193 | 51,018,072 | 18.4253 | timeout (0/3) | timeout (0/3) | 0.3806 | 0.2742 | 48.41x |
 
-[Raw 135 measurements](scale-results.csv) include CPU time, internal check
+[Raw 135 measurements](../../benchmarks/malachite/scale-results.csv) include CPU time, internal check
 time, solver construction and query timings, completed depth, query count and
 outcome. All 27 explicit runs passed; all 54 incremental/lemma runs returned
 UNSAT. Cold and rebuild each completed 24/27 runs, timing out all 3 times at
@@ -133,7 +133,7 @@ A second sweep fixes N=10 and varies D (quorum requires 7 unit votes, so
 there cannot be a genuine quorum before depth 7). Command:
 
 ```sh
-python3 integration/malachite/tally_smt/scale.py ../malachite \
+python3 integration/adaptive-smt/examples/malachite/scale.py ../malachite \
   --scopes 10:4,10:6,10:7,10:8,10:9 \
   --modes explicit,cold,incremental,lemmas --skip-validation \
   --output target/malachite/tally-smt/depth-results.csv
@@ -147,7 +147,7 @@ python3 integration/malachite/tally_smt/scale.py ../malachite \
 | 8 | 138,797 | 0.4514 | 0.1964 | 0.3247 | 0.1703 |
 | 9 | 196,821 | 0.7481 | 0.5311 | 0.1542 | 0.1717 |
 
-[Raw 60 measurements](depth-results.csv). All checks succeeded on all three
+[Raw 60 measurements](../../benchmarks/malachite/depth-results.csv). All checks succeeded on all three
 repetitions. The wall-median crossover appears at depth 7 (~86,000 states)
 for this fixed validator count, supporting the diagonal result. Incremental
 is not uniformly fastest among SMT modes, and timings show host noise.
@@ -155,7 +155,7 @@ is not uniformly fastest among SMT modes, and timings show host noise.
 ### Instruction counts near crossover
 
 Callgrind 3.24.0 on N=D=9, one whole-process instrumented run per method
-([raw counts](scale-profile.csv)):
+([raw counts](../../benchmarks/malachite/scale-profile.csv)):
 
 | Method | Guest user-space instructions (Ir) | BFS / method |
 |---|---:|---:|
@@ -170,9 +170,9 @@ from the repository root after building:
 valgrind --tool=callgrind --callgrind-out-file=/tmp/bfs9.out \
   target/malachite/tally-smt/target/release/tally scale 9 9
 valgrind --tool=callgrind --callgrind-out-file=/tmp/smt9.out \
-  python3 integration/malachite/tally_smt/scale_smt.py 9 9 incremental --timeout-ms 120000
+  python3 integration/adaptive-smt/examples/malachite/scale_smt.py 9 9 incremental --timeout-ms 120000
 valgrind --tool=callgrind --callgrind-out-file=/tmp/lemma9.out \
-  python3 integration/malachite/tally_smt/scale_smt.py 9 9 lemmas --timeout-ms 120000
+  python3 integration/adaptive-smt/examples/malachite/scale_smt.py 9 9 lemmas --timeout-ms 120000
 ```
 
 These are software-counted guest instructions, including startup and

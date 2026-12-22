@@ -5,6 +5,8 @@
 
 # Stateright-TL
 
+**Research branch** — [Adaptive Explicit–Symbolic Model Checking for Rust](integration/adaptive-smt/README.md) compares Stateright BFS and Z3 on Malachite, Raft and TCP Reno. Start there for the code, results and reproduction commands.
+
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
 **Develop on [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch.** Each push [fast-forwards](.github/workflows/mirror-temporal.yml) [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) to the same commit. Send changes to `temporal`. If the branches diverge, the workflow stops to preserve independent commits.
