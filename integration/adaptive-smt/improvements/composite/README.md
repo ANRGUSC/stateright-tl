@@ -153,5 +153,66 @@ once in Python. The checks above test them on small scopes. The properties are o
 ## Results
 
 <!-- results -->
-Not measured on an idle machine yet. `python run.py` fills this block.
+Median wall ms of 3 runs, whole process, limit 60 s (results.csv).
+
+| Z3 method | Verdict covers | F=1 | F=2 | F=3 | F=4 |
+|---|---|---:|---:|---:|---:|
+| Z3 start-up (BMC depth 0) | nothing | 289 | 323 | 346 | 344 |
+| monolithic induction + invariant | unbounded, 64-bit | 316 | 400 | 487 | 707 |
+| monolithic, the same bit-blasted | unbounded, 64-bit | 6209 | no verdict: time limit | not run | not run |
+| monolithic k-induction, k<=3 | unbounded, 64-bit | not proved, 467 | not proved, 776 | not proved, 1207 | not proved, 1313 |
+| mixed A: induction per control vector | unbounded, 64-bit | 930 | 2288 | 9333 | 35236 |
+| mixed B: Z3 contract + explicit cluster | unbounded, 64-bit | 668 | 680 | 684 | 740 |
+| monolithic BMC, depth 3 | 3 events, 64-bit | 631 | 938 | 1833 | 2784 |
+| mixed A: BMC over control, depth 3 | 3 events, 64-bit | 2079 | 6587 | 11766 | not run |
+
+Z3 time alone, in ms, with the number of queries:
+
+| Z3 method | F=1 | F=2 | F=3 | F=4 |
+|---|---:|---:|---:|---:|
+| monolithic induction + invariant | 28 (3) | 105 (3) | 166 (3) | 315 (3) |
+| monolithic, the same bit-blasted | 6916 (3) | 30061 (3) |  |  |
+| monolithic k-induction, k<=3 | 161 (12) | 564 (12) | 656 (12) | 593 (12) |
+| mixed A: induction per control vector | 116 (48) | 1923 (76) | 8027 (160) | 31365 (370) |
+| mixed B: Z3 contract + explicit cluster | 153 (99) | 152 (99) | 99 (99) | 101 (99) |
+| monolithic BMC, depth 3 | 274 (4) | 924 (4) | 1463 (4) | 2111 (4) |
+| mixed A: BMC over control, depth 3 | 1441 (42) | 7260 (42) | 11150 (42) |  |
+
+Explicit methods. Verdicts are unbounded in length, for indexes up to the bound only.
+
+| Followers | Indexes up to | BFS ms | BFS states | Contract + cluster ms | Abstract cluster states |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 4 | 4 | 321 | 149 | 7 |
+| 1 | 8 | 17 | 2599 | 323 | 7 |
+| 1 | 12 |  |  | 2057 | 7 |
+| 1 | 16 | 363 | 27371 |  |  |
+| 1 | 32 | 15620 | 344147 |  |  |
+| 2 | 2 | 3 | 895 |  |  |
+| 2 | 4 | 20 | 21023 | 128 | 84 |
+| 2 | 8 | 2389 | 925406 | 306 | 84 |
+| 2 | 12 | no verdict: time limit |  | 1907 | 84 |
+| 3 | 2 | 8 | 8709 |  |  |
+| 3 | 3 | 90 | 108920 |  |  |
+| 3 | 4 | 1568 | 813139 | 141 | 308 |
+| 3 | 5 | 17379 | 4284528 |  |  |
+| 3 | 8 |  |  | 315 | 308 |
+| 3 | 12 |  |  | 1931 | 308 |
+| 4 | 1 | 3 | 1523 |  |  |
+| 4 | 2 | 71 | 82944 |  |  |
+| 4 | 3 | 7692 | 2418888 |  |  |
+| 4 | 4 | no verdict: more than 10M states |  | 201 | 1890 |
+| 4 | 8 |  |  | 371 | 1890 |
+| 4 | 12 |  |  | 2203 | 1890 |
+
+Time to a natively replayed counterexample, ms:
+
+| Method | F=1 follower mutant | F=1 commit mutant | F=3 follower mutant | F=3 commit mutant |
+|---|---:|---:|---:|---:|
+| monolithic BMC, depth 3 | 481 | 301 | 1181 | 347 |
+| mixed A: BMC over control, depth 3 | 2267 | 964 | 7395 | 858 |
+| mixed B: Z3 contract + explicit cluster | 481 | 705 | 460 | 679 |
+| explicit BFS, indexes<=3 | 3 | 3 | 3 | 3 |
+| explicit contract + explicit cluster, indexes<=4 | 123 | 133 | 105 | 119 |
+
+Largest CPU use by other processes during one run: 0.7 s.
 <!-- end results -->

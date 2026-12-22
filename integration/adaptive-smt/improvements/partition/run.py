@@ -278,6 +278,7 @@ def main():
     p.add_argument("--tables", action="store_true")
     p.add_argument("--counts", action="store_true")
     p.add_argument("--skip-tests", action="store_true")
+    p.add_argument("--reuse-sweep", action="store_true", help="keep sweep.csv, redo what comes after it")
     p.add_argument("--reps", type=int, default=3)
     a = p.parse_args()
     folder = TARGET if a.quick else HERE  # Quick runs never overwrite recorded data.
@@ -295,7 +296,7 @@ def main():
             tests(a.quick)
         reps = 1 if a.quick else a.reps
         chosen = QUICK if a.quick else INSTANCES
-        rows = sweep(chosen, reps, limit, paths[0])
+        rows = load(paths[0]) if a.reuse_sweep else sweep(chosen, reps, limit, paths[0])
         online(chosen, rows, reps, max(limit * 6, 30), paths[1])
         if not a.quick:
             callgrind(counts)

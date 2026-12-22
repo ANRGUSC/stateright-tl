@@ -44,9 +44,11 @@ class Case:
 
 
 def _busy():
+    """CPU seconds used by processes, or taken by the hypervisor, since boot. Interrupt
+    time is left out: a run that forks and pauses many processes causes it itself."""
     # user nice system idle iowait irq softirq steal
     v = list(map(int, open("/proc/stat").readline().split()[1:9]))
-    return (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
+    return (v[0] + v[1] + v[2] + v[7]) / os.sysconf("SC_CLK_TCK")
 
 
 def _reap(pgid):
