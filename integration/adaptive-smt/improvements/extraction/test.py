@@ -146,6 +146,7 @@ REJECTED = {  # a body of fn f(&mut self, x: u64) -> u64, and the construct the 
     "trace!(\"{}\", self.g());\n x": "computed argument",
     "#[cfg(test)]\n return 1;\n x": "attribute_item",
     "match x { Unknown => 1, _ => 2 }": "unknown name",
+    "let N: u64 = 3;\n match x { N => 1, _ => 2 }": "unknown name in a pattern",
     "unsafe { x }": "unsafe_block",
     "'a: { break 'a x }": "label",
     "self.f(x)": "recursion",
