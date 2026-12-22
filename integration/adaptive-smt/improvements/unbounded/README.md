@@ -1,6 +1,6 @@
 # Unbounded proofs from the same transition relations
 
-The rest of this directory uses Z3 for bounded checks: no violation within D steps. This experiment asks whether the same relations can prove there is **no violation at any depth**, including for input domains that explicit search cannot enumerate. The explicit competitor is BFS on the same Rust models with the depth field removed, which also gives an unbounded verdict once its frontier is empty.
+The rest of this directory uses Z3 for bounded checks: no violation within D steps. This experiment asks whether the same relations can prove there is **no violation at any depth**, including for input domains that explicit search cannot enumerate. The explicit competitor is BFS on the same Rust models with the depth field removed, which also gives an unbounded verdict once its frontier is empty. It uses no symmetry reduction: [`../baseline`](../baseline) shows that ack, allocation, lock and the tally shrink to at most 153 states up to N=16 (12 for the tally), so "over 30 s" or a dash in those rows is a limit of plain BFS, not of explicit search.
 
 ```sh
 . integration/adaptive-smt/improvements/env.sh   # any environment with extraction/requirements.txt
@@ -13,7 +13,7 @@ python integration/adaptive-smt/improvements/unbounded/run.py --table           
 ## Verdicts
 
 * `PROVED` means no reachable state violates the property at any depth, for this N or this input range only. Nothing is proved for all N at once.
-* `REFUTED` comes with concrete inputs that are replayed in native Rust.
+* `REFUTED` comes with concrete inputs, which `run.py` replays in native Rust. Spacer reports no inputs.
 * `UNKNOWN`, a timeout and a solver crash are never safety.
 
 A possible arithmetic overflow counts as a violation. It is never assumed away.
@@ -29,7 +29,7 @@ A possible arithmetic overflow counts as a violation. It is never assumed away.
 | `houdini` | Tries k ≤ 1. If that fails, it instantiates templates, drops those that a sampled native execution contradicts, then drops every candidate that Z3 cannot show to hold initially and be preserved. Survivors are proved facts and strengthen the final step. |
 | `spacer` | Z3's Horn-clause engine, default settings, given the same T |
 
-The templates are constants, bounds, bit and mask relations, ratios, popcount against a counter, bits that always agree (register correspondence), and versions of each guarded by the control phase. Every finished proof, Spacer's included, is rechecked in fresh solvers (`Prover.certify`).
+The templates are constants, bounds, bit and mask relations, ratios, popcount against a counter, bits that always agree (register correspondence), and versions of each guarded by the control phase. Every proof in the first table below, Spacer's included, is rechecked in fresh solvers (`Prover.certify`). These are the same Z3 build and the same encoding, so a Z3 or encoding bug could pass both. Proofs at the other timed sizes are not rechecked.
 
 ## The tally without its history
 
@@ -43,7 +43,7 @@ One trick mattered. Proving that a popcount is preserved is hard while the voter
 
 * The depth-free Rust matches the published binaries on every history in small scopes, and the encoding matches both, mutants included. For the tally, the comparison is with the patched copy only. Long native walks check the encoding at larger N.
 * `exact.rs` runs the extracted methods from arbitrary, boundary-heavy u64 states in an overflow-checked and a wrapping build. Panics must coincide with the overflow term, and results with the encoding and with a Python-integer specification.
-* The interesting events (a quorum, a repeated loss and so on) are reachable and replay natively, so no claim is vacuous.
+* The interesting events (a quorum, a repeated loss and so on) are reachable and replay natively at the N listed first for each model, so those claims are not vacuous.
 * Each mutant yields a violation that replays natively. No method proves it, and the correct model's invariant fails its certificate on the mutant.
 
 ## Results
