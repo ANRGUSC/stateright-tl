@@ -1,0 +1,1921 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+ack-4-4,old-bfs,0,1,11.078,1.581,36.3,0.05,,PASS 79
+ack-4-4,bfs,0,1,23.381,2.737,36.3,0.09,,PASS bounded=4 states=31
+ack-4-4,fix,0,1,12.244,2.705,36.3,0.05,,PASS unbounded states=32
+ack-4-4,old-smt,0,1,250.68,134.451,58.6,0.86,,PASS 4
+ack-4-4,smt,0,1,40.16,16.554,36.3,0.15,,PASS bounded=4  ctx=14.462 unroll=1.099 solve=13.839 total=29.803
+ack-4-4,smt-best,0,1,35.598,16.037,36.3,0.13,,PASS bounded=4  ctx=10.768 unroll=1.064 solve=17.133 total=29.247
+ack-4-4,race,0,1,20.954,11.843,36.3,0.07,,PASS bounded=4 states=31 winner=bfs decided=11.478 drain=5.612
+ack-4-4,race-20ms,0,1,22.808,3.124,36.3,0.09,,PASS bounded=4 states=31 winner=bfs decided=6.128 drain=3.839
+ack-4-4,bfs,1,1,11.685,2.775,36.3,0.05,,PASS bounded=4 states=31
+ack-4-4,fix,1,1,10.108,2.756,36.3,0.04,,PASS unbounded states=32
+ack-4-4,old-smt,1,1,330.132,140.62,58.6,1.18,,PASS 4
+ack-4-4,smt,1,1,30.746,13.993,36.3,0.12,,PASS bounded=4  ctx=18.604 unroll=1.011 solve=7.081 total=26.862
+ack-4-4,smt-best,1,1,50.102,13.662,36.3,0.18,,PASS bounded=4  ctx=27.088 unroll=1.086 solve=17.702 total=46.178
+ack-4-4,race,1,1,47.058,17.179,36.3,0.18,,PASS bounded=4 states=31 winner=bfs decided=13.919 drain=20.586
+ack-4-4,race-20ms,1,1,18.108,2.894,36.3,0.08,,PASS bounded=4 states=31 winner=bfs decided=10.000 drain=0.035
+ack-4-4,old-bfs,1,1,15.69,1.79,36.3,0.06,,PASS 79
+ack-4-4,fix,2,1,23.809,2.874,36.3,0.1,,PASS unbounded states=32
+ack-4-4,old-smt,2,1,297.666,132.073,58.7,1.05,,PASS 4
+ack-4-4,smt,2,1,41.365,18.366,36.3,0.16,,PASS bounded=4  ctx=14.890 unroll=1.159 solve=16.387 total=32.616
+ack-4-4,smt-best,2,1,31.939,12.94,36.3,0.12,,PASS bounded=4  ctx=14.833 unroll=0.971 solve=6.042 total=22.089
+ack-4-4,race,2,1,37.387,13.568,36.3,0.13,,PASS bounded=4 states=31 winner=bfs decided=0.530 drain=26.043
+ack-4-4,race-20ms,2,1,22.146,3.15,36.3,0.09,,PASS bounded=4 states=31 winner=bfs decided=13.848 drain=0.040
+ack-4-4,old-bfs,2,1,7.49,1.633,36.3,0.04,,PASS 79
+ack-4-4,bfs,2,1,7.924,2.863,36.3,0.03,,PASS bounded=4 states=31
+ack-4-4,old-smt,3,1,298.633,135.936,58.7,1.04,,PASS 4
+ack-4-4,smt,3,1,36.659,13.6,36.3,0.16,,PASS bounded=4  ctx=14.478 unroll=1.042 solve=10.328 total=26.089
+ack-4-4,smt-best,3,1,35.789,14.539,36.3,0.13,,PASS bounded=4  ctx=9.405 unroll=5.040 solve=7.560 total=22.251
+ack-4-4,race,3,1,48.642,13.214,36.3,0.17,,PASS bounded=4 states=31 winner=bfs decided=14.342 drain=23.696
+ack-4-4,race-20ms,3,1,26.876,2.955,36.3,0.12,,PASS bounded=4 states=31 winner=bfs decided=21.790 drain=0.006
+ack-4-4,old-bfs,3,1,11.591,1.672,36.3,0.05,,PASS 79
+ack-4-4,bfs,3,1,7.856,2.644,36.3,0.02,,PASS bounded=4 states=31
+ack-4-4,fix,3,1,7.808,2.616,36.3,0.04,,PASS unbounded states=32
+ack-4-4,smt,4,1,40.879,19.736,36.3,0.14,,PASS bounded=4  ctx=15.006 unroll=1.187 solve=17.748 total=34.281
+ack-4-4,smt-best,4,1,31.757,15.177,36.3,0.12,,PASS bounded=4  ctx=14.857 unroll=5.159 solve=7.553 total=27.916
+ack-4-4,race,4,1,30.02,11.88,36.3,0.1,,PASS bounded=4 states=31 winner=bfs decided=15.106 drain=8.969
+ack-4-4,race-20ms,4,1,12.004,2.762,36.3,0.05,,PASS bounded=4 states=31 winner=bfs decided=5.444 drain=3.719
+ack-4-4,old-bfs,4,1,15.673,1.667,36.3,0.07,,PASS 79
+ack-4-4,bfs,4,1,7.901,2.667,36.3,0.03,,PASS bounded=4 states=31
+ack-4-4,fix,4,1,11.707,2.561,36.3,0.05,,PASS unbounded states=32
+ack-4-4,old-smt,4,1,214.064,128.426,58.8,0.72,,PASS 4
+ack-6-6,old-bfs,0,1,8.581,1.743,36.3,0.05,,PASS 447
+ack-6-6,bfs,0,1,8.016,2.626,36.3,0.03,,PASS bounded=6 states=127
+ack-6-6,fix,0,1,7.92,2.519,36.3,0.03,,PASS unbounded states=128
+ack-6-6,old-smt,0,1,256.547,155.004,60.2,0.86,,PASS 6
+ack-6-6,smt,0,1,52.145,22.663,36.5,0.19,,PASS bounded=6  ctx=14.723 unroll=1.625 solve=25.312 total=42.185
+ack-6-6,smt-best,0,1,35.758,16.702,36.5,0.12,,PASS bounded=6  ctx=14.778 unroll=5.398 solve=11.269 total=31.947
+ack-6-6,race,0,1,47.139,17.722,36.6,0.18,,PASS bounded=6 states=127 winner=bfs decided=19.128 drain=19.998
+ack-6-6,race-20ms,0,1,14.854,3.071,36.3,0.06,,PASS bounded=6 states=127 winner=bfs decided=11.856 drain=0.034
+ack-6-6,bfs,1,1,7.719,2.668,36.3,0.04,,PASS bounded=6 states=127
+ack-6-6,fix,1,1,15.292,2.699,36.3,0.06,,PASS unbounded states=128
+ack-6-6,old-smt,1,1,236.194,156.961,60.2,0.78,,PASS 6
+ack-6-6,smt,1,1,43.197,19.615,36.5,0.16,,PASS bounded=6  ctx=10.497 unroll=1.464 solve=24.617 total=37.112
+ack-6-6,smt-best,1,1,40.805,16.18,36.5,0.14,,PASS bounded=6  ctx=10.660 unroll=1.279 solve=21.206 total=33.631
+ack-6-6,race,1,1,28.626,12.625,37.4,0.11,,PASS bounded=6 states=127 winner=bfs decided=13.899 drain=8.900
+ack-6-6,race-20ms,1,1,25.58,3.028,36.3,0.11,,PASS bounded=6 states=127 winner=bfs decided=9.987 drain=0.023
+ack-6-6,old-bfs,1,1,11.912,1.822,36.3,0.04,,PASS 447
+ack-6-6,fix,2,1,11.82,2.805,36.3,0.06,,PASS unbounded states=128
+ack-6-6,old-smt,2,1,300.675,158.627,60.1,1.03,,PASS 6
+ack-6-6,smt,2,1,46.452,22.423,36.6,0.18,,PASS bounded=6  ctx=10.468 unroll=1.506 solve=27.791 total=40.302
+ack-6-6,smt-best,2,1,40.04,17.517,36.4,0.13,,PASS bounded=6  ctx=10.861 unroll=1.222 solve=16.894 total=29.611
+ack-6-6,race,2,1,29.999,15.733,37.5,0.09,,PASS bounded=6 states=127 winner=bfs decided=15.802 drain=8.930
+ack-6-6,race-20ms,2,1,5.633,3.835,36.3,0.03,,PASS bounded=6 states=127 winner=bfs decided=1.692 drain=0.022
+ack-6-6,old-bfs,2,1,7.427,2.052,36.3,0.03,,PASS 447
+ack-6-6,bfs,2,1,6.299,3.015,36.3,0.02,,PASS bounded=6 states=127
+ack-6-6,old-smt,3,1,273.694,168.408,60.0,0.94,,PASS 6
+ack-6-6,smt,3,1,54.799,20.773,36.6,0.21,,PASS bounded=6  ctx=10.835 unroll=1.489 solve=29.515 total=42.424
+ack-6-6,smt-best,3,1,59.39,15.564,36.4,0.22,,PASS bounded=6  ctx=26.341 unroll=1.193 solve=14.540 total=42.534
+ack-6-6,race,3,1,48.997,13.076,37.4,0.17,,PASS bounded=6 states=127 winner=bfs decided=17.087 drain=27.997
+ack-6-6,race-20ms,3,1,58.305,10.242,36.3,0.24,,PASS bounded=6 states=127 winner=bfs decided=22.057 drain=23.975
+ack-6-6,old-bfs,3,1,11.935,1.884,36.3,0.05,,PASS 447
+ack-6-6,bfs,3,1,23.458,2.759,36.3,0.09,,PASS bounded=6 states=127
+ack-6-6,fix,3,1,25.077,2.89,36.3,0.1,,PASS unbounded states=128
+ack-6-6,smt,4,1,38.909,17.685,36.5,0.14,,PASS bounded=6  ctx=10.939 unroll=1.607 solve=12.828 total=25.676
+ack-6-6,smt-best,4,1,52.902,15.721,36.4,0.18,,PASS bounded=6  ctx=12.584 unroll=1.181 solve=28.393 total=42.577
+ack-6-6,race,4,1,31.106,15.608,37.9,0.12,,PASS bounded=6 states=127 winner=bfs decided=23.184 drain=4.027
+ack-6-6,race-20ms,4,1,26.856,3.138,36.3,0.11,,PASS bounded=6 states=127 winner=bfs decided=10.004 drain=4.004
+ack-6-6,old-bfs,4,1,19.521,1.873,36.3,0.08,,PASS 447
+ack-6-6,bfs,4,1,23.468,2.936,36.3,0.09,,PASS bounded=6 states=127
+ack-6-6,fix,4,1,16.171,2.867,36.3,0.06,,PASS unbounded states=128
+ack-6-6,old-smt,4,1,280.381,155.659,60.0,0.96,,PASS 6
+ack-8-8,old-bfs,0,1,3.333,2.803,36.3,0.03,,PASS 2303
+ack-8-8,bfs,0,1,3.182,2.788,36.3,0.01,,PASS bounded=8 states=511
+ack-8-8,fix,0,1,7.923,2.643,36.3,0.02,,PASS unbounded states=512
+ack-8-8,old-smt,0,1,272.346,180.613,62.3,0.92,,PASS 8
+ack-8-8,smt,0,1,58.789,34.293,37.8,0.21,,PASS bounded=8  ctx=10.495 unroll=1.886 solve=35.256 total=48.488
+ack-8-8,smt-best,0,1,27.582,18.142,36.6,0.08,,PASS bounded=8  ctx=10.674 unroll=1.554 solve=10.436 total=23.074
+ack-8-8,race,0,1,25.183,12.8,37.4,0.09,,PASS bounded=8 states=511 winner=bfs decided=5.875 drain=12.578
+ack-8-8,race-20ms,0,1,6.829,2.985,36.3,0.04,,PASS bounded=8 states=511 winner=bfs decided=4.029 drain=0.016
+ack-8-8,bfs,1,1,7.615,2.869,36.3,0.04,,PASS bounded=8 states=511
+ack-8-8,fix,1,1,5.837,2.802,36.3,0.01,,PASS unbounded states=512
+ack-8-8,old-smt,1,1,271.851,180.494,62.3,0.9,,PASS 8
+ack-8-8,smt,1,1,55.714,35.072,37.8,0.19,,PASS bounded=8  ctx=10.498 unroll=1.963 solve=34.483 total=47.795
+ack-8-8,smt-best,1,1,31.146,18.192,36.6,0.11,,PASS bounded=8  ctx=10.658 unroll=1.555 solve=10.327 total=23.023
+ack-8-8,race,1,1,23.43,14.872,38.0,0.09,,PASS bounded=8 states=511 winner=bfs decided=7.579 drain=12.216
+ack-8-8,race-20ms,1,1,6.546,2.96,36.3,0.03,,PASS bounded=8 states=511 winner=bfs decided=3.793 drain=0.014
+ack-8-8,old-bfs,1,1,7.064,2.897,36.3,0.03,,PASS 2303
+ack-8-8,fix,2,1,7.949,2.873,36.3,0.03,,PASS unbounded states=512
+ack-8-8,old-smt,2,1,284.132,188.154,62.3,0.94,,PASS 8
+ack-8-8,smt,2,1,65.198,38.467,37.8,0.21,,PASS bounded=8  ctx=10.437 unroll=1.889 solve=45.336 total=58.624
+ack-8-8,smt-best,2,1,30.011,18.688,36.6,0.11,,PASS bounded=8  ctx=10.792 unroll=1.552 solve=10.428 total=23.299
+ack-8-8,race,2,1,24.573,12.927,37.5,0.09,,PASS bounded=8 states=511 winner=bfs decided=13.966 drain=4.249
+ack-8-8,race-20ms,2,1,15.015,3.338,36.3,0.06,,PASS bounded=8 states=511 winner=bfs decided=12.162 drain=0.030
+ack-8-8,old-bfs,2,1,7.139,2.917,36.3,0.03,,PASS 2303
+ack-8-8,bfs,2,1,11.92,2.963,36.3,0.06,,PASS bounded=8 states=511
+ack-8-8,old-smt,3,1,338.136,190.47,62.3,1.15,,PASS 8
+ack-8-8,smt,3,1,55.16,34.768,37.8,0.18,,PASS bounded=8  ctx=10.670 unroll=1.828 solve=33.295 total=46.769
+ack-8-8,smt-best,3,1,30.775,18.212,36.6,0.11,,PASS bounded=8  ctx=10.633 unroll=5.735 solve=6.190 total=27.024
+ack-8-8,race,3,1,40.356,18.534,38.2,0.15,,PASS bounded=8 states=511 winner=bfs decided=13.086 drain=17.424
+ack-8-8,race-20ms,3,1,3.347,2.865,36.3,0.01,,PASS bounded=8 states=511 winner=bfs decided=0.630 drain=0.013
+ack-8-8,old-bfs,3,1,6.217,2.713,36.3,0.04,,PASS 2303
+ack-8-8,bfs,3,1,8.308,2.699,36.3,0.03,,PASS bounded=8 states=511
+ack-8-8,fix,3,1,5.882,2.619,36.3,0.02,,PASS unbounded states=512
+ack-8-8,smt,4,1,77.438,42.984,37.9,0.28,,PASS bounded=8  ctx=10.817 unroll=2.175 solve=57.667 total=71.658
+ack-8-8,smt-best,4,1,27.597,18.172,36.6,0.08,,PASS bounded=8  ctx=10.632 unroll=1.536 solve=10.425 total=22.968
+ack-8-8,race,4,1,23.651,12.75,37.4,0.09,,PASS bounded=8 states=511 winner=bfs decided=6.557 drain=7.112
+ack-8-8,race-20ms,4,1,8.352,2.944,36.3,0.03,,PASS bounded=8 states=511 winner=bfs decided=5.693 drain=0.016
+ack-8-8,old-bfs,4,1,8.456,2.828,36.3,0.04,,PASS 2303
+ack-8-8,bfs,4,1,10.572,2.963,36.3,0.05,,PASS bounded=8 states=511
+ack-8-8,fix,4,1,12.157,2.878,36.3,0.05,,PASS unbounded states=512
+ack-8-8,old-smt,4,1,274.76,183.128,62.3,0.89,,PASS 8
+ack-10-10,old-bfs,0,1,19.8,9.883,36.3,0.07,,PASS 11263
+ack-10-10,bfs,0,1,17.446,4.755,36.3,0.06,,PASS bounded=10 states=2047
+ack-10-10,fix,0,1,17.676,4.396,36.3,0.09,,PASS unbounded states=2048
+ack-10-10,old-smt,0,1,300.859,197.103,63.7,0.99,,PASS 10
+ack-10-10,smt,0,1,121.423,65.546,38.9,0.41,,PASS bounded=10  ctx=10.158 unroll=2.625 solve=103.068 total=117.624
+ack-10-10,smt-best,0,1,50.738,25.286,37.1,0.18,,PASS bounded=10  ctx=10.420 unroll=1.802 solve=33.852 total=46.880
+ack-10-10,race,0,1,27.348,14.387,37.7,0.1,,PASS bounded=10 states=2047 winner=bfs decided=19.068 drain=4.610
+ack-10-10,race-20ms,0,1,30.329,4.672,36.3,0.13,,PASS bounded=10 states=2047 winner=bfs decided=18.101 drain=0.040
+ack-10-10,bfs,1,1,11.658,4.3,36.3,0.06,,PASS bounded=10 states=2047
+ack-10-10,fix,1,1,11.437,4.359,36.3,0.04,,PASS unbounded states=2048
+ack-10-10,old-smt,1,1,315.68,197.041,63.5,1.06,,PASS 10
+ack-10-10,smt,1,1,88.053,58.408,39.0,0.3,,PASS bounded=10  ctx=10.275 unroll=2.359 solve=68.988 total=83.202
+ack-10-10,smt-best,1,1,53.396,26.383,37.1,0.18,,PASS bounded=10  ctx=10.393 unroll=1.793 solve=36.690 total=49.692
+ack-10-10,race,1,1,23.019,13.119,36.3,0.07,,PASS bounded=10 states=2047 winner=bfs decided=7.908 drain=10.345
+ack-10-10,race-20ms,1,1,10.706,4.363,36.3,0.05,,PASS bounded=10 states=2047 winner=bfs decided=7.925 drain=0.042
+ack-10-10,old-bfs,1,1,48.437,10.362,36.3,0.19,,PASS 11263
+ack-10-10,fix,2,1,11.02,4.334,36.3,0.05,,PASS unbounded states=2048
+ack-10-10,old-smt,2,1,408.954,197.979,63.5,1.43,,PASS 10
+ack-10-10,smt,2,1,65.588,56.236,38.9,0.21,,PASS bounded=10  ctx=10.158 unroll=2.242 solve=47.839 total=61.721
+ack-10-10,smt-best,2,1,23.735,23.16,37.1,0.08,,PASS bounded=10  ctx=6.011 unroll=1.710 solve=11.889 total=20.220
+ack-10-10,race,2,1,13.368,12.729,36.3,0.03,,PASS bounded=10 states=2047 winner=bfs decided=3.530 drain=6.500
+ack-10-10,race-20ms,2,1,4.45,3.973,36.3,0.02,,PASS bounded=10 states=2047 winner=bfs decided=1.917 drain=0.011
+ack-10-10,old-bfs,2,1,9.397,8.971,36.3,0.02,,PASS 11263
+ack-10-10,bfs,2,1,4.195,3.714,36.3,0.02,,PASS bounded=10 states=2047
+ack-10-10,old-smt,3,1,223.609,187.758,63.7,0.7,,PASS 10
+ack-10-10,smt,3,1,77.046,55.933,38.9,0.24,,PASS bounded=10  ctx=10.186 unroll=2.253 solve=59.412 total=73.428
+ack-10-10,smt-best,3,1,32.259,23.691,37.1,0.11,,PASS bounded=10  ctx=10.203 unroll=1.756 solve=15.951 total=28.645
+ack-10-10,race,3,1,23.753,13.903,37.7,0.09,,PASS bounded=10 states=2047 winner=bfs decided=5.069 drain=11.020
+ack-10-10,race-20ms,3,1,9.782,4.084,36.3,0.04,,PASS bounded=10 states=2047 winner=bfs decided=1.872 drain=0.014
+ack-10-10,old-bfs,3,1,13.536,9.087,36.3,0.04,,PASS 11263
+ack-10-10,bfs,3,1,7.68,3.89,36.3,0.04,,PASS bounded=10 states=2047
+ack-10-10,fix,3,1,9.851,3.829,36.3,0.05,,PASS unbounded states=2048
+ack-10-10,smt,4,1,100.14,59.369,38.9,0.33,,PASS bounded=10  ctx=10.487 unroll=2.317 solve=78.177 total=92.458
+ack-10-10,smt-best,4,1,39.62,24.45,37.1,0.15,,PASS bounded=10  ctx=10.435 unroll=1.732 solve=16.396 total=29.315
+ack-10-10,race,4,1,16.765,12.14,36.3,0.04,,PASS bounded=10 states=2047 winner=bfs decided=6.984 drain=6.403
+ack-10-10,race-20ms,4,1,6.392,3.986,36.3,0.04,,PASS bounded=10 states=2047 winner=bfs decided=1.901 drain=0.012
+ack-10-10,old-bfs,4,1,17.009,9.079,36.3,0.05,,PASS 11263
+ack-10-10,bfs,4,1,6.779,3.973,36.3,0.04,,PASS bounded=10 states=2047
+ack-10-10,fix,4,1,5.515,3.869,36.3,0.01,,PASS unbounded states=2048
+ack-10-10,old-smt,4,1,327.389,198.348,63.5,1.12,,PASS 10
+ack-12-12,old-bfs,0,1,85.683,49.028,36.3,0.29,,PASS 53247
+ack-12-12,bfs,0,1,18.274,10.33,36.3,0.06,,PASS bounded=12 states=8191
+ack-12-12,fix,0,1,14.725,10.245,36.3,0.05,,PASS unbounded states=8192
+ack-12-12,old-smt,0,1,410.174,265.912,65.5,1.39,,PASS 12
+ack-12-12,smt,0,1,155.85,114.345,41.8,0.5,,PASS bounded=12  ctx=10.298 unroll=3.107 solve=132.871 total=148.465
+ack-12-12,smt-best,0,1,47.581,32.747,37.5,0.17,,PASS bounded=12  ctx=10.280 unroll=2.211 solve=30.169 total=43.635
+ack-12-12,race,0,1,31.518,21.607,37.8,0.12,,PASS bounded=12 states=8191 winner=bfs decided=27.092 drain=0.593
+ack-12-12,race-20ms,0,1,20.177,10.681,36.3,0.06,,PASS bounded=12 states=8191 winner=bfs decided=14.067 drain=0.037
+ack-12-12,bfs,1,1,15.045,10.575,36.3,0.04,,PASS bounded=12 states=8191
+ack-12-12,fix,1,1,16.576,10.567,36.3,0.05,,PASS unbounded states=8192
+ack-12-12,old-smt,1,1,436.899,274.042,65.5,1.48,,PASS 12
+ack-12-12,smt,1,1,178.952,118.87,41.8,0.59,,PASS bounded=12  ctx=10.037 unroll=2.972 solve=159.641 total=174.826
+ack-12-12,smt-best,1,1,50.966,32.24,37.6,0.18,,PASS bounded=12  ctx=10.168 unroll=6.355 solve=27.589 total=45.007
+ack-12-12,race,1,1,37.876,21.432,37.8,0.12,,PASS bounded=12 states=8191 winner=bfs decided=30.731 drain=0.586
+ack-12-12,race-20ms,1,1,17.677,10.366,36.3,0.07,,PASS bounded=12 states=8191 winner=bfs decided=14.875 drain=0.043
+ack-12-12,old-bfs,1,1,75.034,48.833,36.3,0.26,,PASS 53247
+ack-12-12,fix,2,1,18.332,10.298,36.3,0.06,,PASS unbounded states=8192
+ack-12-12,old-smt,2,1,384.214,255.555,65.4,1.27,,PASS 12
+ack-12-12,smt,2,1,174.165,113.524,41.9,0.59,,PASS bounded=12  ctx=9.935 unroll=6.882 solve=146.991 total=166.137
+ack-12-12,smt-best,2,1,50.125,31.557,37.5,0.18,,PASS bounded=12  ctx=10.212 unroll=2.023 solve=31.349 total=44.628
+ack-12-12,race,2,1,34.235,20.79,37.8,0.11,,PASS bounded=12 states=8191 winner=bfs decided=30.135 drain=0.601
+ack-12-12,race-20ms,2,1,19.757,10.34,36.3,0.07,,PASS bounded=12 states=8191 winner=bfs decided=12.135 drain=0.023
+ack-12-12,old-bfs,2,1,74.506,49.531,36.3,0.25,,PASS 53247
+ack-12-12,bfs,2,1,14.824,9.942,36.3,0.06,,PASS bounded=12 states=8191
+ack-12-12,old-smt,3,1,403.374,264.058,65.4,1.37,,PASS 12
+ack-12-12,smt,3,1,220.512,123.331,41.9,0.74,,PASS bounded=12  ctx=10.140 unroll=3.409 solve=200.125 total=215.963
+ack-12-12,smt-best,3,1,63.121,33.525,37.6,0.23,,PASS bounded=12  ctx=10.446 unroll=6.379 solve=36.272 total=54.191
+ack-12-12,race,3,1,33.704,20.962,37.7,0.1,,PASS bounded=12 states=8191 winner=bfs decided=29.537 drain=0.593
+ack-12-12,race-20ms,3,1,18.067,10.633,36.3,0.08,,PASS bounded=12 states=8191 winner=bfs decided=15.334 drain=0.023
+ack-12-12,old-bfs,3,1,76.71,49.469,36.3,0.26,,PASS 53247
+ack-12-12,bfs,3,1,18.728,10.855,36.3,0.06,,PASS bounded=12 states=8191
+ack-12-12,fix,3,1,17.781,10.858,36.3,0.06,,PASS unbounded states=8192
+ack-12-12,smt,4,1,241.785,126.558,41.8,0.85,,PASS bounded=12  ctx=10.602 unroll=4.901 solve=210.935 total=228.779
+ack-12-12,smt-best,4,1,61.257,32.337,37.5,0.21,,PASS bounded=12  ctx=10.131 unroll=2.135 solve=44.151 total=57.406
+ack-12-12,race,4,1,53.668,26.208,38.8,0.19,,PASS bounded=12 states=8191 winner=bfs decided=34.325 drain=1.197
+ack-12-12,race-20ms,4,1,24.058,10.845,36.3,0.09,,PASS bounded=12 states=8191 winner=bfs decided=14.365 drain=0.057
+ack-12-12,old-bfs,4,1,103.713,52.361,36.3,0.36,,PASS 53247
+ack-12-12,bfs,4,1,40.072,11.361,36.3,0.16,,PASS bounded=12 states=8191
+ack-12-12,fix,4,1,35.024,11.248,36.3,0.13,,PASS unbounded states=8192
+ack-12-12,old-smt,4,1,528.602,292.168,65.3,1.82,,PASS 12
+ack-14-14,old-bfs,0,1,382.978,318.933,36.3,1.22,,PASS 245759
+ack-14-14,bfs,0,1,119.807,47.348,36.3,0.42,,PASS bounded=14 states=32767
+ack-14-14,fix,0,1,126.691,46.39,36.3,0.47,,PASS unbounded states=32768
+ack-14-14,old-smt,0,1,489.048,291.593,65.4,1.66,,PASS 14
+ack-14-14,smt,0,1,331.641,217.963,43.9,1.11,,PASS bounded=14  ctx=10.633 unroll=4.242 solve=308.478 total=327.369
+ack-14-14,smt-best,0,1,85.499,56.676,38.2,0.28,,PASS bounded=14  ctx=10.725 unroll=6.794 solve=62.091 total=81.218
+ack-14-14,race,0,1,195.842,103.857,40.7,0.68,,PASS bounded=14 states=32767 winner=bfs decided=181.992 drain=5.595
+ack-14-14,race-20ms,0,1,116.305,79.301,40.8,0.4,,PASS bounded=14 states=32767 winner=bfs decided=110.180 drain=1.962
+ack-14-14,bfs,1,1,64.5,43.023,36.3,0.21,,PASS bounded=14 states=32767
+ack-14-14,fix,1,1,71.377,43.951,36.3,0.26,,PASS unbounded states=32768
+ack-14-14,old-smt,1,1,427.954,285.593,65.5,1.42,,PASS 14
+ack-14-14,smt,1,1,301.069,216.028,43.9,0.97,,PASS bounded=14  ctx=10.547 unroll=4.062 solve=276.347 total=294.638
+ack-14-14,smt-best,1,1,55.819,55.164,38.1,0.18,,PASS bounded=14  ctx=6.574 unroll=2.663 solve=40.999 total=51.693
+ack-14-14,race,1,1,121.098,94.359,40.7,0.4,,PASS bounded=14 states=32767 winner=bfs decided=109.061 drain=6.246
+ack-14-14,race-20ms,1,1,138.748,83.996,40.6,0.46,,PASS bounded=14 states=32767 winner=bfs decided=129.756 drain=4.943
+ack-14-14,old-bfs,1,1,527.886,332.086,36.3,1.78,,PASS 245759
+ack-14-14,fix,2,1,128.221,41.79,36.3,0.49,,PASS unbounded states=32768
+ack-14-14,old-smt,2,1,338.113,256.107,65.5,1.08,,PASS 14
+ack-14-14,smt,2,1,273.289,192.504,43.9,0.92,,PASS bounded=14  ctx=5.743 unroll=3.557 solve=252.329 total=265.011
+ack-14-14,smt-best,2,1,94.367,52.912,38.2,0.32,,PASS bounded=14  ctx=10.098 unroll=2.492 solve=76.644 total=90.583
+ack-14-14,race,2,1,178.432,91.089,40.7,0.62,,PASS bounded=14 states=32767 winner=bfs decided=158.410 drain=7.670
+ack-14-14,race-20ms,2,1,174.577,92.588,40.5,0.62,,PASS bounded=14  winner=smt decided=159.705 drain=1.726
+ack-14-14,old-bfs,2,1,509.2,302.245,36.3,1.73,,PASS 245759
+ack-14-14,bfs,2,1,62.506,38.49,36.3,0.21,,PASS bounded=14 states=32767
+ack-14-14,old-smt,3,1,390.827,259.56,65.4,1.3,,PASS 14
+ack-14-14,smt,3,1,344.439,217.938,43.9,1.16,,PASS bounded=14  ctx=10.527 unroll=4.060 solve=317.573 total=336.056
+ack-14-14,smt-best,3,1,89.55,56.281,38.2,0.29,,PASS bounded=14  ctx=12.271 unroll=6.822 solve=62.489 total=82.989
+ack-14-14,race,3,1,144.385,94.185,40.7,0.48,,PASS bounded=14 states=32767 winner=bfs decided=131.157 drain=9.313
+ack-14-14,race-20ms,3,1,142.728,96.734,40.7,0.48,,PASS bounded=14  winner=smt decided=119.298 drain=15.214
+ack-14-14,old-bfs,3,1,508.926,330.637,36.3,1.71,,PASS 245759
+ack-14-14,bfs,3,1,66.068,43.726,36.3,0.22,,PASS bounded=14 states=32767
+ack-14-14,fix,3,1,69.949,43.884,36.3,0.26,,PASS unbounded states=32768
+ack-14-14,smt,4,1,323.626,215.35,43.9,1.07,,PASS bounded=14  ctx=10.654 unroll=4.068 solve=300.794 total=319.198
+ack-14-14,smt-best,4,1,131.359,57.569,38.2,0.45,,PASS bounded=14  ctx=11.682 unroll=6.858 solve=107.379 total=127.325
+ack-14-14,race,4,1,188.41,95.881,40.5,0.65,,PASS bounded=14 states=32767 winner=bfs decided=166.347 drain=7.710
+ack-14-14,race-20ms,4,1,218.505,101.688,40.6,0.75,,PASS bounded=14 states=32767 winner=bfs decided=190.424 drain=17.278
+ack-14-14,old-bfs,4,1,518.199,316.106,36.3,1.77,,PASS 245759
+ack-14-14,bfs,4,1,70.99,40.352,36.3,0.26,,PASS bounded=14 states=32767
+ack-14-14,fix,4,1,137.136,44.117,36.3,0.5,,PASS unbounded states=32768
+ack-14-14,old-smt,4,1,474.903,282.877,65.5,1.62,,PASS 14
+ack-16-16,old-bfs,0,1,3998.745,2054.995,74.8,13.95,,PASS 1114111
+ack-16-16,bfs,0,1,415.328,220.036,36.3,1.45,,PASS bounded=16 states=131071
+ack-16-16,fix,0,1,534.962,234.325,36.3,1.92,,PASS unbounded states=131072
+ack-16-16,old-smt,0,1,737.256,392.355,68.1,2.55,,PASS 16
+ack-16-16,smt,0,1,756.823,419.994,48.2,2.6,,PASS bounded=16  ctx=10.442 unroll=5.060 solve=727.780 total=752.499
+ack-16-16,smt-best,0,1,152.709,65.704,38.7,0.54,,PASS bounded=16  ctx=10.176 unroll=7.009 solve=129.764 total=148.735
+ack-16-16,race,0,1,184.207,129.839,45.2,0.61,,PASS bounded=16  winner=smt decided=176.051 drain=1.644
+ack-16-16,race-20ms,0,1,260.342,140.24,45.2,0.89,,PASS bounded=16  winner=smt decided=254.742 drain=1.651
+ack-16-16,bfs,1,1,286.742,209.952,36.3,0.95,,PASS bounded=16 states=131071
+ack-16-16,fix,1,1,432.605,219.301,36.3,1.51,,PASS unbounded states=131072
+ack-16-16,old-smt,1,1,606.05,382.689,68.3,2.03,,PASS 16
+ack-16-16,smt,1,1,694.743,465.179,48.1,2.33,,PASS bounded=16  ctx=5.894 unroll=4.485 solve=674.513 total=690.372
+ack-16-16,smt-best,1,1,62.91,61.798,38.6,0.18,,PASS bounded=16  ctx=6.375 unroll=3.205 solve=47.043 total=58.514
+ack-16-16,race,1,1,77.874,74.829,41.0,0.24,,PASS bounded=16  winner=smt decided=59.295 drain=11.955
+ack-16-16,race-20ms,1,1,277.122,141.592,45.2,0.97,,PASS bounded=16  winner=smt decided=262.685 drain=10.189
+ack-16-16,old-bfs,1,1,2823.329,1973.159,74.8,9.33,,PASS 1114111
+ack-16-16,fix,2,1,334.838,221.938,36.3,1.12,,PASS unbounded states=131072
+ack-16-16,old-smt,2,1,626.28,386.884,68.0,2.11,,PASS 16
+ack-16-16,smt,2,1,768.867,451.586,48.4,2.64,,PASS bounded=16  ctx=11.896 unroll=9.306 solve=732.130 total=759.268
+ack-16-16,smt-best,2,1,143.608,67.359,38.6,0.49,,PASS bounded=16  ctx=10.869 unroll=7.391 solve=114.202 total=134.689
+ack-16-16,race,2,1,206.828,128.584,44.0,0.7,,PASS bounded=16  winner=smt decided=198.345 drain=3.787
+ack-16-16,race-20ms,2,1,175.489,124.069,43.3,0.56,,PASS bounded=16  winner=smt decided=164.867 drain=2.875
+ack-16-16,old-bfs,2,1,3254.335,1991.274,74.5,11.03,,PASS 1114111
+ack-16-16,bfs,2,1,373.518,218.787,36.3,1.29,,PASS bounded=16 states=131071
+ack-16-16,old-smt,3,1,563.631,393.593,68.2,1.85,,PASS 16
+ack-16-16,smt,3,1,640.197,396.016,48.3,2.16,,PASS bounded=16  ctx=10.804 unroll=5.148 solve=615.287 total=635.992
+ack-16-16,smt-best,3,1,67.167,50.237,38.7,0.24,,PASS bounded=16  ctx=5.746 unroll=2.446 solve=46.613 total=56.569
+ack-16-16,race,3,1,268.238,139.084,44.0,0.93,,PASS bounded=16  winner=smt decided=259.169 drain=3.253
+ack-16-16,race-20ms,3,1,278.3,138.755,45.2,0.96,,PASS bounded=16  winner=smt decided=266.338 drain=7.733
+ack-16-16,old-bfs,3,1,4450.084,2218.061,74.8,15.59,,PASS 1114111
+ack-16-16,bfs,3,1,478.065,236.285,36.3,1.68,,PASS bounded=16 states=131071
+ack-16-16,fix,3,1,532.281,262.852,36.3,1.86,,PASS unbounded states=131072
+ack-16-16,smt,4,1,919.746,459.241,48.3,3.23,,PASS bounded=16  ctx=14.400 unroll=5.401 solve=884.977 total=914.009
+ack-16-16,smt-best,4,1,123.326,59.393,38.7,0.43,,PASS bounded=16  ctx=14.290 unroll=3.030 solve=93.324 total=112.246
+ack-16-16,race,4,1,248.944,123.552,45.1,0.88,,PASS bounded=16  winner=smt decided=238.656 drain=6.259
+ack-16-16,race-20ms,4,1,274.916,135.006,45.2,0.96,,PASS bounded=16  winner=smt decided=263.694 drain=1.513
+ack-16-16,old-bfs,4,1,4158.335,2171.264,74.7,14.46,,PASS 1114111
+ack-16-16,bfs,4,1,288.203,225.99,36.3,0.92,,PASS bounded=16 states=131071
+ack-16-16,fix,4,1,333.161,223.118,36.3,1.13,,PASS unbounded states=131072
+ack-16-16,old-smt,4,1,634.139,394.424,68.2,2.14,,PASS 16
+allocation-3-3,old-bfs,0,1,11.519,1.917,36.3,0.05,,PASS 54
+allocation-3-3,bfs,0,1,15.868,2.862,36.3,0.06,,PASS bounded=3 states=27
+allocation-3-3,fix,0,1,23.538,3.489,36.3,0.1,,PASS unbounded states=27
+allocation-3-3,old-smt,0,1,185.295,127.929,58.7,0.6,,PASS 3
+allocation-3-3,smt,0,1,12.8,12.198,36.3,0.04,,PASS bounded=3  ctx=6.359 unroll=0.958 solve=1.532 total=8.988
+allocation-3-3,smt-best,0,1,12.115,11.507,36.3,0.04,,PASS bounded=3  ctx=6.429 unroll=0.864 solve=1.029 total=8.441
+allocation-3-3,race,0,1,20.0,11.028,37.3,0.08,,PASS bounded=3 states=27 winner=bfs decided=1.863 drain=11.733
+allocation-3-3,race-20ms,0,1,16.082,3.023,36.3,0.05,,PASS bounded=3 states=27 winner=bfs decided=13.030 drain=0.063
+allocation-3-3,bfs,1,1,15.75,2.583,36.3,0.07,,PASS bounded=3 states=27
+allocation-3-3,fix,1,1,23.801,3.004,36.3,0.09,,PASS unbounded states=27
+allocation-3-3,old-smt,1,1,307.172,126.201,58.6,1.12,,PASS 3
+allocation-3-3,smt,1,1,45.067,19.174,36.3,0.16,,PASS bounded=3  ctx=14.614 unroll=1.007 solve=18.391 total=34.202
+allocation-3-3,smt-best,1,1,24.261,11.971,36.3,0.09,,PASS bounded=3  ctx=10.549 unroll=0.871 solve=7.175 total=18.776
+allocation-3-3,race,1,1,35.345,14.611,36.3,0.13,,PASS bounded=3 states=27 winner=bfs decided=18.174 drain=8.442
+allocation-3-3,race-20ms,1,1,23.191,2.847,36.3,0.1,,PASS bounded=3 states=27 winner=bfs decided=11.101 drain=0.041
+allocation-3-3,old-bfs,1,1,2.78,1.471,36.3,0.02,,PASS 54
+allocation-3-3,fix,2,1,3.83,2.254,36.3,0.01,,PASS unbounded states=27
+allocation-3-3,old-smt,2,1,248.398,113.962,58.6,0.88,,PASS 3
+allocation-3-3,smt,2,1,29.909,13.336,36.3,0.1,,PASS bounded=3  ctx=14.257 unroll=0.901 solve=8.716 total=24.018
+allocation-3-3,smt-best,2,1,28.919,11.434,36.3,0.11,,PASS bounded=3  ctx=14.188 unroll=0.805 solve=7.201 total=22.447
+allocation-3-3,race,2,1,29.336,12.496,36.3,0.1,,PASS bounded=3 states=27 winner=bfs decided=13.110 drain=12.321
+allocation-3-3,race-20ms,2,1,14.2,3.016,36.3,0.06,,PASS bounded=3 states=27 winner=bfs decided=11.154 drain=0.057
+allocation-3-3,old-bfs,2,1,15.581,1.686,36.3,0.07,,PASS 54
+allocation-3-3,bfs,2,1,15.872,2.771,36.3,0.06,,PASS bounded=3 states=27
+allocation-3-3,old-smt,3,1,191.369,122.298,58.8,0.65,,PASS 3
+allocation-3-3,smt,3,1,22.108,17.047,36.3,0.06,,PASS bounded=3  ctx=9.762 unroll=0.972 solve=7.543 total=18.420
+allocation-3-3,smt-best,3,1,12.439,11.824,36.3,0.04,,PASS bounded=3  ctx=6.826 unroll=0.851 solve=1.057 total=8.883
+allocation-3-3,race,3,1,12.376,11.334,37.5,0.06,,PASS bounded=3 states=27 winner=bfs decided=2.133 drain=6.697
+allocation-3-3,race-20ms,3,1,2.837,2.362,36.3,0.0,,PASS bounded=3 states=27 winner=bfs decided=0.258 drain=0.012
+allocation-3-3,old-bfs,3,1,1.774,1.369,36.3,0.01,,PASS 54
+allocation-3-3,bfs,3,1,2.612,2.229,36.3,0.02,,PASS bounded=3 states=27
+allocation-3-3,fix,3,1,2.503,2.117,36.3,0.0,,PASS unbounded states=27
+allocation-3-3,smt,4,1,12.715,12.174,36.3,0.04,,PASS bounded=3  ctx=6.946 unroll=0.907 solve=1.512 total=9.495
+allocation-3-3,smt-best,4,1,11.853,11.357,36.3,0.04,,PASS bounded=3  ctx=6.622 unroll=0.881 solve=1.039 total=8.666
+allocation-3-3,race,4,1,19.859,11.253,37.4,0.07,,PASS bounded=3 states=27 winner=bfs decided=1.904 drain=7.026
+allocation-3-3,race-20ms,4,1,2.844,2.399,36.3,0.0,,PASS bounded=3 states=27 winner=bfs decided=0.262 drain=0.011
+allocation-3-3,old-bfs,4,1,1.799,1.304,36.3,0.02,,PASS 54
+allocation-3-3,bfs,4,1,6.934,2.284,36.3,0.03,,PASS bounded=3 states=27
+allocation-3-3,fix,4,1,5.767,2.266,36.3,0.01,,PASS unbounded states=27
+allocation-3-3,old-smt,4,1,182.652,125.248,58.7,0.61,,PASS 3
+allocation-4-4,old-bfs,0,1,14.478,1.825,36.3,0.06,,PASS 189
+allocation-4-4,bfs,0,1,7.722,2.737,36.3,0.03,,PASS bounded=4 states=81
+allocation-4-4,fix,0,1,15.827,2.733,36.3,0.06,,PASS unbounded states=81
+allocation-4-4,old-smt,0,1,308.537,137.665,59.5,1.09,,PASS 4
+allocation-4-4,smt,0,1,35.053,16.774,36.3,0.12,,PASS bounded=4  ctx=10.766 unroll=1.081 solve=13.097 total=25.126
+allocation-4-4,smt-best,0,1,28.784,13.188,36.3,0.11,,PASS bounded=4  ctx=14.391 unroll=0.922 solve=9.444 total=24.995
+allocation-4-4,race,0,1,39.213,13.08,36.3,0.15,,PASS bounded=4 states=81 winner=bfs decided=15.442 drain=20.169
+allocation-4-4,race-20ms,0,1,19.018,2.829,36.3,0.09,,PASS bounded=4 states=81 winner=bfs decided=16.265 drain=0.057
+allocation-4-4,bfs,1,1,11.696,2.566,36.3,0.04,,PASS bounded=4 states=81
+allocation-4-4,fix,1,1,11.724,2.411,36.3,0.05,,PASS unbounded states=81
+allocation-4-4,old-smt,1,1,251.422,123.991,59.5,0.88,,PASS 4
+allocation-4-4,smt,1,1,24.976,12.882,36.3,0.1,,PASS bounded=4  ctx=14.041 unroll=1.039 solve=6.197 total=21.502
+allocation-4-4,smt-best,1,1,28.224,12.625,36.3,0.1,,PASS bounded=4  ctx=14.258 unroll=0.879 solve=9.076 total=24.501
+allocation-4-4,race,1,1,33.955,9.756,36.3,0.13,,PASS bounded=4 states=81 winner=bfs decided=14.222 drain=13.426
+allocation-4-4,race-20ms,1,1,20.147,2.846,36.3,0.09,,PASS bounded=4 states=81 winner=bfs decided=10.049 drain=0.040
+allocation-4-4,old-bfs,1,1,11.708,1.679,36.3,0.05,,PASS 189
+allocation-4-4,fix,2,1,15.789,2.651,36.3,0.06,,PASS unbounded states=81
+allocation-4-4,old-smt,2,1,311.471,141.987,59.3,1.1,,PASS 4
+allocation-4-4,smt,2,1,41.067,18.481,36.3,0.14,,PASS bounded=4  ctx=11.108 unroll=1.275 solve=23.427 total=36.089
+allocation-4-4,smt-best,2,1,30.417,13.927,36.3,0.12,,PASS bounded=4  ctx=11.027 unroll=5.228 solve=7.024 total=23.530
+allocation-4-4,race,2,1,43.679,13.11,37.5,0.16,,PASS bounded=4 states=81 winner=bfs decided=16.276 drain=20.440
+allocation-4-4,race-20ms,2,1,7.925,2.923,36.3,0.04,,PASS bounded=4 states=81 winner=bfs decided=5.051 drain=0.017
+allocation-4-4,old-bfs,2,1,7.506,1.577,36.3,0.03,,PASS 189
+allocation-4-4,bfs,2,1,7.858,2.44,36.3,0.03,,PASS bounded=4 states=81
+allocation-4-4,old-smt,3,1,284.548,135.694,59.3,1.01,,PASS 4
+allocation-4-4,smt,3,1,34.46,15.134,36.3,0.11,,PASS bounded=4  ctx=14.505 unroll=1.334 solve=11.847 total=27.943
+allocation-4-4,smt-best,3,1,29.226,13.0,36.3,0.11,,PASS bounded=4  ctx=14.591 unroll=0.971 solve=6.458 total=22.240
+allocation-4-4,race,3,1,27.665,11.581,36.3,0.1,,PASS bounded=4 states=81 winner=bfs decided=11.489 drain=12.242
+allocation-4-4,race-20ms,3,1,18.64,3.05,36.3,0.08,,PASS bounded=4 states=81 winner=bfs decided=6.177 drain=0.047
+allocation-4-4,old-bfs,3,1,15.568,1.793,36.3,0.06,,PASS 189
+allocation-4-4,bfs,3,1,14.175,3.055,36.3,0.05,,PASS bounded=4 states=81
+allocation-4-4,fix,3,1,9.365,2.819,36.3,0.05,,PASS unbounded states=81
+allocation-4-4,smt,4,1,35.785,16.293,36.3,0.11,,PASS bounded=4  ctx=14.968 unroll=1.155 solve=12.621 total=28.935
+allocation-4-4,smt-best,4,1,28.989,13.944,36.3,0.12,,PASS bounded=4  ctx=14.777 unroll=0.995 solve=8.765 total=24.877
+allocation-4-4,race,4,1,35.259,13.99,37.8,0.13,,PASS bounded=4 states=81 winner=bfs decided=10.039 drain=15.949
+allocation-4-4,race-20ms,4,1,22.749,3.121,36.3,0.1,,PASS bounded=4 states=81 winner=bfs decided=19.726 drain=0.045
+allocation-4-4,old-bfs,4,1,11.524,1.804,36.3,0.05,,PASS 189
+allocation-4-4,bfs,4,1,23.553,2.815,36.3,0.09,,PASS bounded=4 states=81
+allocation-4-4,fix,4,1,21.282,2.687,36.3,0.08,,PASS unbounded states=81
+allocation-4-4,old-smt,4,1,314.126,135.888,59.3,1.12,,PASS 4
+allocation-5-5,old-bfs,0,1,2.482,2.075,36.3,0.0,,PASS 648
+allocation-5-5,bfs,0,1,9.149,2.772,36.3,0.04,,PASS bounded=5 states=243
+allocation-5-5,fix,0,1,11.512,2.587,36.3,0.05,,PASS unbounded states=243
+allocation-5-5,old-smt,0,1,373.301,168.034,60.6,1.33,,PASS 5
+allocation-5-5,smt,0,1,43.922,21.772,36.4,0.15,,PASS bounded=5  ctx=10.747 unroll=1.590 solve=26.993 total=39.830
+allocation-5-5,smt-best,0,1,39.446,16.851,36.3,0.15,,PASS bounded=5  ctx=11.242 unroll=1.107 solve=17.039 total=29.851
+allocation-5-5,race,0,1,35.571,13.953,37.4,0.13,,PASS bounded=5 states=243 winner=bfs decided=22.563 drain=8.606
+allocation-5-5,race-20ms,0,1,18.198,3.293,36.3,0.08,,PASS bounded=5 states=243 winner=bfs decided=6.079 drain=0.057
+allocation-5-5,bfs,1,1,10.101,2.869,36.3,0.04,,PASS bounded=5 states=243
+allocation-5-5,fix,1,1,17.053,2.98,36.3,0.07,,PASS unbounded states=243
+allocation-5-5,old-smt,1,1,354.692,174.766,60.6,1.23,,PASS 5
+allocation-5-5,smt,1,1,32.72,16.01,36.4,0.13,,PASS bounded=5  ctx=14.400 unroll=1.253 solve=11.536 total=27.470
+allocation-5-5,smt-best,1,1,32.954,15.348,36.3,0.1,,PASS bounded=5  ctx=14.708 unroll=1.100 solve=13.083 total=29.316
+allocation-5-5,race,1,1,25.972,12.11,37.6,0.11,,PASS bounded=5 states=243 winner=bfs decided=6.342 drain=14.284
+allocation-5-5,race-20ms,1,1,20.431,3.053,36.3,0.07,,PASS bounded=5 states=243 winner=bfs decided=14.161 drain=0.031
+allocation-5-5,old-bfs,1,1,3.763,1.679,36.3,0.03,,PASS 648
+allocation-5-5,fix,2,1,7.666,2.662,36.3,0.02,,PASS unbounded states=243
+allocation-5-5,old-smt,2,1,304.532,150.73,60.7,1.07,,PASS 5
+allocation-5-5,smt,2,1,32.788,15.679,36.4,0.11,,PASS bounded=5  ctx=14.407 unroll=1.259 solve=13.010 total=28.984
+allocation-5-5,smt-best,2,1,34.992,15.55,36.3,0.12,,PASS bounded=5  ctx=14.612 unroll=1.097 solve=12.255 total=28.428
+allocation-5-5,race,2,1,27.62,11.458,36.3,0.1,,PASS bounded=5 states=243 winner=bfs decided=11.242 drain=8.358
+allocation-5-5,race-20ms,2,1,18.474,3.167,36.3,0.08,,PASS bounded=5 states=243 winner=bfs decided=13.777 drain=0.044
+allocation-5-5,old-bfs,2,1,4.881,1.764,36.3,0.03,,PASS 648
+allocation-5-5,bfs,2,1,6.675,2.635,36.3,0.02,,PASS bounded=5 states=243
+allocation-5-5,old-smt,3,1,364.828,155.291,60.7,1.31,,PASS 5
+allocation-5-5,smt,3,1,57.554,22.288,36.4,0.2,,PASS bounded=5  ctx=18.842 unroll=9.599 solve=24.743 total=53.516
+allocation-5-5,smt-best,3,1,50.097,16.468,36.3,0.19,,PASS bounded=5  ctx=19.198 unroll=1.120 solve=21.526 total=42.318
+allocation-5-5,race,3,1,50.27,15.069,37.8,0.19,,PASS bounded=5 states=243 winner=bfs decided=10.104 drain=24.509
+allocation-5-5,race-20ms,3,1,27.283,3.158,36.3,0.11,,PASS bounded=5 states=243 winner=bfs decided=6.342 drain=7.556
+allocation-5-5,old-bfs,3,1,15.895,2.11,36.3,0.06,,PASS 648
+allocation-5-5,bfs,3,1,15.553,2.913,36.3,0.07,,PASS bounded=5 states=243
+allocation-5-5,fix,3,1,23.606,2.98,36.3,0.09,,PASS unbounded states=243
+allocation-5-5,smt,4,1,47.119,19.346,36.5,0.17,,PASS bounded=5  ctx=18.922 unroll=1.489 solve=19.225 total=39.921
+allocation-5-5,smt-best,4,1,58.141,18.41,36.3,0.21,,PASS bounded=5  ctx=18.959 unroll=1.112 solve=25.739 total=46.239
+allocation-5-5,race,4,1,43.563,15.043,37.7,0.16,,PASS bounded=5 states=243 winner=bfs decided=22.263 drain=12.537
+allocation-5-5,race-20ms,4,1,18.405,2.845,36.3,0.08,,PASS bounded=5 states=243 winner=bfs decided=15.880 drain=0.038
+allocation-5-5,old-bfs,4,1,11.796,1.979,36.3,0.04,,PASS 648
+allocation-5-5,bfs,4,1,15.349,2.778,36.3,0.06,,PASS bounded=5 states=243
+allocation-5-5,fix,4,1,19.935,2.741,36.3,0.09,,PASS unbounded states=243
+allocation-5-5,old-smt,4,1,295.402,131.333,60.6,1.05,,PASS 5
+allocation-6-6,old-bfs,0,1,11.651,2.562,36.3,0.05,,PASS 2187
+allocation-6-6,bfs,0,1,11.858,2.845,36.3,0.05,,PASS bounded=6 states=729
+allocation-6-6,fix,0,1,7.721,2.678,36.3,0.03,,PASS unbounded states=729
+allocation-6-6,old-smt,0,1,351.547,151.205,62.1,1.24,,PASS 6
+allocation-6-6,smt,0,1,66.861,27.496,37.2,0.25,,PASS bounded=6  ctx=13.903 unroll=1.188 solve=47.703 total=63.379
+allocation-6-6,smt-best,0,1,50.235,17.634,36.4,0.17,,PASS bounded=6  ctx=14.729 unroll=1.254 solve=21.843 total=38.280
+allocation-6-6,race,0,1,59.432,16.11,37.6,0.22,,PASS bounded=6 states=729 winner=bfs decided=29.910 drain=24.144
+allocation-6-6,race-20ms,0,1,30.47,3.439,36.3,0.13,,PASS bounded=6 states=729 winner=bfs decided=23.604 drain=3.961
+allocation-6-6,bfs,1,1,24.313,3.555,36.3,0.1,,PASS bounded=6 states=729
+allocation-6-6,fix,1,1,23.055,3.423,36.3,0.1,,PASS unbounded states=729
+allocation-6-6,old-smt,1,1,392.604,187.539,62.0,1.38,,PASS 6
+allocation-6-6,smt,1,1,102.361,34.61,37.1,0.37,,PASS bounded=6  ctx=10.500 unroll=1.664 solve=71.406 total=84.740
+allocation-6-6,smt-best,1,1,39.978,17.334,36.5,0.15,,PASS bounded=6  ctx=14.681 unroll=1.232 solve=13.956 total=30.275
+allocation-6-6,race,1,1,28.68,11.094,36.3,0.1,,PASS bounded=6 states=729 winner=bfs decided=16.763 drain=8.054
+allocation-6-6,race-20ms,1,1,34.811,3.738,36.3,0.14,,PASS bounded=6 states=729 winner=bfs decided=17.981 drain=4.024
+allocation-6-6,old-bfs,1,1,11.566,2.995,36.3,0.05,,PASS 2187
+allocation-6-6,fix,2,1,15.841,3.348,36.3,0.07,,PASS unbounded states=729
+allocation-6-6,old-smt,2,1,412.656,186.415,62.2,1.46,,PASS 6
+allocation-6-6,smt,2,1,98.622,36.157,37.3,0.36,,PASS bounded=6  ctx=14.909 unroll=1.777 solve=68.481 total=85.971
+allocation-6-6,smt-best,2,1,37.347,16.836,36.5,0.13,,PASS bounded=6  ctx=14.387 unroll=1.197 solve=17.616 total=33.627
+allocation-6-6,race,2,1,49.678,17.274,37.8,0.17,,PASS bounded=6 states=729 winner=bfs decided=14.877 drain=28.653
+allocation-6-6,race-20ms,2,1,32.046,3.56,36.3,0.13,,PASS bounded=6 states=729 winner=bfs decided=25.741 drain=3.384
+allocation-6-6,old-bfs,2,1,19.579,2.882,36.3,0.09,,PASS 2187
+allocation-6-6,bfs,2,1,15.848,3.391,36.3,0.05,,PASS bounded=6 states=729
+allocation-6-6,old-smt,3,1,413.459,186.997,62.2,1.47,,PASS 6
+allocation-6-6,smt,3,1,99.737,38.773,37.2,0.36,,PASS bounded=6  ctx=10.698 unroll=1.713 solve=73.696 total=86.767
+allocation-6-6,smt-best,3,1,36.927,16.476,36.5,0.12,,PASS bounded=6  ctx=14.279 unroll=5.368 solve=13.169 total=33.202
+allocation-6-6,race,3,1,40.542,14.503,37.8,0.18,,PASS bounded=6 states=729 winner=bfs decided=13.752 drain=20.070
+allocation-6-6,race-20ms,3,1,19.757,3.438,36.3,0.08,,PASS bounded=6 states=729 winner=bfs decided=13.521 drain=3.380
+allocation-6-6,old-bfs,3,1,11.6,2.886,36.3,0.05,,PASS 2187
+allocation-6-6,bfs,3,1,11.86,3.116,36.3,0.04,,PASS bounded=6 states=729
+allocation-6-6,fix,3,1,23.661,3.021,36.3,0.1,,PASS unbounded states=729
+allocation-6-6,smt,4,1,87.844,32.24,37.1,0.32,,PASS bounded=6  ctx=14.302 unroll=1.459 solve=65.299 total=81.694
+allocation-6-6,smt-best,4,1,45.772,17.388,36.6,0.15,,PASS bounded=6  ctx=14.585 unroll=1.229 solve=25.867 total=42.100
+allocation-6-6,race,4,1,43.142,13.2,37.5,0.15,,PASS bounded=6 states=729 winner=bfs decided=1.630 drain=28.933
+allocation-6-6,race-20ms,4,1,14.179,3.717,36.3,0.08,,PASS bounded=6 states=729 winner=bfs decided=2.494 drain=3.226
+allocation-6-6,old-bfs,4,1,19.364,3.52,36.3,0.07,,PASS 2187
+allocation-6-6,bfs,4,1,12.604,3.357,36.3,0.05,,PASS bounded=6 states=729
+allocation-6-6,fix,4,1,22.764,3.382,36.3,0.09,,PASS unbounded states=729
+allocation-6-6,old-smt,4,1,406.995,199.86,62.0,1.42,,PASS 6
+allocation-7-7,old-bfs,0,1,16.269,7.403,36.3,0.05,,PASS 7290
+allocation-7-7,bfs,0,1,19.674,4.66,36.3,0.08,,PASS bounded=7 states=2187
+allocation-7-7,fix,0,1,15.704,4.538,36.3,0.06,,PASS unbounded states=2187
+allocation-7-7,old-smt,0,1,382.006,188.984,62.4,1.34,,PASS 7
+allocation-7-7,smt,0,1,73.509,31.133,37.3,0.28,,PASS bounded=7  ctx=11.239 unroll=2.041 solve=45.052 total=59.179
+allocation-7-7,smt-best,0,1,47.5,22.257,36.7,0.17,,PASS bounded=7  ctx=14.794 unroll=1.463 solve=21.868 total=38.726
+allocation-7-7,race,0,1,31.629,14.696,37.7,0.12,,PASS bounded=7 states=2187 winner=bfs decided=12.594 drain=12.903
+allocation-7-7,race-20ms,0,1,13.872,5.204,36.3,0.03,,PASS bounded=7 states=2187 winner=bfs decided=7.510 drain=0.022
+allocation-7-7,bfs,1,1,9.575,4.548,36.3,0.04,,PASS bounded=7 states=2187
+allocation-7-7,fix,1,1,13.731,4.448,36.3,0.05,,PASS unbounded states=2187
+allocation-7-7,old-smt,1,1,356.11,177.507,62.6,1.25,,PASS 7
+allocation-7-7,smt,1,1,57.314,27.427,37.3,0.21,,PASS bounded=7  ctx=10.467 unroll=2.790 solve=32.391 total=46.385
+allocation-7-7,smt-best,1,1,41.689,21.073,36.8,0.15,,PASS bounded=7  ctx=14.699 unroll=1.413 solve=21.200 total=37.884
+allocation-7-7,race,1,1,30.984,14.543,37.7,0.11,,PASS bounded=7 states=2187 winner=bfs decided=8.967 drain=14.130
+allocation-7-7,race-20ms,1,1,10.471,4.659,36.3,0.05,,PASS bounded=7 states=2187 winner=bfs decided=7.511 drain=0.043
+allocation-7-7,old-bfs,1,1,17.173,7.038,36.3,0.04,,PASS 7290
+allocation-7-7,fix,2,1,14.21,4.589,36.3,0.08,,PASS unbounded states=2187
+allocation-7-7,old-smt,2,1,360.144,177.001,62.4,1.26,,PASS 7
+allocation-7-7,smt,2,1,79.358,31.252,37.3,0.29,,PASS bounded=7  ctx=14.480 unroll=1.748 solve=50.065 total=67.100
+allocation-7-7,smt-best,2,1,47.647,21.363,36.8,0.17,,PASS bounded=7  ctx=14.466 unroll=1.329 solve=21.649 total=38.024
+allocation-7-7,race,2,1,29.095,14.197,37.7,0.1,,PASS bounded=7 states=2187 winner=bfs decided=8.805 drain=16.612
+allocation-7-7,race-20ms,2,1,14.631,4.606,36.3,0.07,,PASS bounded=7 states=2187 winner=bfs decided=6.274 drain=0.020
+allocation-7-7,old-bfs,2,1,15.317,6.662,36.3,0.05,,PASS 7290
+allocation-7-7,bfs,2,1,9.779,4.353,36.3,0.03,,PASS bounded=7 states=2187
+allocation-7-7,old-smt,3,1,352.634,176.226,62.4,1.23,,PASS 7
+allocation-7-7,smt,3,1,82.644,32.784,37.2,0.31,,PASS bounded=7  ctx=14.456 unroll=1.773 solve=57.655 total=74.720
+allocation-7-7,smt-best,3,1,59.28,21.316,36.8,0.21,,PASS bounded=7  ctx=18.679 unroll=1.329 solve=29.997 total=50.588
+allocation-7-7,race,3,1,53.902,12.721,37.5,0.22,,PASS bounded=7 states=2187 winner=bfs decided=21.005 drain=17.362
+allocation-7-7,race-20ms,3,1,32.064,4.659,36.3,0.12,,PASS bounded=7 states=2187 winner=bfs decided=18.202 drain=3.952
+allocation-7-7,old-bfs,3,1,20.929,5.636,36.3,0.08,,PASS 7290
+allocation-7-7,bfs,3,1,30.475,4.207,36.3,0.13,,PASS bounded=7 states=2187
+allocation-7-7,fix,3,1,23.728,4.345,36.3,0.09,,PASS unbounded states=2187
+allocation-7-7,smt,4,1,71.325,25.74,37.3,0.25,,PASS bounded=7  ctx=13.959 unroll=1.471 solve=49.712 total=66.014
+allocation-7-7,smt-best,4,1,51.745,18.329,36.7,0.19,,PASS bounded=7  ctx=10.015 unroll=9.221 solve=23.366 total=43.137
+allocation-7-7,race,4,1,35.672,11.26,36.3,0.14,,PASS bounded=7 states=2187 winner=bfs decided=10.287 drain=18.891
+allocation-7-7,race-20ms,4,1,20.068,4.08,36.3,0.08,,PASS bounded=7 states=2187 winner=bfs decided=5.174 drain=2.294
+allocation-7-7,old-bfs,4,1,16.068,6.133,36.3,0.05,,PASS 7290
+allocation-7-7,bfs,4,1,21.483,4.298,36.3,0.09,,PASS bounded=7 states=2187
+allocation-7-7,fix,4,1,24.109,3.83,36.3,0.09,,PASS unbounded states=2187
+allocation-7-7,old-smt,4,1,366.187,156.343,62.4,1.31,,PASS 7
+allocation-8-8,old-bfs,0,1,38.534,19.294,36.3,0.14,,PASS 24057
+allocation-8-8,bfs,0,1,15.654,8.208,36.3,0.05,,PASS bounded=8 states=6561
+allocation-8-8,fix,0,1,17.856,8.441,36.3,0.05,,PASS unbounded states=6561
+allocation-8-8,old-smt,0,1,370.587,184.492,63.7,1.32,,PASS 8
+allocation-8-8,smt,0,1,65.363,31.841,38.0,0.23,,PASS bounded=8  ctx=14.529 unroll=1.942 solve=42.133 total=59.639
+allocation-8-8,smt-best,0,1,60.976,22.255,36.9,0.22,,PASS bounded=8  ctx=11.186 unroll=1.488 solve=33.394 total=46.737
+allocation-8-8,race,0,1,39.581,19.54,37.7,0.15,,PASS bounded=8 states=6561 winner=bfs decided=23.752 drain=9.390
+allocation-8-8,race-20ms,0,1,18.785,9.516,36.3,0.06,,PASS bounded=8 states=6561 winner=bfs decided=15.883 drain=0.022
+allocation-8-8,bfs,1,1,20.734,9.028,36.3,0.08,,PASS bounded=8 states=6561
+allocation-8-8,fix,1,1,23.774,9.31,36.3,0.08,,PASS unbounded states=6561
+allocation-8-8,old-smt,1,1,376.603,187.708,63.6,1.32,,PASS 8
+allocation-8-8,smt,1,1,70.765,32.343,37.9,0.25,,PASS bounded=8  ctx=14.631 unroll=1.967 solve=42.054 total=59.661
+allocation-8-8,smt-best,1,1,43.641,21.655,36.9,0.16,,PASS bounded=8  ctx=14.714 unroll=1.514 solve=21.481 total=38.342
+allocation-8-8,race,1,1,67.749,25.691,38.6,0.24,,PASS bounded=8 states=6561 winner=bfs decided=29.872 drain=25.336
+allocation-8-8,race-20ms,1,1,18.644,9.442,36.3,0.06,,PASS bounded=8 states=6561 winner=bfs decided=15.702 drain=0.027
+allocation-8-8,old-bfs,1,1,112.357,24.523,36.3,0.45,,PASS 24057
+allocation-8-8,fix,2,1,35.084,9.807,36.3,0.11,,PASS unbounded states=6561
+allocation-8-8,old-smt,2,1,369.911,182.449,63.5,1.3,,PASS 8
+allocation-8-8,smt,2,1,64.218,29.787,37.9,0.24,,PASS bounded=8  ctx=14.256 unroll=1.821 solve=37.781 total=54.827
+allocation-8-8,smt-best,2,1,40.76,20.638,36.9,0.13,,PASS bounded=8  ctx=9.871 unroll=9.555 solve=16.880 total=36.920
+allocation-8-8,race,2,1,57.616,28.147,38.1,0.21,,PASS bounded=8 states=6561 winner=bfs decided=29.965 drain=23.907
+allocation-8-8,race-20ms,2,1,22.92,8.863,36.3,0.09,,PASS bounded=8 states=6561 winner=bfs decided=14.090 drain=0.066
+allocation-8-8,old-bfs,2,1,39.644,19.206,36.3,0.13,,PASS 24057
+allocation-8-8,bfs,2,1,17.406,8.064,36.3,0.06,,PASS bounded=8 states=6561
+allocation-8-8,old-smt,3,1,330.802,162.2,63.5,1.17,,PASS 8
+allocation-8-8,smt,3,1,54.755,27.04,37.9,0.2,,PASS bounded=8  ctx=13.945 unroll=1.647 solve=32.586 total=49.054
+allocation-8-8,smt-best,3,1,37.126,18.549,36.9,0.11,,PASS bounded=8  ctx=13.912 unroll=1.293 solve=17.958 total=33.782
+allocation-8-8,race,3,1,35.396,14.972,36.3,0.14,,PASS bounded=8 states=6561 winner=bfs decided=30.438 drain=0.325
+allocation-8-8,race-20ms,3,1,22.755,8.282,36.3,0.09,,PASS bounded=8 states=6561 winner=bfs decided=18.192 drain=0.047
+allocation-8-8,old-bfs,3,1,39.736,19.298,36.3,0.14,,PASS 24057
+allocation-8-8,bfs,3,1,23.717,8.315,36.3,0.09,,PASS bounded=8 states=6561
+allocation-8-8,fix,3,1,17.908,8.392,36.3,0.05,,PASS unbounded states=6561
+allocation-8-8,smt,4,1,89.867,34.534,37.9,0.34,,PASS bounded=8  ctx=12.999 unroll=2.320 solve=59.913 total=76.246
+allocation-8-8,smt-best,4,1,49.045,20.25,36.9,0.17,,PASS bounded=8  ctx=14.168 unroll=1.511 solve=25.469 total=41.762
+allocation-8-8,race,4,1,54.963,25.746,38.7,0.19,,PASS bounded=8 states=6561 winner=bfs decided=43.732 drain=5.573
+allocation-8-8,race-20ms,4,1,30.366,8.908,36.3,0.13,,PASS bounded=8 states=6561 winner=bfs decided=14.062 drain=3.869
+allocation-8-8,old-bfs,4,1,46.055,17.572,36.3,0.14,,PASS 24057
+allocation-8-8,bfs,4,1,21.76,8.052,36.3,0.08,,PASS bounded=8 states=6561
+allocation-8-8,fix,4,1,19.664,7.958,36.3,0.08,,PASS unbounded states=6561
+allocation-8-8,old-smt,4,1,361.436,161.169,63.5,1.28,,PASS 8
+allocation-9-9,old-bfs,0,1,145.183,72.71,36.3,0.52,,PASS 78732
+allocation-9-9,bfs,0,1,44.395,21.324,36.3,0.15,,PASS bounded=9 states=19683
+allocation-9-9,fix,0,1,42.976,21.635,36.3,0.14,,PASS unbounded states=19683
+allocation-9-9,old-smt,0,1,379.865,172.85,63.5,1.35,,PASS 9
+allocation-9-9,smt,0,1,212.121,94.654,40.1,0.75,,PASS bounded=9  ctx=13.900 unroll=1.986 solve=185.587 total=203.244
+allocation-9-9,smt-best,0,1,59.555,22.877,37.1,0.23,,PASS bounded=9  ctx=13.995 unroll=1.372 solve=37.590 total=53.769
+allocation-9-9,race,0,1,83.828,32.58,38.3,0.31,,PASS bounded=9  winner=smt decided=59.855 drain=7.102
+allocation-9-9,race-20ms,0,1,104.766,47.261,38.8,0.36,,PASS bounded=9  winner=smt decided=90.143 drain=10.965
+allocation-9-9,bfs,1,1,62.825,28.04,36.3,0.22,,PASS bounded=9 states=19683
+allocation-9-9,fix,1,1,95.38,26.502,36.3,0.35,,PASS unbounded states=19683
+allocation-9-9,old-smt,1,1,440.115,205.239,63.6,1.56,,PASS 9
+allocation-9-9,smt,1,1,254.225,113.755,40.0,0.9,,PASS bounded=9  ctx=14.702 unroll=2.579 solve=230.814 total=250.026
+allocation-9-9,smt-best,1,1,68.717,24.805,37.1,0.27,,PASS bounded=9  ctx=14.205 unroll=1.519 solve=38.406 total=55.010
+allocation-9-9,race,1,1,100.847,33.528,38.5,0.36,,PASS bounded=9  winner=smt decided=83.250 drain=14.081
+allocation-9-9,race-20ms,1,1,120.176,41.173,38.9,0.45,,PASS bounded=9  winner=smt decided=95.000 drain=19.593
+allocation-9-9,old-bfs,1,1,249.852,86.612,36.3,0.92,,PASS 78732
+allocation-9-9,fix,2,1,56.275,25.372,36.3,0.19,,PASS unbounded states=19683
+allocation-9-9,old-smt,2,1,387.164,191.484,63.5,1.36,,PASS 9
+allocation-9-9,smt,2,1,270.911,114.986,40.0,0.95,,PASS bounded=9  ctx=14.772 unroll=2.742 solve=247.444 total=266.874
+allocation-9-9,smt-best,2,1,81.328,25.375,37.1,0.31,,PASS bounded=9  ctx=9.406 unroll=9.635 solve=40.658 total=60.760
+allocation-9-9,race,2,1,135.162,54.411,38.9,0.51,,PASS bounded=9  winner=smt decided=123.700 drain=0.579
+allocation-9-9,race-20ms,2,1,156.748,56.832,38.9,0.56,,PASS bounded=9  winner=smt decided=135.147 drain=10.168
+allocation-9-9,old-bfs,2,1,237.36,113.397,36.3,0.82,,PASS 78732
+allocation-9-9,bfs,2,1,77.294,35.842,36.3,0.28,,PASS bounded=9 states=19683
+allocation-9-9,old-smt,3,1,495.798,231.903,63.5,1.75,,PASS 9
+allocation-9-9,smt,3,1,206.981,107.051,40.0,0.74,,PASS bounded=9  ctx=8.025 unroll=2.515 solve=178.786 total=190.954
+allocation-9-9,smt-best,3,1,47.623,25.501,37.2,0.15,,PASS bounded=9  ctx=10.339 unroll=1.576 solve=28.561 total=41.254
+allocation-9-9,race,3,1,95.352,49.689,38.9,0.34,,PASS bounded=9  winner=smt decided=85.698 drain=0.419
+allocation-9-9,race-20ms,3,1,89.622,46.87,38.9,0.29,,PASS bounded=9 states=19683 winner=bfs decided=70.762 drain=15.309
+allocation-9-9,old-bfs,3,1,176.069,89.218,36.3,0.61,,PASS 78732
+allocation-9-9,bfs,3,1,45.989,25.171,36.3,0.17,,PASS bounded=9 states=19683
+allocation-9-9,fix,3,1,47.54,27.486,36.3,0.15,,PASS unbounded states=19683
+allocation-9-9,smt,4,1,184.574,104.72,40.0,0.64,,PASS bounded=9  ctx=11.587 unroll=2.642 solve=163.586 total=179.596
+allocation-9-9,smt-best,4,1,58.853,32.493,37.2,0.21,,PASS bounded=9  ctx=15.548 unroll=2.564 solve=31.313 total=50.145
+allocation-9-9,race,4,1,131.443,43.047,38.9,0.48,,PASS bounded=9  winner=smt decided=100.928 drain=19.420
+allocation-9-9,race-20ms,4,1,121.119,51.795,38.9,0.44,,PASS bounded=9 states=19683 winner=bfs decided=98.274 drain=19.002
+allocation-9-9,old-bfs,4,1,274.838,98.627,36.3,1.01,,PASS 78732
+allocation-9-9,bfs,4,1,56.837,28.386,36.3,0.2,,PASS bounded=9 states=19683
+allocation-9-9,fix,4,1,54.741,28.402,36.3,0.19,,PASS unbounded states=19683
+allocation-9-9,old-smt,4,1,418.844,203.878,63.5,1.48,,PASS 9
+allocation-10-10,old-bfs,0,1,803.771,430.024,36.3,2.77,,PASS 255879
+allocation-10-10,bfs,0,1,300.719,103.097,36.3,1.11,,PASS bounded=10 states=59049
+allocation-10-10,fix,0,1,222.318,99.894,36.3,0.8,,PASS unbounded states=59049
+allocation-10-10,old-smt,0,1,369.179,217.186,64.9,1.24,,PASS 10
+allocation-10-10,smt,0,1,170.613,87.909,40.6,0.6,,PASS bounded=10  ctx=14.314 unroll=2.659 solve=141.224 total=160.255
+allocation-10-10,smt-best,0,1,51.147,28.97,37.6,0.16,,PASS bounded=10  ctx=8.646 unroll=3.187 solve=34.965 total=47.622
+allocation-10-10,race,0,1,128.909,60.033,40.9,0.45,,PASS bounded=10  winner=smt decided=119.050 drain=1.194
+allocation-10-10,race-20ms,0,1,123.244,71.037,40.9,0.42,,PASS bounded=10  winner=smt decided=115.036 drain=0.955
+allocation-10-10,bfs,1,1,155.624,89.141,36.3,0.54,,PASS bounded=10 states=59049
+allocation-10-10,fix,1,1,175.39,96.542,36.3,0.59,,PASS unbounded states=59049
+allocation-10-10,old-smt,1,1,451.265,230.078,64.9,1.58,,PASS 10
+allocation-10-10,smt,1,1,192.978,94.497,40.7,0.68,,PASS bounded=10  ctx=10.931 unroll=2.778 solve=160.484 total=180.095
+allocation-10-10,smt-best,1,1,58.764,29.802,37.5,0.21,,PASS bounded=10  ctx=13.911 unroll=1.729 solve=32.910 total=49.588
+allocation-10-10,race,1,1,118.723,62.326,40.9,0.41,,PASS bounded=10  winner=smt decided=114.170 drain=0.921
+allocation-10-10,race-20ms,1,1,135.799,74.495,40.9,0.46,,PASS bounded=10  winner=smt decided=129.789 drain=1.003
+allocation-10-10,old-bfs,1,1,697.214,392.538,36.3,2.43,,PASS 255879
+allocation-10-10,fix,2,1,176.049,93.19,36.3,0.6,,PASS unbounded states=59049
+allocation-10-10,old-smt,2,1,437.226,220.088,64.9,1.53,,PASS 10
+allocation-10-10,smt,2,1,200.952,90.283,40.7,0.72,,PASS bounded=10  ctx=18.163 unroll=2.587 solve=165.299 total=188.606
+allocation-10-10,smt-best,2,1,79.135,31.571,37.6,0.28,,PASS bounded=10  ctx=14.446 unroll=1.796 solve=54.766 total=71.941
+allocation-10-10,race,2,1,120.672,61.605,40.9,0.43,,PASS bounded=10  winner=smt decided=110.831 drain=0.932
+allocation-10-10,race-20ms,2,1,154.679,73.472,40.8,0.53,,PASS bounded=10  winner=smt decided=146.792 drain=1.057
+allocation-10-10,old-bfs,2,1,923.958,434.486,36.3,3.28,,PASS 255879
+allocation-10-10,bfs,2,1,296.143,106.091,36.3,1.09,,PASS bounded=10 states=59049
+allocation-10-10,old-smt,3,1,478.902,219.974,64.8,1.69,,PASS 10
+allocation-10-10,smt,3,1,221.893,93.109,40.7,0.8,,PASS bounded=10  ctx=9.943 unroll=6.685 solve=195.324 total=218.162
+allocation-10-10,smt-best,3,1,76.359,29.984,37.5,0.27,,PASS bounded=10  ctx=14.262 unroll=6.004 solve=51.478 total=72.595
+allocation-10-10,race,3,1,84.663,57.471,40.8,0.27,,PASS bounded=10  winner=smt decided=74.926 drain=0.916
+allocation-10-10,race-20ms,3,1,152.417,80.649,40.9,0.55,,PASS bounded=10  winner=smt decided=138.480 drain=3.036
+allocation-10-10,old-bfs,3,1,624.781,422.917,36.3,2.07,,PASS 255879
+allocation-10-10,bfs,3,1,162.472,111.51,36.3,0.55,,PASS bounded=10 states=59049
+allocation-10-10,fix,3,1,168.726,107.488,36.3,0.56,,PASS unbounded states=59049
+allocation-10-10,smt,4,1,219.718,89.788,40.6,0.79,,PASS bounded=10  ctx=10.792 unroll=2.610 solve=187.904 total=203.487
+allocation-10-10,smt-best,4,1,102.72,38.821,37.6,0.39,,PASS bounded=10  ctx=10.951 unroll=6.795 solve=79.645 total=98.352
+allocation-10-10,race,4,1,164.99,71.204,40.7,0.58,,PASS bounded=10  winner=smt decided=150.279 drain=10.802
+allocation-10-10,race-20ms,4,1,173.793,94.231,40.9,0.59,,PASS bounded=10  winner=smt decided=161.649 drain=1.125
+allocation-10-10,old-bfs,4,1,933.765,424.267,36.3,3.3,,PASS 255879
+allocation-10-10,bfs,4,1,266.743,104.056,36.3,0.98,,PASS bounded=10 states=59049
+allocation-10-10,fix,4,1,211.894,103.669,36.3,0.74,,PASS unbounded states=59049
+allocation-10-10,old-smt,4,1,441.581,240.162,64.9,1.53,,PASS 10
+allocation-12-12,old-bfs,0,1,14588.139,8205.395,205.0,50.15,,PASS 2657205
+allocation-12-12,bfs,0,1,2493.218,1587.736,41.7,8.38,,PASS bounded=12 states=531441
+allocation-12-12,fix,0,1,2475.841,1548.217,41.9,8.36,,PASS unbounded states=531441
+allocation-12-12,old-smt,0,1,371.849,232.723,65.4,1.24,,PASS 12
+allocation-12-12,smt,0,1,383.34,214.592,45.6,1.33,,PASS bounded=12  ctx=7.373 unroll=3.419 solve=357.072 total=371.216
+allocation-12-12,smt-best,0,1,65.863,35.098,38.0,0.22,,PASS bounded=12  ctx=14.260 unroll=1.995 solve=38.745 total=56.136
+allocation-12-12,race,0,1,168.698,70.033,43.9,0.63,,PASS bounded=12  winner=smt decided=157.935 drain=1.499
+allocation-12-12,race-20ms,0,1,135.925,71.171,43.1,0.47,,PASS bounded=12  winner=smt decided=111.471 drain=12.519
+allocation-12-12,bfs,1,1,2648.849,1548.116,41.7,9.03,,PASS bounded=12 states=531441
+allocation-12-12,fix,1,1,3625.12,1847.151,41.7,12.66,,PASS unbounded states=531441
+allocation-12-12,old-smt,1,1,291.172,236.521,65.4,0.93,,PASS 12
+allocation-12-12,smt,1,1,409.972,223.025,45.6,1.43,,PASS bounded=12  ctx=6.801 unroll=3.557 solve=385.816 total=399.640
+allocation-12-12,smt-best,1,1,109.596,43.065,38.0,0.38,,PASS bounded=12  ctx=15.584 unroll=6.961 solve=75.285 total=99.070
+allocation-12-12,race,1,1,135.327,71.306,43.1,0.47,,PASS bounded=12  winner=smt decided=111.466 drain=14.475
+allocation-12-12,race-20ms,1,1,177.86,89.622,43.5,0.64,,PASS bounded=12  winner=smt decided=142.797 drain=22.934
+allocation-12-12,old-bfs,1,1,15682.384,8897.08,204.9,53.82,,PASS 2657205
+allocation-12-12,fix,2,1,1977.463,1466.762,41.7,6.44,,PASS unbounded states=531441
+allocation-12-12,old-smt,2,1,335.003,240.413,65.4,1.1,,PASS 12
+allocation-12-12,smt,2,1,348.395,247.652,45.5,1.13,,PASS bounded=12  ctx=10.790 unroll=3.838 solve=318.381 total=338.645
+allocation-12-12,smt-best,2,1,68.49,41.226,38.0,0.24,,PASS bounded=12  ctx=7.543 unroll=6.183 solve=43.153 total=58.264
+allocation-12-12,race,2,1,145.751,79.479,43.2,0.51,,PASS bounded=12  winner=smt decided=135.673 drain=4.322
+allocation-12-12,race-20ms,2,1,219.518,111.82,46.6,0.77,,PASS bounded=12  winner=smt decided=200.973 drain=5.051
+allocation-12-12,old-bfs,2,1,7684.824,7400.147,205.0,23.33,,PASS 2657205
+allocation-12-12,bfs,2,1,1635.346,1467.419,41.9,5.06,,PASS bounded=12 states=531441
+allocation-12-12,old-smt,3,1,257.569,241.817,65.5,0.78,,PASS 12
+allocation-12-12,smt,3,1,218.169,216.589,45.5,0.63,,PASS bounded=12  ctx=7.145 unroll=3.314 solve=200.019 total=213.995
+allocation-12-12,smt-best,3,1,36.863,36.324,38.0,0.11,,PASS bounded=12  ctx=6.301 unroll=2.066 solve=23.481 total=33.042
+allocation-12-12,race,3,1,48.297,51.042,41.2,0.16,,PASS bounded=12  winner=smt decided=34.750 drain=7.090
+allocation-12-12,race-20ms,3,1,109.464,86.143,45.9,0.34,,PASS bounded=12  winner=smt decided=102.314 drain=2.320
+allocation-12-12,old-bfs,3,1,8681.793,7292.793,204.9,27.44,,PASS 2657205
+allocation-12-12,bfs,3,1,1872.743,1517.824,41.8,5.95,,PASS bounded=12 states=531441
+allocation-12-12,fix,3,1,1444.66,1285.303,41.9,4.49,,PASS unbounded states=531441
+allocation-12-12,smt,4,1,228.416,225.028,45.5,0.68,,PASS bounded=12  ctx=7.041 unroll=3.522 solve=209.270 total=223.429
+allocation-12-12,smt-best,4,1,55.516,38.57,38.0,0.18,,PASS bounded=12  ctx=6.546 unroll=2.260 solve=41.223 total=51.455
+allocation-12-12,race,4,1,89.402,82.469,45.9,0.29,,PASS bounded=12  winner=smt decided=79.398 drain=4.235
+allocation-12-12,race-20ms,4,1,127.147,98.505,47.1,0.41,,PASS bounded=12  winner=smt decided=117.697 drain=2.566
+allocation-12-12,old-bfs,4,1,8979.073,7325.132,204.9,28.58,,PASS 2657205
+allocation-12-12,bfs,4,1,1549.736,1304.582,41.8,4.91,,PASS bounded=12 states=531441
+allocation-12-12,fix,4,1,1691.563,1480.958,41.8,5.28,,PASS unbounded states=531441
+allocation-12-12,old-smt,4,1,254.374,241.662,65.6,0.78,,PASS 12
+queue-3-5,old-bfs,0,1,15.643,1.752,36.3,0.07,,PASS 213
+queue-3-5,bfs,0,1,15.724,2.393,36.3,0.07,,PASS unbounded states=64
+queue-3-5,fix,0,1,11.683,2.312,36.3,0.04,,PASS unbounded states=64
+queue-3-5,old-smt,0,1,105.077,97.522,58.3,0.32,,PASS 5
+queue-3-5,smt,0,1,10.626,10.177,36.3,0.04,,PASS bounded=5  ctx=5.355 unroll=1.185 solve=0.703 total=7.332
+queue-3-5,smt-best,0,1,9.564,9.138,36.3,0.01,,PASS bounded=5  ctx=5.266 unroll=1.153 solve=0.235 total=6.731
+queue-3-5,race,0,1,17.42,9.53,36.3,0.08,,PASS bounded=5  winner=smt decided=6.942 drain=4.405
+queue-3-5,race-20ms,0,1,8.204,2.438,36.3,0.04,,PASS unbounded states=64 winner=bfs decided=5.877 drain=0.057
+queue-3-5,bfs,1,1,11.823,2.816,36.3,0.04,,PASS unbounded states=64
+queue-3-5,fix,1,1,11.7,2.673,36.3,0.05,,PASS unbounded states=64
+queue-3-5,old-smt,1,1,269.088,124.511,58.2,0.95,,PASS 5
+queue-3-5,smt,1,1,30.756,13.291,36.3,0.13,,PASS bounded=5  ctx=17.470 unroll=1.729 solve=5.978 total=25.354
+queue-3-5,smt-best,1,1,23.719,11.724,36.3,0.09,,PASS bounded=5  ctx=14.571 unroll=1.513 solve=3.882 total=20.109
+queue-3-5,race,1,1,12.4,11.715,37.5,0.03,,PASS unbounded states=64 winner=bfs decided=0.656 drain=8.277
+queue-3-5,race-20ms,1,1,2.952,2.464,36.3,0.02,,PASS unbounded states=64 winner=bfs decided=0.283 drain=0.011
+queue-3-5,old-bfs,1,1,1.804,1.337,36.3,0.0,,PASS 213
+queue-3-5,fix,2,1,2.588,2.167,36.3,0.01,,PASS unbounded states=64
+queue-3-5,old-smt,2,1,116.744,116.057,58.3,0.35,,PASS 5
+queue-3-5,smt,2,1,11.997,11.403,36.3,0.04,,PASS bounded=5  ctx=5.774 unroll=1.476 solve=0.860 total=8.204
+queue-3-5,smt-best,2,1,11.338,10.742,36.3,0.03,,PASS bounded=5  ctx=5.964 unroll=1.446 solve=0.304 total=7.800
+queue-3-5,race,2,1,11.068,10.102,36.3,0.05,,PASS unbounded states=64 winner=bfs decided=3.162 drain=4.512
+queue-3-5,race-20ms,2,1,2.959,2.453,36.3,0.02,,PASS unbounded states=64 winner=bfs decided=0.262 drain=0.011
+queue-3-5,old-bfs,2,1,2.269,1.748,36.3,0.0,,PASS 213
+queue-3-5,bfs,2,1,2.721,2.257,36.3,0.01,,PASS unbounded states=64
+queue-3-5,old-smt,3,1,111.487,110.441,58.3,0.33,,PASS 5
+queue-3-5,smt,3,1,11.619,11.029,36.3,0.04,,PASS bounded=5  ctx=5.666 unroll=1.441 solve=0.722 total=7.915
+queue-3-5,smt-best,3,1,10.939,10.386,36.3,0.04,,PASS bounded=5  ctx=5.777 unroll=1.593 solve=0.290 total=7.753
+queue-3-5,race,3,1,10.901,10.124,36.3,0.03,,PASS unbounded states=64 winner=bfs decided=0.406 drain=7.428
+queue-3-5,race-20ms,3,1,2.745,2.332,36.3,0.0,,PASS unbounded states=64 winner=bfs decided=0.282 drain=0.012
+queue-3-5,old-bfs,3,1,1.739,1.266,36.3,0.02,,PASS 213
+queue-3-5,bfs,3,1,2.271,1.936,36.3,0.0,,PASS unbounded states=64
+queue-3-5,fix,3,1,2.275,1.903,36.3,0.0,,PASS unbounded states=64
+queue-3-5,smt,4,1,11.397,10.975,36.3,0.04,,PASS bounded=5  ctx=5.879 unroll=1.652 solve=0.907 total=8.544
+queue-3-5,smt-best,4,1,10.689,10.117,36.3,0.03,,PASS bounded=5  ctx=5.986 unroll=1.317 solve=0.245 total=7.667
+queue-3-5,race,4,1,11.67,10.812,36.3,0.04,,PASS unbounded states=64 winner=bfs decided=1.058 drain=7.436
+queue-3-5,race-20ms,4,1,2.895,2.49,36.3,0.0,,PASS unbounded states=64 winner=bfs decided=0.318 drain=0.013
+queue-3-5,old-bfs,4,1,1.799,1.355,36.3,0.0,,PASS 213
+queue-3-5,bfs,4,1,2.701,2.221,36.3,0.02,,PASS unbounded states=64
+queue-3-5,fix,4,1,2.698,2.18,36.3,0.0,,PASS unbounded states=64
+queue-3-5,old-smt,4,1,180.16,123.958,58.2,0.62,,PASS 5
+queue-4-6,old-bfs,0,1,11.638,2.069,36.3,0.04,,PASS 853
+queue-4-6,bfs,0,1,20.141,3.179,36.3,0.08,,PASS unbounded states=256
+queue-4-6,fix,0,1,15.874,2.776,36.3,0.07,,PASS unbounded states=256
+queue-4-6,old-smt,0,1,227.709,132.162,58.6,0.77,,PASS 6
+queue-4-6,smt,0,1,13.193,12.537,36.3,0.05,,PASS bounded=6  ctx=6.263 unroll=1.829 solve=1.104 total=9.311
+queue-4-6,smt-best,0,1,12.305,11.731,36.3,0.03,,PASS bounded=6  ctx=6.428 unroll=1.726 solve=0.293 total=8.532
+queue-4-6,race,0,1,13.642,12.556,37.6,0.05,,PASS unbounded states=256 winner=bfs decided=2.772 drain=7.308
+queue-4-6,race-20ms,0,1,3.258,2.63,36.3,0.02,,PASS unbounded states=256 winner=bfs decided=0.466 drain=0.012
+queue-4-6,bfs,1,1,2.792,2.334,36.3,0.0,,PASS unbounded states=256
+queue-4-6,fix,1,1,2.806,2.335,36.3,0.02,,PASS unbounded states=256
+queue-4-6,old-smt,1,1,124.083,122.597,58.6,0.37,,PASS 6
+queue-4-6,smt,1,1,12.799,12.124,36.3,0.06,,PASS bounded=6  ctx=6.338 unroll=1.765 solve=0.829 total=9.029
+queue-4-6,smt-best,1,1,11.932,11.364,36.3,0.04,,PASS bounded=6  ctx=6.342 unroll=1.676 solve=0.304 total=8.406
+queue-4-6,race,1,1,12.525,11.901,37.5,0.05,,PASS unbounded states=256 winner=bfs decided=1.457 drain=7.738
+queue-4-6,race-20ms,1,1,2.964,2.517,36.3,0.01,,PASS unbounded states=256 winner=bfs decided=0.402 drain=0.011
+queue-4-6,old-bfs,1,1,2.024,1.615,36.3,0.0,,PASS 853
+queue-4-6,fix,2,1,2.817,2.445,36.3,0.01,,PASS unbounded states=256
+queue-4-6,old-smt,2,1,127.368,122.146,58.5,0.39,,PASS 6
+queue-4-6,smt,2,1,13.254,12.346,36.3,0.04,,PASS bounded=6  ctx=6.381 unroll=1.800 solve=1.165 total=9.510
+queue-4-6,smt-best,2,1,11.992,11.396,36.3,0.04,,PASS bounded=6  ctx=6.374 unroll=1.646 solve=0.284 total=8.391
+queue-4-6,race,2,1,12.446,11.735,36.3,0.05,,PASS unbounded states=256 winner=bfs decided=2.507 drain=6.531
+queue-4-6,race-20ms,2,1,2.984,2.485,36.3,0.0,,PASS unbounded states=256 winner=bfs decided=0.346 drain=0.011
+queue-4-6,old-bfs,2,1,2.366,1.907,36.3,0.02,,PASS 853
+queue-4-6,bfs,2,1,2.953,2.441,36.3,0.01,,PASS unbounded states=256
+queue-4-6,old-smt,3,1,126.928,125.63,58.5,0.38,,PASS 6
+queue-4-6,smt,3,1,12.735,12.195,36.3,0.04,,PASS bounded=6  ctx=6.323 unroll=1.782 solve=0.837 total=9.038
+queue-4-6,smt-best,3,1,12.165,11.602,36.3,0.04,,PASS bounded=6  ctx=6.463 unroll=1.707 solve=0.305 total=8.571
+queue-4-6,race,3,1,11.129,10.395,36.3,0.04,,PASS unbounded states=256 winner=bfs decided=3.729 drain=3.949
+queue-4-6,race-20ms,3,1,3.059,2.605,36.3,0.02,,PASS unbounded states=256 winner=bfs decided=0.438 drain=0.013
+queue-4-6,old-bfs,3,1,2.056,1.622,36.3,0.0,,PASS 853
+queue-4-6,bfs,3,1,2.765,2.3,36.3,0.01,,PASS unbounded states=256
+queue-4-6,fix,3,1,2.799,2.335,36.3,0.02,,PASS unbounded states=256
+queue-4-6,smt,4,1,13.129,12.573,36.3,0.03,,PASS bounded=6  ctx=6.757 unroll=2.109 solve=1.020 total=9.997
+queue-4-6,smt-best,4,1,12.057,11.614,36.3,0.04,,PASS bounded=6  ctx=6.574 unroll=1.691 solve=0.322 total=8.673
+queue-4-6,race,4,1,10.421,9.756,36.3,0.04,,PASS unbounded states=256 winner=bfs decided=3.404 drain=3.963
+queue-4-6,race-20ms,4,1,2.936,2.529,36.3,0.01,,PASS unbounded states=256 winner=bfs decided=0.443 drain=0.013
+queue-4-6,old-bfs,4,1,1.946,1.579,36.3,0.0,,PASS 853
+queue-4-6,bfs,4,1,2.695,2.33,36.3,0.02,,PASS unbounded states=256
+queue-4-6,fix,4,1,2.663,2.261,36.3,0.02,,PASS unbounded states=256
+queue-4-6,old-smt,4,1,121.304,120.058,58.5,0.36,,PASS 6
+queue-5-7,old-bfs,0,1,3.228,2.533,36.3,0.02,,PASS 3413
+queue-5-7,bfs,0,1,3.223,2.789,36.3,0.0,,PASS unbounded states=1024
+queue-5-7,fix,0,1,3.115,2.636,36.3,0.0,,PASS unbounded states=1024
+queue-5-7,old-smt,0,1,154.498,126.665,58.8,0.49,,PASS 7
+queue-5-7,smt,0,1,14.641,12.618,36.3,0.06,,PASS bounded=7  ctx=7.771 unroll=2.057 solve=0.973 total=10.920
+queue-5-7,smt-best,0,1,12.768,12.147,36.3,0.03,,PASS bounded=7  ctx=6.685 unroll=2.066 solve=0.325 total=9.184
+queue-5-7,race,0,1,14.254,13.136,37.6,0.06,,PASS unbounded states=1024 winner=bfs decided=3.328 drain=6.941
+queue-5-7,race-20ms,0,1,3.673,3.079,36.3,0.02,,PASS unbounded states=1024 winner=bfs decided=0.764 drain=0.013
+queue-5-7,bfs,1,1,3.176,2.696,36.3,0.02,,PASS unbounded states=1024
+queue-5-7,fix,1,1,3.003,2.62,36.3,0.0,,PASS unbounded states=1024
+queue-5-7,old-smt,1,1,131.432,128.221,59.0,0.39,,PASS 7
+queue-5-7,smt,1,1,13.354,12.8,36.3,0.05,,PASS bounded=7  ctx=6.519 unroll=2.081 solve=0.927 total=9.645
+queue-5-7,smt-best,1,1,12.717,12.148,36.3,0.04,,PASS bounded=7  ctx=6.616 unroll=2.048 solve=0.338 total=9.106
+queue-5-7,race,1,1,15.599,12.417,36.3,0.06,,PASS bounded=7  winner=smt decided=9.432 drain=2.093
+queue-5-7,race-20ms,1,1,14.436,3.024,36.3,0.06,,PASS unbounded states=1024 winner=bfs decided=7.720 drain=3.919
+queue-5-7,old-bfs,1,1,11.426,2.639,36.3,0.05,,PASS 3413
+queue-5-7,fix,2,1,8.658,2.976,36.3,0.03,,PASS unbounded states=1024
+queue-5-7,old-smt,2,1,183.95,120.921,58.8,0.61,,PASS 7
+queue-5-7,smt,2,1,30.416,15.42,36.3,0.12,,PASS bounded=7  ctx=6.323 unroll=2.096 solve=8.341 total=16.882
+queue-5-7,smt-best,2,1,21.095,13.189,36.3,0.06,,PASS bounded=7  ctx=10.236 unroll=1.920 solve=1.859 total=14.121
+queue-5-7,race,2,1,15.863,11.721,36.3,0.05,,PASS unbounded states=1024 winner=bfs decided=8.642 drain=3.889
+queue-5-7,race-20ms,2,1,15.427,3.199,36.3,0.07,,PASS unbounded states=1024 winner=bfs decided=3.026 drain=0.036
+queue-5-7,old-bfs,2,1,14.911,2.613,36.3,0.06,,PASS 3413
+queue-5-7,bfs,2,1,11.469,2.857,36.3,0.05,,PASS unbounded states=1024
+queue-5-7,old-smt,3,1,164.43,115.969,58.8,0.55,,PASS 7
+queue-5-7,smt,3,1,32.946,16.219,36.3,0.1,,PASS bounded=7  ctx=10.385 unroll=2.112 solve=10.185 total=22.828
+queue-5-7,smt-best,3,1,19.011,12.934,36.3,0.07,,PASS bounded=7  ctx=6.552 unroll=1.895 solve=1.649 total=10.206
+queue-5-7,race,3,1,23.939,13.058,36.3,0.08,,PASS unbounded states=1024 winner=bfs decided=6.704 drain=7.723
+queue-5-7,race-20ms,3,1,15.154,3.065,36.3,0.06,,PASS unbounded states=1024 winner=bfs decided=6.659 drain=0.029
+queue-5-7,old-bfs,3,1,16.29,2.755,36.3,0.08,,PASS 3413
+queue-5-7,bfs,3,1,14.739,2.897,36.3,0.06,,PASS unbounded states=1024
+queue-5-7,fix,3,1,15.796,3.038,36.3,0.06,,PASS unbounded states=1024
+queue-5-7,smt,4,1,23.156,15.4,36.3,0.06,,PASS bounded=7  ctx=6.307 unroll=2.082 solve=8.216 total=16.724
+queue-5-7,smt-best,4,1,23.931,13.218,36.3,0.09,,PASS bounded=7  ctx=6.256 unroll=1.897 solve=1.963 total=10.209
+queue-5-7,race,4,1,29.287,17.103,36.3,0.08,,PASS unbounded states=1024 winner=bfs decided=6.221 drain=12.408
+queue-5-7,race-20ms,4,1,11.251,3.152,36.3,0.05,,PASS unbounded states=1024 winner=bfs decided=2.917 drain=0.028
+queue-5-7,old-bfs,4,1,14.924,2.564,36.3,0.06,,PASS 3413
+queue-5-7,bfs,4,1,15.895,2.952,36.3,0.08,,PASS unbounded states=1024
+queue-5-7,fix,4,1,11.712,2.762,36.3,0.05,,PASS unbounded states=1024
+queue-5-7,old-smt,4,1,180.817,122.017,58.8,0.59,,PASS 7
+queue-6-8,old-bfs,0,1,15.673,6.838,36.3,0.04,,PASS 13653
+queue-6-8,bfs,0,1,12.377,4.324,36.3,0.05,,PASS unbounded states=4096
+queue-6-8,fix,0,1,8.203,4.43,36.3,0.03,,PASS unbounded states=4096
+queue-6-8,old-smt,0,1,177.99,122.886,59.1,0.61,,PASS 8
+queue-6-8,smt,0,1,33.766,17.386,36.3,0.11,,PASS bounded=8  ctx=10.306 unroll=2.874 solve=7.098 total=20.403
+queue-6-8,smt-best,0,1,19.084,12.476,36.3,0.06,,PASS bounded=8  ctx=9.894 unroll=2.595 solve=2.996 total=15.629
+queue-6-8,race,0,1,22.799,14.245,36.4,0.1,,PASS unbounded states=4096 winner=bfs decided=9.005 drain=10.422
+queue-6-8,race-20ms,0,1,14.525,4.363,36.3,0.07,,PASS unbounded states=4096 winner=bfs decided=8.075 drain=0.039
+queue-6-8,bfs,1,1,17.494,4.221,36.3,0.05,,PASS unbounded states=4096
+queue-6-8,fix,1,1,15.933,4.606,36.3,0.06,,PASS unbounded states=4096
+queue-6-8,old-smt,1,1,198.272,125.336,59.2,0.67,,PASS 8
+queue-6-8,smt,1,1,16.877,13.246,36.3,0.05,,PASS bounded=8  ctx=9.550 unroll=2.408 solve=1.048 total=13.117
+queue-6-8,smt-best,1,1,16.498,12.712,36.3,0.06,,PASS bounded=8  ctx=8.697 unroll=3.543 solve=0.313 total=12.665
+queue-6-8,race,1,1,15.858,12.495,36.4,0.05,,PASS unbounded states=4096 winner=bfs decided=5.301 drain=5.823
+queue-6-8,race-20ms,1,1,4.498,3.946,36.3,0.02,,PASS unbounded states=4096 winner=bfs decided=1.931 drain=0.015
+queue-6-8,old-bfs,1,1,12.354,6.317,36.3,0.03,,PASS 13653
+queue-6-8,fix,2,1,13.766,4.575,36.3,0.05,,PASS unbounded states=4096
+queue-6-8,old-smt,2,1,233.279,126.112,59.1,0.81,,PASS 8
+queue-6-8,smt,2,1,14.108,11.734,36.3,0.04,,PASS bounded=8  ctx=6.722 unroll=2.188 solve=1.960 total=10.990
+queue-6-8,smt-best,2,1,15.102,12.708,36.3,0.05,,PASS bounded=8  ctx=5.898 unroll=3.242 solve=2.582 total=11.835
+queue-6-8,race,2,1,19.564,13.988,37.8,0.07,,PASS unbounded states=4096 winner=bfs decided=7.998 drain=8.272
+queue-6-8,race-20ms,2,1,8.531,4.155,36.3,0.04,,PASS unbounded states=4096 winner=bfs decided=6.076 drain=0.029
+queue-6-8,old-bfs,2,1,23.098,6.745,36.3,0.09,,PASS 13653
+queue-6-8,bfs,2,1,10.605,4.541,36.3,0.04,,PASS unbounded states=4096
+queue-6-8,old-smt,3,1,185.23,138.81,59.2,0.59,,PASS 8
+queue-6-8,smt,3,1,26.29,14.335,36.3,0.1,,PASS bounded=8  ctx=6.673 unroll=2.483 solve=3.963 total=13.261
+queue-6-8,smt-best,3,1,24.574,12.606,36.3,0.08,,PASS bounded=8  ctx=6.528 unroll=2.319 solve=5.026 total=14.035
+queue-6-8,race,3,1,18.175,12.414,36.3,0.06,,PASS unbounded states=4096 winner=bfs decided=8.320 drain=0.367
+queue-6-8,race-20ms,3,1,8.482,4.625,36.3,0.03,,PASS unbounded states=4096 winner=bfs decided=5.570 drain=0.178
+queue-6-8,old-bfs,3,1,19.528,6.549,36.3,0.08,,PASS 13653
+queue-6-8,bfs,3,1,15.398,4.4,36.3,0.06,,PASS unbounded states=4096
+queue-6-8,fix,3,1,8.242,4.465,36.3,0.02,,PASS unbounded states=4096
+queue-6-8,smt,4,1,25.606,15.795,36.3,0.08,,PASS bounded=8  ctx=8.779 unroll=2.991 solve=6.928 total=18.877
+queue-6-8,smt-best,4,1,18.4,11.8,36.3,0.07,,PASS bounded=8  ctx=7.534 unroll=5.579 solve=0.321 total=13.581
+queue-6-8,race,4,1,20.776,14.021,37.9,0.07,,PASS unbounded states=4096 winner=bfs decided=9.703 drain=6.334
+queue-6-8,race-20ms,4,1,12.376,4.833,36.3,0.05,,PASS unbounded states=4096 winner=bfs decided=9.477 drain=0.048
+queue-6-8,old-bfs,4,1,18.437,6.77,36.3,0.06,,PASS 13653
+queue-6-8,bfs,4,1,8.687,4.71,36.3,0.03,,PASS unbounded states=4096
+queue-6-8,fix,4,1,11.591,4.337,36.3,0.05,,PASS unbounded states=4096
+queue-6-8,old-smt,4,1,228.492,142.985,59.1,0.78,,PASS 8
+queue-7-9,old-bfs,0,1,50.343,26.425,36.3,0.17,,PASS 54613
+queue-7-9,bfs,0,1,29.533,11.82,36.3,0.13,,PASS unbounded states=16384
+queue-7-9,fix,0,1,30.909,12.316,36.3,0.09,,PASS unbounded states=16384
+queue-7-9,old-smt,0,1,206.198,157.406,59.5,0.67,,PASS 9
+queue-7-9,smt,0,1,26.282,16.08,36.3,0.09,,PASS bounded=9  ctx=8.010 unroll=3.014 solve=4.883 total=16.046
+queue-7-9,smt-best,0,1,16.99,13.087,36.3,0.06,,PASS bounded=9  ctx=8.959 unroll=2.692 solve=0.617 total=12.381
+queue-7-9,race,0,1,28.882,21.12,38.3,0.1,,PASS bounded=9  winner=smt decided=24.416 drain=0.737
+queue-7-9,race-20ms,0,1,17.275,12.536,36.3,0.06,,PASS unbounded states=16384 winner=bfs decided=13.852 drain=0.127
+queue-7-9,bfs,1,1,30.33,13.1,36.3,0.1,,PASS unbounded states=16384
+queue-7-9,fix,1,1,16.322,11.506,36.3,0.05,,PASS unbounded states=16384
+queue-7-9,old-smt,1,1,228.495,161.109,59.5,0.75,,PASS 9
+queue-7-9,smt,1,1,31.615,19.066,36.3,0.11,,PASS bounded=9  ctx=7.865 unroll=4.008 solve=5.972 total=18.015
+queue-7-9,smt-best,1,1,25.591,16.941,36.3,0.07,,PASS bounded=9  ctx=7.823 unroll=4.018 solve=1.703 total=13.800
+queue-7-9,race,1,1,47.789,31.002,38.4,0.16,,PASS unbounded states=16384 winner=bfs decided=38.853 drain=1.770
+queue-7-9,race-20ms,1,1,21.909,13.52,36.3,0.08,,PASS unbounded states=16384 winner=bfs decided=17.017 drain=0.417
+queue-7-9,old-bfs,1,1,76.087,31.037,36.3,0.24,,PASS 54613
+queue-7-9,fix,2,1,29.542,13.369,36.3,0.12,,PASS unbounded states=16384
+queue-7-9,old-smt,2,1,216.581,139.381,59.4,0.72,,PASS 9
+queue-7-9,smt,2,1,19.855,15.561,36.3,0.06,,PASS bounded=9  ctx=5.538 unroll=2.217 solve=8.835 total=16.694
+queue-7-9,smt-best,2,1,26.257,13.924,36.3,0.1,,PASS bounded=9  ctx=10.090 unroll=2.220 solve=1.841 total=14.463
+queue-7-9,race,2,1,30.84,21.6,37.7,0.1,,PASS unbounded states=16384 winner=bfs decided=21.810 drain=4.201
+queue-7-9,race-20ms,2,1,57.431,23.689,36.3,0.21,,PASS unbounded states=16384 winner=bfs decided=32.569 drain=12.892
+queue-7-9,old-bfs,2,1,62.782,28.765,36.3,0.2,,PASS 54613
+queue-7-9,bfs,2,1,27.663,11.235,36.3,0.09,,PASS unbounded states=16384
+queue-7-9,old-smt,3,1,184.644,142.472,59.5,0.6,,PASS 9
+queue-7-9,smt,3,1,35.949,15.091,36.3,0.12,,PASS bounded=9  ctx=10.572 unroll=2.714 solve=4.787 total=18.236
+queue-7-9,smt-best,3,1,28.151,13.608,36.3,0.11,,PASS bounded=9  ctx=11.116 unroll=2.960 solve=3.522 total=17.727
+queue-7-9,race,3,1,49.899,25.071,39.0,0.16,,PASS unbounded states=16384 winner=bfs decided=23.624 drain=15.039
+queue-7-9,race-20ms,3,1,51.999,24.307,37.5,0.19,,PASS unbounded states=16384 winner=bfs decided=22.262 drain=19.782
+queue-7-9,old-bfs,3,1,41.732,27.549,36.3,0.14,,PASS 54613
+queue-7-9,bfs,3,1,27.34,10.423,36.3,0.09,,PASS unbounded states=16384
+queue-7-9,fix,3,1,36.373,11.877,36.3,0.13,,PASS unbounded states=16384
+queue-7-9,smt,4,1,39.408,15.651,36.3,0.15,,PASS bounded=9  ctx=12.788 unroll=2.927 solve=5.834 total=21.683
+queue-7-9,smt-best,4,1,33.569,13.234,36.3,0.12,,PASS bounded=9  ctx=14.746 unroll=2.702 solve=1.450 total=19.089
+queue-7-9,race,4,1,24.229,20.446,38.4,0.06,,PASS bounded=9  winner=smt decided=14.122 drain=1.281
+queue-7-9,race-20ms,4,1,11.941,9.782,36.3,0.04,,PASS unbounded states=16384 winner=bfs decided=7.614 drain=0.045
+queue-7-9,old-bfs,4,1,35.784,23.041,36.3,0.12,,PASS 54613
+queue-7-9,bfs,4,1,18.495,9.642,36.3,0.08,,PASS unbounded states=16384
+queue-7-9,fix,4,1,22.667,9.567,36.3,0.08,,PASS unbounded states=16384
+queue-7-9,old-smt,4,1,188.393,147.85,59.5,0.59,,PASS 9
+queue-8-10,old-bfs,0,1,180.856,140.795,36.3,0.55,,PASS 218453
+queue-8-10,bfs,0,1,67.212,51.322,36.3,0.22,,PASS unbounded states=65536
+queue-8-10,fix,0,1,86.908,48.262,36.3,0.28,,PASS unbounded states=65536
+queue-8-10,old-smt,0,1,193.055,151.394,59.6,0.62,,PASS 10
+queue-8-10,smt,0,1,19.716,15.294,36.3,0.05,,PASS bounded=10  ctx=6.591 unroll=3.176 solve=5.963 total=15.878
+queue-8-10,smt-best,0,1,27.804,16.063,36.3,0.09,,PASS bounded=10  ctx=6.670 unroll=3.182 solve=8.338 total=18.377
+queue-8-10,race,0,1,37.149,23.642,41.0,0.13,,PASS bounded=10  winner=smt decided=26.202 drain=1.344
+queue-8-10,race-20ms,0,1,70.056,28.612,42.5,0.25,,PASS bounded=10  winner=smt decided=38.431 drain=15.785
+queue-8-10,bfs,1,1,131.05,54.71,36.3,0.47,,PASS unbounded states=65536
+queue-8-10,fix,1,1,116.855,55.675,36.3,0.41,,PASS unbounded states=65536
+queue-8-10,old-smt,1,1,228.492,143.821,59.5,0.77,,PASS 10
+queue-8-10,smt,1,1,26.192,15.412,36.3,0.09,,PASS bounded=10  ctx=6.309 unroll=3.095 solve=8.253 total=17.795
+queue-8-10,smt-best,1,1,24.082,13.614,36.3,0.08,,PASS bounded=10  ctx=6.513 unroll=3.371 solve=4.371 total=14.421
+queue-8-10,race,1,1,38.177,23.343,41.1,0.14,,PASS bounded=10  winner=smt decided=26.476 drain=1.924
+queue-8-10,race-20ms,1,1,69.214,29.502,42.5,0.24,,PASS bounded=10  winner=smt decided=45.931 drain=19.481
+queue-8-10,old-bfs,1,1,220.458,143.283,36.3,0.74,,PASS 218453
+queue-8-10,fix,2,1,84.162,48.95,36.3,0.28,,PASS unbounded states=65536
+queue-8-10,old-smt,2,1,198.024,132.007,59.6,0.66,,PASS 10
+queue-8-10,smt,2,1,21.85,13.984,36.3,0.1,,PASS bounded=10  ctx=9.862 unroll=2.770 solve=1.965 total=14.748
+queue-8-10,smt-best,2,1,32.867,14.065,36.3,0.1,,PASS bounded=10  ctx=10.872 unroll=7.381 solve=3.711 total=22.113
+queue-8-10,race,2,1,47.367,32.515,44.3,0.17,,PASS bounded=10  winner=smt decided=38.259 drain=2.359
+queue-8-10,race-20ms,2,1,52.072,22.452,41.1,0.17,,PASS bounded=10  winner=smt decided=32.361 drain=9.867
+queue-8-10,old-bfs,2,1,194.767,141.277,36.3,0.65,,PASS 218453
+queue-8-10,bfs,2,1,109.804,50.161,36.3,0.38,,PASS unbounded states=65536
+queue-8-10,old-smt,3,1,180.01,130.81,59.6,0.59,,PASS 10
+queue-8-10,smt,3,1,27.37,18.49,36.3,0.08,,PASS bounded=10  ctx=6.012 unroll=4.125 solve=8.161 total=18.485
+queue-8-10,smt-best,3,1,19.43,12.303,36.3,0.07,,PASS bounded=10  ctx=7.682 unroll=2.889 solve=0.712 total=11.384
+queue-8-10,race,3,1,16.111,14.496,36.7,0.05,,PASS bounded=10  winner=smt decided=12.366 drain=0.345
+queue-8-10,race-20ms,3,1,49.18,44.057,45.0,0.18,,PASS bounded=10  winner=smt decided=42.917 drain=1.774
+queue-8-10,old-bfs,3,1,230.695,137.706,36.3,0.75,,PASS 218453
+queue-8-10,bfs,3,1,64.832,45.107,36.3,0.21,,PASS unbounded states=65536
+queue-8-10,fix,3,1,90.49,48.895,36.3,0.32,,PASS unbounded states=65536
+queue-8-10,smt,4,1,32.953,17.113,36.3,0.1,,PASS bounded=10  ctx=11.079 unroll=3.146 solve=7.875 total=22.254
+queue-8-10,smt-best,4,1,36.194,17.294,36.3,0.12,,PASS bounded=10  ctx=15.646 unroll=7.351 solve=3.012 total=26.171
+queue-8-10,race,4,1,43.676,25.803,42.1,0.15,,PASS bounded=10  winner=smt decided=30.331 drain=3.993
+queue-8-10,race-20ms,4,1,47.183,38.48,45.0,0.16,,PASS bounded=10  winner=smt decided=38.297 drain=3.178
+queue-8-10,old-bfs,4,1,168.73,128.549,36.3,0.54,,PASS 218453
+queue-8-10,bfs,4,1,62.489,51.408,36.3,0.2,,PASS unbounded states=65536
+queue-8-10,fix,4,1,93.543,55.465,36.3,0.3,,PASS unbounded states=65536
+queue-8-10,old-smt,4,1,210.603,147.417,59.7,0.7,,PASS 10
+queue-9-11,old-bfs,0,1,1102.81,810.952,97.7,3.61,,PASS 873813
+queue-9-11,bfs,0,1,361.545,278.03,44.7,1.14,,PASS unbounded states=262144
+queue-9-11,fix,0,1,355.475,275.627,44.8,1.15,,PASS unbounded states=262144
+queue-9-11,old-smt,0,1,218.22,152.246,60.1,0.73,,PASS 11
+queue-9-11,smt,0,1,21.711,18.328,36.3,0.07,,PASS bounded=11  ctx=6.904 unroll=4.007 solve=6.647 total=17.716
+queue-9-11,smt-best,0,1,18.804,14.321,36.3,0.06,,PASS bounded=11  ctx=10.716 unroll=3.460 solve=0.589 total=14.903
+queue-9-11,race,0,1,41.971,29.874,42.6,0.15,,PASS bounded=11  winner=smt decided=35.952 drain=1.890
+queue-9-11,race-20ms,0,1,68.55,43.633,49.8,0.24,,PASS bounded=11  winner=smt decided=57.552 drain=3.409
+queue-9-11,bfs,1,1,342.852,280.671,44.8,1.07,,PASS unbounded states=262144
+queue-9-11,fix,1,1,496.742,292.995,44.6,1.69,,PASS unbounded states=262144
+queue-9-11,old-smt,1,1,215.832,162.533,60.2,0.71,,PASS 11
+queue-9-11,smt,1,1,26.9,18.421,36.3,0.1,,PASS bounded=11  ctx=6.513 unroll=3.641 solve=10.712 total=21.018
+queue-9-11,smt-best,1,1,20.626,13.276,36.3,0.07,,PASS bounded=11  ctx=6.281 unroll=3.346 solve=4.404 total=14.204
+queue-9-11,race,1,1,45.966,27.934,42.9,0.13,,PASS bounded=11  winner=smt decided=34.326 drain=1.785
+queue-9-11,race-20ms,1,1,78.225,46.868,51.9,0.28,,PASS bounded=11  winner=smt decided=62.310 drain=7.819
+queue-9-11,old-bfs,1,1,981.714,782.925,97.6,3.14,,PASS 873813
+queue-9-11,fix,2,1,404.763,285.949,44.7,1.31,,PASS unbounded states=262144
+queue-9-11,old-smt,2,1,217.106,151.124,60.2,0.72,,PASS 11
+queue-9-11,smt,2,1,29.362,18.963,36.3,0.11,,PASS bounded=11  ctx=10.353 unroll=3.715 solve=7.319 total=21.554
+queue-9-11,smt-best,2,1,32.694,17.469,36.3,0.1,,PASS bounded=11  ctx=6.712 unroll=7.581 solve=3.760 total=18.175
+queue-9-11,race,2,1,51.269,31.832,44.1,0.19,,PASS bounded=11  winner=smt decided=38.041 drain=7.307
+queue-9-11,race-20ms,2,1,54.322,27.913,43.7,0.18,,PASS bounded=11  winner=smt decided=38.242 drain=2.002
+queue-9-11,old-bfs,2,1,1004.152,745.861,97.7,3.29,,PASS 873813
+queue-9-11,bfs,2,1,409.255,260.318,44.5,1.37,,PASS unbounded states=262144
+queue-9-11,old-smt,3,1,288.835,152.266,60.2,0.99,,PASS 11
+queue-9-11,smt,3,1,30.038,18.423,36.3,0.11,,PASS bounded=11  ctx=11.125 unroll=4.292 solve=6.234 total=21.801
+queue-9-11,smt-best,3,1,32.155,17.638,36.3,0.11,,PASS bounded=11  ctx=6.595 unroll=7.638 solve=3.863 total=18.250
+queue-9-11,race,3,1,54.442,34.037,44.6,0.2,,PASS bounded=11  winner=smt decided=41.663 drain=2.295
+queue-9-11,race-20ms,3,1,77.411,51.379,55.1,0.25,,PASS bounded=11  winner=smt decided=64.952 drain=8.163
+queue-9-11,old-bfs,3,1,1077.303,817.105,97.7,3.49,,PASS 873813
+queue-9-11,bfs,3,1,369.719,275.671,44.6,1.2,,PASS unbounded states=262144
+queue-9-11,fix,3,1,378.117,280.446,44.6,1.24,,PASS unbounded states=262144
+queue-9-11,smt,4,1,25.949,17.734,36.3,0.07,,PASS bounded=11  ctx=10.266 unroll=3.642 solve=8.001 total=22.064
+queue-9-11,smt-best,4,1,33.404,14.346,36.3,0.14,,PASS bounded=11  ctx=14.693 unroll=7.635 solve=3.000 total=25.499
+queue-9-11,race,4,1,58.157,29.076,43.1,0.19,,PASS bounded=11  winner=smt decided=38.118 drain=8.636
+queue-9-11,race-20ms,4,1,82.114,38.624,46.7,0.3,,PASS bounded=11  winner=smt decided=58.777 drain=11.947
+queue-9-11,old-bfs,4,1,1162.158,845.321,97.7,3.79,,PASS 873813
+queue-9-11,bfs,4,1,333.093,285.567,44.7,1.05,,PASS unbounded states=262144
+queue-9-11,fix,4,1,319.382,256.946,44.8,1.02,,PASS unbounded states=262144
+queue-9-11,old-smt,4,1,137.926,134.142,60.1,0.41,,PASS 11
+monitor-3-6,old-bfs,0,1,7.656,1.903,36.3,0.02,,PASS 1657
+monitor-3-6,bfs,0,1,15.952,2.677,36.3,0.07,,PASS unbounded states=448
+monitor-3-6,fix,0,1,23.872,2.866,36.3,0.08,,PASS unbounded states=448
+monitor-3-6,old-smt,0,1,188.365,126.745,58.4,0.63,,PASS 6
+monitor-3-6,smt,0,1,31.3,16.795,36.3,0.12,,PASS bounded=6  ctx=6.976 unroll=1.565 solve=8.721 total=17.470
+monitor-3-6,smt-best,0,1,16.924,12.474,36.3,0.05,,PASS bounded=6  ctx=10.767 unroll=1.385 solve=0.963 total=13.236
+monitor-3-6,race,0,1,15.333,11.174,36.3,0.05,,PASS unbounded states=448 winner=bfs decided=7.469 drain=4.333
+monitor-3-6,race-20ms,0,1,18.55,3.046,36.3,0.08,,PASS unbounded states=448 winner=bfs decided=6.189 drain=0.080
+monitor-3-6,bfs,1,1,15.651,3.112,36.3,0.07,,PASS unbounded states=448
+monitor-3-6,fix,1,1,15.695,2.93,36.3,0.06,,PASS unbounded states=448
+monitor-3-6,old-smt,1,1,199.343,134.163,58.5,0.67,,PASS 6
+monitor-3-6,smt,1,1,20.321,14.248,36.3,0.07,,PASS bounded=6  ctx=6.354 unroll=1.477 solve=8.408 total=16.493
+monitor-3-6,smt-best,1,1,13.001,12.444,36.3,0.04,,PASS bounded=6  ctx=6.754 unroll=1.385 solve=0.995 total=9.271
+monitor-3-6,race,1,1,11.603,11.34,36.3,0.04,,PASS unbounded states=448 winner=bfs decided=7.506 drain=0.630
+monitor-3-6,race-20ms,1,1,6.34,2.912,36.3,0.02,,PASS unbounded states=448 winner=bfs decided=3.393 drain=0.075
+monitor-3-6,old-bfs,1,1,2.605,2.045,36.3,0.0,,PASS 1657
+monitor-3-6,fix,2,1,3.075,2.564,36.3,0.01,,PASS unbounded states=448
+monitor-3-6,old-smt,2,1,126.6,125.953,58.5,0.39,,PASS 6
+monitor-3-6,smt,2,1,13.614,13.041,36.3,0.03,,PASS bounded=6  ctx=6.348 unroll=1.469 solve=1.985 total=9.936
+monitor-3-6,smt-best,2,1,13.409,12.807,36.3,0.07,,PASS bounded=6  ctx=6.786 unroll=1.832 solve=1.059 total=9.811
+monitor-3-6,race,2,1,12.318,11.76,36.3,0.04,,PASS unbounded states=448 winner=bfs decided=8.086 drain=0.500
+monitor-3-6,race-20ms,2,1,6.491,3.236,36.3,0.02,,PASS unbounded states=448 winner=bfs decided=3.258 drain=0.054
+monitor-3-6,old-bfs,2,1,2.959,1.993,36.3,0.02,,PASS 1657
+monitor-3-6,bfs,2,1,2.823,2.41,36.3,0.0,,PASS unbounded states=448
+monitor-3-6,old-smt,3,1,130.487,129.054,58.6,0.4,,PASS 6
+monitor-3-6,smt,3,1,20.297,16.358,36.3,0.06,,PASS bounded=6  ctx=6.386 unroll=1.582 solve=6.131 total=14.300
+monitor-3-6,smt-best,3,1,12.718,12.199,36.3,0.03,,PASS bounded=6  ctx=6.790 unroll=1.415 solve=0.872 total=9.197
+monitor-3-6,race,3,1,14.342,13.208,36.3,0.05,,PASS unbounded states=448 winner=bfs decided=1.961 drain=7.932
+monitor-3-6,race-20ms,3,1,7.691,3.074,36.3,0.03,,PASS unbounded states=448 winner=bfs decided=3.717 drain=1.218
+monitor-3-6,old-bfs,3,1,2.432,1.925,36.3,0.03,,PASS 1657
+monitor-3-6,bfs,3,1,7.457,2.929,36.3,0.02,,PASS unbounded states=448
+monitor-3-6,fix,3,1,3.858,2.783,36.3,0.02,,PASS unbounded states=448
+monitor-3-6,smt,4,1,17.267,14.437,36.3,0.06,,PASS bounded=6  ctx=6.793 unroll=1.462 solve=2.745 total=11.156
+monitor-3-6,smt-best,4,1,18.872,13.316,36.3,0.05,,PASS bounded=6  ctx=6.784 unroll=1.381 solve=1.879 total=10.178
+monitor-3-6,race,4,1,24.142,13.617,36.3,0.1,,PASS unbounded states=448 winner=bfs decided=6.404 drain=8.072
+monitor-3-6,race-20ms,4,1,18.755,3.279,36.3,0.07,,PASS unbounded states=448 winner=bfs decided=6.319 drain=0.045
+monitor-3-6,old-bfs,4,1,11.782,2.251,36.3,0.05,,PASS 1657
+monitor-3-6,bfs,4,1,11.537,2.844,36.3,0.05,,PASS unbounded states=448
+monitor-3-6,fix,4,1,11.811,2.869,36.3,0.05,,PASS unbounded states=448
+monitor-3-6,old-smt,4,1,152.436,129.109,58.5,0.47,,PASS 6
+monitor-4-8,old-bfs,0,1,7.404,6.872,36.3,0.01,,PASS 9785
+monitor-4-8,bfs,0,1,5.109,4.879,36.3,0.02,,PASS unbounded states=2048
+monitor-4-8,fix,0,1,4.72,4.452,36.3,0.0,,PASS unbounded states=2048
+monitor-4-8,old-smt,0,1,153.463,153.354,59.2,0.17,,PASS 8
+monitor-4-8,smt,0,1,15.914,15.252,36.3,0.01,,PASS bounded=8  ctx=6.231 unroll=1.702 solve=3.092 total=11.188
+monitor-4-8,smt-best,0,1,17.092,16.38,36.3,0.03,,PASS bounded=8  ctx=8.695 unroll=1.892 solve=1.273 total=11.994
+monitor-4-8,race,0,1,13.227,13.845,36.3,0.01,,PASS unbounded states=2048 winner=bfs decided=1.367 drain=7.172
+monitor-4-8,race-20ms,0,1,5.575,5.154,36.3,0.01,,PASS unbounded states=2048 winner=bfs decided=1.526 drain=0.045
+monitor-4-8,bfs,1,1,4.943,4.548,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,fix,1,1,4.371,4.087,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,old-smt,1,1,168.255,168.09,59.2,0.17,,PASS 8
+monitor-4-8,smt,1,1,19.938,19.495,36.3,0.02,,PASS bounded=8  ctx=7.197 unroll=2.712 solve=5.147 total=15.286
+monitor-4-8,smt-best,1,1,15.373,14.664,36.3,0.02,,PASS bounded=8  ctx=7.080 unroll=1.968 solve=1.398 total=10.597
+monitor-4-8,race,1,1,12.128,13.191,36.3,0.03,,PASS unbounded states=2048 winner=bfs decided=1.520 drain=6.023
+monitor-4-8,race-20ms,1,1,5.825,5.278,36.3,0.0,,PASS unbounded states=2048 winner=bfs decided=1.622 drain=0.128
+monitor-4-8,old-bfs,1,1,6.304,5.804,36.3,0.01,,PASS 9785
+monitor-4-8,fix,2,1,4.554,4.023,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,old-smt,2,1,161.571,161.284,59.3,0.17,,PASS 8
+monitor-4-8,smt,2,1,19.934,18.349,36.3,0.04,,PASS bounded=8  ctx=7.573 unroll=3.494 solve=4.245 total=15.502
+monitor-4-8,smt-best,2,1,14.157,13.593,36.3,0.01,,PASS bounded=8  ctx=6.536 unroll=1.810 solve=1.343 total=9.858
+monitor-4-8,race,2,1,14.468,15.16,36.3,0.01,,PASS unbounded states=2048 winner=bfs decided=1.663 drain=6.952
+monitor-4-8,race-20ms,2,1,5.035,4.592,36.3,0.01,,PASS unbounded states=2048 winner=bfs decided=1.298 drain=0.085
+monitor-4-8,old-bfs,2,1,5.432,5.036,36.3,0.0,,PASS 9785
+monitor-4-8,bfs,2,1,4.945,4.405,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,old-smt,3,1,198.444,197.87,59.2,0.22,,PASS 8
+monitor-4-8,smt,3,1,18.048,17.524,36.4,0.02,,PASS bounded=8  ctx=6.760 unroll=2.151 solve=3.998 total=13.124
+monitor-4-8,smt-best,3,1,15.098,14.614,36.3,0.03,,PASS bounded=8  ctx=6.989 unroll=1.828 solve=1.434 total=10.385
+monitor-4-8,race,3,1,13.579,14.571,36.3,0.02,,PASS unbounded states=2048 winner=bfs decided=1.517 drain=7.390
+monitor-4-8,race-20ms,3,1,5.411,5.017,36.3,0.0,,PASS unbounded states=2048 winner=bfs decided=1.411 drain=0.080
+monitor-4-8,old-bfs,3,1,6.042,5.71,36.3,0.0,,PASS 9785
+monitor-4-8,bfs,3,1,4.672,4.278,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,fix,3,1,4.941,4.661,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,smt,4,1,18.455,17.93,36.3,0.03,,PASS bounded=8  ctx=7.207 unroll=2.139 solve=4.181 total=13.712
+monitor-4-8,smt-best,4,1,16.994,16.484,36.3,0.01,,PASS bounded=8  ctx=7.045 unroll=2.502 solve=1.720 total=11.498
+monitor-4-8,race,4,1,13.155,14.232,36.3,0.02,,PASS unbounded states=2048 winner=bfs decided=1.514 drain=7.144
+monitor-4-8,race-20ms,4,1,5.341,4.971,36.3,0.0,,PASS unbounded states=2048 winner=bfs decided=1.518 drain=0.037
+monitor-4-8,old-bfs,4,1,5.606,5.45,36.3,0.01,,PASS 9785
+monitor-4-8,bfs,4,1,4.617,4.407,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,fix,4,1,4.588,4.152,36.3,0.01,,PASS unbounded states=2048
+monitor-4-8,old-smt,4,1,159.381,159.184,59.2,0.28,,PASS 8
+monitor-5-10,old-bfs,0,1,20.472,19.576,36.3,0.06,,PASS 53817
+monitor-5-10,bfs,0,1,6.44,5.895,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,fix,0,1,6.331,5.789,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,old-smt,0,1,156.738,155.974,59.9,0.46,,PASS 10
+monitor-5-10,smt,0,1,19.711,19.133,36.6,0.05,,PASS bounded=10  ctx=6.592 unroll=3.191 solve=5.614 total=15.741
+monitor-5-10,smt-best,0,1,14.596,13.954,36.4,0.06,,PASS bounded=10  ctx=6.630 unroll=2.445 solve=1.504 total=10.717
+monitor-5-10,race,0,1,21.015,18.858,37.4,0.06,,PASS bounded=10  winner=smt decided=11.343 drain=5.810
+monitor-5-10,race-20ms,0,1,10.561,6.913,36.3,0.03,,PASS unbounded states=9216 winner=bfs decided=7.164 drain=0.056
+monitor-5-10,bfs,1,1,6.274,5.755,36.3,0.0,,PASS unbounded states=9216
+monitor-5-10,fix,1,1,6.098,5.594,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,old-smt,1,1,151.364,150.528,60.0,0.46,,PASS 10
+monitor-5-10,smt,1,1,17.902,17.341,36.6,0.04,,PASS bounded=10  ctx=6.276 unroll=2.516 solve=5.143 total=14.123
+monitor-5-10,smt-best,1,1,13.98,13.42,36.4,0.06,,PASS bounded=10  ctx=6.342 unroll=2.315 solve=1.542 total=10.339
+monitor-5-10,race,1,1,14.792,17.362,37.4,0.05,,PASS bounded=10  winner=smt decided=10.780 drain=0.304
+monitor-5-10,race-20ms,1,1,12.13,7.145,36.3,0.02,,PASS unbounded states=9216 winner=bfs decided=9.396 drain=0.024
+monitor-5-10,old-bfs,1,1,19.826,19.206,36.3,0.06,,PASS 53817
+monitor-5-10,fix,2,1,6.401,5.846,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,old-smt,2,1,160.875,158.726,59.8,0.46,,PASS 10
+monitor-5-10,smt,2,1,18.953,18.348,36.6,0.07,,PASS bounded=10  ctx=6.131 unroll=2.534 solve=5.353 total=14.226
+monitor-5-10,smt-best,2,1,14.671,14.13,36.4,0.04,,PASS bounded=10  ctx=6.449 unroll=2.592 solve=1.606 total=10.817
+monitor-5-10,race,2,1,12.466,15.06,36.9,0.03,,PASS unbounded states=9216 winner=bfs decided=8.206 drain=0.673
+monitor-5-10,race-20ms,2,1,6.761,5.294,36.3,0.0,,PASS unbounded states=9216 winner=bfs decided=4.071 drain=0.018
+monitor-5-10,old-bfs,2,1,16.58,16.051,36.3,0.07,,PASS 53817
+monitor-5-10,bfs,2,1,5.249,4.839,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,old-smt,3,1,132.803,132.159,59.9,0.4,,PASS 10
+monitor-5-10,smt,3,1,15.397,14.818,36.6,0.05,,PASS bounded=10  ctx=5.388 unroll=2.294 solve=4.329 total=12.193
+monitor-5-10,smt-best,3,1,12.239,11.746,36.3,0.04,,PASS bounded=10  ctx=5.387 unroll=2.309 solve=1.289 total=9.108
+monitor-5-10,race,3,1,14.499,16.945,38.2,0.04,,PASS unbounded states=9216 winner=bfs decided=9.954 drain=0.769
+monitor-5-10,race-20ms,3,1,10.413,6.198,36.3,0.03,,PASS unbounded states=9216 winner=bfs decided=7.791 drain=0.051
+monitor-5-10,old-bfs,3,1,18.662,18.107,36.3,0.04,,PASS 53817
+monitor-5-10,bfs,3,1,7.552,5.693,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,fix,3,1,6.505,5.599,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,smt,4,1,17.487,16.786,36.6,0.05,,PASS bounded=10  ctx=6.242 unroll=2.477 solve=5.087 total=14.021
+monitor-5-10,smt-best,4,1,13.112,12.609,36.3,0.06,,PASS bounded=10  ctx=6.096 unroll=2.216 solve=1.388 total=9.865
+monitor-5-10,race,4,1,12.048,14.968,37.0,0.03,,PASS unbounded states=9216 winner=bfs decided=8.313 drain=0.637
+monitor-5-10,race-20ms,4,1,6.584,5.801,36.3,0.02,,PASS unbounded states=9216 winner=bfs decided=4.051 drain=0.047
+monitor-5-10,old-bfs,4,1,20.341,19.878,36.3,0.07,,PASS 53817
+monitor-5-10,bfs,4,1,6.565,5.936,36.3,0.0,,PASS unbounded states=9216
+monitor-5-10,fix,4,1,6.523,5.89,36.3,0.02,,PASS unbounded states=9216
+monitor-5-10,old-smt,4,1,169.66,166.168,59.9,0.52,,PASS 10
+monitor-6-12,old-bfs,0,1,155.003,153.475,36.3,0.47,,PASS 282169
+monitor-6-12,bfs,0,1,20.31,19.729,36.3,0.06,,PASS unbounded states=40960
+monitor-6-12,fix,0,1,18.433,17.861,36.3,0.04,,PASS unbounded states=40960
+monitor-6-12,old-smt,0,1,253.259,250.886,60.5,0.77,,PASS 12
+monitor-6-12,smt,0,1,21.445,20.865,36.7,0.06,,PASS bounded=12  ctx=6.112 unroll=3.465 solve=7.670 total=17.513
+monitor-6-12,smt-best,0,1,15.95,15.361,36.4,0.04,,PASS bounded=12  ctx=6.851 unroll=3.098 solve=2.069 total=12.187
+monitor-6-12,race,0,1,19.508,20.617,39.7,0.06,,PASS bounded=12  winner=smt decided=12.987 drain=2.416
+monitor-6-12,race-20ms,0,1,42.817,34.49,40.0,0.14,,PASS unbounded states=40960 winner=bfs decided=36.884 drain=0.752
+monitor-6-12,bfs,1,1,18.938,18.147,36.3,0.05,,PASS unbounded states=40960
+monitor-6-12,fix,1,1,21.548,20.81,36.3,0.06,,PASS unbounded states=40960
+monitor-6-12,old-smt,1,1,166.134,164.431,60.7,0.51,,PASS 12
+monitor-6-12,smt,1,1,21.515,20.955,36.7,0.07,,PASS bounded=12  ctx=6.225 unroll=3.611 solve=7.547 total=17.602
+monitor-6-12,smt-best,1,1,16.213,15.452,36.4,0.05,,PASS bounded=12  ctx=6.690 unroll=3.533 solve=1.995 total=12.378
+monitor-6-12,race,1,1,17.009,20.502,40.1,0.05,,PASS bounded=12  winner=smt decided=12.337 drain=1.036
+monitor-6-12,race-20ms,1,1,20.642,19.807,36.3,0.06,,PASS unbounded states=40960 winner=bfs decided=17.398 drain=0.037
+monitor-6-12,old-bfs,1,1,167.02,165.159,36.3,0.48,,PASS 282169
+monitor-6-12,fix,2,1,18.369,17.85,36.3,0.07,,PASS unbounded states=40960
+monitor-6-12,old-smt,2,1,152.098,150.653,60.7,0.46,,PASS 12
+monitor-6-12,smt,2,1,19.526,18.955,36.8,0.06,,PASS bounded=12  ctx=5.918 unroll=2.993 solve=6.876 total=16.001
+monitor-6-12,smt-best,2,1,14.603,14.073,36.4,0.04,,PASS bounded=12  ctx=6.245 unroll=2.977 solve=1.829 total=11.210
+monitor-6-12,race,2,1,22.746,19.934,39.9,0.07,,PASS bounded=12  winner=smt decided=11.607 drain=7.225
+monitor-6-12,race-20ms,2,1,38.601,30.486,36.3,0.11,,PASS unbounded states=40960 winner=bfs decided=33.200 drain=0.599
+monitor-6-12,old-bfs,2,1,296.233,292.153,36.3,0.85,,PASS 282169
+monitor-6-12,bfs,2,1,23.302,22.785,36.3,0.05,,PASS unbounded states=40960
+monitor-6-12,old-smt,3,1,181.761,179.856,60.8,0.38,,PASS 12
+monitor-6-12,smt,3,1,24.539,24.414,36.7,0.05,,PASS bounded=12  ctx=6.954 unroll=3.708 solve=9.147 total=20.188
+monitor-6-12,smt-best,3,1,16.689,16.305,36.4,0.04,,PASS bounded=12  ctx=6.655 unroll=3.266 solve=2.333 total=12.463
+monitor-6-12,race,3,1,15.869,26.106,40.7,0.03,,PASS bounded=12  winner=smt decided=11.164 drain=0.600
+monitor-6-12,race-20ms,3,1,19.04,18.678,36.3,0.05,,PASS unbounded states=40960 winner=bfs decided=15.676 drain=0.162
+monitor-6-12,old-bfs,3,1,157.393,155.995,36.3,0.31,,PASS 282169
+monitor-6-12,bfs,3,1,20.439,20.03,36.3,0.05,,PASS unbounded states=40960
+monitor-6-12,fix,3,1,19.603,19.156,36.3,0.04,,PASS unbounded states=40960
+monitor-6-12,smt,4,1,25.782,25.458,36.7,0.05,,PASS bounded=12  ctx=7.267 unroll=3.847 solve=9.108 total=20.484
+monitor-6-12,smt-best,4,1,17.181,16.229,36.5,0.03,,PASS bounded=12  ctx=6.886 unroll=3.130 solve=2.108 total=12.294
+monitor-6-12,race,4,1,20.1,32.625,40.7,0.05,,PASS bounded=12  winner=smt decided=13.795 drain=0.753
+monitor-6-12,race-20ms,4,1,22.222,21.728,36.3,0.04,,PASS unbounded states=40960 winner=bfs decided=19.168 drain=0.084
+monitor-6-12,old-bfs,4,1,182.137,177.582,36.3,0.37,,PASS 282169
+monitor-6-12,bfs,4,1,22.271,21.519,36.3,0.04,,PASS unbounded states=40960
+monitor-6-12,fix,4,1,22.848,22.358,36.3,0.06,,PASS unbounded states=40960
+monitor-6-12,old-smt,4,1,161.243,161.272,60.7,0.33,,PASS 12
+monitor-7-14,old-bfs,0,1,1598.515,1594.518,103.1,3.26,,PASS 1429049
+monitor-7-14,bfs,0,1,120.243,119.786,36.3,0.26,,PASS unbounded states=180224
+monitor-7-14,fix,0,1,117.439,117.106,36.3,0.25,,PASS unbounded states=180224
+monitor-7-14,old-smt,0,1,184.113,184.253,61.5,0.38,,PASS 14
+monitor-7-14,smt,0,1,40.475,40.572,36.9,0.09,,PASS bounded=14  ctx=10.115 unroll=7.006 solve=15.810 total=33.376
+monitor-7-14,smt-best,0,1,18.884,18.332,36.4,0.04,,PASS bounded=14  ctx=6.956 unroll=4.159 solve=2.890 total=14.209
+monitor-7-14,race,0,1,24.318,38.505,45.5,0.04,,PASS bounded=14  winner=smt decided=15.273 drain=2.930
+monitor-7-14,race-20ms,0,1,43.664,58.287,54.8,0.09,,PASS bounded=14  winner=smt decided=35.344 drain=3.303
+monitor-7-14,bfs,1,1,136.796,136.009,36.3,0.29,,PASS unbounded states=180224
+monitor-7-14,fix,1,1,122.338,121.953,36.3,0.25,,PASS unbounded states=180224
+monitor-7-14,old-smt,1,1,184.074,184.125,61.4,0.36,,PASS 14
+monitor-7-14,smt,1,1,30.7,30.411,36.9,0.06,,PASS bounded=14  ctx=6.666 unroll=4.874 solve=13.585 total=25.524
+monitor-7-14,smt-best,1,1,19.771,19.024,36.5,0.04,,PASS bounded=14  ctx=6.668 unroll=4.364 solve=2.842 total=14.061
+monitor-7-14,race,1,1,43.207,42.86,47.2,0.09,,PASS bounded=14  winner=smt decided=34.232 drain=3.636
+monitor-7-14,race-20ms,1,1,43.342,57.581,54.8,0.1,,PASS bounded=14  winner=smt decided=34.999 drain=3.383
+monitor-7-14,old-bfs,1,1,1734.338,1713.756,103.1,3.55,,PASS 1429049
+monitor-7-14,fix,2,1,143.998,142.992,36.3,0.29,,PASS unbounded states=180224
+monitor-7-14,old-smt,2,1,192.847,192.844,61.5,0.4,,PASS 14
+monitor-7-14,smt,2,1,31.976,31.661,37.0,0.07,,PASS bounded=14  ctx=6.571 unroll=4.921 solve=14.510 total=26.460
+monitor-7-14,smt-best,2,1,19.719,19.124,36.4,0.03,,PASS bounded=14  ctx=7.411 unroll=4.322 solve=2.831 total=14.783
+monitor-7-14,race,2,1,22.846,35.468,43.1,0.05,,PASS bounded=14  winner=smt decided=14.607 drain=2.503
+monitor-7-14,race-20ms,2,1,47.419,63.064,54.8,0.11,,PASS bounded=14  winner=smt decided=36.791 drain=3.512
+monitor-7-14,old-bfs,2,1,1685.699,1682.747,103.1,3.44,,PASS 1429049
+monitor-7-14,bfs,2,1,142.89,141.603,36.3,0.29,,PASS unbounded states=180224
+monitor-7-14,old-smt,3,1,190.455,190.499,61.5,0.42,,PASS 14
+monitor-7-14,smt,3,1,29.26,29.25,37.0,0.05,,PASS bounded=14  ctx=6.469 unroll=5.111 solve=13.089 total=25.010
+monitor-7-14,smt-best,3,1,17.336,16.831,36.4,0.03,,PASS bounded=14  ctx=6.501 unroll=3.924 solve=2.607 total=13.221
+monitor-7-14,race,3,1,23.105,37.14,46.8,0.05,,PASS bounded=14  winner=smt decided=14.785 drain=2.644
+monitor-7-14,race-20ms,3,1,42.689,56.564,54.8,0.08,,PASS bounded=14  winner=smt decided=34.722 drain=3.095
+monitor-7-14,old-bfs,3,1,1562.911,1561.54,103.0,3.27,,PASS 1429049
+monitor-7-14,bfs,3,1,124.585,124.266,36.3,0.26,,PASS unbounded states=180224
+monitor-7-14,fix,3,1,130.399,129.693,36.3,0.28,,PASS unbounded states=180224
+monitor-7-14,smt,4,1,31.352,31.225,36.9,0.06,,PASS bounded=14  ctx=7.512 unroll=4.997 solve=13.625 total=26.452
+monitor-7-14,smt-best,4,1,19.221,18.393,36.4,0.04,,PASS bounded=14  ctx=6.886 unroll=4.127 solve=2.834 total=14.047
+monitor-7-14,race,4,1,24.813,38.732,46.5,0.06,,PASS bounded=14  winner=smt decided=15.149 drain=3.740
+monitor-7-14,race-20ms,4,1,43.645,57.624,54.9,0.09,,PASS bounded=14  winner=smt decided=35.534 drain=3.283
+monitor-7-14,old-bfs,4,1,1700.842,1700.344,103.2,3.52,,PASS 1429049
+monitor-7-14,bfs,4,1,138.867,138.419,36.3,0.29,,PASS unbounded states=180224
+monitor-7-14,fix,4,1,113.629,113.212,36.3,0.23,,PASS unbounded states=180224
+monitor-7-14,old-smt,4,1,192.193,192.498,61.6,0.42,,PASS 14
+monitor-8-16,old-bfs,0,1,12900.068,12417.981,437.9,37.44,,PASS 7048761
+monitor-8-16,bfs,0,1,988.147,976.688,86.4,2.97,,PASS unbounded states=786432
+monitor-8-16,fix,0,1,1028.672,1024.416,86.4,3.09,,PASS unbounded states=786432
+monitor-8-16,old-smt,0,1,202.91,202.092,62.3,0.62,,PASS 16
+monitor-8-16,smt,0,1,33.373,32.714,37.4,0.1,,PASS bounded=16  ctx=6.317 unroll=6.109 solve=16.593 total=29.409
+monitor-8-16,smt-best,0,1,19.232,18.698,36.6,0.05,,PASS bounded=16  ctx=6.606 unroll=5.166 solve=3.559 total=15.537
+monitor-8-16,race,0,1,24.633,24.852,40.2,0.07,,PASS bounded=16  winner=smt decided=16.283 drain=4.376
+monitor-8-16,race-20ms,0,1,76.859,65.229,57.6,0.25,,PASS bounded=16  winner=smt decided=58.637 drain=7.629
+monitor-8-16,bfs,1,1,1050.587,1038.358,86.5,3.12,,PASS unbounded states=786432
+monitor-8-16,fix,1,1,1147.227,1122.087,86.5,3.41,,PASS unbounded states=786432
+monitor-8-16,old-smt,1,1,209.664,209.785,62.3,0.46,,PASS 16
+monitor-8-16,smt,1,1,53.237,52.913,37.3,0.1,,PASS bounded=16  ctx=7.653 unroll=9.937 solve=28.195 total=46.455
+monitor-8-16,smt-best,1,1,27.521,26.972,36.6,0.06,,PASS bounded=16  ctx=8.004 unroll=8.055 solve=5.056 total=21.521
+monitor-8-16,race,1,1,24.821,39.772,45.8,0.05,,PASS bounded=16  winner=smt decided=16.259 drain=2.670
+monitor-8-16,race-20ms,1,1,55.583,74.324,58.0,0.13,,PASS bounded=16  winner=smt decided=45.212 drain=4.135
+monitor-8-16,old-bfs,1,1,12527.965,12511.852,437.9,25.95,,PASS 7048761
+monitor-8-16,fix,2,1,1045.985,1041.576,86.6,2.15,,PASS unbounded states=786432
+monitor-8-16,old-smt,2,1,225.09,222.886,62.3,0.5,,PASS 16
+monitor-8-16,smt,2,1,50.612,50.548,37.3,0.09,,PASS bounded=16  ctx=7.969 unroll=9.655 solve=27.216 total=45.382
+monitor-8-16,smt-best,2,1,20.26,19.756,36.4,0.04,,PASS bounded=16  ctx=6.263 unroll=4.952 solve=4.547 total=15.969
+monitor-8-16,race,2,1,28.769,47.719,49.1,0.05,,PASS bounded=16  winner=smt decided=20.433 drain=3.314
+monitor-8-16,race-20ms,2,1,51.684,67.13,57.2,0.1,,PASS bounded=16  winner=smt decided=42.844 drain=3.842
+monitor-8-16,old-bfs,2,1,13339.288,13238.686,437.9,39.39,,PASS 7048761
+monitor-8-16,bfs,2,1,1304.073,1299.732,86.5,3.92,,PASS unbounded states=786432
+monitor-8-16,old-smt,3,1,316.834,315.662,62.4,0.94,,PASS 16
+monitor-8-16,smt,3,1,49.089,48.064,37.5,0.16,,PASS bounded=16  ctx=7.351 unroll=9.339 solve=25.772 total=43.152
+monitor-8-16,smt-best,3,1,22.388,19.985,36.6,0.06,,PASS bounded=16  ctx=7.211 unroll=5.412 solve=3.650 total=16.521
+monitor-8-16,race,3,1,40.82,42.387,47.1,0.13,,PASS bounded=16  winner=smt decided=33.063 drain=3.233
+monitor-8-16,race-20ms,3,1,67.84,55.968,53.8,0.2,,PASS bounded=16  winner=smt decided=59.762 drain=3.277
+monitor-8-16,old-bfs,3,1,13685.514,13643.515,437.9,41.07,,PASS 7048761
+monitor-8-16,bfs,3,1,1066.694,1065.133,86.4,3.2,,PASS unbounded states=786432
+monitor-8-16,fix,3,1,1095.455,1093.532,86.5,3.29,,PASS unbounded states=786432
+monitor-8-16,smt,4,1,34.8,34.216,37.3,0.11,,PASS bounded=16  ctx=7.068 unroll=6.374 solve=16.853 total=30.757
+monitor-8-16,smt-best,4,1,27.323,26.623,36.6,0.08,,PASS bounded=16  ctx=6.841 unroll=8.867 solve=5.963 total=22.180
+monitor-8-16,race,4,1,56.729,55.46,46.2,0.17,,PASS bounded=16  winner=smt decided=46.859 drain=3.197
+monitor-8-16,race-20ms,4,1,68.608,58.364,52.6,0.19,,PASS bounded=16  winner=smt decided=57.833 drain=4.883
+monitor-8-16,old-bfs,4,1,13368.442,13349.355,437.9,31.39,,PASS 7048761
+monitor-8-16,bfs,4,1,1095.719,1090.81,86.4,2.24,,PASS unbounded states=786432
+monitor-8-16,fix,4,1,1044.905,1030.806,86.4,2.18,,PASS unbounded states=786432
+monitor-8-16,old-smt,4,1,222.875,219.77,62.5,0.49,,PASS 16
+lock-4-4,old-bfs,0,1,2.252,1.587,36.3,0.01,,PASS 20
+lock-4-4,bfs,0,1,3.265,2.487,36.3,0.02,,PASS unbounded states=5
+lock-4-4,fix,0,1,2.623,2.228,36.3,0.0,,PASS unbounded states=5
+lock-4-4,old-smt,0,1,122.052,121.027,58.3,0.37,,PASS 4
+lock-4-4,smt,0,1,13.298,12.603,36.3,0.04,,PASS bounded=4  ctx=6.460 unroll=0.912 solve=1.818 total=9.376
+lock-4-4,smt-best,0,1,12.465,11.778,36.3,0.05,,PASS bounded=4  ctx=6.762 unroll=0.875 solve=1.035 total=8.798
+lock-4-4,race,0,1,12.301,11.682,37.5,0.04,,PASS unbounded states=5 winner=bfs decided=5.114 drain=3.533
+lock-4-4,race-20ms,0,1,11.037,2.71,36.3,0.05,,PASS unbounded states=5 winner=bfs decided=4.404 drain=0.048
+lock-4-4,bfs,1,1,8.111,2.806,36.3,0.03,,PASS unbounded states=5
+lock-4-4,fix,1,1,15.526,3.086,36.3,0.06,,PASS unbounded states=5
+lock-4-4,old-smt,1,1,211.931,131.828,58.3,0.72,,PASS 4
+lock-4-4,smt,1,1,23.237,16.179,36.3,0.07,,PASS bounded=4  ctx=7.698 unroll=1.280 solve=2.687 total=11.850
+lock-4-4,smt-best,1,1,12.422,11.92,36.3,0.04,,PASS bounded=4  ctx=6.975 unroll=0.892 solve=0.966 total=8.946
+lock-4-4,race,1,1,12.601,11.837,37.4,0.03,,PASS unbounded states=5 winner=bfs decided=4.450 drain=4.192
+lock-4-4,race-20ms,1,1,6.141,2.772,36.3,0.03,,PASS unbounded states=5 winner=bfs decided=2.955 drain=0.044
+lock-4-4,old-bfs,1,1,1.804,1.388,36.3,0.0,,PASS 20
+lock-4-4,fix,2,1,2.731,2.246,36.3,0.02,,PASS unbounded states=5
+lock-4-4,old-smt,2,1,134.48,119.311,58.3,0.43,,PASS 4
+lock-4-4,smt,2,1,24.295,17.197,36.3,0.07,,PASS bounded=4  ctx=11.514 unroll=1.391 solve=6.206 total=19.304
+lock-4-4,smt-best,2,1,21.498,14.653,36.3,0.07,,PASS bounded=4  ctx=11.607 unroll=1.196 solve=1.439 total=14.443
+lock-4-4,race,2,1,27.365,15.244,37.4,0.09,,PASS unbounded states=5 winner=bfs decided=5.793 drain=16.332
+lock-4-4,race-20ms,2,1,9.903,4.522,36.3,0.05,,PASS unbounded states=5 winner=bfs decided=5.418 drain=0.051
+lock-4-4,old-bfs,2,1,15.214,2.369,36.3,0.06,,PASS 20
+lock-4-4,bfs,2,1,13.162,3.716,36.3,0.05,,PASS unbounded states=5
+lock-4-4,old-smt,3,1,226.968,144.325,58.2,0.76,,PASS 4
+lock-4-4,smt,3,1,11.869,11.349,36.3,0.04,,PASS bounded=4  ctx=5.801 unroll=0.916 solve=1.559 total=8.439
+lock-4-4,smt-best,3,1,11.437,10.986,36.3,0.03,,PASS bounded=4  ctx=6.097 unroll=0.831 solve=0.959 total=8.091
+lock-4-4,race,3,1,18.565,10.95,37.3,0.07,,PASS unbounded states=5 winner=bfs decided=4.214 drain=3.934
+lock-4-4,race-20ms,3,1,8.205,3.034,36.3,0.04,,PASS unbounded states=5 winner=bfs decided=5.399 drain=0.029
+lock-4-4,old-bfs,3,1,15.506,1.961,36.3,0.06,,PASS 20
+lock-4-4,bfs,3,1,11.933,3.779,36.3,0.05,,PASS unbounded states=5
+lock-4-4,fix,3,1,3.48,2.693,36.3,0.01,,PASS unbounded states=5
+lock-4-4,smt,4,1,13.36,12.832,36.3,0.04,,PASS bounded=4  ctx=6.765 unroll=0.924 solve=1.850 total=9.722
+lock-4-4,smt-best,4,1,16.885,13.062,36.3,0.06,,PASS bounded=4  ctx=7.091 unroll=1.043 solve=1.496 total=9.839
+lock-4-4,race,4,1,14.467,13.607,36.4,0.05,,PASS unbounded states=5 winner=bfs decided=6.051 drain=4.359
+lock-4-4,race-20ms,4,1,6.226,3.28,36.3,0.03,,PASS unbounded states=5 winner=bfs decided=2.912 drain=0.076
+lock-4-4,old-bfs,4,1,3.677,1.613,36.3,0.01,,PASS 20
+lock-4-4,bfs,4,1,3.633,2.643,36.3,0.01,,PASS unbounded states=5
+lock-4-4,fix,4,1,7.648,2.571,36.3,0.03,,PASS unbounded states=5
+lock-4-4,old-smt,4,1,105.974,105.113,58.3,0.3,,PASS 4
+lock-8-8,old-bfs,0,1,1.836,1.304,36.3,0.01,,PASS 72
+lock-8-8,bfs,0,1,2.476,2.061,36.3,0.0,,PASS unbounded states=9
+lock-8-8,fix,0,1,2.325,1.941,36.3,0.02,,PASS unbounded states=9
+lock-8-8,old-smt,0,1,136.174,132.822,60.5,0.41,,PASS 8
+lock-8-8,smt,0,1,20.603,19.963,36.7,0.07,,PASS bounded=8  ctx=5.803 unroll=1.562 solve=8.624 total=16.499
+lock-8-8,smt-best,0,1,17.565,16.786,36.7,0.06,,PASS bounded=8  ctx=6.265 unroll=1.021 solve=6.047 total=13.692
+lock-8-8,race,0,1,11.217,10.641,37.4,0.03,,PASS unbounded states=9 winner=bfs decided=4.230 drain=3.933
+lock-8-8,race-20ms,0,1,3.188,2.201,36.3,0.02,,PASS unbounded states=9 winner=bfs decided=0.775 drain=0.037
+lock-8-8,bfs,1,1,2.297,1.907,36.3,0.0,,PASS unbounded states=9
+lock-8-8,fix,1,1,2.928,2.308,36.3,0.01,,PASS unbounded states=9
+lock-8-8,old-smt,1,1,252.161,151.533,60.4,0.85,,PASS 8
+lock-8-8,smt,1,1,16.702,16.232,36.8,0.05,,PASS bounded=8  ctx=5.711 unroll=1.194 solve=6.080 total=13.304
+lock-8-8,smt-best,1,1,16.481,15.944,36.7,0.05,,PASS bounded=8  ctx=5.899 unroll=1.029 solve=5.936 total=13.220
+lock-8-8,race,1,1,11.258,10.718,37.4,0.03,,PASS unbounded states=9 winner=bfs decided=5.255 drain=2.709
+lock-8-8,race-20ms,1,1,4.57,2.436,36.3,0.01,,PASS unbounded states=9 winner=bfs decided=2.012 drain=0.054
+lock-8-8,old-bfs,1,1,1.773,1.288,36.3,0.0,,PASS 72
+lock-8-8,fix,2,1,2.802,2.384,36.3,0.02,,PASS unbounded states=9
+lock-8-8,old-smt,2,1,139.116,137.681,60.4,0.42,,PASS 8
+lock-8-8,smt,2,1,17.308,16.778,36.9,0.05,,PASS bounded=8  ctx=5.793 unroll=1.164 solve=5.976 total=13.396
+lock-8-8,smt-best,2,1,18.198,17.597,36.6,0.06,,PASS bounded=8  ctx=5.885 unroll=1.317 solve=7.179 total=14.802
+lock-8-8,race,2,1,11.421,10.847,37.5,0.03,,PASS unbounded states=9 winner=bfs decided=4.467 drain=3.725
+lock-8-8,race-20ms,2,1,10.792,2.508,36.3,0.05,,PASS unbounded states=9 winner=bfs decided=4.479 drain=0.043
+lock-8-8,old-bfs,2,1,4.02,1.653,36.3,0.02,,PASS 72
+lock-8-8,bfs,2,1,15.018,2.847,36.3,0.05,,PASS unbounded states=9
+lock-8-8,old-smt,3,1,161.209,158.514,60.4,0.49,,PASS 8
+lock-8-8,smt,3,1,18.198,17.628,36.9,0.05,,PASS bounded=8  ctx=5.734 unroll=1.375 solve=7.132 total=14.581
+lock-8-8,smt-best,3,1,18.874,18.19,36.7,0.05,,PASS bounded=8  ctx=6.008 unroll=1.141 solve=7.750 total=15.271
+lock-8-8,race,3,1,22.663,12.775,37.6,0.08,,PASS unbounded states=9 winner=bfs decided=9.252 drain=9.880
+lock-8-8,race-20ms,3,1,14.386,3.07,36.3,0.06,,PASS unbounded states=9 winner=bfs decided=6.203 drain=0.027
+lock-8-8,old-bfs,3,1,19.368,2.017,36.3,0.08,,PASS 72
+lock-8-8,bfs,3,1,15.959,2.651,36.3,0.07,,PASS unbounded states=9
+lock-8-8,fix,3,1,15.732,2.656,36.3,0.06,,PASS unbounded states=9
+lock-8-8,smt,4,1,57.66,26.134,36.8,0.2,,PASS bounded=8  ctx=14.779 unroll=1.966 solve=29.659 total=47.047
+lock-8-8,smt-best,4,1,22.684,21.873,36.7,0.08,,PASS bounded=8  ctx=6.754 unroll=1.534 solve=8.923 total=17.781
+lock-8-8,race,4,1,11.841,10.984,36.3,0.03,,PASS unbounded states=9 winner=bfs decided=7.191 drain=0.493
+lock-8-8,race-20ms,4,1,6.652,2.805,36.3,0.03,,PASS unbounded states=9 winner=bfs decided=3.616 drain=0.051
+lock-8-8,old-bfs,4,1,2.079,1.509,36.3,0.0,,PASS 72
+lock-8-8,bfs,4,1,2.711,2.151,36.3,0.01,,PASS unbounded states=9
+lock-8-8,fix,4,1,2.932,2.307,36.3,0.03,,PASS unbounded states=9
+lock-8-8,old-smt,4,1,146.581,145.445,60.5,0.42,,PASS 8
+lock-16-16,old-bfs,0,1,2.832,1.855,36.3,0.02,,PASS 272
+lock-16-16,bfs,0,1,2.948,2.518,36.3,0.02,,PASS unbounded states=17
+lock-16-16,fix,0,1,2.681,2.294,36.3,0.01,,PASS unbounded states=17
+lock-16-16,old-smt,0,1,310.009,308.915,67.8,0.92,,PASS 16
+lock-16-16,smt,0,1,134.145,133.208,42.1,0.43,,PASS bounded=16  ctx=7.097 unroll=3.779 solve=115.776 total=129.428
+lock-16-16,smt-best,0,1,71.74,70.816,38.7,0.21,,PASS bounded=16  ctx=6.989 unroll=2.164 solve=55.215 total=66.117
+lock-16-16,race,0,1,17.601,16.972,37.6,0.04,,PASS unbounded states=17 winner=bfs decided=7.498 drain=4.863
+lock-16-16,race-20ms,0,1,4.74,3.887,36.3,0.04,,PASS unbounded states=17 winner=bfs decided=0.477 drain=0.034
+lock-16-16,bfs,1,1,3.84,3.165,36.3,0.01,,PASS unbounded states=17
+lock-16-16,fix,1,1,3.737,3.037,36.3,0.02,,PASS unbounded states=17
+lock-16-16,old-smt,1,1,334.61,328.51,67.8,0.99,,PASS 16
+lock-16-16,smt,1,1,139.787,138.472,42.1,0.42,,PASS bounded=16  ctx=7.182 unroll=4.037 solve=121.468 total=135.391
+lock-16-16,smt-best,1,1,69.649,68.913,38.6,0.21,,PASS bounded=16  ctx=6.579 unroll=2.304 solve=54.983 total=65.390
+lock-16-16,race,1,1,11.66,11.103,36.3,0.04,,PASS unbounded states=17 winner=bfs decided=7.347 drain=0.627
+lock-16-16,race-20ms,1,1,6.407,2.724,36.3,0.02,,PASS unbounded states=17 winner=bfs decided=3.455 drain=0.056
+lock-16-16,old-bfs,1,1,3.134,2.126,36.3,0.02,,PASS 272
+lock-16-16,fix,2,1,3.186,2.748,36.3,0.0,,PASS unbounded states=17
+lock-16-16,old-smt,2,1,338.642,336.895,67.9,1.02,,PASS 16
+lock-16-16,smt,2,1,141.223,140.26,42.2,0.44,,PASS bounded=16  ctx=6.810 unroll=3.889 solve=122.707 total=136.433
+lock-16-16,smt-best,2,1,74.456,73.75,38.7,0.2,,PASS bounded=16  ctx=7.743 unroll=2.820 solve=56.920 total=69.241
+lock-16-16,race,2,1,14.186,13.581,37.5,0.06,,PASS unbounded states=17 winner=bfs decided=6.165 drain=4.067
+lock-16-16,race-20ms,2,1,6.84,2.862,36.3,0.03,,PASS unbounded states=17 winner=bfs decided=3.845 drain=0.045
+lock-16-16,old-bfs,2,1,3.38,1.72,36.3,0.01,,PASS 272
+lock-16-16,bfs,2,1,2.561,2.192,36.3,0.0,,PASS unbounded states=17
+lock-16-16,old-smt,3,1,333.815,331.789,67.8,1.02,,PASS 16
+lock-16-16,smt,3,1,134.05,133.304,42.1,0.39,,PASS bounded=16  ctx=6.330 unroll=4.032 solve=116.744 total=129.550
+lock-16-16,smt-best,3,1,75.164,74.482,38.7,0.23,,PASS bounded=16  ctx=6.164 unroll=2.312 solve=60.466 total=70.639
+lock-16-16,race,3,1,14.65,13.915,36.3,0.06,,PASS unbounded states=17 winner=bfs decided=5.372 drain=4.238
+lock-16-16,race-20ms,3,1,4.508,3.434,36.3,0.01,,PASS unbounded states=17 winner=bfs decided=0.873 drain=0.057
+lock-16-16,old-bfs,3,1,3.023,2.245,36.3,0.02,,PASS 272
+lock-16-16,bfs,3,1,3.844,3.216,36.3,0.02,,PASS unbounded states=17
+lock-16-16,fix,3,1,3.761,3.142,36.3,0.01,,PASS unbounded states=17
+lock-16-16,smt,4,1,132.198,131.498,42.2,0.35,,PASS bounded=16  ctx=7.811 unroll=3.673 solve=113.761 total=127.809
+lock-16-16,smt-best,4,1,60.897,60.325,38.7,0.21,,PASS bounded=16  ctx=5.862 unroll=1.998 solve=47.956 total=57.169
+lock-16-16,race,4,1,12.396,11.877,37.5,0.03,,PASS unbounded states=17 winner=bfs decided=5.187 drain=3.902
+lock-16-16,race-20ms,4,1,3.086,2.279,36.3,0.01,,PASS unbounded states=17 winner=bfs decided=0.627 drain=0.025
+lock-16-16,old-bfs,4,1,1.809,1.436,36.3,0.0,,PASS 272
+lock-16-16,bfs,4,1,2.307,1.991,36.3,0.01,,PASS unbounded states=17
+lock-16-16,fix,4,1,2.238,1.91,36.3,0.0,,PASS unbounded states=17
+lock-16-16,old-smt,4,1,336.228,335.241,67.8,1.01,,PASS 16
+raft-8-6,old-bfs,0,1,2.509,1.495,36.3,0.0,,PASS 31
+raft-8-6,bfs,0,1,2.949,2.542,36.3,0.02,,PASS unbounded states=5
+raft-8-6,fix,0,1,2.777,2.37,36.3,0.02,,PASS unbounded states=5
+raft-8-6,old-smt,0,1,133.572,132.927,61.9,0.39,,PASS 6
+raft-8-6,smt,0,1,15.772,15.176,36.3,0.04,,PASS bounded=6  ctx=6.814 unroll=1.669 solve=3.108 total=11.810
+raft-8-6,smt-best,0,1,14.15,13.51,36.3,0.06,,PASS bounded=6  ctx=6.950 unroll=1.471 solve=1.578 total=10.179
+raft-8-6,race,0,1,12.32,11.787,36.3,0.04,,PASS unbounded states=5 winner=bfs decided=8.143 drain=0.446
+raft-8-6,race-20ms,0,1,6.379,2.913,36.3,0.02,,PASS unbounded states=5 winner=bfs decided=3.222 drain=0.050
+raft-8-6,bfs,1,1,2.874,2.331,36.3,0.0,,PASS unbounded states=5
+raft-8-6,fix,1,1,2.899,2.497,36.3,0.0,,PASS unbounded states=5
+raft-8-6,old-smt,1,1,118.418,117.741,62.0,0.37,,PASS 6
+raft-8-6,smt,1,1,16.57,16.036,36.3,0.04,,PASS bounded=6  ctx=6.493 unroll=2.213 solve=4.013 total=12.910
+raft-8-6,smt-best,1,1,13.089,12.579,36.3,0.03,,PASS bounded=6  ctx=6.394 unroll=1.512 solve=1.478 total=9.545
+raft-8-6,race,1,1,14.517,13.618,37.5,0.04,,PASS unbounded states=5 winner=bfs decided=5.383 drain=5.319
+raft-8-6,race-20ms,1,1,5.549,2.759,36.3,0.03,,PASS unbounded states=5 winner=bfs decided=2.515 drain=0.047
+raft-8-6,old-bfs,1,1,1.9,1.41,36.3,0.0,,PASS 31
+raft-8-6,fix,2,1,2.646,2.214,36.3,0.02,,PASS unbounded states=5
+raft-8-6,old-smt,2,1,131.79,129.433,62.0,0.4,,PASS 6
+raft-8-6,smt,2,1,15.299,14.653,36.3,0.05,,PASS bounded=6  ctx=5.749 unroll=1.997 solve=3.346 total=11.321
+raft-8-6,smt-best,2,1,18.899,16.806,36.3,0.06,,PASS bounded=6  ctx=8.163 unroll=2.140 solve=2.026 total=12.605
+raft-8-6,race,2,1,17.508,16.467,37.6,0.04,,PASS unbounded states=5 winner=bfs decided=8.028 drain=4.237
+raft-8-6,race-20ms,2,1,5.953,3.753,36.3,0.03,,PASS unbounded states=5 winner=bfs decided=1.956 drain=0.045
+raft-8-6,old-bfs,2,1,2.368,1.714,36.3,0.0,,PASS 31
+raft-8-6,bfs,2,1,4.959,3.023,36.3,0.03,,PASS unbounded states=5
+raft-8-6,old-smt,3,1,177.085,175.664,62.0,0.52,,PASS 6
+raft-8-6,smt,3,1,19.57,18.782,36.4,0.06,,PASS bounded=6  ctx=7.465 unroll=2.417 solve=4.107 total=14.287
+raft-8-6,smt-best,3,1,17.34,16.589,36.3,0.05,,PASS bounded=6  ctx=7.554 unroll=2.061 solve=2.272 total=12.153
+raft-8-6,race,3,1,14.062,13.167,36.3,0.04,,PASS unbounded states=5 winner=bfs decided=4.643 drain=4.274
+raft-8-6,race-20ms,3,1,6.047,3.525,36.3,0.03,,PASS unbounded states=5 winner=bfs decided=2.195 drain=0.048
+raft-8-6,old-bfs,3,1,1.874,1.418,36.3,0.0,,PASS 31
+raft-8-6,bfs,3,1,2.785,2.379,36.3,0.02,,PASS unbounded states=5
+raft-8-6,fix,3,1,2.624,2.241,36.3,0.01,,PASS unbounded states=5
+raft-8-6,smt,4,1,15.327,14.813,36.3,0.05,,PASS bounded=6  ctx=6.945 unroll=1.693 solve=3.084 total=11.906
+raft-8-6,smt-best,4,1,13.655,13.045,36.3,0.04,,PASS bounded=6  ctx=6.750 unroll=1.515 solve=1.726 total=10.157
+raft-8-6,race,4,1,13.321,12.78,37.6,0.04,,PASS unbounded states=5 winner=bfs decided=4.659 drain=5.074
+raft-8-6,race-20ms,4,1,4.654,2.772,36.3,0.01,,PASS unbounded states=5 winner=bfs decided=1.700 drain=0.052
+raft-8-6,old-bfs,4,1,2.234,1.66,36.3,0.0,,PASS 31
+raft-8-6,bfs,4,1,3.406,2.801,36.3,0.01,,PASS unbounded states=5
+raft-8-6,fix,4,1,5.342,3.1,36.3,0.03,,PASS unbounded states=5
+raft-8-6,old-smt,4,1,132.175,131.357,62.1,0.4,,PASS 6
+raft-64-6,old-bfs,0,1,3.777,2.536,36.3,0.02,,PASS 367
+raft-64-6,bfs,0,1,3.141,2.65,36.3,0.02,,PASS unbounded states=61
+raft-64-6,fix,0,1,2.847,2.408,36.3,0.01,,PASS unbounded states=61
+raft-64-6,old-smt,0,1,135.201,134.331,62.1,0.43,,PASS 6
+raft-64-6,smt,0,1,19.928,19.285,36.5,0.05,,PASS bounded=6  ctx=6.622 unroll=1.912 solve=6.807 total=15.607
+raft-64-6,smt-best,0,1,15.2,14.647,36.3,0.05,,PASS bounded=6  ctx=6.832 unroll=1.570 solve=2.712 total=11.352
+raft-64-6,race,0,1,12.029,11.577,36.3,0.04,,PASS unbounded states=61 winner=bfs decided=7.937 drain=0.353
+raft-64-6,race-20ms,0,1,6.753,3.134,36.3,0.04,,PASS unbounded states=61 winner=bfs decided=3.614 drain=0.061
+raft-64-6,bfs,1,1,2.805,2.341,36.3,0.0,,PASS unbounded states=61
+raft-64-6,fix,1,1,2.569,2.142,36.3,0.0,,PASS unbounded states=61
+raft-64-6,old-smt,1,1,131.889,131.286,62.1,0.39,,PASS 6
+raft-64-6,smt,1,1,20.354,19.615,36.5,0.07,,PASS bounded=6  ctx=6.852 unroll=2.081 solve=6.788 total=15.965
+raft-64-6,smt-best,1,1,13.624,13.036,36.3,0.05,,PASS bounded=6  ctx=6.365 unroll=1.357 solve=2.305 total=10.184
+raft-64-6,race,1,1,12.102,11.805,37.6,0.04,,PASS unbounded states=61 winner=bfs decided=8.144 drain=0.606
+raft-64-6,race-20ms,1,1,6.768,2.663,36.3,0.03,,PASS unbounded states=61 winner=bfs decided=4.062 drain=0.085
+raft-64-6,old-bfs,1,1,2.931,2.299,36.3,0.01,,PASS 367
+raft-64-6,fix,2,1,3.415,2.871,36.3,0.0,,PASS unbounded states=61
+raft-64-6,old-smt,2,1,178.781,177.638,62.2,0.52,,PASS 6
+raft-64-6,smt,2,1,23.176,22.256,36.4,0.08,,PASS bounded=6  ctx=6.765 unroll=2.507 solve=7.819 total=17.448
+raft-64-6,smt-best,2,1,16.609,15.812,36.3,0.04,,PASS bounded=6  ctx=6.567 unroll=1.738 solve=2.892 total=11.513
+raft-64-6,race,2,1,13.831,13.083,36.3,0.04,,PASS unbounded states=61 winner=bfs decided=4.777 drain=4.237
+raft-64-6,race-20ms,2,1,6.167,3.577,36.3,0.02,,PASS unbounded states=61 winner=bfs decided=2.480 drain=0.053
+raft-64-6,old-bfs,2,1,3.312,2.606,36.3,0.02,,PASS 367
+raft-64-6,bfs,2,1,3.883,3.292,36.3,0.02,,PASS unbounded states=61
+raft-64-6,old-smt,3,1,124.16,123.336,62.0,0.38,,PASS 6
+raft-64-6,smt,3,1,18.227,17.561,36.5,0.04,,PASS bounded=6  ctx=5.882 unroll=1.806 solve=6.218 total=14.156
+raft-64-6,smt-best,3,1,14.079,13.579,36.3,0.05,,PASS bounded=6  ctx=6.235 unroll=1.428 solve=2.492 total=10.336
+raft-64-6,race,3,1,13.031,12.363,36.3,0.04,,PASS unbounded states=61 winner=bfs decided=7.734 drain=1.119
+raft-64-6,race-20ms,3,1,5.211,3.511,36.3,0.03,,PASS unbounded states=61 winner=bfs decided=1.475 drain=0.058
+raft-64-6,old-bfs,3,1,2.828,2.212,36.3,0.0,,PASS 367
+raft-64-6,bfs,3,1,3.341,2.798,36.3,0.0,,PASS unbounded states=61
+raft-64-6,fix,3,1,3.107,2.645,36.3,0.01,,PASS unbounded states=61
+raft-64-6,smt,4,1,19.459,18.882,36.4,0.05,,PASS bounded=6  ctx=7.157 unroll=1.870 solve=6.496 total=15.806
+raft-64-6,smt-best,4,1,15.4,14.83,36.3,0.06,,PASS bounded=6  ctx=6.957 unroll=1.570 solve=2.749 total=11.503
+raft-64-6,race,4,1,11.251,10.722,36.3,0.04,,PASS unbounded states=61 winner=bfs decided=7.181 drain=0.397
+raft-64-6,race-20ms,4,1,6.609,3.078,36.3,0.03,,PASS unbounded states=61 winner=bfs decided=3.427 drain=0.062
+raft-64-6,old-bfs,4,1,2.784,2.18,36.3,0.0,,PASS 367
+raft-64-6,bfs,4,1,3.406,2.943,36.3,0.0,,PASS unbounded states=61
+raft-64-6,fix,4,1,2.978,2.351,36.3,0.02,,PASS unbounded states=61
+raft-64-6,old-smt,4,1,184.377,162.829,62.1,0.57,,PASS 6
+raft-128-6,old-bfs,0,1,15.333,5.367,36.3,0.04,,PASS 751
+raft-128-6,bfs,0,1,3.894,3.435,36.3,0.01,,PASS unbounded states=125
+raft-128-6,fix,0,1,8.947,3.17,36.3,0.03,,PASS unbounded states=125
+raft-128-6,old-smt,0,1,176.173,140.557,62.2,0.57,,PASS 6
+raft-128-6,smt,0,1,38.275,20.078,36.5,0.13,,PASS bounded=6  ctx=9.388 unroll=6.188 solve=11.609 total=27.456
+raft-128-6,smt-best,0,1,25.075,16.607,36.5,0.08,,PASS bounded=6  ctx=10.943 unroll=1.821 solve=7.919 total=20.974
+raft-128-6,race,0,1,28.322,15.864,37.3,0.09,,PASS unbounded states=125 winner=bfs decided=6.656 drain=7.780
+raft-128-6,race-20ms,0,1,17.215,3.675,36.3,0.07,,PASS unbounded states=125 winner=bfs decided=6.300 drain=0.032
+raft-128-6,bfs,1,1,12.855,4.039,36.3,0.04,,PASS unbounded states=125
+raft-128-6,fix,1,1,11.207,3.309,36.3,0.04,,PASS unbounded states=125
+raft-128-6,old-smt,1,1,167.008,148.575,62.1,0.53,,PASS 6
+raft-128-6,smt,1,1,23.447,17.772,36.4,0.08,,PASS bounded=6  ctx=6.852 unroll=2.026 solve=10.071 total=19.259
+raft-128-6,smt-best,1,1,30.37,20.876,36.4,0.09,,PASS bounded=6  ctx=11.870 unroll=2.378 solve=9.920 total=24.648
+raft-128-6,race,1,1,27.591,16.25,36.3,0.1,,PASS unbounded states=125 winner=bfs decided=9.113 drain=12.725
+raft-128-6,race-20ms,1,1,17.84,4.217,36.3,0.07,,PASS unbounded states=125 winner=bfs decided=5.970 drain=0.054
+raft-128-6,old-bfs,1,1,16.972,3.79,36.3,0.07,,PASS 751
+raft-128-6,fix,2,1,13.828,3.341,36.3,0.06,,PASS unbounded states=125
+raft-128-6,old-smt,2,1,254.438,163.625,62.1,0.84,,PASS 6
+raft-128-6,smt,2,1,26.737,22.952,36.5,0.09,,PASS bounded=6  ctx=10.974 unroll=2.246 solve=8.174 total=21.895
+raft-128-6,smt-best,2,1,27.303,18.427,36.3,0.09,,PASS bounded=6  ctx=7.671 unroll=1.893 solve=7.133 total=17.124
+raft-128-6,race,2,1,39.715,14.401,36.3,0.15,,PASS unbounded states=125 winner=bfs decided=6.679 drain=19.329
+raft-128-6,race-20ms,2,1,18.87,4.759,36.3,0.08,,PASS unbounded states=125 winner=bfs decided=5.951 drain=0.058
+raft-128-6,old-bfs,2,1,12.597,4.327,36.3,0.05,,PASS 751
+raft-128-6,bfs,2,1,14.578,4.494,36.3,0.06,,PASS unbounded states=125
+raft-128-6,old-smt,3,1,339.347,166.308,62.0,1.19,,PASS 6
+raft-128-6,smt,3,1,31.507,23.115,36.3,0.11,,PASS bounded=6  ctx=7.978 unroll=2.619 solve=8.897 total=19.969
+raft-128-6,smt-best,3,1,20.03,19.275,36.3,0.06,,PASS bounded=6  ctx=7.602 unroll=2.119 solve=4.824 total=14.969
+raft-128-6,race,3,1,16.989,16.672,37.6,0.04,,PASS unbounded states=125 winner=bfs decided=7.553 drain=4.276
+raft-128-6,race-20ms,3,1,6.207,3.356,36.3,0.03,,PASS unbounded states=125 winner=bfs decided=3.036 drain=0.062
+raft-128-6,old-bfs,3,1,4.527,4.068,36.3,0.01,,PASS 751
+raft-128-6,bfs,3,1,13.906,3.123,36.3,0.06,,PASS unbounded states=125
+raft-128-6,fix,3,1,16.562,3.351,36.3,0.07,,PASS unbounded states=125
+raft-128-6,smt,4,1,40.713,20.643,36.5,0.14,,PASS bounded=6  ctx=10.912 unroll=1.945 solve=13.224 total=26.350
+raft-128-6,smt-best,4,1,29.165,15.285,36.3,0.09,,PASS bounded=6  ctx=6.759 unroll=1.493 solve=7.583 total=16.090
+raft-128-6,race,4,1,22.272,12.709,36.3,0.09,,PASS unbounded states=125 winner=bfs decided=7.447 drain=2.718
+raft-128-6,race-20ms,4,1,15.134,3.775,36.3,0.05,,PASS unbounded states=125 winner=bfs decided=6.543 drain=0.056
+raft-128-6,old-bfs,4,1,4.889,3.875,36.3,0.02,,PASS 751
+raft-128-6,bfs,4,1,18.126,3.469,36.3,0.07,,PASS unbounded states=125
+raft-128-6,fix,4,1,7.718,3.397,36.3,0.04,,PASS unbounded states=125
+raft-128-6,old-smt,4,1,252.119,143.211,62.2,0.87,,PASS 6
+raft-256-6,old-bfs,0,1,22.311,9.798,36.3,0.08,,PASS 1519
+raft-256-6,bfs,0,1,13.319,4.321,36.3,0.05,,PASS unbounded states=253
+raft-256-6,fix,0,1,15.837,4.416,36.3,0.06,,PASS unbounded states=253
+raft-256-6,old-smt,0,1,174.954,136.858,62.1,0.57,,PASS 6
+raft-256-6,smt,0,1,22.682,21.358,36.8,0.07,,PASS bounded=6  ctx=6.468 unroll=1.782 solve=9.992 total=18.742
+raft-256-6,smt-best,0,1,16.103,15.516,36.5,0.05,,PASS bounded=6  ctx=6.643 unroll=1.540 solve=3.709 total=12.180
+raft-256-6,race,0,1,13.06,13.746,36.3,0.04,,PASS unbounded states=253 winner=bfs decided=6.049 drain=2.742
+raft-256-6,race-20ms,0,1,13.504,4.869,36.3,0.05,,PASS unbounded states=253 winner=bfs decided=6.570 drain=0.056
+raft-256-6,bfs,1,1,6.081,4.751,36.3,0.02,,PASS unbounded states=253
+raft-256-6,fix,1,1,5.497,4.019,36.3,0.03,,PASS unbounded states=253
+raft-256-6,old-smt,1,1,190.579,138.361,62.1,0.6,,PASS 6
+raft-256-6,smt,1,1,27.345,22.455,36.9,0.09,,PASS bounded=6  ctx=6.888 unroll=2.078 solve=9.604 total=18.959
+raft-256-6,smt-best,1,1,15.799,15.195,36.5,0.04,,PASS bounded=6  ctx=6.595 unroll=1.489 solve=3.754 total=12.056
+raft-256-6,race,1,1,15.115,16.538,37.7,0.05,,PASS unbounded states=253 winner=bfs decided=4.828 drain=5.805
+raft-256-6,race-20ms,1,1,12.992,5.279,36.3,0.04,,PASS unbounded states=253 winner=bfs decided=6.041 drain=0.065
+raft-256-6,old-bfs,1,1,36.842,10.714,36.3,0.15,,PASS 1519
+raft-256-6,fix,2,1,16.218,5.431,36.3,0.06,,PASS unbounded states=253
+raft-256-6,old-smt,2,1,228.771,190.564,62.2,0.69,,PASS 6
+raft-256-6,smt,2,1,29.665,28.721,36.9,0.1,,PASS bounded=6  ctx=7.612 unroll=2.599 solve=13.369 total=24.059
+raft-256-6,smt-best,2,1,21.018,20.292,36.4,0.06,,PASS bounded=6  ctx=7.637 unroll=2.273 solve=5.444 total=15.693
+raft-256-6,race,2,1,15.545,16.212,36.3,0.04,,PASS unbounded states=253 winner=bfs decided=6.969 drain=3.156
+raft-256-6,race-20ms,2,1,6.705,5.785,36.3,0.03,,PASS unbounded states=253 winner=bfs decided=2.586 drain=0.029
+raft-256-6,old-bfs,2,1,14.695,13.913,36.3,0.05,,PASS 1519
+raft-256-6,bfs,2,1,5.963,5.287,36.3,0.01,,PASS unbounded states=253
+raft-256-6,old-smt,3,1,225.599,191.19,62.0,0.7,,PASS 6
+raft-256-6,smt,3,1,21.482,20.94,36.8,0.06,,PASS bounded=6  ctx=6.551 unroll=1.780 solve=8.945 total=17.628
+raft-256-6,smt-best,3,1,16.754,16.148,36.5,0.06,,PASS bounded=6  ctx=6.921 unroll=1.549 solve=4.103 total=12.876
+raft-256-6,race,3,1,17.419,15.604,37.9,0.04,,PASS unbounded states=253 winner=bfs decided=8.046 drain=5.633
+raft-256-6,race-20ms,3,1,18.052,4.549,36.3,0.07,,PASS unbounded states=253 winner=bfs decided=9.519 drain=2.082
+raft-256-6,old-bfs,3,1,25.783,10.465,36.3,0.09,,PASS 1519
+raft-256-6,bfs,3,1,7.187,4.06,36.3,0.03,,PASS unbounded states=253
+raft-256-6,fix,3,1,4.749,4.359,36.3,0.02,,PASS unbounded states=253
+raft-256-6,smt,4,1,22.097,21.543,36.8,0.08,,PASS bounded=6  ctx=7.144 unroll=1.799 solve=8.645 total=17.957
+raft-256-6,smt-best,4,1,15.051,14.626,36.3,0.05,,PASS bounded=6  ctx=6.222 unroll=1.396 solve=3.457 total=11.301
+raft-256-6,race,4,1,12.618,13.525,37.6,0.03,,PASS unbounded states=253 winner=bfs decided=6.516 drain=2.507
+raft-256-6,race-20ms,4,1,8.547,4.223,36.3,0.03,,PASS unbounded states=253 winner=bfs decided=5.803 drain=0.066
+raft-256-6,old-bfs,4,1,11.383,10.856,36.3,0.04,,PASS 1519
+raft-256-6,bfs,4,1,4.877,4.376,36.3,0.02,,PASS unbounded states=253
+raft-256-6,fix,4,1,4.61,4.036,36.3,0.03,,PASS unbounded states=253
+raft-256-6,old-smt,4,1,137.359,136.997,62.0,0.4,,PASS 6
+raft-512-6,old-bfs,0,1,34.933,34.472,36.3,0.11,,PASS 3055
+raft-512-6,bfs,0,1,9.693,9.175,36.3,0.02,,PASS unbounded states=509
+raft-512-6,fix,0,1,10.453,9.892,36.3,0.04,,PASS unbounded states=509
+raft-512-6,old-smt,0,1,134.668,134.241,62.1,0.29,,PASS 6
+raft-512-6,smt,0,1,23.809,23.623,37.0,0.05,,PASS bounded=6  ctx=6.103 unroll=1.678 solve=11.374 total=19.514
+raft-512-6,smt-best,0,1,17.64,17.104,36.4,0.03,,PASS bounded=6  ctx=6.551 unroll=1.558 solve=4.495 total=12.878
+raft-512-6,race,0,1,13.603,19.532,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=7.126 drain=1.869
+raft-512-6,race-20ms,0,1,12.458,11.969,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=8.678 drain=0.148
+raft-512-6,bfs,1,1,10.029,9.595,36.3,0.03,,PASS unbounded states=509
+raft-512-6,fix,1,1,10.849,10.299,36.3,0.01,,PASS unbounded states=509
+raft-512-6,old-smt,1,1,132.771,132.185,62.0,0.28,,PASS 6
+raft-512-6,smt,1,1,26.539,26.4,36.9,0.06,,PASS bounded=6  ctx=6.412 unroll=1.861 solve=12.047 total=20.821
+raft-512-6,smt-best,1,1,17.88,17.146,36.5,0.04,,PASS bounded=6  ctx=6.683 unroll=1.621 solve=4.757 total=13.328
+raft-512-6,race,1,1,12.283,18.173,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=6.517 drain=1.402
+raft-512-6,race-20ms,1,1,10.605,10.372,36.3,0.02,,PASS unbounded states=509 winner=bfs decided=7.638 drain=0.061
+raft-512-6,old-bfs,1,1,37.613,36.678,36.3,0.08,,PASS 3055
+raft-512-6,fix,2,1,9.266,8.848,36.3,0.02,,PASS unbounded states=509
+raft-512-6,old-smt,2,1,123.062,122.642,62.1,0.27,,PASS 6
+raft-512-6,smt,2,1,27.664,27.101,37.0,0.05,,PASS bounded=6  ctx=7.304 unroll=1.884 solve=12.515 total=22.208
+raft-512-6,smt-best,2,1,19.723,19.237,36.4,0.05,,PASS bounded=6  ctx=7.882 unroll=1.831 solve=4.629 total=14.703
+raft-512-6,race,2,1,22.225,25.641,38.0,0.03,,PASS unbounded states=509 winner=bfs decided=16.102 drain=1.094
+raft-512-6,race-20ms,2,1,10.129,9.837,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=6.957 drain=0.042
+raft-512-6,old-bfs,2,1,39.007,38.764,36.3,0.08,,PASS 3055
+raft-512-6,bfs,2,1,11.007,10.5,36.3,0.02,,PASS unbounded states=509
+raft-512-6,old-smt,3,1,125.031,124.723,62.1,0.26,,PASS 6
+raft-512-6,smt,3,1,25.811,25.552,36.9,0.05,,PASS bounded=6  ctx=6.676 unroll=1.916 solve=12.109 total=21.103
+raft-512-6,smt-best,3,1,16.522,15.897,36.5,0.02,,PASS bounded=6  ctx=6.200 unroll=1.423 solve=4.180 total=12.042
+raft-512-6,race,3,1,13.58,20.232,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=7.192 drain=1.310
+raft-512-6,race-20ms,3,1,9.925,9.72,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=7.013 drain=0.051
+raft-512-6,old-bfs,3,1,37.482,37.09,36.3,0.06,,PASS 3055
+raft-512-6,bfs,3,1,11.718,11.428,36.3,0.03,,PASS unbounded states=509
+raft-512-6,fix,3,1,11.735,11.476,36.3,0.03,,PASS unbounded states=509
+raft-512-6,smt,4,1,33.245,32.897,37.0,0.07,,PASS bounded=6  ctx=6.476 unroll=2.570 solve=17.656 total=27.258
+raft-512-6,smt-best,4,1,17.778,17.366,36.3,0.03,,PASS bounded=6  ctx=6.944 unroll=1.531 solve=4.560 total=13.326
+raft-512-6,race,4,1,16.23,22.462,37.9,0.03,,PASS unbounded states=509 winner=bfs decided=7.106 drain=4.209
+raft-512-6,race-20ms,4,1,10.851,10.341,36.3,0.03,,PASS unbounded states=509 winner=bfs decided=7.207 drain=0.151
+raft-512-6,old-bfs,4,1,39.314,38.683,36.3,0.09,,PASS 3055
+raft-512-6,bfs,4,1,10.261,9.654,36.3,0.02,,PASS unbounded states=509
+raft-512-6,fix,4,1,9.307,8.917,36.3,0.02,,PASS unbounded states=509
+raft-512-6,old-smt,4,1,138.286,134.286,62.2,0.3,,PASS 6
+raft-1024-6,old-bfs,0,1,143.037,142.581,36.3,0.3,,PASS 6127
+raft-1024-6,bfs,0,1,29.105,28.617,36.3,0.08,,PASS unbounded states=1021
+raft-1024-6,fix,0,1,30.145,29.76,36.3,0.05,,PASS unbounded states=1021
+raft-1024-6,old-smt,0,1,135.77,135.478,62.8,0.27,,PASS 6
+raft-1024-6,smt,0,1,25.8,25.636,37.0,0.06,,PASS bounded=6  ctx=6.400 unroll=1.724 solve=13.079 total=21.585
+raft-1024-6,smt-best,0,1,17.839,17.522,36.5,0.03,,PASS bounded=6  ctx=6.960 unroll=1.683 solve=4.570 total=13.503
+raft-1024-6,race,0,1,17.616,29.824,36.9,0.04,,PASS bounded=6  winner=smt decided=12.934 drain=0.245
+raft-1024-6,race-20ms,0,1,35.61,39.891,37.7,0.07,,PASS unbounded states=1021 winner=bfs decided=30.272 drain=0.715
+raft-1024-6,bfs,1,1,30.246,30.05,36.3,0.06,,PASS unbounded states=1021
+raft-1024-6,fix,1,1,29.316,29.078,36.3,0.06,,PASS unbounded states=1021
+raft-1024-6,old-smt,1,1,136.307,135.964,62.8,0.29,,PASS 6
+raft-1024-6,smt,1,1,26.521,26.22,37.1,0.06,,PASS bounded=6  ctx=6.562 unroll=1.779 solve=13.367 total=22.150
+raft-1024-6,smt-best,1,1,17.688,17.346,36.4,0.03,,PASS bounded=6  ctx=7.058 unroll=1.610 solve=4.454 total=13.382
+raft-1024-6,race,1,1,18.835,31.585,36.7,0.04,,PASS bounded=6  winner=smt decided=13.425 drain=0.214
+raft-1024-6,race-20ms,1,1,33.979,39.516,36.3,0.06,,PASS unbounded states=1021 winner=bfs decided=26.637 drain=2.824
+raft-1024-6,old-bfs,1,1,136.417,136.135,36.3,0.27,,PASS 6127
+raft-1024-6,fix,2,1,28.663,28.311,36.3,0.06,,PASS unbounded states=1021
+raft-1024-6,old-smt,2,1,133.233,133.102,62.7,0.27,,PASS 6
+raft-1024-6,smt,2,1,26.293,26.097,37.1,0.05,,PASS bounded=6  ctx=6.469 unroll=1.717 solve=13.121 total=21.708
+raft-1024-6,smt-best,2,1,15.32,14.946,36.4,0.04,,PASS bounded=6  ctx=6.223 unroll=1.286 solve=3.559 total=11.295
+raft-1024-6,race,2,1,17.013,26.667,36.8,0.03,,PASS bounded=6  winner=smt decided=12.103 drain=0.351
+raft-1024-6,race-20ms,2,1,31.892,36.246,36.3,0.06,,PASS unbounded states=1021 winner=bfs decided=25.039 drain=2.880
+raft-1024-6,old-bfs,2,1,112.575,112.093,36.3,0.24,,PASS 6127
+raft-1024-6,bfs,2,1,29.181,28.618,36.3,0.06,,PASS unbounded states=1021
+raft-1024-6,old-smt,3,1,149.76,149.351,62.9,0.32,,PASS 6
+raft-1024-6,smt,3,1,28.295,28.112,37.1,0.06,,PASS bounded=6  ctx=6.886 unroll=2.031 solve=14.176 total=23.538
+raft-1024-6,smt-best,3,1,17.857,17.5,36.5,0.02,,PASS bounded=6  ctx=6.796 unroll=1.644 solve=4.530 total=13.280
+raft-1024-6,race,3,1,17.374,29.343,36.9,0.04,,PASS bounded=6  winner=smt decided=12.760 drain=0.250
+raft-1024-6,race-20ms,3,1,33.194,38.46,36.3,0.06,,PASS unbounded states=1021 winner=bfs decided=26.294 drain=2.006
+raft-1024-6,old-bfs,3,1,134.985,134.728,36.3,0.33,,PASS 6127
+raft-1024-6,bfs,3,1,26.963,26.512,36.3,0.08,,PASS unbounded states=1021
+raft-1024-6,fix,3,1,26.873,26.279,36.3,0.06,,PASS unbounded states=1021
+raft-1024-6,smt,4,1,25.238,24.698,37.0,0.07,,PASS bounded=6  ctx=6.565 unroll=1.848 solve=12.767 total=21.633
+raft-1024-6,smt-best,4,1,15.68,15.16,36.4,0.05,,PASS bounded=6  ctx=6.398 unroll=1.400 solve=4.086 total=12.115
+raft-1024-6,race,4,1,20.053,20.187,36.9,0.06,,PASS bounded=6  winner=smt decided=12.764 drain=3.508
+raft-1024-6,race-20ms,4,1,52.567,44.393,36.7,0.15,,PASS unbounded states=1021 winner=bfs decided=47.586 drain=0.760
+raft-1024-6,old-bfs,4,1,133.769,133.176,36.3,0.41,,PASS 6127
+raft-1024-6,bfs,4,1,27.689,27.123,36.3,0.09,,PASS unbounded states=1021
+raft-1024-6,fix,4,1,27.865,27.374,36.3,0.08,,PASS unbounded states=1021
+raft-1024-6,old-smt,4,1,135.354,134.862,62.8,0.41,,PASS 6
+raft-2048-6,old-bfs,0,1,547.536,546.621,36.3,1.65,,PASS 12271
+raft-2048-6,bfs,0,1,97.587,96.962,36.3,0.28,,PASS unbounded states=2045
+raft-2048-6,fix,0,1,98.217,97.636,36.3,0.3,,PASS unbounded states=2045
+raft-2048-6,old-smt,0,1,117.241,116.424,62.2,0.34,,PASS 6
+raft-2048-6,smt,0,1,22.392,21.769,37.1,0.08,,PASS bounded=6  ctx=6.171 unroll=1.596 solve=10.428 total=18.646
+raft-2048-6,smt-best,0,1,16.117,15.316,36.5,0.05,,PASS bounded=6  ctx=6.575 unroll=1.514 solve=4.251 total=12.612
+raft-2048-6,race,0,1,19.329,19.573,37.1,0.04,,PASS bounded=6  winner=smt decided=12.227 drain=3.364
+raft-2048-6,race-20ms,0,1,56.934,55.746,37.0,0.17,,PASS bounded=6  winner=smt decided=52.197 drain=0.365
+raft-2048-6,bfs,1,1,84.449,83.393,36.3,0.26,,PASS unbounded states=2045
+raft-2048-6,fix,1,1,83.212,82.406,36.3,0.25,,PASS unbounded states=2045
+raft-2048-6,old-smt,1,1,119.777,118.442,62.1,0.36,,PASS 6
+raft-2048-6,smt,1,1,24.447,23.785,37.1,0.1,,PASS bounded=6  ctx=6.531 unroll=1.811 solve=11.591 total=20.398
+raft-2048-6,smt-best,1,1,17.78,17.099,36.5,0.03,,PASS bounded=6  ctx=7.147 unroll=1.645 solve=4.831 total=13.966
+raft-2048-6,race,1,1,18.081,21.55,37.1,0.07,,PASS bounded=6  winner=smt decided=13.887 drain=0.190
+raft-2048-6,race-20ms,1,1,57.294,52.331,37.0,0.16,,PASS bounded=6  winner=smt decided=52.892 drain=0.374
+raft-2048-6,old-bfs,1,1,563.771,559.807,36.3,1.69,,PASS 12271
+raft-2048-6,fix,2,1,101.964,101.31,36.3,0.32,,PASS unbounded states=2045
+raft-2048-6,old-smt,2,1,127.387,126.461,62.1,0.39,,PASS 6
+raft-2048-6,smt,2,1,22.7,22.15,37.1,0.05,,PASS bounded=6  ctx=5.961 unroll=1.694 solve=10.895 total=18.981
+raft-2048-6,smt-best,2,1,16.378,15.846,36.5,0.06,,PASS bounded=6  ctx=6.466 unroll=1.419 solve=4.448 total=12.663
+raft-2048-6,race,2,1,21.673,21.408,37.0,0.06,,PASS bounded=6  winner=smt decided=13.438 drain=4.003
+raft-2048-6,race-20ms,2,1,55.419,54.882,37.0,0.17,,PASS bounded=6  winner=smt decided=51.267 drain=0.320
+raft-2048-6,old-bfs,2,1,547.086,544.424,36.3,1.64,,PASS 12271
+raft-2048-6,bfs,2,1,100.754,98.637,36.3,0.31,,PASS unbounded states=2045
+raft-2048-6,old-smt,3,1,123.637,121.382,62.1,0.38,,PASS 6
+raft-2048-6,smt,3,1,22.867,22.362,37.0,0.07,,PASS bounded=6  ctx=6.108 unroll=1.706 solve=10.848 total=19.148
+raft-2048-6,smt-best,3,1,16.173,15.678,36.6,0.05,,PASS bounded=6  ctx=6.463 unroll=1.479 solve=4.362 total=12.567
+raft-2048-6,race,3,1,23.449,20.548,36.9,0.07,,PASS bounded=6  winner=smt decided=13.082 drain=6.553
+raft-2048-6,race-20ms,3,1,52.957,41.729,37.0,0.14,,PASS bounded=6  winner=smt decided=48.341 drain=0.257
+raft-2048-6,old-bfs,3,1,596.091,589.927,36.3,1.79,,PASS 12271
+raft-2048-6,bfs,3,1,107.213,105.883,36.3,0.32,,PASS unbounded states=2045
+raft-2048-6,fix,3,1,105.792,105.011,36.3,0.32,,PASS unbounded states=2045
+raft-2048-6,smt,4,1,27.759,27.024,37.0,0.08,,PASS bounded=6  ctx=6.934 unroll=2.297 solve=13.947 total=23.764
+raft-2048-6,smt-best,4,1,17.567,16.984,36.5,0.04,,PASS bounded=6  ctx=6.766 unroll=1.645 solve=4.859 total=13.626
+raft-2048-6,race,4,1,21.909,22.241,36.9,0.08,,PASS bounded=6  winner=smt decided=15.068 drain=2.732
+raft-2048-6,race-20ms,4,1,52.669,51.969,36.9,0.15,,PASS bounded=6  winner=smt decided=48.544 drain=0.244
+raft-2048-6,old-bfs,4,1,633.728,628.638,36.3,1.92,,PASS 12271
+raft-2048-6,bfs,4,1,123.419,119.746,36.3,0.37,,PASS unbounded states=2045
+raft-2048-6,fix,4,1,103.99,102.532,36.3,0.31,,PASS unbounded states=2045
+raft-2048-6,old-smt,4,1,184.654,183.288,62.0,0.55,,PASS 6
+raft-4096-6,old-bfs,0,1,2059.454,2046.297,36.3,6.15,,PASS 24559
+raft-4096-6,bfs,0,1,363.55,360.002,36.3,1.1,,PASS unbounded states=4093
+raft-4096-6,fix,0,1,327.223,326.182,36.3,0.98,,PASS unbounded states=4093
+raft-4096-6,old-smt,0,1,113.18,112.133,62.1,0.35,,PASS 6
+raft-4096-6,smt,0,1,24.93,24.194,37.0,0.08,,PASS bounded=6  ctx=6.545 unroll=1.815 solve=11.669 total=20.552
+raft-4096-6,smt-best,0,1,16.775,15.676,36.4,0.04,,PASS bounded=6  ctx=6.959 unroll=1.598 solve=3.517 total=12.353
+raft-4096-6,race,0,1,18.827,18.91,37.0,0.05,,PASS bounded=6  winner=smt decided=12.918 drain=1.704
+raft-4096-6,race-20ms,0,1,51.937,51.124,37.3,0.16,,PASS bounded=6  winner=smt decided=47.382 drain=0.408
+raft-4096-6,bfs,1,1,380.241,377.897,36.3,1.14,,PASS unbounded states=4093
+raft-4096-6,fix,1,1,325.042,322.741,36.3,0.98,,PASS unbounded states=4093
+raft-4096-6,old-smt,1,1,142.292,137.824,62.1,0.41,,PASS 6
+raft-4096-6,smt,1,1,25.304,24.396,37.0,0.09,,PASS bounded=6  ctx=6.410 unroll=1.807 solve=11.771 total=20.455
+raft-4096-6,smt-best,1,1,15.868,15.345,36.4,0.05,,PASS bounded=6  ctx=6.648 unroll=1.540 solve=3.623 total=12.150
+raft-4096-6,race,1,1,18.75,19.905,37.2,0.04,,PASS bounded=6  winner=smt decided=12.225 drain=2.622
+raft-4096-6,race-20ms,1,1,41.665,29.37,37.1,0.1,,PASS bounded=6  winner=smt decided=32.752 drain=5.086
+raft-4096-6,old-bfs,1,1,2314.012,2214.875,36.3,6.82,,PASS 24559
+raft-4096-6,fix,2,1,415.456,407.998,36.3,1.14,,PASS unbounded states=4093
+raft-4096-6,old-smt,2,1,129.505,128.888,62.1,0.38,,PASS 6
+raft-4096-6,smt,2,1,23.162,22.607,37.1,0.07,,PASS bounded=6  ctx=5.940 unroll=1.721 solve=11.358 total=19.505
+raft-4096-6,smt-best,2,1,15.019,14.529,36.4,0.06,,PASS bounded=6  ctx=6.478 unroll=1.491 solve=3.307 total=11.511
+raft-4096-6,race,2,1,20.947,24.078,37.2,0.06,,PASS bounded=6  winner=smt decided=16.960 drain=0.339
+raft-4096-6,race-20ms,2,1,37.217,36.856,37.1,0.09,,PASS bounded=6  winner=smt decided=33.144 drain=0.335
+raft-4096-6,old-bfs,2,1,2174.013,2156.049,36.3,6.45,,PASS 24559
+raft-4096-6,bfs,2,1,397.902,392.779,36.3,1.22,,PASS unbounded states=4093
+raft-4096-6,old-smt,3,1,125.663,122.218,62.1,0.37,,PASS 6
+raft-4096-6,smt,3,1,19.638,19.172,37.0,0.06,,PASS bounded=6  ctx=5.255 unroll=1.456 solve=9.318 total=16.455
+raft-4096-6,smt-best,3,1,37.34,12.934,36.3,0.13,,PASS bounded=6  ctx=9.496 unroll=1.262 solve=16.428 total=27.588
+raft-4096-6,race,3,1,37.776,28.547,37.2,0.11,,PASS bounded=6  winner=smt decided=33.622 drain=0.418
+raft-4096-6,race-20ms,3,1,77.972,73.225,37.2,0.23,,PASS bounded=6  winner=smt decided=63.106 drain=7.684
+raft-4096-6,old-bfs,3,1,2264.798,2235.345,36.3,6.47,,PASS 24559
+raft-4096-6,bfs,3,1,428.65,426.978,36.3,0.88,,PASS unbounded states=4093
+raft-4096-6,fix,3,1,391.898,390.367,36.3,0.81,,PASS unbounded states=4093
+raft-4096-6,smt,4,1,24.807,24.448,37.1,0.06,,PASS bounded=6  ctx=6.711 unroll=1.774 solve=11.529 total=20.477
+raft-4096-6,smt-best,4,1,15.879,15.43,36.3,0.02,,PASS bounded=6  ctx=6.458 unroll=1.445 solve=3.707 total=11.940
+raft-4096-6,race,4,1,19.549,30.523,37.1,0.05,,PASS bounded=6  winner=smt decided=12.218 drain=0.629
+raft-4096-6,race-20ms,4,1,42.775,56.919,37.0,0.08,,PASS bounded=6  winner=smt decided=35.866 drain=0.502
+raft-4096-6,old-bfs,4,1,2121.333,2116.804,36.3,4.45,,PASS 24559
+raft-4096-6,bfs,4,1,419.118,416.39,36.3,0.86,,PASS unbounded states=4093
+raft-4096-6,fix,4,1,419.081,417.917,36.3,0.91,,PASS unbounded states=4093
+raft-4096-6,old-smt,4,1,136.174,135.949,62.1,0.29,,PASS 6
+reno-8-6,old-bfs,0,1,3.455,1.757,36.3,0.0,,PASS 18
+reno-8-6,bfs,0,1,3.67,3.439,36.3,0.0,,PASS unbounded states=4
+reno-8-6,fix,0,1,4.275,3.255,36.3,0.01,,PASS unbounded states=4
+reno-8-6,old-smt,0,1,210.617,206.894,64.2,0.41,,PASS 6
+reno-8-6,smt,0,1,21.163,20.817,36.3,0.05,,PASS bounded=6  ctx=7.088 unroll=3.015 solve=6.322 total=16.637
+reno-8-6,smt-best,0,1,16.863,16.116,36.3,0.03,,PASS bounded=6  ctx=6.561 unroll=3.103 solve=2.417 total=12.261
+reno-8-6,race,0,1,12.329,12.051,36.3,0.03,,PASS unbounded states=4 winner=bfs decided=0.556 drain=7.582
+reno-8-6,race-20ms,0,1,4.867,4.265,36.3,0.02,,PASS unbounded states=4 winner=bfs decided=0.623 drain=0.059
+reno-8-6,bfs,1,1,3.751,3.099,36.3,0.01,,PASS unbounded states=4
+reno-8-6,fix,1,1,3.902,3.375,36.3,0.02,,PASS unbounded states=4
+reno-8-6,old-smt,1,1,225.734,224.675,64.3,0.48,,PASS 6
+reno-8-6,smt,1,1,22.332,21.492,36.3,0.05,,PASS bounded=6  ctx=7.206 unroll=3.148 solve=6.729 total=17.330
+reno-8-6,smt-best,1,1,16.694,16.12,36.4,0.03,,PASS bounded=6  ctx=6.606 unroll=2.770 solve=2.488 total=12.053
+reno-8-6,race,1,1,12.722,12.332,36.3,0.04,,PASS unbounded states=4 winner=bfs decided=0.504 drain=7.759
+reno-8-6,race-20ms,1,1,4.971,4.019,36.3,0.01,,PASS unbounded states=4 winner=bfs decided=0.744 drain=0.073
+reno-8-6,old-bfs,1,1,2.584,1.919,36.3,0.01,,PASS 18
+reno-8-6,fix,2,1,4.385,3.52,36.3,0.01,,PASS unbounded states=4
+reno-8-6,old-smt,2,1,199.604,195.072,64.3,0.41,,PASS 6
+reno-8-6,smt,2,1,21.785,21.399,36.3,0.04,,PASS bounded=6  ctx=6.806 unroll=3.187 solve=6.922 total=17.147
+reno-8-6,smt-best,2,1,17.003,16.47,36.3,0.05,,PASS bounded=6  ctx=6.982 unroll=2.766 solve=2.577 total=12.485
+reno-8-6,race,2,1,11.867,11.838,36.3,0.02,,PASS unbounded states=4 winner=bfs decided=0.546 drain=6.980
+reno-8-6,race-20ms,2,1,4.448,3.854,36.3,0.02,,PASS unbounded states=4 winner=bfs decided=0.513 drain=0.111
+reno-8-6,old-bfs,2,1,2.942,2.405,36.3,0.01,,PASS 18
+reno-8-6,bfs,2,1,3.585,3.1,36.3,0.01,,PASS unbounded states=4
+reno-8-6,old-smt,3,1,203.151,202.842,64.3,0.43,,PASS 6
+reno-8-6,smt,3,1,23.353,22.986,36.4,0.04,,PASS bounded=6  ctx=7.778 unroll=3.543 solve=6.550 total=18.095
+reno-8-6,smt-best,3,1,16.378,15.654,36.3,0.03,,PASS bounded=6  ctx=6.892 unroll=2.582 solve=2.213 total=11.830
+reno-8-6,race,3,1,11.832,11.703,36.3,0.03,,PASS unbounded states=4 winner=bfs decided=0.575 drain=7.152
+reno-8-6,race-20ms,3,1,4.807,4.286,36.3,0.01,,PASS unbounded states=4 winner=bfs decided=0.688 drain=0.087
+reno-8-6,old-bfs,3,1,2.391,1.917,36.3,0.01,,PASS 18
+reno-8-6,bfs,3,1,3.087,2.655,36.3,0.0,,PASS unbounded states=4
+reno-8-6,fix,3,1,3.0,2.523,36.3,0.0,,PASS unbounded states=4
+reno-8-6,smt,4,1,27.361,26.917,36.3,0.05,,PASS bounded=6  ctx=7.852 unroll=4.367 solve=9.496 total=22.055
+reno-8-6,smt-best,4,1,18.424,18.087,36.4,0.04,,PASS bounded=6  ctx=7.207 unroll=3.204 solve=2.491 total=13.071
+reno-8-6,race,4,1,12.224,11.971,36.3,0.02,,PASS unbounded states=4 winner=bfs decided=0.462 drain=7.208
+reno-8-6,race-20ms,4,1,4.054,3.586,36.3,0.02,,PASS unbounded states=4 winner=bfs decided=0.547 drain=0.046
+reno-8-6,old-bfs,4,1,2.697,2.212,36.3,0.01,,PASS 18
+reno-8-6,bfs,4,1,3.366,2.956,36.3,0.01,,PASS unbounded states=4
+reno-8-6,fix,4,1,3.443,3.093,36.3,0.02,,PASS unbounded states=4
+reno-8-6,old-smt,4,1,188.267,188.103,64.3,0.4,,PASS 6
+reno-64-6,old-bfs,0,1,3.752,3.405,36.3,0.01,,PASS 477
+reno-64-6,bfs,0,1,4.443,4.058,36.3,0.01,,PASS unbounded states=85
+reno-64-6,fix,0,1,3.645,3.459,36.3,0.02,,PASS unbounded states=85
+reno-64-6,old-smt,0,1,244.66,243.114,67.5,0.51,,PASS 6
+reno-64-6,smt,0,1,29.933,29.441,37.0,0.08,,PASS bounded=6  ctx=6.636 unroll=3.399 solve=13.949 total=24.547
+reno-64-6,smt-best,0,1,27.004,26.388,36.6,0.07,,PASS bounded=6  ctx=7.231 unroll=4.085 solve=10.272 total=21.994
+reno-64-6,race,0,1,12.54,12.324,36.3,0.02,,PASS unbounded states=85 winner=bfs decided=3.878 drain=4.292
+reno-64-6,race-20ms,0,1,4.128,3.745,36.3,0.01,,PASS unbounded states=85 winner=bfs decided=0.764 drain=0.059
+reno-64-6,bfs,1,1,3.511,3.187,36.3,0.02,,PASS unbounded states=85
+reno-64-6,fix,1,1,3.663,3.321,36.3,0.01,,PASS unbounded states=85
+reno-64-6,old-smt,1,1,226.975,226.893,67.3,0.5,,PASS 6
+reno-64-6,smt,1,1,30.034,29.356,37.1,0.07,,PASS bounded=6  ctx=7.228 unroll=3.295 solve=13.902 total=24.962
+reno-64-6,smt-best,1,1,22.825,22.263,36.6,0.03,,PASS bounded=6  ctx=6.555 unroll=2.547 solve=7.934 total=17.436
+reno-64-6,race,1,1,12.356,12.289,36.3,0.04,,PASS unbounded states=85 winner=bfs decided=0.779 drain=7.072
+reno-64-6,race-20ms,1,1,4.119,3.688,36.3,0.01,,PASS unbounded states=85 winner=bfs decided=0.864 drain=0.156
+reno-64-6,old-bfs,1,1,3.293,2.887,36.3,0.02,,PASS 477
+reno-64-6,fix,2,1,4.256,3.95,36.3,0.01,,PASS unbounded states=85
+reno-64-6,old-smt,2,1,240.405,240.347,67.5,0.5,,PASS 6
+reno-64-6,smt,2,1,30.176,29.966,37.0,0.06,,PASS bounded=6  ctx=6.787 unroll=3.706 solve=14.438 total=25.482
+reno-64-6,smt-best,2,1,22.686,22.335,36.6,0.04,,PASS bounded=6  ctx=6.532 unroll=2.760 solve=8.642 total=18.341
+reno-64-6,race,2,1,12.964,12.828,36.3,0.04,,PASS unbounded states=85 winner=bfs decided=0.637 drain=7.893
+reno-64-6,race-20ms,2,1,4.124,3.684,36.3,0.01,,PASS unbounded states=85 winner=bfs decided=0.911 drain=0.052
+reno-64-6,old-bfs,2,1,3.055,2.766,36.3,0.01,,PASS 477
+reno-64-6,bfs,2,1,3.366,3.045,36.3,0.02,,PASS unbounded states=85
+reno-64-6,old-smt,3,1,236.941,236.819,67.5,0.49,,PASS 6
+reno-64-6,smt,3,1,29.186,28.991,37.1,0.05,,PASS bounded=6  ctx=6.638 unroll=3.531 solve=13.845 total=24.573
+reno-64-6,smt-best,3,1,23.953,23.367,36.6,0.05,,PASS bounded=6  ctx=6.673 unroll=3.061 solve=8.875 total=19.036
+reno-64-6,race,3,1,12.292,11.949,36.3,0.04,,PASS unbounded states=85 winner=bfs decided=0.771 drain=7.163
+reno-64-6,race-20ms,3,1,4.073,3.732,36.3,0.01,,PASS unbounded states=85 winner=bfs decided=0.755 drain=0.029
+reno-64-6,old-bfs,3,1,3.361,3.149,36.3,0.02,,PASS 477
+reno-64-6,bfs,3,1,3.436,3.131,36.3,0.0,,PASS unbounded states=85
+reno-64-6,fix,3,1,3.682,3.337,36.3,0.0,,PASS unbounded states=85
+reno-64-6,smt,4,1,28.401,28.12,37.1,0.05,,PASS bounded=6  ctx=7.079 unroll=3.159 solve=13.442 total=24.232
+reno-64-6,smt-best,4,1,21.59,21.296,36.7,0.05,,PASS bounded=6  ctx=6.222 unroll=2.600 solve=8.079 total=17.250
+reno-64-6,race,4,1,11.618,11.979,36.3,0.03,,PASS unbounded states=85 winner=bfs decided=0.778 drain=6.898
+reno-64-6,race-20ms,4,1,4.332,3.814,36.3,0.01,,PASS unbounded states=85 winner=bfs decided=0.850 drain=0.069
+reno-64-6,old-bfs,4,1,3.587,3.195,36.3,0.01,,PASS 477
+reno-64-6,bfs,4,1,3.21,2.811,36.3,0.01,,PASS unbounded states=85
+reno-64-6,fix,4,1,3.971,3.666,36.3,0.01,,PASS unbounded states=85
+reno-64-6,old-smt,4,1,235.169,235.092,67.5,0.49,,PASS 6
+reno-128-6,old-bfs,0,1,6.742,5.361,36.3,0.01,,PASS 1021
+reno-128-6,bfs,0,1,5.73,5.471,36.3,0.01,,PASS unbounded states=181
+reno-128-6,fix,0,1,4.229,3.95,36.3,0.02,,PASS unbounded states=181
+reno-128-6,old-smt,0,1,214.854,214.712,65.1,0.44,,PASS 6
+reno-128-6,smt,0,1,31.912,31.163,37.2,0.07,,PASS bounded=6  ctx=7.359 unroll=3.297 solve=15.697 total=26.967
+reno-128-6,smt-best,0,1,26.037,25.482,36.7,0.05,,PASS bounded=6  ctx=6.928 unroll=2.749 solve=10.672 total=20.844
+reno-128-6,race,0,1,15.499,15.928,36.3,0.03,,PASS unbounded states=181 winner=bfs decided=1.276 drain=8.652
+reno-128-6,race-20ms,0,1,5.448,4.855,36.3,0.02,,PASS unbounded states=181 winner=bfs decided=1.779 drain=0.167
+reno-128-6,bfs,1,1,3.954,3.663,36.3,0.01,,PASS unbounded states=181
+reno-128-6,fix,1,1,3.996,3.643,36.3,0.01,,PASS unbounded states=181
+reno-128-6,old-smt,1,1,206.151,205.547,65.1,0.42,,PASS 6
+reno-128-6,smt,1,1,30.827,30.444,37.1,0.07,,PASS bounded=6  ctx=6.960 unroll=3.288 solve=15.032 total=25.912
+reno-128-6,smt-best,1,1,25.422,25.029,36.8,0.05,,PASS bounded=6  ctx=6.523 unroll=2.950 solve=11.063 total=20.953
+reno-128-6,race,1,1,11.873,12.699,36.3,0.03,,PASS unbounded states=181 winner=bfs decided=1.322 drain=6.683
+reno-128-6,race-20ms,1,1,5.615,5.361,36.3,0.0,,PASS unbounded states=181 winner=bfs decided=1.339 drain=0.048
+reno-128-6,old-bfs,1,1,5.591,5.234,36.3,0.01,,PASS 1021
+reno-128-6,fix,2,1,4.772,4.515,36.3,0.02,,PASS unbounded states=181
+reno-128-6,old-smt,2,1,220.389,219.941,65.0,0.47,,PASS 6
+reno-128-6,smt,2,1,32.397,32.077,37.1,0.07,,PASS bounded=6  ctx=6.690 unroll=3.744 solve=16.721 total=27.763
+reno-128-6,smt-best,2,1,25.325,24.622,36.7,0.05,,PASS bounded=6  ctx=6.636 unroll=2.993 solve=10.543 total=20.624
+reno-128-6,race,2,1,12.544,12.934,36.3,0.03,,PASS unbounded states=181 winner=bfs decided=1.300 drain=6.586
+reno-128-6,race-20ms,2,1,5.483,5.158,36.3,0.0,,PASS unbounded states=181 winner=bfs decided=1.380 drain=0.051
+reno-128-6,old-bfs,2,1,6.97,6.514,36.3,0.02,,PASS 1021
+reno-128-6,bfs,2,1,4.32,4.061,36.3,0.01,,PASS unbounded states=181
+reno-128-6,old-smt,3,1,217.426,217.277,65.0,0.48,,PASS 6
+reno-128-6,smt,3,1,30.619,30.144,37.1,0.06,,PASS bounded=6  ctx=6.411 unroll=3.530 solve=15.194 total=25.729
+reno-128-6,smt-best,3,1,33.985,33.659,36.7,0.07,,PASS bounded=6  ctx=7.804 unroll=4.249 solve=14.766 total=27.467
+reno-128-6,race,3,1,11.525,11.926,36.3,0.03,,PASS unbounded states=181 winner=bfs decided=1.341 drain=5.990
+reno-128-6,race-20ms,3,1,4.096,3.811,36.3,0.01,,PASS unbounded states=181 winner=bfs decided=1.247 drain=0.042
+reno-128-6,old-bfs,3,1,6.141,5.918,36.3,0.01,,PASS 1021
+reno-128-6,bfs,3,1,4.665,4.354,36.3,0.02,,PASS unbounded states=181
+reno-128-6,fix,3,1,4.824,4.504,36.3,0.01,,PASS unbounded states=181
+reno-128-6,smt,4,1,32.3,31.915,37.1,0.07,,PASS bounded=6  ctx=7.564 unroll=3.635 solve=15.386 total=27.211
+reno-128-6,smt-best,4,1,26.878,26.378,36.7,0.05,,PASS bounded=6  ctx=7.551 unroll=2.788 solve=11.132 total=21.999
+reno-128-6,race,4,1,12.86,13.14,36.3,0.03,,PASS unbounded states=181 winner=bfs decided=1.347 drain=7.014
+reno-128-6,race-20ms,4,1,5.455,4.644,36.3,0.02,,PASS unbounded states=181 winner=bfs decided=1.722 drain=0.126
+reno-128-6,old-bfs,4,1,5.73,5.422,36.3,0.02,,PASS 1021
+reno-128-6,bfs,4,1,5.368,5.005,36.3,0.0,,PASS unbounded states=181
+reno-128-6,fix,4,1,4.18,3.921,36.3,0.01,,PASS unbounded states=181
+reno-128-6,old-smt,4,1,245.793,245.259,65.0,0.54,,PASS 6
+reno-256-6,old-bfs,0,1,20.718,15.781,36.3,0.07,,PASS 2109
+reno-256-6,bfs,0,1,20.683,7.179,36.3,0.07,,PASS unbounded states=373
+reno-256-6,fix,0,1,6.493,5.966,36.3,0.02,,PASS unbounded states=373
+reno-256-6,old-smt,0,1,308.621,261.715,67.6,0.97,,PASS 6
+reno-256-6,smt,0,1,43.915,35.288,37.4,0.14,,PASS bounded=6  ctx=7.351 unroll=3.728 solve=24.230 total=36.134
+reno-256-6,smt-best,0,1,37.222,26.139,37.0,0.12,,PASS bounded=6  ctx=10.905 unroll=2.739 solve=17.480 total=31.680
+reno-256-6,race,0,1,16.074,14.061,36.3,0.06,,PASS unbounded states=373 winner=bfs decided=8.044 drain=0.477
+reno-256-6,race-20ms,0,1,23.605,6.63,36.3,0.08,,PASS unbounded states=373 winner=bfs decided=15.676 drain=0.045
+reno-256-6,bfs,1,1,5.377,4.957,36.3,0.01,,PASS unbounded states=373
+reno-256-6,fix,1,1,8.702,5.557,36.3,0.04,,PASS unbounded states=373
+reno-256-6,old-smt,1,1,284.273,264.19,67.6,0.88,,PASS 6
+reno-256-6,smt,1,1,33.646,33.09,37.4,0.09,,PASS bounded=6  ctx=6.479 unroll=3.344 solve=19.214 total=29.694
+reno-256-6,smt-best,1,1,26.185,25.539,36.8,0.09,,PASS bounded=6  ctx=6.735 unroll=2.711 solve=12.040 total=21.941
+reno-256-6,race,1,1,16.21,15.568,36.3,0.04,,PASS unbounded states=373 winner=bfs decided=8.032 drain=4.241
+reno-256-6,race-20ms,1,1,6.562,6.017,36.3,0.03,,PASS unbounded states=373 winner=bfs decided=3.644 drain=0.021
+reno-256-6,old-bfs,1,1,47.364,14.427,36.3,0.17,,PASS 2109
+reno-256-6,fix,2,1,11.424,6.141,36.3,0.02,,PASS unbounded states=373
+reno-256-6,old-smt,2,1,354.836,247.371,67.6,1.16,,PASS 6
+reno-256-6,smt,2,1,54.83,36.82,37.2,0.18,,PASS bounded=6  ctx=10.766 unroll=3.364 solve=35.787 total=50.824
+reno-256-6,smt-best,2,1,43.452,26.065,37.0,0.15,,PASS bounded=6  ctx=10.767 unroll=2.693 solve=25.306 total=39.457
+reno-256-6,race,2,1,23.832,15.844,36.3,0.08,,PASS unbounded states=373 winner=bfs decided=18.440 drain=1.489
+reno-256-6,race-20ms,2,1,17.446,6.65,36.3,0.06,,PASS unbounded states=373 winner=bfs decided=9.494 drain=0.037
+reno-256-6,old-bfs,2,1,49.949,15.903,36.3,0.18,,PASS 2109
+reno-256-6,bfs,2,1,16.544,5.915,36.3,0.06,,PASS unbounded states=373
+reno-256-6,old-smt,3,1,280.389,249.632,67.6,0.87,,PASS 6
+reno-256-6,smt,3,1,33.918,33.244,37.3,0.11,,PASS bounded=6  ctx=6.773 unroll=3.154 solve=19.322 total=29.979
+reno-256-6,smt-best,3,1,26.105,25.454,36.8,0.08,,PASS bounded=6  ctx=6.800 unroll=2.711 solve=12.042 total=22.069
+reno-256-6,race,3,1,22.826,18.989,37.6,0.07,,PASS unbounded states=373 winner=bfs decided=11.136 drain=4.578
+reno-256-6,race-20ms,3,1,11.591,6.53,36.3,0.04,,PASS unbounded states=373 winner=bfs decided=8.465 drain=0.060
+reno-256-6,old-bfs,3,1,48.144,14.065,36.3,0.17,,PASS 2109
+reno-256-6,bfs,3,1,6.959,6.334,36.3,0.03,,PASS unbounded states=373
+reno-256-6,fix,3,1,11.643,6.097,36.3,0.04,,PASS unbounded states=373
+reno-256-6,smt,4,1,67.64,37.329,37.4,0.21,,PASS bounded=6  ctx=10.828 unroll=3.704 solve=44.964 total=60.352
+reno-256-6,smt-best,4,1,50.099,26.331,36.8,0.16,,PASS bounded=6  ctx=10.772 unroll=2.802 solve=24.544 total=38.705
+reno-256-6,race,4,1,35.068,17.58,37.5,0.12,,PASS unbounded states=373 winner=bfs decided=13.349 drain=8.888
+reno-256-6,race-20ms,4,1,13.933,6.324,36.3,0.06,,PASS unbounded states=373 winner=bfs decided=9.366 drain=0.047
+reno-256-6,old-bfs,4,1,48.401,14.055,36.3,0.18,,PASS 2109
+reno-256-6,bfs,4,1,18.855,6.361,36.3,0.05,,PASS unbounded states=373
+reno-256-6,fix,4,1,8.342,5.369,36.3,0.02,,PASS unbounded states=373
+reno-256-6,old-smt,4,1,376.728,251.316,67.5,1.26,,PASS 6
+reno-512-6,old-bfs,0,1,66.897,53.19,36.3,0.23,,PASS 4285
+reno-512-6,bfs,0,1,16.688,16.166,36.3,0.04,,PASS unbounded states=757
+reno-512-6,fix,0,1,23.878,16.304,36.3,0.06,,PASS unbounded states=757
+reno-512-6,old-smt,0,1,237.368,223.633,67.5,0.74,,PASS 6
+reno-512-6,smt,0,1,40.241,36.297,37.6,0.12,,PASS bounded=6  ctx=6.318 unroll=2.971 solve=26.145 total=36.242
+reno-512-6,smt-best,0,1,24.658,24.111,37.0,0.08,,PASS bounded=6  ctx=6.087 unroll=2.327 solve=12.169 total=21.138
+reno-512-6,race,0,1,34.096,27.121,37.8,0.11,,PASS unbounded states=757 winner=bfs decided=22.900 drain=0.992
+reno-512-6,race-20ms,0,1,60.703,39.115,38.7,0.2,,PASS unbounded states=757 winner=bfs decided=53.529 drain=1.205
+reno-512-6,bfs,1,1,42.589,16.937,36.3,0.15,,PASS unbounded states=757
+reno-512-6,fix,1,1,29.68,16.482,36.3,0.08,,PASS unbounded states=757
+reno-512-6,old-smt,1,1,316.924,255.401,67.5,1.01,,PASS 6
+reno-512-6,smt,1,1,79.602,48.67,37.6,0.26,,PASS bounded=6  ctx=10.671 unroll=4.093 solve=59.095 total=75.176
+reno-512-6,smt-best,1,1,36.516,27.995,37.0,0.12,,PASS bounded=6  ctx=6.816 unroll=2.924 solve=14.071 total=24.339
+reno-512-6,race,1,1,42.111,36.087,37.8,0.12,,PASS unbounded states=757 winner=bfs decided=35.724 drain=1.428
+reno-512-6,race-20ms,1,1,19.435,17.125,36.3,0.05,,PASS unbounded states=757 winner=bfs decided=15.733 drain=0.023
+reno-512-6,old-bfs,1,1,107.807,61.775,36.3,0.36,,PASS 4285
+reno-512-6,fix,2,1,49.193,17.047,36.3,0.18,,PASS unbounded states=757
+reno-512-6,old-smt,2,1,260.006,222.492,67.4,0.82,,PASS 6
+reno-512-6,smt,2,1,48.004,43.688,37.6,0.15,,PASS bounded=6  ctx=9.538 unroll=3.410 solve=30.360 total=44.112
+reno-512-6,smt-best,2,1,27.649,27.053,37.0,0.09,,PASS bounded=6  ctx=6.195 unroll=2.743 solve=14.469 total=23.911
+reno-512-6,race,2,1,30.17,29.551,37.8,0.07,,PASS unbounded states=757 winner=bfs decided=25.544 drain=0.691
+reno-512-6,race-20ms,2,1,15.88,15.469,36.3,0.04,,PASS unbounded states=757 winner=bfs decided=13.020 drain=0.019
+reno-512-6,old-bfs,2,1,49.875,48.863,36.3,0.17,,PASS 4285
+reno-512-6,bfs,2,1,20.495,16.306,36.3,0.04,,PASS unbounded states=757
+reno-512-6,old-smt,3,1,323.31,268.599,67.5,1.03,,PASS 6
+reno-512-6,smt,3,1,37.584,36.541,37.6,0.13,,PASS bounded=6  ctx=6.358 unroll=3.169 solve=23.465 total=33.776
+reno-512-6,smt-best,3,1,31.032,30.209,37.1,0.08,,PASS bounded=6  ctx=6.579 unroll=2.837 solve=15.748 total=25.885
+reno-512-6,race,3,1,41.162,43.635,37.2,0.13,,PASS unbounded states=757 winner=bfs decided=35.984 drain=0.888
+reno-512-6,race-20ms,3,1,16.906,16.374,36.3,0.04,,PASS unbounded states=757 winner=bfs decided=14.002 drain=0.021
+reno-512-6,old-bfs,3,1,141.505,58.382,36.3,0.51,,PASS 4285
+reno-512-6,bfs,3,1,17.208,16.668,36.3,0.04,,PASS unbounded states=757
+reno-512-6,fix,3,1,19.93,19.298,36.3,0.06,,PASS unbounded states=757
+reno-512-6,smt,4,1,42.491,41.658,37.6,0.14,,PASS bounded=6  ctx=7.521 unroll=3.371 solve=26.167 total=37.814
+reno-512-6,smt-best,4,1,28.659,28.029,37.1,0.08,,PASS bounded=6  ctx=6.415 unroll=2.787 solve=15.086 total=24.837
+reno-512-6,race,4,1,32.597,33.757,37.3,0.1,,PASS bounded=6  winner=smt decided=25.656 drain=2.082
+reno-512-6,race-20ms,4,1,61.255,26.967,36.3,0.21,,PASS unbounded states=757 winner=bfs decided=51.675 drain=0.633
+reno-512-6,old-bfs,4,1,119.51,57.173,36.3,0.41,,PASS 4285
+reno-512-6,bfs,4,1,17.68,16.539,36.3,0.04,,PASS unbounded states=757
+reno-512-6,fix,4,1,33.556,16.256,36.3,0.1,,PASS unbounded states=757
+reno-512-6,old-smt,4,1,250.239,230.975,67.5,0.76,,PASS 6
+reno-1024-6,old-bfs,0,1,335.699,177.039,36.3,1.15,,PASS 8637
+reno-1024-6,bfs,0,1,156.074,59.31,36.3,0.57,,PASS unbounded states=1525
+reno-1024-6,fix,0,1,158.371,58.081,36.3,0.57,,PASS unbounded states=1525
+reno-1024-6,old-smt,0,1,281.608,248.714,66.9,0.88,,PASS 6
+reno-1024-6,smt,0,1,98.788,66.979,38.1,0.33,,PASS bounded=6  ctx=10.491 unroll=3.799 solve=78.997 total=94.510
+reno-1024-6,smt-best,0,1,58.14,37.536,37.2,0.18,,PASS bounded=6  ctx=6.630 unroll=3.161 solve=43.728 total=54.133
+reno-1024-6,race,0,1,200.551,84.366,37.6,0.74,,PASS bounded=6  winner=smt decided=170.655 drain=19.257
+reno-1024-6,race-20ms,0,1,189.284,85.791,37.6,0.66,,PASS bounded=6  winner=smt decided=178.805 drain=3.184
+reno-1024-6,bfs,1,1,149.899,58.162,36.3,0.55,,PASS unbounded states=1525
+reno-1024-6,fix,1,1,143.751,54.055,36.3,0.52,,PASS unbounded states=1525
+reno-1024-6,old-smt,1,1,276.456,242.761,67.0,0.84,,PASS 6
+reno-1024-6,smt,1,1,109.835,66.776,38.1,0.37,,PASS bounded=6  ctx=11.011 unroll=4.060 solve=85.750 total=102.107
+reno-1024-6,smt-best,1,1,99.263,38.815,37.1,0.35,,PASS bounded=6  ctx=14.894 unroll=7.396 solve=63.995 total=87.004
+reno-1024-6,race,1,1,169.379,94.076,37.6,0.59,,PASS unbounded states=1525 winner=bfs decided=147.866 drain=6.868
+reno-1024-6,race-20ms,1,1,153.04,68.654,37.6,0.55,,PASS bounded=6  winner=smt decided=130.505 drain=7.632
+reno-1024-6,old-bfs,1,1,302.883,170.15,36.3,1.04,,PASS 8637
+reno-1024-6,fix,2,1,155.258,58.373,36.3,0.57,,PASS unbounded states=1525
+reno-1024-6,old-smt,2,1,348.665,223.619,66.8,1.17,,PASS 6
+reno-1024-6,smt,2,1,89.448,54.873,38.0,0.31,,PASS bounded=6  ctx=5.980 unroll=3.270 solve=65.799 total=76.046
+reno-1024-6,smt-best,2,1,56.073,31.665,37.2,0.19,,PASS bounded=6  ctx=10.277 unroll=2.443 solve=34.863 total=48.141
+reno-1024-6,race,2,1,139.57,62.141,37.5,0.51,,PASS bounded=6  winner=smt decided=126.900 drain=0.337
+reno-1024-6,race-20ms,2,1,173.257,89.898,37.6,0.6,,PASS bounded=6  winner=smt decided=158.515 drain=3.466
+reno-1024-6,old-bfs,2,1,466.432,234.415,36.3,1.63,,PASS 8637
+reno-1024-6,bfs,2,1,139.096,61.854,36.3,0.5,,PASS unbounded states=1525
+reno-1024-6,old-smt,3,1,435.278,270.431,66.9,1.45,,PASS 6
+reno-1024-6,smt,3,1,99.846,67.486,38.0,0.32,,PASS bounded=6  ctx=14.793 unroll=3.996 solve=64.016 total=84.059
+reno-1024-6,smt-best,3,1,49.487,39.565,37.0,0.15,,PASS bounded=6  ctx=10.125 unroll=7.201 solve=26.586 total=44.733
+reno-1024-6,race,3,1,76.827,73.872,37.9,0.24,,PASS bounded=6  winner=smt decided=71.891 drain=0.268
+reno-1024-6,race-20ms,3,1,120.028,99.979,37.7,0.38,,PASS bounded=6  winner=smt decided=114.407 drain=0.426
+reno-1024-6,old-bfs,3,1,252.377,214.712,36.3,0.79,,PASS 8637
+reno-1024-6,bfs,3,1,90.637,55.979,36.3,0.29,,PASS unbounded states=1525
+reno-1024-6,fix,3,1,65.088,58.998,36.3,0.2,,PASS unbounded states=1525
+reno-1024-6,smt,4,1,77.62,63.246,38.1,0.24,,PASS bounded=6  ctx=6.984 unroll=3.628 solve=59.385 total=71.140
+reno-1024-6,smt-best,4,1,44.297,38.38,37.2,0.13,,PASS bounded=6  ctx=6.959 unroll=3.124 solve=24.599 total=35.376
+reno-1024-6,race,4,1,52.947,46.282,37.7,0.16,,PASS bounded=6  winner=smt decided=34.540 drain=11.572
+reno-1024-6,race-20ms,4,1,149.729,84.911,38.7,0.52,,PASS unbounded states=1525 winner=bfs decided=144.112 drain=0.937
+reno-1024-6,old-bfs,4,1,326.482,199.773,36.3,1.11,,PASS 8637
+reno-1024-6,bfs,4,1,56.293,55.503,36.3,0.16,,PASS unbounded states=1525
+reno-1024-6,fix,4,1,57.009,56.386,36.3,0.17,,PASS unbounded states=1525
+reno-1024-6,old-smt,4,1,376.03,296.386,66.9,1.21,,PASS 6
+reno-2048-6,old-bfs,0,1,1371.12,1110.182,36.3,4.36,,PASS 17341
+reno-2048-6,bfs,0,1,460.201,242.863,36.3,1.6,,PASS unbounded states=3061
+reno-2048-6,fix,0,1,281.548,276.891,36.3,0.85,,PASS unbounded states=3061
+reno-2048-6,old-smt,0,1,317.905,274.438,66.6,1.0,,PASS 6
+reno-2048-6,smt,0,1,95.267,81.711,37.9,0.31,,PASS bounded=6  ctx=6.968 unroll=3.674 solve=75.632 total=87.371
+reno-2048-6,smt-best,0,1,65.424,45.433,37.2,0.2,,PASS bounded=6  ctx=10.709 unroll=2.930 solve=44.173 total=58.532
+reno-2048-6,race,0,1,83.142,61.217,38.0,0.28,,PASS bounded=6  winner=smt decided=72.525 drain=6.150
+reno-2048-6,race-20ms,0,1,152.842,101.322,38.0,0.51,,PASS bounded=6  winner=smt decided=147.884 drain=0.306
+reno-2048-6,bfs,1,1,318.445,230.842,36.3,1.05,,PASS unbounded states=3061
+reno-2048-6,fix,1,1,281.989,248.746,36.3,0.88,,PASS unbounded states=3061
+reno-2048-6,old-smt,1,1,444.236,372.267,66.5,1.41,,PASS 6
+reno-2048-6,smt,1,1,132.857,131.537,37.9,0.4,,PASS bounded=6  ctx=7.695 unroll=5.996 solve=111.306 total=126.592
+reno-2048-6,smt-best,1,1,70.344,66.511,37.4,0.22,,PASS bounded=6  ctx=7.853 unroll=4.526 solve=50.523 total=63.942
+reno-2048-6,race,1,1,69.156,80.638,38.1,0.19,,PASS bounded=6  winner=smt decided=63.833 drain=0.378
+reno-2048-6,race-20ms,1,1,255.559,132.729,37.9,0.87,,PASS bounded=6  winner=smt decided=243.487 drain=7.221
+reno-2048-6,old-bfs,1,1,1081.772,787.492,36.3,3.54,,PASS 17341
+reno-2048-6,fix,2,1,229.931,178.3,36.3,0.72,,PASS unbounded states=3061
+reno-2048-6,old-smt,2,1,224.995,200.326,66.5,0.71,,PASS 6
+reno-2048-6,smt,2,1,77.436,65.248,37.9,0.24,,PASS bounded=6  ctx=10.248 unroll=3.020 solve=59.678 total=73.968
+reno-2048-6,smt-best,2,1,35.877,35.159,37.2,0.1,,PASS bounded=6  ctx=6.080 unroll=2.380 solve=23.307 total=32.378
+reno-2048-6,race,2,1,75.95,73.509,38.1,0.23,,PASS bounded=6  winner=smt decided=71.566 drain=0.317
+reno-2048-6,race-20ms,2,1,133.412,69.243,38.0,0.46,,PASS bounded=6  winner=smt decided=111.872 drain=15.358
+reno-2048-6,old-bfs,2,1,975.599,780.905,36.3,3.04,,PASS 17341
+reno-2048-6,bfs,2,1,427.745,214.939,36.3,1.48,,PASS unbounded states=3061
+reno-2048-6,old-smt,3,1,244.072,240.935,66.5,0.74,,PASS 6
+reno-2048-6,smt,3,1,81.007,80.251,37.9,0.24,,PASS bounded=6  ctx=6.461 unroll=3.508 solve=65.877 total=76.958
+reno-2048-6,smt-best,3,1,44.93,44.27,37.4,0.14,,PASS bounded=6  ctx=6.769 unroll=3.005 solve=30.315 total=40.824
+reno-2048-6,race,3,1,46.548,52.413,38.1,0.13,,PASS bounded=6  winner=smt decided=41.370 drain=0.885
+reno-2048-6,race-20ms,3,1,112.464,111.636,38.0,0.34,,PASS bounded=6  winner=smt decided=107.796 drain=0.269
+reno-2048-6,old-bfs,3,1,1101.07,811.981,36.3,3.6,,PASS 17341
+reno-2048-6,bfs,3,1,366.442,252.8,36.3,1.2,,PASS unbounded states=3061
+reno-2048-6,fix,3,1,230.504,228.582,36.3,0.69,,PASS unbounded states=3061
+reno-2048-6,smt,4,1,81.774,80.335,38.0,0.26,,PASS bounded=6  ctx=6.846 unroll=3.613 solve=66.192 total=77.739
+reno-2048-6,smt-best,4,1,54.836,44.15,37.4,0.17,,PASS bounded=6  ctx=6.565 unroll=2.920 solve=40.647 total=50.884
+reno-2048-6,race,4,1,50.363,53.922,38.0,0.15,,PASS bounded=6  winner=smt decided=42.124 drain=4.033
+reno-2048-6,race-20ms,4,1,118.291,106.159,38.0,0.35,,PASS bounded=6  winner=smt decided=112.312 drain=0.396
+reno-2048-6,old-bfs,4,1,880.606,875.617,36.3,2.64,,PASS 17341
+reno-2048-6,bfs,4,1,237.463,235.634,36.3,0.72,,PASS unbounded states=3061
+reno-2048-6,fix,4,1,225.429,224.574,36.3,0.68,,PASS unbounded states=3061
+reno-2048-6,old-smt,4,1,242.519,241.698,66.6,0.73,,PASS 6
+reno-4096-6,old-bfs,0,1,3914.35,3876.053,36.3,11.61,,PASS 34749
+reno-4096-6,bfs,0,1,952.724,934.105,36.3,1.94,,PASS unbounded states=6133
+reno-4096-6,fix,0,1,974.4,961.124,36.3,2.07,,PASS unbounded states=6133
+reno-4096-6,old-smt,0,1,220.365,219.139,66.4,0.49,,PASS 6
+reno-4096-6,smt,0,1,146.514,143.771,38.2,0.31,,PASS bounded=6  ctx=6.633 unroll=3.868 solve=129.364 total=141.247
+reno-4096-6,smt-best,0,1,66.712,65.129,37.5,0.14,,PASS bounded=6  ctx=7.499 unroll=4.306 solve=48.161 total=60.706
+reno-4096-6,race,0,1,85.067,124.631,38.4,0.17,,PASS bounded=6  winner=smt decided=78.648 drain=0.726
+reno-4096-6,race-20ms,0,1,101.774,171.343,38.4,0.21,,PASS bounded=6  winner=smt decided=93.566 drain=0.632
+reno-4096-6,bfs,1,1,923.907,901.55,36.3,1.9,,PASS unbounded states=6133
+reno-4096-6,fix,1,1,921.348,910.889,36.3,1.96,,PASS unbounded states=6133
+reno-4096-6,old-smt,1,1,259.334,244.627,66.4,0.65,,PASS 6
+reno-4096-6,smt,1,1,217.766,213.055,38.2,0.65,,PASS bounded=6  ctx=8.638 unroll=5.354 solve=196.303 total=212.029
+reno-4096-6,smt-best,1,1,90.925,90.002,37.3,0.26,,PASS bounded=6  ctx=7.048 unroll=4.135 solve=73.201 total=85.384
+reno-4096-6,race,1,1,100.266,131.208,38.4,0.26,,PASS bounded=6  winner=smt decided=92.988 drain=2.489
+reno-4096-6,race-20ms,1,1,152.115,147.655,38.4,0.45,,PASS bounded=6  winner=smt decided=147.516 drain=0.471
+reno-4096-6,old-bfs,1,1,3369.922,3347.481,36.3,10.15,,PASS 34749
+reno-4096-6,fix,2,1,912.306,909.0,36.3,2.73,,PASS unbounded states=6133
+reno-4096-6,old-smt,2,1,241.211,239.008,66.4,0.72,,PASS 6
+reno-4096-6,smt,2,1,133.066,132.368,38.2,0.41,,PASS bounded=6  ctx=6.601 unroll=3.733 solve=117.180 total=128.766
+reno-4096-6,smt-best,2,1,64.205,63.63,37.4,0.2,,PASS bounded=6  ctx=6.428 unroll=2.963 solve=49.980 total=60.175
+reno-4096-6,race,2,1,68.768,76.875,38.4,0.18,,PASS bounded=6  winner=smt decided=60.791 drain=3.707
+reno-4096-6,race-20ms,2,1,156.283,148.882,38.5,0.47,,PASS bounded=6  winner=smt decided=151.531 drain=0.537
+reno-4096-6,old-bfs,2,1,4020.425,3949.327,36.3,12.13,,PASS 34749
+reno-4096-6,bfs,2,1,1165.088,1154.256,36.3,3.51,,PASS unbounded states=6133
+reno-4096-6,old-smt,3,1,346.698,342.915,66.4,1.05,,PASS 6
+reno-4096-6,smt,3,1,194.713,193.81,38.2,0.57,,PASS bounded=6  ctx=7.113 unroll=5.063 solve=175.136 total=188.979
+reno-4096-6,smt-best,3,1,92.742,91.852,37.5,0.28,,PASS bounded=6  ctx=7.626 unroll=4.338 solve=74.402 total=87.338
+reno-4096-6,race,3,1,93.457,107.193,38.4,0.25,,PASS bounded=6  winner=smt decided=82.673 drain=5.422
+reno-4096-6,race-20ms,3,1,179.928,171.282,38.4,0.54,,PASS bounded=6  winner=smt decided=174.417 drain=0.499
+reno-4096-6,old-bfs,3,1,3482.736,3442.416,36.3,10.5,,PASS 34749
+reno-4096-6,bfs,3,1,1038.651,1017.872,36.3,3.14,,PASS unbounded states=6133
+reno-4096-6,fix,3,1,1084.988,1068.152,36.3,3.26,,PASS unbounded states=6133
+reno-4096-6,smt,4,1,194.477,193.449,38.2,0.59,,PASS bounded=6  ctx=7.442 unroll=5.055 solve=174.473 total=188.795
+reno-4096-6,smt-best,4,1,89.498,88.697,37.4,0.26,,PASS bounded=6  ctx=7.185 unroll=4.058 solve=71.643 total=83.875
+reno-4096-6,race,4,1,124.887,135.721,38.5,0.37,,PASS bounded=6  winner=smt decided=118.169 drain=0.595
+reno-4096-6,race-20ms,4,1,161.977,150.809,38.5,0.49,,PASS bounded=6  winner=smt decided=156.233 drain=0.498
+reno-4096-6,old-bfs,4,1,3042.458,3012.887,36.3,9.16,,PASS 34749
+reno-4096-6,bfs,4,1,834.675,832.291,36.3,2.52,,PASS unbounded states=6133
+reno-4096-6,fix,4,1,771.544,768.241,36.3,2.31,,PASS unbounded states=6133
+reno-4096-6,old-smt,4,1,208.497,205.905,66.5,0.63,,PASS 6
