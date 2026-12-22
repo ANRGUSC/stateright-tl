@@ -5,6 +5,9 @@
 
 # Stateright-TL
 
+> ### 📄 [Executive summary: can an SMT solver speed up Stateright?](integration/adaptive-smt/EXECUTIVE_SUMMARY.md)
+> One page of comparative results, covering what succeeded, what failed and what we recommend. It corrects the speedups published earlier.
+
 **Research branch** — [Adaptive Explicit–Symbolic Model Checking for Rust](integration/adaptive-smt/README.md) compares Stateright BFS and Z3 on Malachite, Raft and TCP Reno. Start there for the code, results and reproduction commands.
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.

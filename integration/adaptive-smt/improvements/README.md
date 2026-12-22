@@ -4,6 +4,8 @@ The [adaptive SMT study](../README.md) reported that Z3 beat breadth-first searc
 the improvements proposed afterwards, starting with the baseline itself. Every timing here was taken with one benchmark
 running at a time on an idle machine.
 
+For a one-page version, see the [executive summary](../EXECUTIVE_SUMMARY.md).
+
 ## Short answer
 
 1. **Most of the published speedup came from a weak baseline.** The BFS models stored the step depth in the state, so
@@ -33,6 +35,7 @@ BFS time divided by SMT time, so above 1x means SMT is faster. SMT is the origin
 | Raft progress, 8,192 inputs | not measured | 10.2x | |
 | TCP Reno, 8,192 inputs | not measured | 8.1x | |
 
+**With Z3 inside Rust, SMT wins the 2,048-input cases again**, by about 5.1x on Raft and 3.5x on Reno against the same BFS ([native](native/)).
 The published column compares standalone SMT with BFS. The parent README's 8.25x and 7.86x are for its adaptive mode.
 The BFS here also answers a stronger question: it reached a fixpoint, so its verdict holds at any depth, for the given size.
 SMT was given no symmetry reduction, and we did not measure whether that would help it. [Details](baseline/)
