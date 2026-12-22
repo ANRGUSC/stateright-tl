@@ -1,0 +1,11 @@
+[workspace]
+[package]
+name = "native-smt"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+stateright = { path = "../../../.." }
+z3 = "=0.19.15"
+[profile.test]
+opt-level = 3

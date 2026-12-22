@@ -1,0 +1,330 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+start,noop,0,1,4.513,2.343,36.3,0.01,,ok
+start,context,0,1,10.155,9.703,36.3,0.04,,ok
+start,python,0,1,12.981,12.504,36.3,0.05,,1
+start,python+z3,0,1,72.185,71.554,36.3,0.21,,1
+first check,one q,0,1,10.925,10.328,36.3,0.04,,ok build=6.889 solve=0.216
+first check,one -,0,1,11.243,10.633,37.3,0.04,,ok build=6.987 solve=0.484
+first check,square q,0,1,192.666,190.076,55.2,0.58,,ok build=7.006 solve=181.118
+first check,square -,0,1,189.679,189.015,55.5,0.57,,ok build=6.935 solve=177.813
+ack-4-4,old-smt,0,1,124.134,123.352,57.9,0.38,,PASS 4 imports=51.126 emit=1.712 parse=9.430 unroll=7.405 solve=7.002 total=89.221
+ack-4-4,nfsq,0,1,12.859,12.282,36.3,0.03,,PASS bounded=4  ctx=6.125 unroll=0.929 solve=2.024 total=9.215
+ack-4-4,nfsqo,0,1,11.282,10.806,36.3,0.05,,PASS bounded=4  ctx=5.908 unroll=0.832 solve=1.183 total=8.061
+lock-4-4,old-smt,0,1,102.963,102.161,57.6,0.31,,PASS 4 imports=43.468 emit=1.517 parse=8.050 unroll=4.283 solve=5.050 total=71.821
+lock-4-4,nfsq,0,1,11.62,11.07,36.3,0.03,,PASS bounded=4  ctx=5.782 unroll=0.773 solve=1.462 total=8.125
+lock-4-4,nfsqo,0,1,10.59,10.06,36.3,0.03,,PASS bounded=4  ctx=5.660 unroll=0.767 solve=0.882 total=7.417
+raft-8-6,old-smt,0,1,113.914,113.227,61.9,0.34,,PASS 6 imports=44.205 emit=0.000 parse=8.350 unroll=4.652 solve=11.873 total=81.563
+raft-8-6,nfsq,0,1,13.599,13.045,36.3,0.05,,PASS bounded=6  ctx=5.857 unroll=1.511 solve=2.553 total=10.060
+raft-8-6,nfsqo,0,1,12.187,11.6,36.3,0.05,,PASS bounded=6  ctx=6.008 unroll=1.389 solve=1.335 total=8.865
+reno-8-6,old-smt,0,1,176.095,174.124,64.0,0.54,,PASS 6 imports=45.360 emit=0.000 parse=8.522 unroll=10.643 solve=39.321 total=138.337
+reno-8-6,nfsq,0,1,17.283,16.718,36.3,0.04,,PASS bounded=6  ctx=5.843 unroll=2.642 solve=5.125 total=13.790
+reno-8-6,nfsqo,0,1,13.822,13.306,36.3,0.05,,PASS bounded=6  ctx=6.075 unroll=2.284 solve=1.889 total=10.362
+ack-10-10,old-smt,0,1,184.872,182.134,62.8,0.56,,PASS 10 imports=42.689 emit=2.079 parse=14.298 unroll=15.783 solve=48.022 total=150.135
+ack-10-10,nfsq,0,1,53.565,52.825,38.9,0.15,,PASS bounded=10  ctx=5.519 unroll=2.195 solve=40.643 total=49.729
+ack-10-10,nfsqo,0,1,25.267,24.7,37.1,0.1,,PASS bounded=10  ctx=5.840 unroll=1.652 solve=13.297 total=21.491
+allocation-8-8,old-smt,0,1,168.46,167.789,62.8,0.5,,PASS 8 imports=48.657 emit=1.714 parse=8.620 unroll=11.116 solve=36.378 total=133.358
+allocation-8-8,nfsq,0,1,28.535,27.944,37.9,0.08,,PASS bounded=8  ctx=6.037 unroll=1.643 solve=16.303 total=24.782
+allocation-8-8,nfsqo,0,1,19.683,19.124,36.9,0.06,,PASS bounded=8  ctx=6.078 unroll=1.359 solve=8.163 total=16.110
+queue-8-10,old-smt,0,1,127.048,126.388,59.0,0.39,,PASS 10 imports=45.630 emit=1.682 parse=8.118 unroll=9.589 solve=11.969 total=94.451
+queue-8-10,nfsq,0,1,13.21,12.73,36.3,0.03,,PASS bounded=10  ctx=5.799 unroll=2.636 solve=1.197 total=9.749
+queue-8-10,nfsqo,0,1,12.429,11.892,36.3,0.04,,PASS bounded=10  ctx=6.028 unroll=2.576 solve=0.329 total=9.041
+monitor-6-12,old-smt,0,1,165.424,164.788,60.0,0.48,,PASS 12 imports=49.136 emit=1.847 parse=10.465 unroll=36.353 solve=7.399 total=129.532
+monitor-6-12,nfsq,0,1,21.818,21.213,36.7,0.08,,PASS bounded=12  ctx=6.344 unroll=3.510 solve=7.655 total=17.729
+monitor-6-12,nfsqo,0,1,16.117,15.585,36.4,0.04,,PASS bounded=12  ctx=6.959 unroll=3.178 solve=2.031 total=12.336
+lock-16-16,old-smt,0,1,311.21,310.166,67.3,0.92,,PASS 16 imports=52.401 emit=1.804 parse=9.143 unroll=23.472 solve=139.149 total=269.354
+lock-16-16,nfsq,0,1,141.291,139.294,42.2,0.28,,PASS bounded=16  ctx=9.268 unroll=3.774 solve=120.747 total=136.574
+lock-16-16,nfsqo,0,1,72.454,71.167,38.7,0.15,,PASS bounded=16  ctx=7.091 unroll=2.233 solve=56.849 total=67.720
+raft-512-6,old-smt,0,1,130.531,128.573,62.0,0.29,,PASS 6 imports=50.377 emit=0.000 parse=10.141 unroll=5.317 solve=14.673 total=94.411
+raft-512-6,nfsq,0,1,23.357,22.848,36.9,0.05,,PASS bounded=6  ctx=6.057 unroll=1.626 solve=11.110 total=19.143
+raft-512-6,nfsqo,0,1,16.588,15.803,36.3,0.03,,PASS bounded=6  ctx=6.484 unroll=1.514 solve=4.191 total=12.442
+reno-512-6,old-smt,0,1,235.254,235.043,67.2,0.49,,PASS 6 imports=50.046 emit=0.000 parse=9.909 unroll=11.356 solve=83.094 total=192.830
+reno-512-6,nfsq,0,1,42.078,41.789,37.6,0.09,,PASS bounded=6  ctx=6.740 unroll=3.419 solve=26.508 total=37.412
+reno-512-6,nfsqo,0,1,31.933,31.343,36.9,0.07,,PASS bounded=6  ctx=6.972 unroll=3.021 solve=16.291 total=26.894
+allocation-12-12,old-smt,0,1,255.471,254.342,64.5,0.53,,PASS 12 imports=56.276 emit=1.919 parse=9.882 unroll=19.211 solve=78.559 total=210.520
+allocation-12-12,nfsq,0,1,228.429,227.712,45.6,0.47,,PASS bounded=12  ctx=7.401 unroll=3.982 solve=207.410 total=222.872
+allocation-12-12,nfsqo,0,1,40.372,39.67,38.1,0.1,,PASS bounded=12  ctx=6.605 unroll=2.407 solve=24.181 total=34.816
+reno-4096-6,old-smt,0,1,238.986,238.882,65.9,0.5,,PASS 6 imports=54.382 emit=0.000 parse=9.564 unroll=12.647 solve=78.574 total=196.396
+reno-4096-6,nfsq,0,1,140.021,138.517,38.1,0.29,,PASS bounded=6  ctx=6.550 unroll=4.075 solve=122.798 total=134.905
+reno-4096-6,nfsqo,0,1,62.528,61.792,37.3,0.14,,PASS bounded=6  ctx=6.302 unroll=2.887 solve=48.003 total=57.958
+start,context,1,1,13.633,13.104,36.3,0.01,,ok
+start,python,1,1,13.415,12.748,36.3,0.05,,1
+start,python+z3,1,1,80.373,74.702,36.3,0.17,,1
+first check,one q,1,1,11.187,10.813,36.3,0.03,,ok build=6.927 solve=0.250
+first check,one -,1,1,11.821,11.464,37.3,0.02,,ok build=6.563 solve=0.570
+first check,square q,1,1,173.597,172.943,55.1,0.36,,ok build=6.603 solve=161.190
+first check,square -,1,1,198.785,198.176,55.6,0.4,,ok build=7.182 solve=186.087
+ack-4-4,old-smt,1,1,124.891,124.743,57.9,0.27,,PASS 4 imports=44.569 emit=1.921 parse=10.266 unroll=8.668 solve=8.382 total=87.669
+ack-4-4,nfsq,1,1,17.569,17.372,36.3,0.02,,PASS bounded=4  ctx=7.083 unroll=1.439 solve=3.644 total=12.408
+ack-4-4,nfsqo,1,1,12.828,12.167,36.3,0.03,,PASS bounded=4  ctx=6.472 unroll=1.031 solve=1.267 total=8.961
+lock-4-4,old-smt,1,1,119.982,119.302,57.6,0.25,,PASS 4 imports=47.707 emit=2.133 parse=10.313 unroll=5.708 solve=6.879 total=84.394
+lock-4-4,nfsq,1,1,13.038,12.655,36.3,0.04,,PASS bounded=4  ctx=5.796 unroll=0.827 solve=1.834 total=8.570
+lock-4-4,nfsqo,1,1,15.587,15.094,36.3,0.03,,PASS bounded=4  ctx=7.648 unroll=1.151 solve=1.343 total=10.322
+raft-8-6,old-smt,1,1,136.301,135.808,61.8,0.27,,PASS 6 imports=53.277 emit=0.000 parse=9.300 unroll=5.327 solve=14.092 total=96.843
+raft-8-6,nfsq,1,1,19.554,19.203,36.3,0.04,,PASS bounded=6  ctx=6.607 unroll=2.480 solve=4.846 total=14.190
+raft-8-6,nfsqo,1,1,14.782,14.182,36.3,0.05,,PASS bounded=6  ctx=6.541 unroll=1.639 solve=1.717 total=10.076
+reno-8-6,old-smt,1,1,185.238,184.436,63.9,0.4,,PASS 6 imports=49.200 emit=0.000 parse=8.594 unroll=10.569 solve=40.726 total=142.526
+reno-8-6,nfsq,1,1,18.583,18.37,36.3,0.04,,PASS bounded=6  ctx=5.570 unroll=3.041 solve=5.961 total=14.767
+reno-8-6,nfsqo,1,1,16.429,16.07,36.4,0.02,,PASS bounded=6  ctx=6.830 unroll=2.762 solve=2.378 total=12.125
+ack-10-10,old-smt,1,1,213.336,212.827,62.8,0.45,,PASS 10 imports=52.400 emit=2.265 parse=10.028 unroll=19.743 solve=55.770 total=171.362
+ack-10-10,nfsq,1,1,64.168,63.905,38.9,0.13,,PASS bounded=10  ctx=7.263 unroll=2.525 solve=47.708 total=59.020
+ack-10-10,nfsqo,1,1,24.556,24.034,37.0,0.05,,PASS bounded=10  ctx=6.104 unroll=1.674 solve=11.763 total=20.260
+allocation-8-8,old-smt,1,1,185.148,185.025,62.7,0.39,,PASS 8 imports=43.614 emit=2.329 parse=8.740 unroll=13.325 solve=46.036 total=144.640
+allocation-8-8,nfsq,1,1,34.471,34.108,37.9,0.08,,PASS bounded=8  ctx=6.425 unroll=2.097 solve=20.371 total=29.818
+allocation-8-8,nfsqo,1,1,23.272,22.918,36.8,0.05,,PASS bounded=8  ctx=6.534 unroll=1.597 solve=9.993 total=18.717
+queue-8-10,old-smt,1,1,151.431,149.298,59.0,0.32,,PASS 10 imports=53.824 emit=1.833 parse=9.028 unroll=11.572 solve=14.559 total=110.607
+queue-8-10,nfsq,1,1,15.557,15.318,36.3,0.03,,PASS bounded=10  ctx=6.201 unroll=3.083 solve=1.900 total=11.321
+queue-8-10,nfsqo,1,1,14.363,13.936,36.3,0.03,,PASS bounded=10  ctx=6.795 unroll=3.109 solve=0.403 total=10.411
+monitor-6-12,old-smt,1,1,160.819,160.72,60.0,0.37,,PASS 12 imports=44.485 emit=1.588 parse=9.906 unroll=36.277 solve=8.193 total=123.986
+monitor-6-12,nfsq,1,1,19.962,19.763,36.8,0.04,,PASS bounded=12  ctx=5.826 unroll=2.932 solve=7.043 total=16.091
+monitor-6-12,nfsqo,1,1,14.631,14.306,36.4,0.03,,PASS bounded=12  ctx=5.931 unroll=3.015 solve=1.852 total=10.957
+lock-16-16,old-smt,1,1,267.06,267.613,67.1,0.55,,PASS 16 imports=44.164 emit=1.852 parse=8.103 unroll=18.211 solve=115.981 total=225.426
+lock-16-16,nfsq,1,1,110.124,109.813,42.1,0.24,,PASS bounded=16  ctx=6.429 unroll=2.810 solve=94.020 total=105.643
+lock-16-16,nfsqo,1,1,67.119,66.429,38.7,0.15,,PASS bounded=16  ctx=9.468 unroll=2.194 solve=49.062 total=62.080
+raft-512-6,old-smt,1,1,136.922,136.53,61.9,0.27,,PASS 6 imports=53.329 emit=0.000 parse=8.932 unroll=5.411 solve=15.958 total=98.355
+raft-512-6,nfsq,1,1,27.143,26.4,37.0,0.05,,PASS bounded=6  ctx=6.784 unroll=2.080 solve=13.137 total=22.464
+raft-512-6,nfsqo,1,1,22.849,22.301,36.4,0.05,,PASS bounded=6  ctx=7.729 unroll=2.509 solve=6.158 total=16.817
+reno-512-6,old-smt,1,1,215.661,214.808,67.3,0.47,,PASS 6 imports=45.017 emit=0.000 parse=8.711 unroll=10.932 solve=77.197 total=177.412
+reno-512-6,nfsq,1,1,42.599,42.163,37.5,0.09,,PASS bounded=6  ctx=6.427 unroll=3.491 solve=27.144 total=37.963
+reno-512-6,nfsqo,1,1,29.899,29.264,37.0,0.05,,PASS bounded=6  ctx=6.447 unroll=3.738 solve=14.723 total=25.424
+allocation-12-12,old-smt,1,1,246.406,246.791,64.5,0.55,,PASS 12 imports=54.474 emit=2.058 parse=9.526 unroll=18.881 solve=75.675 total=205.574
+allocation-12-12,nfsq,1,1,212.946,210.882,45.5,0.44,,PASS bounded=12  ctx=5.882 unroll=3.408 solve=195.538 total=208.217
+allocation-12-12,nfsqo,1,1,39.291,38.928,38.0,0.08,,PASS bounded=12  ctx=6.435 unroll=2.169 solve=24.400 total=34.230
+reno-4096-6,old-smt,1,1,239.739,237.58,65.9,0.51,,PASS 6 imports=55.788 emit=0.000 parse=9.989 unroll=12.243 solve=78.166 total=197.241
+reno-4096-6,nfsq,1,1,134.27,134.043,38.0,0.3,,PASS bounded=6  ctx=6.433 unroll=3.873 solve=117.538 total=129.171
+reno-4096-6,nfsqo,1,1,66.144,65.336,37.4,0.13,,PASS bounded=6  ctx=6.919 unroll=2.931 solve=50.585 total=61.214
+start,noop,1,1,3.478,3.05,36.3,0.01,,ok
+start,python,2,1,13.135,12.718,36.3,0.04,,1
+start,python+z3,2,1,75.693,75.173,36.3,0.14,,1
+first check,one q,2,1,11.842,11.397,36.3,0.03,,ok build=7.160 solve=0.259
+first check,one -,2,1,11.234,10.904,37.3,0.02,,ok build=6.604 solve=0.578
+first check,square q,2,1,197.248,196.771,55.2,0.41,,ok build=7.124 solve=184.979
+first check,square -,2,1,182.985,181.231,55.6,0.39,,ok build=6.596 solve=170.555
+ack-4-4,old-smt,2,1,116.74,116.456,57.9,0.24,,PASS 4 imports=47.065 emit=2.144 parse=8.698 unroll=6.887 solve=6.844 total=83.393
+ack-4-4,nfsq,2,1,15.284,14.821,36.3,0.04,,PASS bounded=4  ctx=6.785 unroll=1.216 solve=2.716 total=10.925
+ack-4-4,nfsqo,2,1,15.54,14.71,36.3,0.04,,PASS bounded=4  ctx=7.403 unroll=1.164 solve=1.760 total=10.564
+lock-4-4,old-smt,2,1,119.77,119.374,57.6,0.24,,PASS 4 imports=48.639 emit=1.868 parse=8.748 unroll=5.336 solve=6.783 total=82.905
+lock-4-4,nfsq,2,1,12.088,11.787,36.3,0.03,,PASS bounded=4  ctx=5.508 unroll=0.808 solve=1.846 total=8.294
+lock-4-4,nfsqo,2,1,13.489,13.052,36.3,0.03,,PASS bounded=4  ctx=7.129 unroll=0.957 solve=1.167 total=9.450
+raft-8-6,old-smt,2,1,142.17,141.252,61.8,0.29,,PASS 6 imports=56.153 emit=0.000 parse=9.169 unroll=6.113 solve=15.040 total=103.191
+raft-8-6,nfsq,2,1,16.51,16.095,36.3,0.05,,PASS bounded=6  ctx=6.353 unroll=1.717 solve=3.764 total=12.034
+raft-8-6,nfsqo,2,1,18.639,17.997,36.3,0.02,,PASS bounded=6  ctx=7.668 unroll=2.241 solve=2.323 total=12.499
+reno-8-6,old-smt,2,1,202.95,202.758,63.9,0.43,,PASS 6 imports=54.486 emit=0.000 parse=9.351 unroll=12.496 solve=46.686 total=162.538
+reno-8-6,nfsq,2,1,22.901,22.311,36.3,0.06,,PASS bounded=6  ctx=6.879 unroll=3.303 solve=7.726 total=18.163
+reno-8-6,nfsqo,2,1,15.503,15.102,36.3,0.03,,PASS bounded=6  ctx=6.185 unroll=2.619 solve=2.476 total=11.448
+ack-10-10,old-smt,2,1,188.309,187.829,62.9,0.4,,PASS 10 imports=49.283 emit=2.247 parse=8.897 unroll=16.613 solve=47.766 total=151.913
+ack-10-10,nfsq,2,1,59.387,59.342,38.9,0.12,,PASS bounded=10  ctx=6.172 unroll=2.400 solve=44.122 total=54.610
+ack-10-10,nfsqo,2,1,29.473,28.945,37.1,0.06,,PASS bounded=10  ctx=7.347 unroll=2.329 solve=13.299 total=23.818
+allocation-8-8,old-smt,2,1,190.638,190.52,62.7,0.4,,PASS 8 imports=49.542 emit=2.152 parse=9.293 unroll=12.593 solve=45.058 total=149.560
+allocation-8-8,nfsq,2,1,30.628,30.312,37.9,0.06,,PASS bounded=8  ctx=6.097 unroll=2.120 solve=17.193 total=26.201
+allocation-8-8,nfsqo,2,1,30.067,29.198,36.9,0.07,,PASS bounded=8  ctx=8.251 unroll=2.179 solve=12.828 total=24.111
+queue-8-10,old-smt,2,1,138.963,138.658,59.0,0.28,,PASS 10 imports=44.277 emit=1.707 parse=8.513 unroll=11.732 solve=14.788 total=100.306
+queue-8-10,nfsq,2,1,13.981,13.642,36.3,0.02,,PASS bounded=10  ctx=5.595 unroll=2.781 solve=1.636 total=10.141
+queue-8-10,nfsqo,2,1,12.993,12.593,36.3,0.05,,PASS bounded=10  ctx=5.921 unroll=2.682 solve=0.461 total=9.149
+monitor-6-12,old-smt,2,1,165.897,165.029,60.1,0.35,,PASS 12 imports=47.103 emit=1.881 parse=10.108 unroll=36.543 solve=8.180 total=127.992
+monitor-6-12,nfsq,2,1,23.851,23.628,36.6,0.05,,PASS bounded=12  ctx=6.312 unroll=3.742 solve=8.802 total=19.093
+monitor-6-12,nfsqo,2,1,17.11,16.409,36.5,0.03,,PASS bounded=12  ctx=6.830 unroll=3.424 solve=2.285 total=12.783
+lock-16-16,old-smt,2,1,321.707,319.842,67.3,0.69,,PASS 16 imports=54.741 emit=2.043 parse=9.481 unroll=24.467 solve=142.808 total=279.988
+lock-16-16,nfsq,2,1,135.685,135.579,42.1,0.28,,PASS bounded=16  ctx=6.549 unroll=3.359 solve=116.343 total=130.255
+lock-16-16,nfsqo,2,1,74.578,72.39,38.6,0.17,,PASS bounded=16  ctx=7.538 unroll=2.841 solve=56.940 total=68.789
+raft-512-6,old-smt,2,1,135.571,135.108,62.0,0.3,,PASS 6 imports=52.742 emit=0.000 parse=8.917 unroll=5.525 solve=15.917 total=98.524
+raft-512-6,nfsq,2,1,24.871,24.774,36.9,0.04,,PASS bounded=6  ctx=6.499 unroll=1.832 solve=11.789 total=20.452
+raft-512-6,nfsqo,2,1,14.877,14.412,36.3,0.04,,PASS bounded=6  ctx=5.872 unroll=1.267 solve=3.723 total=11.185
+reno-512-6,old-smt,2,1,265.689,264.694,67.1,0.57,,PASS 6 imports=54.975 emit=0.000 parse=9.431 unroll=13.640 solve=98.375 total=222.073
+reno-512-6,nfsq,2,1,41.542,41.293,37.5,0.08,,PASS bounded=6  ctx=6.347 unroll=3.220 solve=26.130 total=36.510
+reno-512-6,nfsqo,2,1,31.477,30.287,37.0,0.07,,PASS bounded=6  ctx=6.438 unroll=3.052 solve=16.634 total=26.663
+allocation-12-12,old-smt,2,1,236.609,236.622,64.5,0.5,,PASS 12 imports=53.579 emit=2.242 parse=9.017 unroll=18.690 solve=72.719 total=197.867
+allocation-12-12,nfsq,2,1,231.397,228.76,45.6,0.49,,PASS bounded=12  ctx=6.627 unroll=3.634 solve=211.386 total=225.557
+allocation-12-12,nfsqo,2,1,37.582,37.185,38.0,0.08,,PASS bounded=12  ctx=6.287 unroll=2.146 solve=23.133 total=32.772
+reno-4096-6,old-smt,2,1,250.256,249.57,65.9,0.54,,PASS 6 imports=53.895 emit=0.000 parse=9.464 unroll=13.407 solve=83.296 total=204.568
+reno-4096-6,nfsq,2,1,128.376,127.944,38.2,0.27,,PASS bounded=6  ctx=6.111 unroll=3.693 solve=112.638 total=123.567
+reno-4096-6,nfsqo,2,1,69.914,69.226,37.5,0.14,,PASS bounded=6  ctx=7.319 unroll=4.365 solve=52.597 total=64.983
+start,noop,2,1,3.107,2.446,36.3,0.01,,ok
+start,context,2,1,9.816,9.31,36.3,0.02,,ok
+start,python+z3,3,1,77.759,76.755,36.3,0.16,,1
+first check,one q,3,1,12.723,12.116,36.3,0.03,,ok build=7.352 solve=0.387
+first check,one -,3,1,14.397,13.698,37.3,0.04,,ok build=7.911 solve=0.648
+first check,square q,3,1,202.343,201.287,55.2,0.44,,ok build=7.445 solve=188.217
+first check,square -,3,1,180.326,177.983,55.6,0.37,,ok build=6.539 solve=167.754
+ack-4-4,old-smt,3,1,129.956,129.786,57.9,0.28,,PASS 4 imports=53.024 emit=2.166 parse=10.188 unroll=8.517 solve=7.938 total=95.534
+ack-4-4,nfsq,3,1,15.484,14.968,36.3,0.03,,PASS bounded=4  ctx=6.595 unroll=1.106 solve=2.925 total=10.782
+ack-4-4,nfsqo,3,1,13.55,13.072,36.3,0.04,,PASS bounded=4  ctx=6.881 unroll=0.979 solve=1.353 total=9.364
+lock-4-4,old-smt,3,1,130.63,129.766,57.6,0.26,,PASS 4 imports=55.539 emit=1.546 parse=9.563 unroll=5.435 solve=6.748 total=90.779
+lock-4-4,nfsq,3,1,15.93,13.704,36.3,0.03,,PASS bounded=4  ctx=6.531 unroll=0.989 solve=3.885 total=11.575
+lock-4-4,nfsqo,3,1,13.502,13.204,36.3,0.03,,PASS bounded=4  ctx=6.988 unroll=0.865 solve=1.217 total=9.226
+raft-8-6,old-smt,3,1,135.319,135.161,61.8,0.29,,PASS 6 imports=52.789 emit=0.000 parse=9.288 unroll=5.548 solve=14.819 total=97.537
+raft-8-6,nfsq,3,1,13.871,13.668,36.3,0.03,,PASS bounded=6  ctx=5.430 unroll=1.456 solve=2.974 total=10.007
+raft-8-6,nfsqo,3,1,14.77,14.348,36.3,0.02,,PASS bounded=6  ctx=6.800 unroll=1.637 solve=1.668 total=10.345
+reno-8-6,old-smt,3,1,200.0,197.629,63.9,0.41,,PASS 6 imports=53.961 emit=0.000 parse=9.508 unroll=11.909 solve=46.535 total=160.152
+reno-8-6,nfsq,3,1,18.213,17.795,36.3,0.05,,PASS bounded=6  ctx=5.988 unroll=2.657 solve=5.433 total=14.252
+reno-8-6,nfsqo,3,1,17.213,16.401,36.3,0.02,,PASS bounded=6  ctx=7.465 unroll=2.786 solve=2.565 total=12.985
+ack-10-10,old-smt,3,1,219.542,218.49,62.7,0.47,,PASS 10 imports=56.698 emit=1.771 parse=9.231 unroll=19.449 solve=57.446 total=176.449
+ack-10-10,nfsq,3,1,61.478,61.175,38.9,0.14,,PASS bounded=10  ctx=6.706 unroll=2.497 solve=46.248 total=57.077
+ack-10-10,nfsqo,3,1,27.896,26.99,37.1,0.06,,PASS bounded=10  ctx=6.543 unroll=2.190 solve=13.132 total=22.896
+allocation-8-8,old-smt,3,1,193.428,192.429,62.8,0.4,,PASS 8 imports=53.414 emit=1.667 parse=10.156 unroll=13.170 solve=44.995 total=154.749
+allocation-8-8,nfsq,3,1,33.404,33.0,37.9,0.08,,PASS bounded=8  ctx=6.910 unroll=1.985 solve=19.067 total=28.835
+allocation-8-8,nfsqo,3,1,23.314,22.555,36.8,0.05,,PASS bounded=8  ctx=6.751 unroll=1.699 solve=9.835 total=18.869
+queue-8-10,old-smt,3,1,154.468,151.956,58.8,0.32,,PASS 10 imports=52.629 emit=2.060 parse=10.165 unroll=12.308 solve=17.168 total=115.307
+queue-8-10,nfsq,3,1,15.416,15.091,36.3,0.01,,PASS bounded=10  ctx=6.488 unroll=3.086 solve=1.653 total=11.372
+queue-8-10,nfsqo,3,1,14.675,14.177,36.3,0.04,,PASS bounded=10  ctx=6.696 unroll=3.058 solve=0.435 total=10.293
+monitor-6-12,old-smt,3,1,178.277,176.444,60.0,0.38,,PASS 12 imports=53.480 emit=1.884 parse=11.109 unroll=37.467 solve=8.587 total=137.681
+monitor-6-12,nfsq,3,1,23.171,22.926,36.8,0.05,,PASS bounded=12  ctx=6.505 unroll=3.493 solve=8.447 total=18.711
+monitor-6-12,nfsqo,3,1,16.784,15.994,36.4,0.03,,PASS bounded=12  ctx=6.372 unroll=3.730 solve=2.253 total=12.535
+lock-16-16,old-smt,3,1,294.731,294.676,67.1,0.65,,PASS 16 imports=51.772 emit=1.767 parse=9.043 unroll=21.920 solve=129.941 total=255.640
+lock-16-16,nfsq,3,1,137.276,133.583,42.2,0.31,,PASS bounded=16  ctx=6.821 unroll=3.554 solve=118.904 total=132.083
+lock-16-16,nfsqo,3,1,62.637,62.048,38.7,0.14,,PASS bounded=16  ctx=6.096 unroll=2.204 solve=48.196 total=57.966
+raft-512-6,old-smt,3,1,137.44,136.787,61.9,0.27,,PASS 6 imports=52.392 emit=0.000 parse=9.319 unroll=5.460 solve=16.203 total=99.030
+raft-512-6,nfsq,3,1,25.344,24.747,36.9,0.07,,PASS bounded=6  ctx=6.586 unroll=1.754 solve=12.184 total=20.935
+raft-512-6,nfsqo,3,1,17.266,16.905,36.3,0.02,,PASS bounded=6  ctx=6.692 unroll=1.671 solve=4.380 total=12.994
+reno-512-6,old-smt,3,1,219.618,218.607,67.2,0.47,,PASS 6 imports=45.371 emit=0.000 parse=9.124 unroll=10.704 solve=78.998 total=181.427
+reno-512-6,nfsq,3,1,43.123,42.91,37.6,0.1,,PASS bounded=6  ctx=6.686 unroll=3.495 solve=27.403 total=38.513
+reno-512-6,nfsqo,3,1,31.279,30.675,37.0,0.06,,PASS bounded=6  ctx=6.581 unroll=2.866 solve=16.382 total=26.423
+allocation-12-12,old-smt,3,1,201.091,201.256,64.6,0.44,,PASS 12 imports=42.222 emit=1.754 parse=8.529 unroll=14.957 solve=60.564 total=163.777
+allocation-12-12,nfsq,3,1,219.762,219.442,45.5,0.45,,PASS bounded=12  ctx=6.562 unroll=3.551 solve=201.222 total=214.806
+allocation-12-12,nfsqo,3,1,38.386,38.031,38.0,0.08,,PASS bounded=12  ctx=6.585 unroll=2.198 solve=24.061 total=34.112
+reno-4096-6,old-smt,3,1,234.387,234.605,65.9,0.5,,PASS 6 imports=51.293 emit=0.000 parse=9.953 unroll=12.275 solve=77.843 total=192.671
+reno-4096-6,nfsq,3,1,129.573,129.148,38.1,0.28,,PASS bounded=6  ctx=6.393 unroll=3.542 solve=113.692 total=124.850
+reno-4096-6,nfsqo,3,1,65.562,64.744,37.4,0.14,,PASS bounded=6  ctx=6.577 unroll=3.210 solve=50.283 total=60.860
+start,noop,3,1,2.956,2.239,36.3,0.01,,ok
+start,context,3,1,9.272,8.79,36.3,0.02,,ok
+start,python,3,1,12.579,12.102,36.3,0.02,,1
+first check,one q,4,1,11.131,10.717,36.3,0.03,,ok build=7.202 solve=0.250
+first check,one -,4,1,11.701,11.27,37.3,0.02,,ok build=7.399 solve=0.632
+first check,square q,4,1,173.317,172.983,55.2,0.37,,ok build=6.549 solve=162.476
+first check,square -,4,1,197.616,196.163,55.6,0.41,,ok build=6.895 solve=184.511
+ack-4-4,old-smt,4,1,126.882,126.447,57.9,0.26,,PASS 4 imports=52.545 emit=1.923 parse=10.095 unroll=7.725 solve=7.132 total=91.999
+ack-4-4,nfsq,4,1,14.649,14.238,36.3,0.03,,PASS bounded=4  ctx=6.041 unroll=1.080 solve=2.847 total=10.223
+ack-4-4,nfsqo,4,1,12.205,11.787,36.3,0.03,,PASS bounded=4  ctx=6.189 unroll=0.871 solve=1.263 total=8.457
+lock-4-4,old-smt,4,1,125.734,125.136,57.5,0.24,,PASS 4 imports=53.443 emit=1.863 parse=9.135 unroll=5.282 solve=6.724 total=88.135
+lock-4-4,nfsq,4,1,13.751,13.369,36.3,0.03,,PASS bounded=4  ctx=6.487 unroll=0.885 solve=2.037 total=9.599
+lock-4-4,nfsqo,4,1,13.068,12.396,36.3,0.03,,PASS bounded=4  ctx=6.865 unroll=0.857 solve=1.102 total=8.944
+raft-8-6,old-smt,4,1,116.125,115.804,61.8,0.25,,PASS 6 imports=45.841 emit=0.000 parse=8.100 unroll=4.595 solve=11.986 total=83.133
+raft-8-6,nfsq,4,1,16.488,16.092,36.3,0.02,,PASS bounded=6  ctx=6.590 unroll=1.661 solve=3.532 total=11.956
+raft-8-6,nfsqo,4,1,12.644,12.1,36.3,0.04,,PASS bounded=6  ctx=5.869 unroll=1.311 solve=1.381 total=8.700
+reno-8-6,old-smt,4,1,207.694,205.016,63.9,0.44,,PASS 6 imports=53.291 emit=0.000 parse=9.229 unroll=12.479 solve=50.094 total=165.578
+reno-8-6,nfsq,4,1,21.59,21.345,36.3,0.04,,PASS bounded=6  ctx=6.596 unroll=3.365 solve=7.080 total=17.301
+reno-8-6,nfsqo,4,1,18.185,16.46,36.4,0.05,,PASS bounded=6  ctx=6.697 unroll=4.344 solve=2.468 total=13.676
+ack-10-10,old-smt,4,1,192.424,192.204,62.8,0.41,,PASS 10 imports=54.841 emit=1.717 parse=9.441 unroll=16.106 solve=45.195 total=154.630
+ack-10-10,nfsq,4,1,52.861,52.347,39.0,0.11,,PASS bounded=10  ctx=5.659 unroll=2.066 solve=39.418 total=48.589
+ack-10-10,nfsqo,4,1,27.142,26.711,37.1,0.06,,PASS bounded=10  ctx=6.859 unroll=1.847 solve=13.162 total=22.648
+allocation-8-8,old-smt,4,1,192.151,189.815,62.7,0.4,,PASS 8 imports=54.661 emit=1.773 parse=9.380 unroll=12.477 solve=44.067 total=152.086
+allocation-8-8,nfsq,4,1,32.968,32.748,37.9,0.09,,PASS bounded=8  ctx=6.296 unroll=1.946 solve=19.499 total=28.612
+allocation-8-8,nfsqo,4,1,22.301,21.831,36.9,0.04,,PASS bounded=8  ctx=6.475 unroll=1.473 solve=9.581 total=18.071
+queue-8-10,old-smt,4,1,149.31,149.128,59.0,0.31,,PASS 10 imports=54.345 emit=1.769 parse=9.036 unroll=11.308 solve=14.323 total=110.252
+queue-8-10,nfsq,4,1,14.262,14.084,36.3,0.03,,PASS bounded=10  ctx=5.845 unroll=2.823 solve=1.674 total=10.500
+queue-8-10,nfsqo,4,1,12.511,12.174,36.3,0.03,,PASS bounded=10  ctx=5.690 unroll=2.687 solve=0.471 total=8.953
+monitor-6-12,old-smt,4,1,173.053,172.993,59.9,0.37,,PASS 12 imports=52.321 emit=1.977 parse=10.924 unroll=36.681 solve=8.498 total=135.048
+monitor-6-12,nfsq,4,1,24.083,23.818,36.7,0.05,,PASS bounded=12  ctx=6.280 unroll=3.708 solve=9.546 total=19.863
+monitor-6-12,nfsqo,4,1,18.342,16.123,36.4,0.04,,PASS bounded=12  ctx=6.631 unroll=3.180 solve=4.051 total=14.113
+lock-16-16,old-smt,4,1,319.587,312.633,67.2,0.81,,PASS 16 imports=52.331 emit=1.587 parse=9.054 unroll=27.650 solve=142.035 total=278.230
+lock-16-16,nfsq,4,1,114.599,112.271,42.2,0.33,,PASS bounded=16  ctx=6.674 unroll=3.022 solve=98.775 total=110.735
+lock-16-16,nfsqo,4,1,59.891,58.724,38.7,0.18,,PASS bounded=16  ctx=5.784 unroll=1.939 solve=46.674 total=56.009
+raft-512-6,old-smt,4,1,109.485,108.897,61.9,0.34,,PASS 6 imports=41.990 emit=0.000 parse=7.945 unroll=4.407 solve=12.370 total=78.774
+raft-512-6,nfsq,4,1,19.633,19.215,36.9,0.06,,PASS bounded=6  ctx=5.366 unroll=1.464 solve=9.298 total=16.409
+raft-512-6,nfsqo,4,1,13.632,13.198,36.3,0.04,,PASS bounded=6  ctx=5.517 unroll=1.265 solve=3.548 total=10.520
+reno-512-6,old-smt,4,1,199.355,198.948,67.1,0.6,,PASS 6 imports=41.735 emit=0.000 parse=8.211 unroll=10.037 solve=72.454 total=165.587
+reno-512-6,nfsq,4,1,33.101,32.492,37.5,0.11,,PASS bounded=6  ctx=5.364 unroll=2.755 solve=20.870 total=29.586
+reno-512-6,nfsqo,4,1,24.173,23.714,37.0,0.07,,PASS bounded=6  ctx=5.711 unroll=2.278 solve=12.423 total=20.873
+allocation-12-12,old-smt,4,1,270.783,228.394,64.4,0.8,,PASS 12 imports=43.833 emit=1.566 parse=12.703 unroll=18.329 solve=95.790 total=232.706
+allocation-12-12,nfsq,4,1,221.923,220.77,45.5,0.65,,PASS bounded=12  ctx=6.083 unroll=3.420 solve=204.111 total=217.298
+allocation-12-12,nfsqo,4,1,40.505,37.945,38.0,0.12,,PASS bounded=12  ctx=8.237 unroll=2.210 solve=24.831 total=36.481
+reno-4096-6,old-smt,4,1,241.053,236.32,66.0,0.72,,PASS 6 imports=57.083 emit=0.000 parse=9.191 unroll=12.583 solve=81.052 total=200.841
+reno-4096-6,nfsq,4,1,131.921,130.865,38.1,0.41,,PASS bounded=6  ctx=6.557 unroll=3.783 solve=116.277 total=127.868
+reno-4096-6,nfsqo,4,1,69.068,67.866,37.3,0.2,,PASS bounded=6  ctx=6.783 unroll=3.106 solve=54.385 total=65.044
+start,noop,4,1,2.75,2.239,36.3,0.01,,ok
+start,context,4,1,10.072,9.619,36.3,0.02,,ok
+start,python,4,1,12.861,12.352,36.3,0.05,,1
+start,python+z3,4,1,72.763,71.917,36.3,0.22,,1
+first check,one -,5,1,11.115,10.552,37.3,0.03,,ok build=6.871 solve=0.493
+first check,square q,5,1,191.026,188.488,55.2,0.58,,ok build=6.702 solve=179.556
+first check,square -,5,1,167.042,166.377,55.5,0.5,,ok build=6.796 solve=155.487
+ack-4-4,old-smt,5,1,115.83,112.206,57.8,0.35,,PASS 4 imports=48.428 emit=1.515 parse=8.269 unroll=6.804 solve=7.267 total=83.240
+ack-4-4,nfsq,5,1,11.401,10.98,36.3,0.03,,PASS bounded=4  ctx=5.434 unroll=0.803 solve=1.766 total=8.123
+ack-4-4,nfsqo,5,1,11.109,10.293,36.3,0.02,,PASS bounded=4  ctx=5.654 unroll=0.752 solve=1.048 total=7.577
+lock-4-4,old-smt,5,1,102.074,101.347,57.6,0.33,,PASS 4 imports=42.665 emit=1.450 parse=7.813 unroll=4.192 solve=4.962 total=70.624
+lock-4-4,nfsq,5,1,12.632,12.309,36.3,0.02,,PASS bounded=4  ctx=6.190 unroll=0.771 solve=2.259 total=9.338
+lock-4-4,nfsqo,5,1,18.88,13.489,36.3,0.07,,PASS bounded=4  ctx=7.625 unroll=0.894 solve=1.245 total=9.927
+raft-8-6,old-smt,5,1,152.564,151.81,61.8,0.44,,PASS 6 imports=60.335 emit=0.000 parse=11.299 unroll=7.397 solve=15.518 total=112.803
+raft-8-6,nfsq,5,1,30.334,29.246,36.4,0.1,,PASS bounded=6  ctx=10.796 unroll=5.421 solve=6.934 total=23.369
+raft-8-6,nfsqo,5,1,18.11,17.456,36.3,0.06,,PASS bounded=6  ctx=7.844 unroll=2.090 solve=1.574 total=11.664
+reno-8-6,old-smt,5,1,244.376,239.402,63.9,0.74,,PASS 6 imports=74.632 emit=0.000 parse=19.676 unroll=24.309 solve=50.785 total=206.919
+reno-8-6,nfsq,5,1,23.082,20.505,36.4,0.06,,PASS bounded=6  ctx=6.769 unroll=2.285 solve=10.489 total=19.757
+reno-8-6,nfsqo,5,1,12.513,12.102,36.3,0.05,,PASS bounded=6  ctx=5.522 unroll=2.120 solve=1.842 total=9.631
+ack-10-10,old-smt,5,1,174.295,174.623,62.8,0.51,,PASS 10 imports=40.964 emit=1.478 parse=7.922 unroll=16.260 solve=46.362 total=139.798
+ack-10-10,nfsq,5,1,54.874,53.934,39.0,0.18,,PASS bounded=10  ctx=5.723 unroll=2.293 solve=41.497 total=51.097
+ack-10-10,nfsqo,5,1,24.471,23.569,37.1,0.08,,PASS bounded=10  ctx=6.295 unroll=1.697 solve=12.248 total=20.909
+allocation-8-8,old-smt,5,1,181.924,180.649,62.9,0.55,,PASS 8 imports=47.197 emit=1.788 parse=9.432 unroll=13.004 solve=43.719 total=145.041
+allocation-8-8,nfsq,5,1,33.783,33.148,37.9,0.09,,PASS bounded=8  ctx=6.372 unroll=2.286 solve=20.212 total=29.679
+allocation-8-8,nfsqo,5,1,21.841,21.048,36.9,0.06,,PASS bounded=8  ctx=6.627 unroll=1.500 solve=9.394 total=18.093
+queue-8-10,old-smt,5,1,199.028,145.096,59.0,0.65,,PASS 10 imports=55.355 emit=6.328 parse=8.869 unroll=15.432 solve=41.564 total=151.526
+queue-8-10,nfsq,5,1,15.864,15.757,36.3,0.04,,PASS bounded=10  ctx=6.809 unroll=3.290 solve=1.644 total=11.884
+queue-8-10,nfsqo,5,1,14.207,13.806,36.3,0.05,,PASS bounded=10  ctx=6.645 unroll=3.205 solve=0.420 total=10.365
+monitor-6-12,old-smt,5,1,162.277,145.148,60.1,0.48,,PASS 12 imports=53.194 emit=1.556 parse=9.047 unroll=29.022 solve=7.034 total=120.362
+monitor-6-12,nfsq,5,1,18.03,17.555,36.7,0.06,,PASS bounded=12  ctx=5.302 unroll=2.804 solve=6.195 total=14.520
+monitor-6-12,nfsqo,5,1,13.093,12.633,36.5,0.04,,PASS bounded=12  ctx=5.563 unroll=2.534 solve=1.697 total=9.947
+lock-16-16,old-smt,5,1,338.138,258.153,67.1,1.05,,PASS 16 imports=44.133 emit=11.849 parse=8.029 unroll=19.369 solve=157.948 total=301.352
+lock-16-16,nfsq,5,1,117.796,115.526,42.2,0.34,,PASS bounded=16  ctx=5.884 unroll=3.001 solve=102.681 total=113.809
+lock-16-16,nfsqo,5,1,62.897,62.191,38.7,0.18,,PASS bounded=16  ctx=5.893 unroll=2.024 solve=49.869 total=59.241
+raft-512-6,old-smt,5,1,120.42,119.297,62.0,0.36,,PASS 6 imports=45.656 emit=0.000 parse=8.221 unroll=4.942 solve=16.185 total=87.994
+raft-512-6,nfsq,5,1,21.282,20.749,37.0,0.08,,PASS bounded=6  ctx=5.675 unroll=1.525 solve=10.292 total=17.812
+raft-512-6,nfsqo,5,1,14.609,14.137,36.4,0.03,,PASS bounded=6  ctx=5.916 unroll=1.351 solve=3.878 total=11.362
+reno-512-6,old-smt,5,1,216.683,215.865,67.1,0.67,,PASS 6 imports=46.242 emit=0.000 parse=8.596 unroll=11.019 solve=77.923 total=180.204
+reno-512-6,nfsq,5,1,36.762,35.806,37.6,0.1,,PASS bounded=6  ctx=6.156 unroll=2.924 solve=23.336 total=33.054
+reno-512-6,nfsqo,5,1,25.692,25.215,36.9,0.06,,PASS bounded=6  ctx=5.997 unroll=2.402 solve=13.406 total=22.257
+allocation-12-12,old-smt,5,1,206.853,203.405,64.7,0.62,,PASS 12 imports=44.495 emit=1.518 parse=8.856 unroll=15.715 solve=63.410 total=172.868
+allocation-12-12,nfsq,5,1,192.388,191.068,45.5,0.57,,PASS bounded=12  ctx=5.635 unroll=2.847 solve=176.921 total=188.667
+allocation-12-12,nfsqo,5,1,35.698,33.517,38.1,0.12,,PASS bounded=12  ctx=5.941 unroll=2.003 solve=22.960 total=32.055
+reno-4096-6,old-smt,5,1,211.557,209.803,65.9,0.63,,PASS 6 imports=45.833 emit=0.000 parse=8.534 unroll=11.419 solve=70.194 total=173.064
+reno-4096-6,nfsq,5,1,124.792,123.957,38.2,0.39,,PASS bounded=6  ctx=5.654 unroll=3.512 solve=110.456 total=120.733
+reno-4096-6,nfsqo,5,1,69.785,66.313,37.3,0.2,,PASS bounded=6  ctx=6.024 unroll=3.166 solve=54.840 total=65.108
+start,noop,5,1,3.951,3.138,36.3,0.02,,ok
+start,context,5,1,11.141,10.388,36.3,0.03,,ok
+start,python,5,1,13.126,12.642,36.3,0.05,,1
+start,python+z3,5,1,75.18,73.861,36.3,0.24,,1
+first check,one q,5,1,10.866,10.336,36.3,0.04,,ok build=6.829 solve=0.236
+first check,square q,6,1,194.74,193.864,55.2,0.59,,ok build=6.687 solve=183.245
+first check,square -,6,1,204.495,202.078,55.6,0.61,,ok build=7.195 solve=192.468
+ack-4-4,old-smt,6,1,127.711,124.651,57.9,0.38,,PASS 4 imports=51.139 emit=1.716 parse=9.522 unroll=7.946 solve=7.103 total=92.272
+ack-4-4,nfsq,6,1,13.583,13.011,36.3,0.06,,PASS bounded=4  ctx=6.309 unroll=0.969 solve=2.164 total=9.613
+ack-4-4,nfsqo,6,1,12.333,11.833,36.3,0.04,,PASS bounded=4  ctx=6.157 unroll=0.932 solve=1.444 total=8.735
+lock-4-4,old-smt,6,1,123.035,121.897,57.6,0.37,,PASS 4 imports=53.625 emit=1.784 parse=9.290 unroll=5.273 solve=6.186 total=87.602
+lock-4-4,nfsq,6,1,12.447,11.893,36.3,0.03,,PASS bounded=4  ctx=6.305 unroll=0.874 solve=1.593 total=8.958
+lock-4-4,nfsqo,6,1,11.7,11.148,36.3,0.04,,PASS bounded=4  ctx=6.251 unroll=0.854 solve=1.012 total=8.230
+raft-8-6,old-smt,6,1,132.27,131.65,61.8,0.4,,PASS 6 imports=51.397 emit=0.000 parse=9.033 unroll=5.612 solve=14.042 total=95.018
+raft-8-6,nfsq,6,1,14.737,14.194,36.3,0.06,,PASS bounded=6  ctx=6.402 unroll=1.623 solve=2.802 total=11.001
+raft-8-6,nfsqo,6,1,11.262,10.761,36.3,0.03,,PASS bounded=6  ctx=5.824 unroll=1.160 solve=1.147 total=8.261
+reno-8-6,old-smt,6,1,192.448,190.053,63.9,0.57,,PASS 6 imports=49.388 emit=0.000 parse=9.458 unroll=12.353 solve=45.453 total=155.258
+reno-8-6,nfsq,6,1,19.676,18.808,36.4,0.07,,PASS bounded=6  ctx=6.110 unroll=3.176 solve=6.439 total=15.918
+reno-8-6,nfsqo,6,1,14.891,14.354,36.3,0.05,,PASS bounded=6  ctx=6.280 unroll=2.698 solve=2.181 total=11.294
+ack-10-10,old-smt,6,1,206.624,205.642,62.8,0.59,,PASS 10 imports=51.547 emit=1.689 parse=9.085 unroll=19.063 solve=55.375 total=167.208
+ack-10-10,nfsq,6,1,61.482,60.808,38.9,0.2,,PASS bounded=10  ctx=6.540 unroll=2.588 solve=46.652 total=57.371
+ack-10-10,nfsqo,6,1,25.707,24.973,37.1,0.07,,PASS bounded=10  ctx=6.544 unroll=1.866 solve=12.779 total=21.868
+allocation-8-8,old-smt,6,1,197.508,188.028,62.8,0.6,,PASS 8 imports=54.617 emit=1.717 parse=10.081 unroll=12.544 solve=43.403 total=152.794
+allocation-8-8,nfsq,6,1,31.707,31.044,37.9,0.1,,PASS bounded=8  ctx=6.267 unroll=1.949 solve=18.600 total=27.699
+allocation-8-8,nfsqo,6,1,21.358,20.855,36.9,0.05,,PASS bounded=8  ctx=6.415 unroll=1.734 solve=9.036 total=17.718
+queue-8-10,old-smt,6,1,146.427,144.719,59.0,0.47,,PASS 10 imports=53.858 emit=1.808 parse=8.764 unroll=10.911 solve=13.847 total=108.622
+queue-8-10,nfsq,6,1,14.245,13.69,36.3,0.05,,PASS bounded=10  ctx=5.937 unroll=2.951 solve=1.469 total=10.486
+queue-8-10,nfsqo,6,1,13.07,12.541,36.3,0.04,,PASS bounded=10  ctx=6.247 unroll=2.900 solve=0.378 total=9.621
+monitor-6-12,old-smt,6,1,171.177,169.607,60.1,0.5,,PASS 12 imports=52.938 emit=2.383 parse=10.509 unroll=37.382 solve=7.136 total=134.678
+monitor-6-12,nfsq,6,1,21.793,21.055,36.7,0.06,,PASS bounded=12  ctx=6.368 unroll=3.429 solve=7.896 total=17.931
+monitor-6-12,nfsqo,6,1,15.621,14.962,36.4,0.06,,PASS bounded=12  ctx=6.385 unroll=3.074 solve=1.967 total=11.586
+lock-16-16,old-smt,6,1,316.911,315.481,67.2,0.95,,PASS 16 imports=51.255 emit=1.659 parse=8.917 unroll=23.394 solve=140.247 total=271.791
+lock-16-16,nfsq,6,1,128.272,127.699,42.2,0.37,,PASS bounded=16  ctx=6.528 unroll=3.460 solve=111.581 total=124.197
+lock-16-16,nfsqo,6,1,70.291,67.918,38.7,0.23,,PASS bounded=16  ctx=6.336 unroll=2.147 solve=56.195 total=66.296
+raft-512-6,old-smt,6,1,134.069,133.359,62.0,0.39,,PASS 6 imports=51.502 emit=0.000 parse=9.049 unroll=5.246 solve=15.095 total=95.864
+raft-512-6,nfsq,6,1,25.645,25.111,36.9,0.08,,PASS bounded=6  ctx=6.030 unroll=2.431 solve=12.834 total=21.710
+raft-512-6,nfsqo,6,1,16.247,15.717,36.5,0.04,,PASS bounded=6  ctx=6.625 unroll=1.466 solve=4.247 total=12.578
+reno-512-6,old-smt,6,1,245.455,243.113,67.1,0.74,,PASS 6 imports=55.602 emit=0.000 parse=9.724 unroll=12.056 solve=85.879 total=203.208
+reno-512-6,nfsq,6,1,41.371,40.481,37.6,0.12,,PASS bounded=6  ctx=6.733 unroll=3.421 solve=26.301 total=37.253
+reno-512-6,nfsqo,6,1,30.51,29.83,37.0,0.09,,PASS bounded=6  ctx=6.479 unroll=2.878 solve=16.592 total=26.460
+allocation-12-12,old-smt,6,1,256.062,255.36,64.6,0.76,,PASS 12 imports=68.884 emit=1.689 parse=10.637 unroll=18.514 solve=72.437 total=216.894
+allocation-12-12,nfsq,6,1,217.995,217.104,45.6,0.65,,PASS bounded=12  ctx=6.434 unroll=3.362 solve=200.379 total=213.805
+allocation-12-12,nfsqo,6,1,39.484,37.247,38.1,0.11,,PASS bounded=12  ctx=6.400 unroll=2.278 solve=25.790 total=35.696
+reno-4096-6,old-smt,6,1,229.316,227.255,65.9,0.67,,PASS 6 imports=51.683 emit=0.000 parse=9.270 unroll=12.172 solve=77.443 total=190.741
+reno-4096-6,nfsq,6,1,127.202,126.584,38.1,0.38,,PASS bounded=6  ctx=6.357 unroll=3.496 solve=112.384 total=123.405
+reno-4096-6,nfsqo,6,1,64.153,63.552,37.4,0.18,,PASS bounded=6  ctx=6.552 unroll=2.907 solve=50.170 total=60.324
+start,noop,6,1,2.72,2.162,36.3,0.02,,ok
+start,context,6,1,11.268,9.672,36.3,0.04,,ok
+start,python,6,1,12.382,11.904,36.3,0.03,,1
+start,python+z3,6,1,64.26,63.136,36.3,0.18,,1
+first check,one q,6,1,9.329,8.94,36.3,0.03,,ok build=6.013 solve=0.171
+first check,one -,6,1,9.575,8.92,37.3,0.02,,ok build=5.978 solve=0.487
