@@ -1,0 +1,20 @@
+# Run run.py once first: it links target/baseline/malachite to the pinned
+# checkout and extracts the Raft and Reno methods.
+[workspace]
+
+[package]
+name = "adaptive-baseline"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+stateright = { path = "../../../..", features = ["temporal"] }
+malachitebft-core-types = { package = "arc-malachitebft-core-types", path = "../../../../target/baseline/malachite/code/crates/core-types" }
+malachitebft-core-votekeeper = { package = "arc-malachitebft-core-votekeeper", path = "../../../../target/baseline/malachite/code/crates/core-votekeeper" }
+
+# The published tally harness is built this way, the other models are not.
+[profile.checked]
+inherits = "release"
+debug-assertions = true
+overflow-checks = true
