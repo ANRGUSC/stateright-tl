@@ -117,10 +117,10 @@ If BFS hits its state cap, SMT starts under every rule.
 * Pausing or cancelling BFS at 40 moments, on a safe and a violating model.
 * Exact layer sizes against separate runs, and the extrapolation on synthetic series.
 
-**A bug in `../native`.** If BFS wins while Z3 is finishing a check that answers Sat,
-the interrupt makes the model unreadable, `smt()` panics, and the watcher in `race.rs` then loops
-forever. It needs a violating model and a close finish. Tests here hit it reliably before the fix, which is
-the added arm `Sat if stopped()`, plus ending the watcher on unwinding. The code in `../native` is unchanged.
+**A bug this found in `../native`.** If BFS won while Z3 was finishing a check that answered Sat,
+the interrupt made the model unreadable, `smt()` panicked, and the watcher in `race.rs` looped
+forever. It needed a violating model and a close finish (about 1 run in 300 there). Both copies now have
+the arm `Sat if stopped()` and end the watcher on unwinding.
 
 ## Results
 
