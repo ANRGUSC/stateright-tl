@@ -44,7 +44,8 @@ The state formula can combine atoms, constants and subformulas with `!`,
 Quantification includes all paths under the graph's completion mode.
 `Mode::Terminal` repeats a dead end forever. `Mode::Tlc` permits an
 extra self-loop everywhere, so AF p can fail solely because a state
-without p can stutter forever. CTL checks use no fairness restrictions.
+without p can stutter forever. CTL checks use no fairness restrictions. For fair paths, write the formula
+in [CTL*](ctl-star.md#fairness) and use `Graph::check_fair_ctl_star`.
 State predicates must depend only on the modeled snapshot. Include a
 bounded monitor in the state to reason about past events.
 

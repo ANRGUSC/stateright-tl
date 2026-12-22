@@ -379,4 +379,4 @@ pub use inclusion::{Inclusion, TraceLanguage};
 mod symmetry;
 pub use symmetry::Symmetry;
 mod ctl_star;
-pub use ctl_star::CtlStar;
+pub use ctl_star::{CtlStar, PathWitness};
