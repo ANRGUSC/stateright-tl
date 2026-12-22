@@ -7,6 +7,53 @@ incremental Z3 checker. It takes a finite transition model and a step bound.
 The output is BOUNDED_SAFE, a concretely replayed VIOLATION, or UNKNOWN.
 Nothing in the core checker or the existing Malachite demo changes.
 
+## How does explicit exploration connect to Z3?
+
+The common object is the **one-step transition rule**. Given state `s` and
+action `a`, Stateright computes a concrete successor. Z3 gets a formula
+`T(s, a, s_next)` describing which triples are possible. Both can start
+from the initial state independently. Neither requires a fully enumerated
+graph as input.
+
+Take the [Malachite tally](../malachite/tally_smt/README.md). A concrete
+delivery might be validator 2 voting for A. In the [symbolic version](../malachite/tally_smt/scale_smt.py),
+the validator ID and value are variables. For a unit-weight vote, the
+transition is equivalent to the following pseudocode.
+
+```text
+bit      = 1 << validator
+fresh    = (seen & bit) == 0
+seen'    = seen | bit
+countA'  = countA + if fresh and value == A then 1 else 0
+countB'  = countB + if fresh and value == B then 1 else 0
+```
+
+If validator 2 later votes for B, the bit is already set, so neither
+counter increases. A separate oracle checks first occurrences directly in
+the delivery history. At each depth we ask whether any legal sequence
+can produce a quorum with too few distinct first votes. For four equal
+validators that means a reported quorum with fewer than three. A satisfying
+assignment supplies concrete deliveries for Rust replay. UNSAT rules out
+the violation at that depth under the encoding. Small exhaustive output
+comparisons provide evidence that the encoding matches Rust.
+
+There are two different ways we combine the engines here.
+
+* **Within a check**, the [Rust examples](main.rs) enumerate finite control
+  edges. For example, a lock can move from free to held. The [Z3 driver](hybrid.py)
+  keeps the owner and other data symbolic, guarding each update by the
+  corresponding control edge. This avoids enumerating every data valuation
+  for every control state.
+* **Across checks**, automatic mode gives explicit BFS a head start and
+  can race it against an independent symbolic check. There is no live
+  transfer of the BFS frontier into Z3.
+
+The original tally encoding was handwritten. The [scaling results](../malachite/tally_smt/SCALING.md)
+compare it with single-threaded BFS in this fork. The [source extraction
+experiment](extract/README.md) derives transitions from selected Raft and
+TCP Reno method bodies. The surrounding harness and properties are still
+specified by hand. These are bounded component checks.
+
 ## Run
 
 Use Linux, stable Rust/Cargo, Python 3.10+ and the original pinned Z3 package.
