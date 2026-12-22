@@ -6,6 +6,8 @@
 Every run is a fresh process. A machine-wide lock serializes measurements, and
 the order of the cases rotates between repetitions. foreign_cpu_s is CPU used by
 other processes during a run, so contaminated rows are visible instead of silent.
+With BENCH_QUIET=1 a run that lost more than 10% of a core to others is repeated,
+whatever its own time was, and measure() fails if the machine never gets quiet.
 A run that times out or whose output misses `expect` is recorded with ok=0 and
 never enters a median.
 """
@@ -73,6 +75,22 @@ def once(case):
                 output="TIMEOUT" if timed_out else text.replace("\n", " ")[-160:])
 
 
+def noisy(row):
+    # /proc/stat ticks are 10 ms, so allow a few ticks of rounding on short runs.
+    return row["foreign_cpu_s"] > max(0.04, 0.1 * row["wall_ms"] / 1e3)
+
+
+def quiet_once(case, attempts=20):
+    if os.environ.get("BENCH_QUIET") != "1":
+        return once(case)
+    for _ in range(attempts):
+        row = once(case)
+        if not noisy(row):
+            return row
+        time.sleep(1)
+    raise RuntimeError(f"machine not quiet while measuring {case.case} {case.method}")
+
+
 def instructions(case, timeout=600):
     """Callgrind guest instructions for the whole process tree's root, or ''."""
     if not shutil.which("valgrind"):
@@ -92,7 +110,7 @@ def measure(cases, path, reps=5, count_instructions=False):
         for rep in range(reps):
             k = rep % len(cases)
             for case in cases[k:] + cases[:k]:
-                rows.append(dict(once(case), rep=rep))
+                rows.append(dict(quiet_once(case), rep=rep))
         if count_instructions:
             for case in cases:
                 rows.append({**dict.fromkeys(FIELDS, ""), "case": case.case, "method": case.method,
@@ -122,4 +140,5 @@ if __name__ == "__main__":
                                Case("t", "slow", ["sleep", "5"], timeout=.2)], tmp.name, reps=3))
     assert got["t", "ok"][1:] == (3, 3)
     assert got["t", "wrong"] == (None, 0, 3) == got["t", "slow"]
+    assert noisy(dict(foreign_cpu_s=.5, wall_ms=1000)) and not noisy(dict(foreign_cpu_s=.04, wall_ms=5))
     print("measure.py self-test passed")
