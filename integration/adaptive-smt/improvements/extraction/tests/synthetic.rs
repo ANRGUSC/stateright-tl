@@ -10,6 +10,7 @@ enum E {
 const LIMIT: u8 = 200;
 const WIDE: u32 = LIMIT as u32 * 2;
 
+#[derive(Clone, Copy)]
 struct P {
     lo: u8,
     hi: u16,
@@ -27,6 +28,9 @@ impl P {
     fn by_value(mut self) -> u8 {
         self.lo = self.lo.wrapping_add(9);
         self.lo
+    }
+    fn by_value_with(self, x: u8) -> u8 {
+        self.lo.wrapping_mul(2).wrapping_add(x)
     }
 }
 
@@ -112,6 +116,10 @@ impl S {
         self.p.lo += self.p.bump();
         self.b = self.p.lo as u16 + self.p.bump() as u16;
         self.b
+    }
+    // a by-value receiver is copied before the arguments run
+    fn receiver_order(&mut self) -> u8 {
+        self.p.by_value_with(self.p.bump())
     }
     // widths: 8-bit arithmetic must overflow at 256 although the result is wider
     fn narrow_then_widen(&self, x: u8) -> u32 {

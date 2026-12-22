@@ -104,13 +104,35 @@ def results_table():
             out = next((r["output"] for r in rows if (r["case"], r["method"]) == (case, m) and r["ok"]), "")
             note = " ".join(w for w in out.split() if w.startswith("states")) if "BFS" in m else (
                 "not proved" if out.startswith("UNKNOWN") else "")
-            cells.append(f"no answer in {LIMIT} s" if not good else f"{ms:.0f}" + f" ({note})" * bool(note) +
+            # A wrong verdict or a crash must not read like a slow run.
+            bad = [r["output"] for r in rows if (r["case"], r["method"]) == (case, m) and not r["ok"]]
+            slow = all(o == "TIMEOUT" or o.startswith("UNKNOWN") for o in bad)
+            cells.append("FAILED" if not slow else f"no answer in {LIMIT} s" if not good else f"{ms:.0f}" + f" ({note})" * bool(note) +
                          f" [{good}/{tries}]" * (good < tries))
         if any(cells):
             print(f"| {case} |", " | ".join(cells), "|")
     print("\nOther: " + ", ".join(f"{c} {m} {v[0]:.0f} ms" if v[0] else f"{c} {m} no answer"
                                   for (c, m), v in mid.items() if m not in methods))
     print(f"\nLargest CPU use by other processes during one run: {max(float(r['foreign_cpu_s']) for r in rows):.1f} s")
+
+
+def check_table():
+    """A wrong verdict must be shown as such, not as a timeout or a time."""
+    global RESULTS
+    row = dict.fromkeys(FIELDS, "") | dict(case="t-1", method="BFS fixpoint", rep=0, wall_ms=7, foreign_cpu_s=0)
+    old = RESULTS
+    for good, output, want in ((0, "FAIL 1,0,0", "FAILED"), (0, "TIMEOUT", "no answer"), (1, "PASS states=3", "7 (states=3)")):
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", newline="") as f, contextlib.redirect_stdout(io.StringIO()) as out:
+            w = csv.DictWriter(f, FIELDS)
+            w.writeheader()
+            w.writerow(row | dict(ok=good, output=output))
+            f.flush()
+            RESULTS = HERE / f.name
+            try:
+                results_table()
+            finally:
+                RESULTS = old
+        assert f"| t-1 | {want}" in out.getvalue(), out.getvalue()
 
 
 def update_readme():
@@ -128,6 +150,7 @@ if __name__ == "__main__":
         if "--bench" in sys.argv:
             build(test.synthetic())
         else:
+            check_table()
             test.main()
         if "--tests" in sys.argv:
             sys.exit()

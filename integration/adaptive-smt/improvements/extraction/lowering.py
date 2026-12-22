@@ -608,6 +608,8 @@ class Lower:
             if self.p.has("const", s):
                 raise Unsupported(n, "lower-case constant pattern")
             return T, {s: self.coerce(x, x.ty, n)}
+        if n.type == "identifier" and not self.p.has("const", s):
+            raise Unsupported(n, "unknown name in a pattern")  # rustc would bind it
         if n.type in ("identifier", "scoped_identifier", "integer_literal", "negative_literal", "boolean_literal"):
             return self.binary("==", x, self.expr(n), n).v, {}
         if n.type == "or_pattern":
@@ -760,6 +762,10 @@ class Lower:
             raise Unsupported(at, "associated function called as a method")
         if len(params) != len(args):
             raise Unsupported(at, "argument count")
+        place = None
+        if recv is not None:  # before the arguments: a by-value receiver is copied first
+            place = None if isinstance(recv, Val) else self.place(recv)
+            scope["self"] = recv if isinstance(recv, Val) else self.expr(recv)
         for p, a in zip(params, args):
             if p.type != "parameter" or field(p, "pattern").type not in ("identifier", "_"):
                 raise Unsupported(p, "parameter pattern")
@@ -773,10 +779,6 @@ class Lower:
             else:
                 x = a if isinstance(a, Val) else self.expr(a, ty)
             scope[text(field(p, "pattern"))] = self.coerce(x, ty, p)
-        place = None
-        if recv is not None:
-            place = None if isinstance(recv, Val) else self.place(recv)
-            scope["self"] = recv if isinstance(recv, Val) else self.expr(recv)
         ret = node.child_by_field_name("return_type")
         ret_ty = self.p.type(ret, fn.owner) if ret else "unit"
 

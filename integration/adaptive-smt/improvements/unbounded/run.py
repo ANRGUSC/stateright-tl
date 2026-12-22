@@ -22,7 +22,7 @@ from prove import Prover, candidates, prove
 from systems import EXTRACTED, FULL, SMALL, System, exact, lit, spec
 
 sys.path.insert(0, str(b.HERE.parent))
-from measure import LOCK, Case, instructions, medians, once
+from measure import LOCK, Case, instructions, medians, quiet_once
 
 METHODS = ("kind", "simple", "houdini", "spacer")
 # name, sizes of the exhaustive history tree, N for the proof table, one shallow mutant scope
@@ -270,7 +270,7 @@ def bench(quick, path):
             if stop:
                 keep = []
                 for c in cases:
-                    rows.append(dict(once(c), rep=0))
+                    rows.append(dict(quiet_once(c), rep=0))
                     if not rows[-1]["ok"]:
                         break
                     if rows[-1]["wall_ms"] < 8000:
@@ -278,7 +278,7 @@ def bench(quick, path):
                 cases = keep
             for rep in range(int(stop), reps if cases else 0):
                 k = rep % len(cases)
-                rows.extend(dict(once(c), rep=rep) for c in cases[k:] + cases[:k])
+                rows.extend(dict(quiet_once(c), rep=rep) for c in cases[k:] + cases[:k])
 
     for name, ns in sizes.items():
         if name not in ("reno-raw", "reno-config"):
@@ -347,9 +347,11 @@ def table(proof_path, result_path, count_path):
         for e in ("bfs", "houdini", "kind", "simple", "spacer"):
             v = med.get((case, e))
             text = last.get((case, e), "")
-            why = ("over 30 s" if text == "TIMEOUT" else "crash" if e == "spacer" and not text
-                   else "over 4 GB" if e == "bfs" else "unknown")
-            cells.append("-" if v is None else f"{v[0]:,.0f}" if v[0] is not None else why)
+            why = ("over 30 s" if text == "TIMEOUT" else "crash" if e != "bfs" and not text
+                   else "over 4 GB" if "memory allocation" in text else "unknown" if text.startswith("UNKNOWN")
+                   else "FAILED")       # a wrong verdict or an error, not a resource limit
+            cells.append("-" if v is None else why if v[0] is None else
+                         f"{v[0]:,.0f}" + f" [{v[1]}/{v[2]}]" * (v[1] < v[2]))
             if e == "bfs":
                 cells.append(text.split("states=")[1].split()[0] if "states=" in text else "-")
         out.append((name, f"| {name} | {short(int(n))} | " + " | ".join(cells) + " |"))
@@ -361,6 +363,18 @@ def table(proof_path, result_path, count_path):
         out += [f"| {r['model']} | {short(int(r['param']))} | {r['method']} | {int(r['instructions'])/1e6:,.0f} |"
                 for r in csv.DictReader(open(count_path))]
     return "\n".join(out)
+
+
+def check_table():
+    """A wrong verdict must not read like a resource limit, nor a partial success like a full one."""
+    fields = ["case", "method", "rep", "ok", "wall_ms", "foreign_cpu_s", "output"]
+    path = b.OUT / "check.csv"
+    for runs, want in ((["FAIL [1]"], "FAILED"), (["memory allocation of 9 bytes failed"], "over 4 GB"),
+                       (["TIMEOUT"], "over 30 s"), (["TIMEOUT", "PASS states=3"], "5 [1/2]")):
+        write_csv(path, [dict(zip(fields, ("raft|7", "bfs", i, int(o.startswith("PASS")), 5, 0, o)))
+                         for i, o in enumerate(runs)])
+        text = table(b.HERE / "proofs.csv", path, b.OUT / "missing")
+        assert f"| raft | 7 | {want} |" in text, text
 
 
 def main():
@@ -378,6 +392,7 @@ def main():
             b.build(a.malachite)
         start = time.time()
         print("Tests", flush=True)
+        check_table()
         tests(a.quick)
         print(f"Proofs ({time.time() - start:.0f} s so far)", flush=True)
         proofs(paths[0], ("houdini",) if a.quick else METHODS)

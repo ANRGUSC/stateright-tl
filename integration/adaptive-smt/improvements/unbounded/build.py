@@ -86,7 +86,8 @@ fn main() {
 
 
 def build(malachite=None):
-    load(SMT / "extraction/run.py").build()  # also builds the originals used for comparison
+    hybrid.build()      # the originals, used for comparison
+    load(SMT / "extraction/run.py").build()
     write("engine.rs", patched(SMT / "engine/main.rs", [
         ("d: s.d + 1,", "d: 0,", 1),
         # Masks fit in 32 bits. The two queues pack two bits per slot: at most 16.

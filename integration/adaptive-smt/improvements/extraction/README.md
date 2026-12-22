@@ -40,13 +40,13 @@ on rustc having accepted the source, and on 64-bit `usize`.
 
 * [test.py](test.py) compares every output of every extracted method, held-out types included, on random full-width
   inputs biased to boundaries. A native panic must coincide with a false guard.
-* 42 functions in [tests/synthetic.rs](tests/synthetic.rs) target returns in nested branches, evaluation order, short circuits and
+* 44 functions in [tests/synthetic.rs](tests/synthetic.rs) target returns in nested branches, evaluation order, short circuits and
   widths. Three are run on every pair of 8-bit inputs and five more on a grid (all on a coarser grid in quick mode).
 * For each closed system every event is compared in every state reachable with a few inputs. That enumeration also
   confirms the state count of Stateright at each depth.
 * `target_max_depth(D+1)` generates the states D events away but never evaluates properties on them. Bounded runs therefore
   evaluate each successor as it is generated. Each mutant must pass one event below its shortest failure and fail at it.
-* 24 unsupported constructs must be rejected with their name and line. Five deliberately broken lowerings must be caught.
+* 25 unsupported constructs must be rejected with their name and line. Five deliberately broken lowerings must be caught.
 * One mutated upstream line per system must fail in BFS and in Z3 at the same length, and the Z3 trace is replayed natively.
 
 ## Adapters and stubs
@@ -96,8 +96,9 @@ Per-method coverage with the first blocking construct and its line is in [covera
 Coverage is 31 of 36 methods of the four target types: all of `Progress` (16, over the `Inflights` stub), `Reno` (8) and
 `ThresholdParam` (3), and 4 of 9 in `RttEstimator`. The five other types give 33 of 77: `Duration` 20/23, `Instant` 9/20,
 `Cubic` 3/12, `Inflights` 1/11 and the quorum `Configuration` 0/11. Those types were not used to choose features, although `rtt`
-calls two `Duration` methods. Two bugs were fixed after that run, neither adding syntax: a crash while reporting an error, and
-`call` returning the modified copy as the new state for a `mut self` receiver. The subset fits scalar state
+calls two `Duration` methods. Four bugs were fixed after that run, none adding syntax: a crash while reporting an error,
+`call` returning the modified copy as the new state for a `mut self` receiver, a by-value receiver copied after the arguments
+ran instead of before, and an upper-case pattern binding read as a comparison. The subset fits scalar state
 machines and small value types. Collections, `Option` state and floats stop it immediately.
 
 ### Timings
@@ -108,7 +109,7 @@ machines and small value types. Collections, `Option` state and floats stop it i
 Not measured on an idle machine yet.
 <!-- end timings -->
 
-`[2/3]` means that one of three runs gave no answer in time, and the median covers the others. Every Z3 row includes starting
+`[2/3]` means that one of three runs gave no answer in time, and the median covers the others. `FAILED` marks a wrong verdict or a crash. Every Z3 row includes starting
 Python, parsing and lowering ("Z3 depth 0"). An empty BFS cell was not run, because its first step alone has too many events.
 
 Expected from earlier runs on a busy machine. Recheck each line against the table:
