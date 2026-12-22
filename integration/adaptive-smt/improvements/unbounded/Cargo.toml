@@ -1,0 +1,22 @@
+[workspace]
+[package]
+name = "unbounded"
+version = "0.1.0"
+edition = "2021"
+publish = false
+# build.py writes the two depth-free copies before Cargo runs.
+[[bin]]
+name = "engine-free"
+path = "../../../../target/unbounded/gen/engine.rs"
+[[bin]]
+name = "slices-free"
+path = "../../../../target/unbounded/gen/slices.rs"
+[[bin]]
+name = "exact"
+path = "exact.rs"
+[dependencies]
+stateright = { path = "../../../.." }
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true
