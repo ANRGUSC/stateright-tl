@@ -87,4 +87,49 @@ No property failed under the adapters' input ranges. Outside them, on unmodified
 * `Reno` leaves recovery with `cwnd` above the receive window if a loss is reported with more than twice that window in flight.
   This check is excluded from the property, because in-flight data is normally limited by the window.
 
-RESULTS
+## Results
+
+Provisional: other experiments were running. Refresh with `python run.py`, then `python run.py --table`.
+Per-method coverage with the first blocking construct and its line is in [coverage.csv](coverage.csv).
+
+Coverage is 31 of 36 methods of the four target types: all of `Progress` (16, over the `Inflights` stub), `Reno` (8) and
+`ThresholdParam` (3), and 4 of 9 in `RttEstimator`. The five other types give 33 of 77: `Duration` 20/23, `Instant` 9/20,
+`Cubic` 3/12, `Inflights` 1/11 and the quorum `Configuration` 0/11. Those types were not used to choose features, although `rtt`
+calls two `Duration` methods. After that run only a crash while reporting an error was fixed. The subset fits scalar state
+machines and small value types. Collections, `Option` state and floats stop it immediately.
+
+Median wall ms (results.csv). BFS depth and Z3 BMC depth are bounded to 4 events.
+
+| Component-inputs | BFS fixpoint | BFS depth | Z3 BMC depth | k-induction | 1-induction + invariant |
+|---|---:|---:|---:|---:|---:|
+| raft-4 | 4 (states=575) | 3 (states=466) | 484 | 1765 (not proved) | 208 |
+| raft-8 | 130 (states=13849) | 32 (states=8280) | 516 | 1898 (not proved) | 223 |
+| raft-12 | 2182 (states=96275) | 236 (states=43790) | 659 | 2275 (not proved) | 225 |
+| raft-16 | 14318 (states=389293) | 1003 (states=141684) | 700 | 1608 (not proved) | 223 |
+| raft-18446744073709551615 |  |  | 8432 |  | 1510 |
+| raft-mutant-16 | 3 |  | 185 |  |  |
+| reno-4 | 8 (states=4427) | 2 (states=31) | 3820 | 9106 (not proved) | 2998 |
+| reno-16 | 276 (states=65937) | 3 (states=230) | 6921 | 13072 (not proved) | 1964 |
+| reno-64 | 10960 (states=734173) | 13 (states=1190) | 6755 | 6900 (not proved) | 2168 |
+| reno-18014398509481984 |  |  | 24583 |  | 2302 |
+| reno-mutant-64 | 4 |  | 954 |  |  |
+| rtt-8 | 3 (states=300) | 3 (states=87) | 13776 | 4340 (not proved) | 1516 |
+| rtt-64 | 71 (states=18732) | 11 (states=3706) | 8395 | 1917 (not proved) | 1337 |
+| rtt-128 | 579 (states=74829) | 66 (states=14357) | 11083 | 3321 (not proved) | 1605 |
+| rtt-536870912 |  |  | 27597 [2/3] |  | 3162 |
+| rtt-mutant-128 | 70 |  | 1405 |  |  |
+
+Other: raft-4 Z3 depth 0 145 ms, reno-4 Z3 depth 0 129 ms, rtt-8 Z3 depth 0 226 ms, threshold-quorum validity, all u64 2370 ms, threshold-honest validity, all u64 2400 ms
+
+Largest CPU use by other processes during one run: 60.7 s
+
+`[2/3]` means that one of three runs hit the time limit, and the median covers the others. Every Z3 row includes starting Python,
+parsing and lowering ("Z3 depth 0"). An empty BFS cell was not run, because its first step alone has more events than can be enumerated.
+
+* Bounded, four events: BFS wins almost everywhere, by two to three orders of magnitude on Reno and RTT, where division
+  makes Z3 slow and few states are reachable. Z3 is only ahead on raft with 16 inputs, where 256-way events dominate.
+* Unbounded: BFS is faster on small input sets. Its cost grows steeply with the inputs, while the induction time hardly moves, so
+  induction is ahead from about 12 inputs on raft and between 16 and 64 on Reno. BFS is still ahead at the largest RTT size here.
+* Induction needed a hand-written invariant. The property alone was never inductive up to k = 3, so nothing here is automatic.
+  With it, one query covers the full input ranges, which BFS cannot.
+* Mutants are shallow, and BFS finds them first.
