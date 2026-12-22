@@ -96,7 +96,8 @@ Per-method coverage with the first blocking construct and its line is in [covera
 Coverage is 31 of 36 methods of the four target types: all of `Progress` (16, over the `Inflights` stub), `Reno` (8) and
 `ThresholdParam` (3), and 4 of 9 in `RttEstimator`. The five other types give 33 of 77: `Duration` 20/23, `Instant` 9/20,
 `Cubic` 3/12, `Inflights` 1/11 and the quorum `Configuration` 0/11. Those types were not used to choose features, although `rtt`
-calls two `Duration` methods. After that run only a crash while reporting an error was fixed. The subset fits scalar state
+calls two `Duration` methods. Two bugs were fixed after that run, neither adding syntax: a crash while reporting an error, and
+`call` returning the modified copy as the new state for a `mut self` receiver. The subset fits scalar state
 machines and small value types. Collections, `Option` state and floats stop it immediately.
 
 ### Timings
