@@ -432,6 +432,54 @@ fn nested_witness_starts_at_the_requested_state() {
 }
 
 #[test]
+fn evidence_comes_from_the_operand_that_fails() {
+    // From 0, commit forever to 1 or to 2.
+    let m = Net {
+        init: vec![0],
+        edges: vec![(0, 0, 1), (0, 1, 2), (1, 0, 1), (2, 1, 2)],
+    };
+    let g = graph(&m);
+    let holds = (!at(3)).always().forall();
+    let fails = at(1).eventually().forall();
+    let absent = at(3).eventually().exists();
+    let present = at(2).eventually().exists();
+    let avoids_1 = |f: &Star| {
+        let Verdict::Violated(t) = g.check_fair_ctl_star(f, &[]) else {
+            panic!("not violated")
+        };
+        assert!(g.replay(&t));
+        // Only the path through 2 refutes any of these.
+        assert_eq!((t.prefix[0], t.cycle), ((0, 1), vec![(2, 0)]));
+    };
+    for (p, q) in [(&holds, &fails), (&fails, &holds)] {
+        avoids_1(&p.clone().and(q.clone()));
+    }
+    for (p, q) in [(&absent, &present), (&present, &absent)] {
+        avoids_1(&!p.clone().or(q.clone()));
+    }
+    // No path explains the first operand. The second has one.
+    avoids_1(&absent.and(fails));
+}
+
+#[test]
+fn unfair_check_keeps_identifying_only_the_state() {
+    let m = Net {
+        init: vec![0],
+        edges: vec![(0, 0, 0), (0, 0, 1)],
+    };
+    let g = graph(&m);
+    let f = at(1).eventually().forall();
+    assert!(matches!(
+        g.check_ctl_star(&f),
+        Verdict::Violated(t) if t.prefix.is_empty() && t.cycle.is_empty()
+    ));
+    assert!(matches!(
+        g.check_fair_ctl_star(&f, &[]),
+        Verdict::Violated(t) if t.cycle == [(0, 0)]
+    ));
+}
+
+#[test]
 fn infeasible_assumptions_never_certify() {
     let m = Net {
         init: vec![0, 1],

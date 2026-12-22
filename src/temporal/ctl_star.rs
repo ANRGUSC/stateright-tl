@@ -257,6 +257,23 @@ fn evidence<S>(
     }
 }
 
+/// The labels already decided the violation. A limit reached while looking for
+/// its path must not hide that, but a failed or missing path means the labels
+/// themselves are in doubt.
+fn explained(
+    found: Result<Option<PathWitness>, Reason>,
+    state_only: impl FnOnce() -> Trace,
+) -> Result<Verdict, Reason> {
+    match found {
+        Ok(Some(w)) => Ok(Verdict::Violated(w.trace)),
+        Ok(None) => Err(Reason::Internal("label without a path".into())),
+        Err(Reason::Timeout | Reason::Cancelled | Reason::Product) => {
+            Ok(Verdict::Violated(state_only()))
+        }
+        Err(e) => Err(e),
+    }
+}
+
 impl<M: Model> Graph<'_, M> {
     /// Evaluate a CTL* state formula at every reachable state, in graph order.
     /// Path quantifiers range over all completed paths, without fairness.
@@ -280,17 +297,27 @@ impl<M: Model> Graph<'_, M> {
         Ok(Rc::unwrap_or_clone(result))
     }
 
-    /// Check all initial states without fairness. See
-    /// [Self::check_fair_ctl_star] for the meaning of the trace.
+    /// Check all initial states without fairness. A violation identifies a
+    /// failing initial state, not a linear counterexample to a branching-time
+    /// claim. For a path that refutes a universal claim, pass no assumptions to
+    /// [Self::check_fair_ctl_star].
     pub fn check_ctl_star(&self, f: &CtlStar<M::State>) -> Verdict {
-        self.check_fair_ctl_star(f, &[])
+        match self.ctl_star_labels(f) {
+            Err(e) => Verdict::Inconclusive(e),
+            Ok(v) => self
+                .initial()
+                .iter()
+                .find(|&&i| !v[i])
+                .map_or(Verdict::Verified, |&i| Verdict::Violated(self.path(i))),
+        }
     }
 
     /// Check all initial states, with every path quantifier restricted to
     /// fair paths. A violation starts in a failing initial state. If its cycle
     /// is nonempty, the trace is a fair path that refutes a universal claim
     /// and has been checked again by the lasso evaluator. An empty cycle only
-    /// identifies the state, as no single path refutes an existential claim.
+    /// identifies the state. Either no single path explains the failure, as for
+    /// an existential claim, or a limit was reached while looking for one.
     ///
     /// The result is `NoFairBehavior` when some initial state has no fair path
     /// and no other initial state fails. Every state along a fair path has a
@@ -319,10 +346,7 @@ impl<M: Model> Graph<'_, M> {
             let Some(path) = evidence(f, false, &value) else {
                 return Ok(Verdict::Violated(self.path(i)));
             };
-            let w = ev
-                .witness(&path, fs, i)?
-                .ok_or_else(|| Reason::Internal("label without a path".into()))?;
-            Ok(Verdict::Violated(w.trace))
+            explained(ev.witness(&path, fs, i), || self.path(i))
         };
         run().unwrap_or_else(Verdict::Inconclusive)
     }
@@ -603,5 +627,32 @@ impl Product {
             cycle.extend(home.ok_or_else(broken)?);
         }
         Ok(Some((prefix, cycle)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn limits_do_not_hide_a_violation_but_failed_evidence_does() {
+        let trace = |cycle| Trace {
+            start: 0,
+            prefix: vec![],
+            cycle,
+        };
+        let (path, bare) = (trace(vec![(0, 0)]), trace(vec![]));
+        let run = |found| explained(found, || bare.clone());
+        let found = PathWitness {
+            trace: path.clone(),
+            from: 0,
+        };
+        assert_eq!(run(Ok(Some(found))), Ok(Verdict::Violated(path)));
+        for limit in [Reason::Timeout, Reason::Cancelled, Reason::Product] {
+            assert_eq!(run(Err(limit)), Ok(Verdict::Violated(bare.clone())));
+        }
+        assert!(matches!(run(Ok(None)), Err(Reason::Internal(_))));
+        let broken = Reason::Internal("witness failed semantic check".into());
+        assert_eq!(run(Err(broken.clone())), Err(broken));
     }
 }
