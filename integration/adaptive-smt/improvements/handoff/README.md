@@ -28,7 +28,7 @@ These are the readings from development runs on a busy machine. The section mark
 Not measured yet on an idle machine. Run `python3 run.py`.
 <!-- results:end -->
 
-Medians of 5 runs in A and 3 in B, whole process including Python and Z3 start-up. A method that fails its first run is not repeated. B includes exploration, derivation and certification, and excludes compiling Verilog (for all methods alike). `open at k=20` means k-induction gave up at that k. `crash` means the process died, which Z3's word-level Spacer does on some arbiters.
+Medians of 5 runs in A and 3 in B, whole process including Python and Z3 start-up, except the BFS rows and ABC `pdr`, which are called directly. A method that fails its first run is not repeated. `[2/3 ok]` marks a median that leaves out failed runs, and such cells do not count in the comparisons. B includes exploration, derivation and certification, and excludes compiling Verilog (for all methods alike). `open at k=20` means k-induction gave up at that k. `crash` means the process died, which Z3's word-level Spacer does on some arbiters.
 
 ## A. Frontier hand-off
 
