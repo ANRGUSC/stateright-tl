@@ -6,12 +6,15 @@
 Every run is a fresh process. A machine-wide lock serializes measurements, and
 the order of the cases rotates between repetitions. foreign_cpu_s is CPU used by
 other processes during a run, so contaminated rows are visible instead of silent.
-With BENCH_QUIET=1 a run that lost more than 10% of a core to others is repeated,
-whatever its own time was, and measure() fails if the machine never gets quiet.
+With BENCH_QUIET=1 a run is repeated, whatever its own time was, if others used more
+than 10% of a core over at least 100 ms from its start (40% for the shortest runs,
+since the kernel counts 10 ms ticks). measure() fails if the machine never gets quiet.
 A run that times out or whose output misses `expect` is recorded with ok=0 and
-never enters a median.
+never enters a median. A table must therefore show or exclude cells with failures.
 """
 import csv
+import contextlib
+import ctypes
 from dataclasses import dataclass, field
 import fcntl
 import os
@@ -21,6 +24,7 @@ import shutil
 import signal
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -45,7 +49,24 @@ def _busy():
     return (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
 
 
+def _reap(pgid):
+    """Kill what is left of a run's process group. Returns the CPU seconds it used,
+    which wait4 on the root misses if the root died before its children."""
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except ProcessLookupError:
+        return 0.0
+    cpu = 0.0
+    while True:
+        try:
+            use = os.wait4(-pgid, 0)[2]
+        except ChildProcessError:
+            return cpu
+        cpu += use.ru_utime + use.ru_stime
+
+
 def once(case):
+    ctypes.CDLL(None).prctl(36, 1, 0, 0, 0)  # PR_SET_CHILD_SUBREAPER: orphans become ours
     with tempfile.TemporaryFile("w+") as out:
         busy, start = _busy(), time.perf_counter()
         p = subprocess.Popen(list(map(str, case.cmd)), stdout=out, stderr=subprocess.STDOUT,
@@ -55,7 +76,8 @@ def once(case):
         def expire(*_):
             nonlocal timed_out
             timed_out = True
-            os.killpg(p.pid, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(p.pid, signal.SIGKILL)
         old = signal.signal(signal.SIGALRM, expire)
         signal.setitimer(signal.ITIMER_REAL, case.timeout)
         try:
@@ -65,7 +87,7 @@ def once(case):
             signal.signal(signal.SIGALRM, old)
         wall = time.perf_counter() - start
         p.returncode = os.waitstatus_to_exitcode(status)
-        cpu = use.ru_utime + use.ru_stime
+        cpu = use.ru_utime + use.ru_stime + _reap(p.pid)
         foreign = max(0.0, _busy() - busy - cpu)
         out.seek(0)
         text = out.read().strip()
@@ -85,12 +107,25 @@ def noisy(row):
     return row["foreign_cpu_s"] > max(0.04, 0.1 * row["wall_ms"] / 1e3)
 
 
+def contention(rows):
+    """One sentence for a report. Accepts rows read back from the CSV."""
+    runs = [dict(foreign_cpu_s=float(r["foreign_cpu_s"]), wall_ms=float(r["wall_ms"]))
+            for r in rows if str(r["foreign_cpu_s"]) != ""]
+    return (f"Other processes used more than 10% of a core (at least 40 ms) in {sum(map(noisy, runs))} of "
+            f"{len(runs)} timed runs. Shorter disturbances do not show.")
+
+
 def quiet_once(case, attempts=20):
     if os.environ.get("BENCH_QUIET") != "1":
         return once(case)
     for _ in range(attempts):
+        busy, own, start = _busy(), time.process_time(), time.perf_counter()
         row = once(case)
-        if not noisy(row):
+        # A run of a few ticks cannot show contention itself, so watch a little longer.
+        time.sleep(max(0.0, 0.1 - (time.perf_counter() - start)))
+        wall = time.perf_counter() - start
+        foreign = _busy() - busy - row["cpu_ms"] / 1e3 - (time.process_time() - own)
+        if not noisy(row) and not noisy(dict(foreign_cpu_s=foreign, wall_ms=wall * 1e3)):
             return row
         time.sleep(1)
     raise RuntimeError(f"machine not quiet while measuring {case.case} {case.method}")
@@ -146,4 +181,20 @@ if __name__ == "__main__":
     assert got["t", "ok"][1:] == (3, 3)
     assert got["t", "wrong"] == (None, 0, 3) == got["t", "slow"]
     assert noisy(dict(foreign_cpu_s=.5, wall_ms=1000)) and not noisy(dict(foreign_cpu_s=.04, wall_ms=5))
+    # CPU used by children of a command that times out belongs to that command.
+    spin = "import subprocess, sys; subprocess.run([sys.executable, '-c', 'while 1: pass'])"
+    row = once(Case("t", "tree", [sys.executable, "-c", spin], timeout=1))
+    assert row["output"] == "TIMEOUT" and row["cpu_ms"] > 500, row
+    # Contention shows even around runs too short to contain it.
+    hog = subprocess.Popen([sys.executable, "-c", "while 1: pass"])
+    os.environ["BENCH_QUIET"] = "1"
+    try:
+        time.sleep(.2)
+        quiet_once(Case("t", "short", ["true"], ""), attempts=1)
+        raise AssertionError("contention missed")
+    except RuntimeError:
+        pass
+    finally:
+        hog.kill()
+        hog.wait()
     print("measure.py self-test passed")

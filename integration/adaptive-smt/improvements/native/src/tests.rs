@@ -1,10 +1,10 @@
 use crate::bfs::{bfs, model, replay, Control, Verdict};
 use crate::models::{Kind::*, Proto, Raft, Reno, Small, Word};
 use crate::race::race;
-use crate::smt::{lift, smt, solver, Encoding, Sym, Unroll};
+use crate::smt::{lift, smt, solver, Encoding, Gate, Sym, Unroll};
 
 use stateright::Model;
-use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::sync::Arc;
 use std::time::Duration;
 use z3::ast::{Bool, BV};
@@ -331,4 +331,80 @@ fn cancelled_or_timed_out_is_never_safe() {
     let big = Small::new(Allocation, 16, false);
     let (v, _) = smt(&big, 16, e, 1, &Default::default(), &|| false);
     assert!(matches!(v, Verdict::Unknown(_)), "{v:?}");
+}
+
+/// An interrupt that lands just after a satisfiable check leaves Z3 cancelled, so the
+/// model cannot be read. That used to panic and leave the race waiting forever.
+#[test]
+fn interrupting_a_satisfiable_check_is_a_witness_or_unknown() {
+    let p = Small::new(Lock, 3, true);
+    let e = Encoding::parse("nfsqo");
+    let ctx = z3::Context::thread_local();
+    let (mut found, mut unknown) = (0, 0);
+    for delay in 0..3000 {
+        let (gate, stop, done) = (
+            Gate::default(),
+            AtomicBool::new(false),
+            AtomicBool::new(false),
+        );
+        std::thread::scope(|scope| {
+            let handle = ctx.handle();
+            let (gate, stop, done) = (&gate, &stop, &done);
+            scope.spawn(move || {
+                gate.wait_until_solving(done);
+                let start = std::time::Instant::now();
+                while start.elapsed() < Duration::from_nanos(delay % 1000 * 1000) {}
+                stop.store(true, Relaxed);
+                while !done.load(Relaxed) {
+                    gate.interrupt(&handle);
+                }
+            });
+            let run = || smt(&p, 4, e, 20_000, gate, &|| stop.load(Relaxed)).0;
+            let v = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
+            done.store(true, Relaxed);
+            match v.expect("interrupted run panicked") {
+                Verdict::Unsafe(_) => found += 1,
+                Verdict::Unknown(_) => unknown += 1,
+                v => panic!("{v:?}"),
+            }
+        });
+    }
+    assert!(found > 0 && unknown > 0, "{found} {unknown}");
+}
+
+/// Panics when asked for its narrow width, which only the SMT engine does, always and
+/// before it looks at the stop flag.
+#[derive(Clone)]
+struct BrokenForSmt(Small);
+impl Proto<3> for BrokenForSmt {
+    type C = u32;
+    fn init(&self) -> [u64; 3] {
+        self.0.init()
+    }
+    fn edges(&self, phase: u32) -> &[(u32, u32)] {
+        self.0.edges(phase)
+    }
+    fn choices(&self) -> u32 {
+        self.0.choices()
+    }
+    fn narrow(&self) -> u32 {
+        panic!("broken")
+    }
+    fn step<W: Word>(&self, op: u32, i: W, s: [W; 3]) -> [W; 3] {
+        self.0.step(op, i, s)
+    }
+    fn bad<W: Word>(&self, phase: u32, s: [W; 3]) -> W {
+        self.0.bad(phase, s)
+    }
+}
+#[test]
+fn a_panic_in_the_smt_engine_ends_the_race() {
+    let (send, recv) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let p = BrokenForSmt(Small::new(Lock, 3, false));
+        let run = || race(&p, 3, Encoding::parse("nfsqo"), Duration::ZERO, 20_000).winner;
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
+        send.send(r.is_err()).unwrap();
+    });
+    assert_eq!(recv.recv_timeout(Duration::from_secs(20)), Ok(true));
 }

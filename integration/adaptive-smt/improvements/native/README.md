@@ -50,7 +50,8 @@ witness than the shortest one.
 ## Cancellation
 
 Z3 is interrupted through its context handle, repeatedly, and only while a check
-is running. Stateright has no external stop. `timeout` is fixed at start,
+is running. One that lands as a check answers SAT makes the model unreadable, so
+a cancelled run returns `UNKNOWN` there. Stateright has no external stop. `timeout` is fixed at start,
 and `finish_when` sees only discoveries, every 1,500 states. The model therefore returns
 no successors once a flag is set and records that it withheld some. A run that
 withheld anything can return a replayed witness or `UNKNOWN`, never `PASS`.
@@ -79,6 +80,8 @@ interval after which SMT stays faster at every larger size tested, for the liste
 Depth grows with size except on Raft and Reno.
 
 <!-- results -->
+Other processes used more than 10% of a core (at least 40 ms) in 3203 of 4076 timed runs. Shorter disturbances do not show.
+
 ### Size sweep, median wall ms per process
 | model-size-depth | states | fixpoint within depth | old-bfs | bfs | fix | old-smt | smt | smt-best | race | race-20ms |
 |---|---|---|---|---|---|---|---|---|---|---|

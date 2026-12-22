@@ -149,11 +149,11 @@ def table(path):
     def cell(c, m):
         if (c, m) not in med:
             return ""
-        value, _, _ = med[c, m]
+        value, good, tries = med[c, m]
         if value is None:
             return outcome(last[c, m])
         k = re.search(r"^PROVED (k=\d+)", last[c, m]["output"])
-        return f"{value:.0f}" + (f" ({k[1]})" if k else "")
+        return f"{value:.0f}" + (f" ({k[1]})" if k else "") + (f" [{good}/{tries} ok]" if good < tries else "")
     lines = ["| ms, median | " + " | ".join(methods) + " |", "|---" + "|---:" * len(methods) + "|"]
     lines += [f"| {c} | " + " | ".join(cell(c, m) for m in methods) + " |" for c in cases]
     return "\n".join(lines), last
@@ -179,7 +179,8 @@ def head_to_head(suffix):
             rows = [dict(r, ok=int(r["ok"]), wall_ms=float(r["wall_ms"])) for r in csv.DictReader(f)]
         # A hand-off that BFS finished alone is not evidence for handing off.
         solo = {(r["case"], r["method"]) for r in rows if '"by": "bfs"' in r["output"]}
-        med = {k: v[0] for k, v in medians(rows).items() if v[0] is not None}
+        # A median over survivors is not comparable, so any failure disqualifies the cell.
+        med = {k: v[0] for k, v in medians(rows).items() if v[1] == v[2]}
         return list(dict.fromkeys(r["case"] for r in rows)), med, solo
     def best(med, case, methods):
         return min((med[case, m] for m in methods if (case, m) in med), default=float("inf"))
@@ -217,7 +218,12 @@ def report(suffix):
         out += [f"### {title}", "", text, ""]
         if name == "prove":
             out += ["Lemma cost inside those totals (last run):", "", costs(last), ""]
-    return "\n".join(out)
+    from measure import contention
+    rows = []
+    for name in ("frontier", "prove", "bmc"):
+        with open(HERE / f"{name}{suffix}.csv") as f:
+            rows += csv.DictReader(f)
+    return "\n".join(out + [contention(rows)])
 
 
 def main():

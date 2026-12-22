@@ -21,7 +21,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parents[1]
 sys.path[:0] = [str(HERE.parent), str(BASE / "engine"), str(BASE / "extraction")]
-from measure import Case, FIELDS, measure
+from measure import Case, FIELDS, contention, measure
 import hybrid
 import run as extraction
 
@@ -202,7 +202,7 @@ def med(rows, key="wall_ms", need=True):
 def table(head, rows):
     def cell(x):
         if isinstance(x, float):
-            return "timeout" if x == math.inf else "" if x != x else f"{x:.1f}"
+            return "failed" if x == math.inf else "" if x != x else f"{x:.1f}"
         return str(x)
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
                      + ["| " + " | ".join(map(cell, r)) + " |" for r in rows]) + "\n"
@@ -215,12 +215,13 @@ def crossover(cells, bfs, smt):
     while k and wins[k - 1]:
         k -= 1
     if k == len(wins):
-        return "BFS wins throughout"
+        return "BFS wins throughout" if not any(wins) else "BFS wins at the largest"
     return f"{cells[k - 1]} to {cells[k]}" if k else f"below {cells[0]}"
 
 
 def report(out):
-    parts = []
+    assert crossover([1, 2], [2, 1], [1, 2]) == "BFS wins at the largest"
+    parts = [contention(sum((load(out, f) for f in ("sweep", "breakdown", "encodings", "second-solver")), [])), ""]
     rows = load(out, "sweep")
     wall, cpu = med(rows), med(rows, "cpu_ms")
     states = {(r["case"], r["method"]): re.search(r"^PASS (\S+) states=(\d+)", r["output"]) for r in rows}

@@ -18,6 +18,18 @@ fn conclusive(v: &Verdict) -> bool {
     !matches!(v, Verdict::Unknown(_))
 }
 
+/// Releases the other two threads if the SMT engine panics. Otherwise the watcher
+/// would interrupt forever and the panic would show up as a hang.
+struct OnPanic<'a>(&'a AtomicBool, &'a AtomicBool);
+impl Drop for OnPanic<'_> {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            self.0.store(true, Relaxed);
+            self.1.store(true, Relaxed);
+        }
+    }
+}
+
 pub fn race<const N: usize, P: Proto<N>>(
     p: &P,
     depth: usize,
@@ -54,7 +66,7 @@ pub fn race<const N: usize, P: Proto<N>>(
                 let result = recv.recv().expect("BFS thread panicked");
                 if conclusive(&result.0) {
                     stop.store(true, Relaxed);
-                    // Repeat: an interrupt that lands before a check starts is lost.
+                    // Repeat: an interrupt that lands before a check starts may be lost.
                     while !done.load(Relaxed) {
                         gate.interrupt(&handle);
                         std::thread::sleep(Duration::from_micros(200));
@@ -62,6 +74,7 @@ pub fn race<const N: usize, P: Proto<N>>(
                 }
                 result
             });
+            let _release = OnPanic(done, &control.cancel);
             let (v, _) = smt(p, depth, e, timeout_ms, gate, &|| stop.load(Relaxed));
             let at = start.elapsed();
             done.store(true, Relaxed);

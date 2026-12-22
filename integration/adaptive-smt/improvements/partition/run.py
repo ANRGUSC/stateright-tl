@@ -129,7 +129,7 @@ def sweep(instances, reps, limit, path):
 
 
 def online(instances, swept, reps, limit, path):
-    best, rows = medians(swept), []
+    best, rows = complete(swept), []
     for m, w in instances:
         name = f"{m}-{w}"
         if not any(v[0] for k, v in best.items() if k[0] == name):
@@ -160,9 +160,14 @@ def load(path):
     return rows
 
 
+def complete(rows):
+    """Medians, but a cell that failed any repetition counts as unfinished."""
+    return {k: (t if good == tries else None, good, tries) for k, (t, good, tries) in medians(rows).items()}
+
+
 def tables(sweep_csv, select_csv, limit):
     rows = load(sweep_csv)
-    med = medians(rows)
+    med = complete(rows)
     names = list(dict.fromkeys(r["case"] for r in rows))
     over = f">{limit*1000:.0f}"
 
@@ -195,7 +200,7 @@ def tables(sweep_csv, select_csv, limit):
               f"{sum(v <= 2*done[b] for v in done.values())} | {gain} |")
 
     rows2 = load(select_csv)
-    med2, cap = medians(rows2), max(limit * 6, 30)
+    med2, cap = complete(rows2), max(limit * 6, 30)
     print("\n### Online strategies (median ms, regret = time / time of the best mask in the sweep)\n")
     print("| Instance | Best mask | " + " | ".join(STRATEGIES) + " |\n|---|" + "---:|" * (1 + len(STRATEGIES)))
     regret = {s: {} for s in STRATEGIES}
@@ -220,6 +225,9 @@ def tables(sweep_csv, select_csv, limit):
         print(f"| Geometric mean, {title} | | " + " | ".join(gm) + " |")
         print(f"| Worst, {title} | | " + " | ".join(mx) + " |")
         print(f"| Not finished, {title} | | " + " | ".join(lost) + " |")
+    failed = [r for r in rows + rows2 if not r["ok"]]
+    print(f"\nA cell with any failed repetition is shown as unfinished: {len(failed)} failed runs, of which "
+          f"{sum(r['output'] != 'TIMEOUT' for r in failed)} gave up early (UNKNOWN, such as the BFS state limit).")
     print("\nAn unfinished run enters the summary at its cap, so those rows are lower bounds.")
     dirty = [float(r["foreign_cpu_s"]) / max(r["wall_ms"] / 1e3, 1e-3) for r in rows + rows2]
     findings(med, base, regret, limit)
@@ -276,6 +284,8 @@ def main():
     paths = folder / "sweep.csv", folder / "select.csv"
     counts = HERE / "counts.csv"
     limit = 1 if a.quick else 5
+    r = dict(case="c", method="m", rep=0, wall_ms=1.0)
+    assert complete([dict(r, ok=1), dict(r, ok=0)])["c", "m"] == (None, 1, 2)
     build()
     if a.counts:
         callgrind(counts)
