@@ -1,0 +1,13 @@
+[workspace]
+[package]
+name = "composite"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+ahash = "0.8"
+stateright = { path = "../../../.." }
+# An arithmetic overflow must panic, as in a debug build of the upstream crate.
+[profile.release]
+overflow-checks = true
+debug-assertions = true

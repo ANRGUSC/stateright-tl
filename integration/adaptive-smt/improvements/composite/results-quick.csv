@@ -1,0 +1,29 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+F=1,Z3 start-up (BMC depth 0),0,1,295.307,292.149,62.7,0.01,,PASS bounded depth=0 queries=1 solver_ms=0
+F=1,monolithic induction + invariant,0,1,352.367,350.299,64.0,0.04,,PASS unbounded k=1 queries=3 solver_ms=27
+F=1,"monolithic k-induction, k<=3",0,1,648.186,647.333,66.1,0.0,,UNKNOWN not 3-inductive queries=12 solver_ms=176
+F=1,mixed A: induction per control vector,0,1,1237.112,1231.893,65.0,0.03,,PASS unbounded control_vectors=8 follower_controls=8 queries=48 solver_ms=151
+F=1,mixed B: Z3 contract + explicit cluster,0,1,942.525,945.533,64.9,0.04,,PASS unbounded abstract_states=7 classes=15 class_edges=76 queries=99 solver_ms=138
+F=1,"monolithic BMC, depth 3",0,1,642.704,641.245,65.6,0.0,,PASS bounded depth=3 queries=4 solver_ms=260
+F=1,"mixed A: BMC over control, depth 3",0,1,2628.127,2627.754,74.2,0.02,,PASS bounded depth=3 queries=42 solver_ms=1411
+F=1,"explicit BFS, indexes<=4",0,1,3.636,3.055,,0.02,,"PASS unbounded for indexes<=4 states=321 edges=1883 followers=172 progress_states={0, 1} max_committed=4"
+F=1,"explicit contract + explicit cluster, indexes<=4",0,1,156.856,156.45,,0.0,,PASS unbounded for indexes<=4 abstract_states=7 classes=15 class_edges=76
+F=1 follower mutant,"monolithic BMC, depth 3",0,1,494.755,491.449,65.5,0.03,,"FAIL 7345 7345 0,1,7343,0 0,2,7344,0 0,2,7343,7342 queries=4 solver_ms=157"
+F=1 follower mutant,"mixed A: BMC over control, depth 3",0,1,2621.862,2610.803,74.6,0.08,,"FAIL 18446744073709551614 18446744073709551612 0,1,2875,0 0,7,0,0 0,2,2875,2874 queries=42 solver_ms=1376"
+F=1 follower mutant,mixed B: Z3 contract + explicit cluster,0,1,507.985,506.13,65.4,0.01,,"FAIL 18446744073709551614 28717 0,1,28716,0 0,2,28717,1 0,2,28716,28715 queries=5 solver_ms=92"
+F=1 follower mutant,"explicit BFS, indexes<=3",0,1,2.44,1.908,,0.0,,"FAIL 1 1 0,1,1,0 0,7,0,0 0,2,1,0"
+F=1 follower mutant,"explicit contract + explicit cluster, indexes<=4",0,1,162.663,162.599,,0.01,,"FAIL 1 1 0,1,1,0 0,7,0,0 0,2,1,0"
+F=1 commit mutant,"monolithic BMC, depth 3",0,1,428.798,428.457,63.3,0.0,,"FAIL 0 0 1,8,2,0 queries=2 solver_ms=5"
+F=1 commit mutant,"mixed A: BMC over control, depth 3",0,1,864.446,854.576,64.7,0.02,,"FAIL 0 0 1,8,2,0 queries=40 solver_ms=24"
+F=1 commit mutant,mixed B: Z3 contract + explicit cluster,0,1,659.447,656.529,64.9,0.04,,"FAIL 2 1 0,1,1,0 1,8,3,0 queries=100 solver_ms=98"
+F=1 commit mutant,"explicit BFS, indexes<=3",0,1,2.428,1.942,,0.01,,"FAIL 0 0 1,8,1,0"
+F=1 commit mutant,"explicit contract + explicit cluster, indexes<=4",0,1,137.109,136.933,,0.0,,"FAIL 1 0 1,8,2,0"
+F=2,Z3 start-up (BMC depth 0),0,1,380.49,376.733,62.7,0.02,,PASS bounded depth=0 queries=1 solver_ms=0
+F=2,monolithic induction + invariant,0,1,495.534,491.488,65.0,0.0,,PASS unbounded k=1 queries=3 solver_ms=123
+F=2,"monolithic k-induction, k<=3",0,1,862.776,845.241,68.0,0.01,,UNKNOWN not 3-inductive queries=12 solver_ms=379
+F=2,mixed A: induction per control vector,0,1,2663.556,2655.532,66.4,0.04,,PASS unbounded control_vectors=36 follower_controls=8 queries=76 solver_ms=1543
+F=2,mixed B: Z3 contract + explicit cluster,0,1,781.975,782.994,64.8,0.02,,PASS unbounded abstract_states=84 classes=15 class_edges=76 queries=99 solver_ms=118
+F=2,"monolithic BMC, depth 3",0,1,1107.056,1103.751,67.2,0.01,,PASS bounded depth=3 queries=4 solver_ms=683
+F=2,"mixed A: BMC over control, depth 3",0,1,10005.396,9965.473,93.3,0.14,,PASS bounded depth=3 queries=42 solver_ms=8804
+F=2,"explicit BFS, indexes<=3",0,1,6.201,5.356,,0.0,,"PASS unbounded for indexes<=3 states=5183 edges=44486 followers=147 progress_states={0, 1, 2} max_committed=3"
+F=2,"explicit contract + explicit cluster, indexes<=4",0,1,133.227,132.303,,0.0,,PASS unbounded for indexes<=4 abstract_states=84 classes=15 class_edges=76
