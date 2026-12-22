@@ -1,0 +1,9 @@
+[workspace]
+[package]
+name = "partition"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+libc = "=0.2.192"
+z3 = "=0.19.15"

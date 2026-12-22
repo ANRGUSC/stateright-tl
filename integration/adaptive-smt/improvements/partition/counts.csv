@@ -1,0 +1,18 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+abp-8,0,callgrind,1,,,,,133848185,SAFE unbounded nodes=12 explicit=1 transitions=0 queries=51 quantified=0 projections=60 qe2=0 residual=0 solve_ms=9.7 project_ms=5.4 total_ms=26.7 verdict=SAFE
+abp-8,3,callgrind,1,,,,,86830854,SAFE unbounded nodes=20 explicit=14 transitions=0 queries=43 quantified=0 projections=36 qe2=0 residual=0 solve_ms=5.1 project_ms=1.8 total_ms=16.1 verdict=SAFE
+abp-8,31,callgrind,1,,,,,14927029214,SAFE unbounded nodes=0 explicit=525824 transitions=1182208 queries=0 quantified=0 projections=0 qe2=0 residual=0 solve_ms=0.0 project_ms=0.0 total_ms=984.8 verdict=SAFE
+dualrail-12,0,callgrind,1,,,,,151099842,SAFE unbounded nodes=4 explicit=1 transitions=0 queries=37 quantified=0 projections=20 qe2=0 residual=0 solve_ms=9.4 project_ms=7.6 total_ms=25.5 verdict=SAFE
+dualrail-12,3,callgrind,1,,,,,122877828,SAFE unbounded nodes=7 explicit=4 transitions=0 queries=31 quantified=0 projections=26 qe2=0 residual=0 solve_ms=12.2 project_ms=10.2 total_ms=33.4 verdict=SAFE
+dualrail-12,15,callgrind,1,,,,,10688114435,SAFE unbounded nodes=0 explicit=16642 transitions=35181188 queries=0 quantified=0 projections=0 qe2=0 residual=0 solve_ms=0.0 project_ms=0.0 total_ms=1215.0 verdict=SAFE
+raft-12,0,callgrind,1,,,,,155744424,SAFE unbounded nodes=2 explicit=1 transitions=0 queries=11 quantified=0 projections=2 qe2=8 residual=0 solve_ms=5.7 project_ms=87.9 total_ms=103.8 verdict=SAFE
+raft-12,1,callgrind,1,,,,,144145892,SAFE unbounded nodes=2 explicit=2 transitions=0 queries=12 quantified=0 projections=3 qe2=8 residual=0 solve_ms=7.6 project_ms=52.5 total_ms=70.1 verdict=SAFE
+raft-12,7,callgrind,1,,,,,3190267118,SAFE unbounded nodes=0 explicit=4093 transitions=16764928 queries=0 quantified=0 projections=0 qe2=0 residual=0 solve_ms=0.0 project_ms=0.0 total_ms=407.9 verdict=SAFE
+reno-12,0,callgrind,1,,,,,176730208,SAFE unbounded nodes=3 explicit=1 transitions=0 queries=28 quantified=0 projections=6 qe2=5 residual=0 solve_ms=10.8 project_ms=86.8 total_ms=113.0 verdict=SAFE
+reno-12,3,callgrind,1,,,,,131537627,SAFE unbounded nodes=4 explicit=4 transitions=0 queries=29 quantified=0 projections=8 qe2=5 residual=0 solve_ms=7.0 project_ms=42.6 total_ms=63.6 verdict=SAFE
+reno-12,15,callgrind,1,,,,,21343164064,SAFE unbounded nodes=0 explicit=12277 transitions=100573184 queries=0 quantified=0 projections=0 qe2=0 residual=0 solve_ms=0.0 project_ms=0.0 total_ms=3394.5 verdict=SAFE
+gbn-4,11,callgrind,1,,,,,5423131833,SAFE unbounded nodes=536 explicit=240 transitions=0 queries=3699 quantified=0 projections=2471 qe2=0 residual=0 solve_ms=342.2 project_ms=180.8 total_ms=723.6 verdict=SAFE
+gbn-4,15,callgrind,1,,,,,5652106,SAFE unbounded nodes=0 explicit=784 transitions=2880 queries=0 quantified=0 projections=0 qe2=0 residual=0 solve_ms=0.0 project_ms=0.0 total_ms=0.2 verdict=SAFE
+scramble-8,0,callgrind,1,,,,,2134838437,SAFE unbounded nodes=271 explicit=1 transitions=0 queries=551 quantified=0 projections=271 qe2=0 residual=0 solve_ms=177.8 project_ms=24.8 total_ms=285.9 verdict=SAFE
+scramble-8,1,callgrind,1,,,,,871880534,SAFE unbounded nodes=271 explicit=255 transitions=0 queries=813 quantified=0 projections=271 qe2=0 residual=0 solve_ms=79.8 project_ms=14.2 total_ms=119.7 verdict=SAFE
+scramble-8,7,callgrind,1,,,,,3769374535,SAFE unbounded nodes=0 explicit=65280 transitions=16711680 queries=0 quantified=0 projections=0 qe2=0 residual=0 solve_ms=0.0 project_ms=0.0 total_ms=429.0 verdict=SAFE
