@@ -13,16 +13,94 @@ Run inside a Python environment with `../../extraction/requirements.txt`. A full
 
 ## Results
 
-The Callgrind counts below do not depend on machine load and support these readings. They cover hand-picked cells, not all masks.
+* **A mix can be best, by a modest margin.** On the six pre-chosen models it beat the better extreme by more than 10% on 8 of
+  19 finished instances, by 1.12x to 1.43x. All eight have wide data (8 to 16 bits), and the winning split was always the natural
+  one: control explicit, data symbolic.
+* **The large factor is between the extremes.** At 4 bits plain BFS wins by about 5x to 8x. At 16 bits it does not finish in 5 s where the
+  symbolic runs take 20 to 90 ms. Counters that advance one step at a time (gbn) are the reverse: only BFS is fast.
+* **Picking control explicit without looking is risky.** It was best or close on wide data and did not finish on gbn.
+* **Searching over all masks does not pay.** Racing just the two extremes had the lowest mean regret (2.02x) and a worst case of 4.0x.
+  Sharing time among all masks cost 7.0x on average, and restarting with doubled budgets 9.8x. Most masks are bad: in the median instance only
+  the best one is within a factor of two.
+* **A larger gap for the mix exists by construction.** On scramble-8 it beats both extremes by 2.24x, and on scramble-12 it is the only
+  mask that finishes. That model was built to show this and is left out of the aggregates.
 
-* **A mix can be best, by a modest margin here.** Next to the all-symbolic mask, making the small control variables explicit saved instructions in every counted cell of abp, dualrail, raft and reno, but by a factor below two.
-* **The large factor is between the extremes.** Once payloads are wide enough, all-explicit BFS costs 20 to 170 times more than either symbolic choice in those cells. On gbn, whose data are counters that advance one step at a time, BFS costs about a thousandth of the mix we counted.
-* **A larger gap for the mix exists by construction.** On scramble-8 the mix is cheaper than both extremes by more than a factor of two.
-
-Which mask is best overall, how far the online strategies fall short, and how these ratios look in wall time must be read from the computed findings of the full run.
+Callgrind counts, which do not depend on machine load, agree on which side wins in every cell they cover.
 
 <!-- results:start -->
-No full run has been recorded yet. `python3 run.py` fills this block.
+### Partition sweep (median ms, timeout 5 s)
+
+| Instance | Best explicit set | Best | All explicit | All symbolic | Natural split | Slowest | Finished | Within 2x of best | Mix gain |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| peterson-4 | all | 3.6 | 3.6 | 23.1 | 3.6 | 33.4 | 32/32 | 1 | 0.18 |
+| dualrail-4 | all | 3.7 | 3.7 | 31.2 | 27.5 | 473 | 16/16 | 1 | 0.15 |
+| dualrail-8 | all | 8.8 | 8.8 | 30.4 | 27.3 | >5000 | 5/16 | 1 | 0.32 |
+| dualrail-12 | valid,lock | 29.5 | 1523 | 33.1 | 29.5 | >5000 | 5/16 | 4 | 1.12 |
+| dualrail-16 | valid,lock | 28.5 | >5000 | 35.4 | 28.5 | >5000 | 4/16 | 4 | 1.24 |
+| abp-4 | all | 4.0 | 4.0 | 29.7 | 21.7 | 2749 | 32/32 | 1 | 0.18 |
+| abp-8 | ctl,chan | 23.7 | 961 | 29.3 | 23.7 | >5000 | 5/32 | 4 | 1.24 |
+| abp-12 | ctl,chan | 22.5 | >5000 | 32.2 | 22.5 | >5000 | 4/32 | 4 | 1.43 |
+| abp-16 | ctl,chan | 24.1 | >5000 | 30.9 | 24.1 | >5000 | 4/32 | 4 | 1.28 |
+| raft-4 | all | 3.5 | 3.5 | 29.7 | 27.4 | 68.8 | 8/8 | 1 | 0.13 |
+| raft-8 | all | 5.6 | 5.6 | 56.1 | 45.3 | >5000 | 3/8 | 1 | 0.12 |
+| raft-12 | paused | 58.0 | 411 | 74.2 | 58.0 | >5000 | 3/8 | 2 | 1.28 |
+| raft-16 | paused | 65.7 | >5000 | 89.7 | 65.7 | >5000 | 2/8 | 2 | 1.36 |
+| reno-4 | all | 3.5 | 3.5 | 27.9 | 31.4 | 186 | 16/16 | 1 | 0.15 |
+| reno-8 | all | 12.9 | 12.9 | 36.8 | 31.8 | >5000 | 9/16 | 1 | 0.41 |
+| reno-12 | fast,rto | 35.4 | 2458 | 40.1 | 35.4 | >5000 | 9/16 | 4 | 1.13 |
+| reno-16 | fast,rto | 39.9 | >5000 | 43.4 | 39.9 | >5000 | 8/16 | 4 | 1.09 |
+| gbn-4 | all | 3.8 | 3.8 | >5000 | >5000 | >5000 | 14/16 | 1 | 0.00 |
+| gbn-8 | all | 43.8 | 43.8 | >5000 | >5000 | >5000 | 1/16 | 1 | ≤0.0088 |
+| gbn-12 | none finished | >5000 | >5000 | >5000 | >5000 | >5000 | 0/16 | | |
+| scramble-4 | all | 4.2 | 4.2 | 23.8 | 27.8 | 421 | 8/8 | 1 | 0.15 |
+| scramble-8 | lfsr | 127 | 442 | 284 | 127 | >5000 | 3/8 | 1 | 2.24 |
+| scramble-12 | lfsr | 1832 | >5000 | >5000 | 1832 | >5000 | 1/8 | 1 | ≥2.73 |
+
+### Online strategies (median ms, regret = time / time of the best mask in the sweep)
+
+| Instance | Best mask | static | extremes | prior | dovetail | doubling |
+|---|---:|---:|---:|---:|---:|---:|
+| peterson-4 | 3.6 | 15.5 (4.3x) | 4.6 (1.3x) | 16.0 (4.5x) | 4.2 (1.2x) | 4.6 (1.3x) |
+| dualrail-4 | 3.7 | 38.9 (10.6x) | 4.7 (1.3x) | 15.3 (4.2x) | 4.9 (1.3x) | 4.9 (1.3x) |
+| dualrail-8 | 8.8 | 39.7 (4.5x) | 16.5 (1.9x) | 36.9 (4.2x) | 115 (13.0x) | 90.0 (10.2x) |
+| dualrail-12 | 29.5 | 38.0 (1.3x) | 67.4 (2.3x) | 101 (3.4x) | 510 (17.3x) | 937 (31.8x) |
+| dualrail-16 | 28.5 | 41.8 (1.5x) | 88.0 (3.1x) | 163 (5.7x) | 600 (21.1x) | 974 (34.2x) |
+| abp-4 | 4.0 | 33.5 (8.4x) | 5.2 (1.3x) | 15.6 (3.9x) | 5.7 (1.4x) | 5.0 (1.2x) |
+| abp-8 | 23.7 | 34.2 (1.4x) | 70.8 (3.0x) | 94.3 (4.0x) | 883 (37.3x) | 2002 (84.6x) |
+| abp-12 | 22.5 | 33.1 (1.5x) | 73.3 (3.3x) | 92.4 (4.1x) | 928 (41.2x) | 1984 (88.0x) |
+| abp-16 | 24.1 | 36.7 (1.5x) | 82.3 (3.4x) | 105 (4.3x) | 878 (36.5x) | 1994 (82.8x) |
+| raft-4 | 3.5 | 49.2 (14.0x) | 5.1 (1.4x) | 15.3 (4.4x) | 4.6 (1.3x) | 5.0 (1.4x) |
+| raft-8 | 5.6 | 75.7 (13.5x) | 6.2 (1.1x) | 17.7 (3.2x) | 6.1 (1.1x) | 6.7 (1.2x) |
+| raft-12 | 58.0 | 72.0 (1.2x) | 162 (2.8x) | 312 (5.4x) | 612 (10.6x) | 984 (17.0x) |
+| raft-16 | 65.7 | 96.0 (1.5x) | 264 (4.0x) | 344 (5.2x) | 671 (10.2x) | 1911 (29.1x) |
+| reno-4 | 3.5 | 40.8 (11.7x) | 4.8 (1.4x) | 15.6 (4.5x) | 4.7 (1.3x) | 5.0 (1.4x) |
+| reno-8 | 12.9 | 55.1 (4.3x) | 29.5 (2.3x) | 54.9 (4.2x) | 216 (16.7x) | 245 (18.9x) |
+| reno-12 | 35.4 | 47.3 (1.3x) | 103 (2.9x) | 176 (5.0x) | 694 (19.6x) | 985 (27.8x) |
+| reno-16 | 39.9 | 51.1 (1.3x) | 102 (2.6x) | 198 (5.0x) | 778 (19.5x) | 1882 (47.2x) |
+| gbn-4 | 3.8 | 2915 (762.0x) | 4.3 (1.1x) | 14.3 (3.7x) | 5.1 (1.3x) | 5.2 (1.4x) |
+| gbn-8 | 43.8 | >30000 (>685x) | 63.3 (1.4x) | 115 (2.6x) | 483 (11.0x) | 541 (12.4x) |
+| scramble-4 | 4.2 | 34.5 (8.1x) | 4.9 (1.1x) | 15.2 (3.6x) | 5.1 (1.2x) | 5.1 (1.2x) |
+| scramble-8 | 127 | 151 (1.2x) | 818 (6.4x) | 736 (5.8x) | 1700 (13.4x) | 3806 (30.0x) |
+| scramble-12 | 1832 | 2030 (1.1x) | >30000 (>16x) | 11248 (6.1x) | 26244 (14.3x) | >30000 (>16x) |
+| Geometric mean, six pre-chosen models | | 5.60x | 2.02x | 4.22x | 7.00x | 9.84x |
+| Worst, six pre-chosen models | | 762.0x | 4.0x | 5.7x | 41.2x | 88.0x |
+| Not finished, six pre-chosen models | | 1 | 0 | 0 | 0 | 0 |
+| Geometric mean, of these, best mask at least 20 ms | | 2.58x | 2.79x | 4.37x | 19.81x | 37.42x |
+| Worst, of these, best mask at least 20 ms | | 685.5x | 4.0x | 5.7x | 41.2x | 88.0x |
+| Not finished, of these, best mask at least 20 ms | | 1 | 0 | 0 | 0 | 0 |
+
+A cell with any failed repetition is shown as unfinished: 203 failed runs, of which 0 gave up early (UNKNOWN, such as the BFS state limit).
+
+An unfinished run enters the summary at its cap, so those rows are lower bounds.
+
+### Computed findings (six pre-chosen models only)
+
+* A proper mix beat both extremes by more than 10% on 8 of 19 finished instances: dualrail-12 (1.12x), dualrail-16 (1.24x), abp-8 (1.24x), abp-12 (1.43x), abp-16 (1.28x), raft-12 (1.28x), raft-16 (1.36x), reno-12 (1.13x). An unfinished extreme counts at the timeout.
+* Median number of masks within twice the best: 1.
+* The natural split cost 3.54x the best mask (geometric mean, unfinished runs at the timeout), at worst 1307.2x.
+* Strategies by mean regret, best first: extremes 2.02x, prior 4.22x, static 5.60x, dovetail 7.00x, doubling 9.84x.
+
+Mean CPU used by other processes during runs: 0.14 cores.
 
 <!-- results:end -->
 <!-- counts:start -->
@@ -36,11 +114,11 @@ No full run has been recorded yet. `python3 run.py` fills this block.
 | dualrail-12 | none | 151 | 4 |  | 37 | 20 |
 | dualrail-12 | valid,lock | 123 | 7 |  | 31 | 26 |
 | dualrail-12 | all | 10688 | 16642 | 35181188 | 0 | 0 |
-| raft-12 | none | 156 | 2 |  | 11 | 2 |
-| raft-12 | paused | 144 | 2 |  | 12 | 3 |
+| raft-12 | none | 291 | 2 |  | 11 | 2 |
+| raft-12 | paused | 251 | 2 |  | 12 | 3 |
 | raft-12 | all | 3190 | 4093 | 16764928 | 0 | 0 |
-| reno-12 | none | 177 | 3 |  | 28 | 6 |
-| reno-12 | fast,rto | 132 | 4 |  | 29 | 8 |
+| reno-12 | none | 164 | 3 |  | 28 | 6 |
+| reno-12 | fast,rto | 130 | 4 |  | 29 | 8 |
 | reno-12 | all | 21343 | 12277 | 100573184 | 0 | 0 |
 | gbn-4 | mode,base,rcv | 5423 | 536 |  | 3699 | 2471 |
 | gbn-4 | all | 6 | 784 | 2880 | 0 | 0 |

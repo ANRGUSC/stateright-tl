@@ -14,6 +14,11 @@ Raft and Reno share a [source extractor](extraction/) and [native Rust harness](
 
 ## Key results
 
+> **Correction.** The speedups below compare against BFS models that store the step depth in their state, so BFS explores the
+> same states again at every depth. Against a stronger explicit baseline, BFS wins the 12-validator Malachite case by about 90x (using
+> symmetry) and the 2,048-input Raft and Reno cases by about 1.5x. SMT still wins on larger inputs and for proofs without a depth
+> bound. See [improvements](improvements/) for corrected numbers and follow-up experiments.
+
 **BFS won on small cases.** At depth six with eight possible inputs per step, BFS took about 2 ms for either Raft or Reno. SMT took 128 ms and 186 ms respectively. Both crossed over between 512 and 1,024 inputs per step. Branching matters even when the graph stays small. At 1,024 inputs Raft reached 6,127 distinct states but evaluated 5,228,544 transitions.
 
 | Component | Size and depth | BFS states | BFS ms | SMT ms | Auto ms | BFS / auto |

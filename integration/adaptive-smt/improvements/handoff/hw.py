@@ -51,7 +51,10 @@ def build(design, n, w, bug=0, **params):
                   f"chformal -lower; dffunmap; opt_clean; check -assert; write_btor {btor}; "
                   f"techmap; dffunmap; aigmap; opt_clean; "
                   f"select -assert-none t:* t:$_* %d t:$assert %d t:$scopeinfo %d; write_aiger -zinit {tmp}")
-        r = subprocess.run(["yowasp-yosys", "-q", "-p", script], capture_output=True, text=True)
+        # The environment that run.py creates is not on PATH.
+        beside = Path(sys.executable).with_name("yowasp-yosys")
+        r = subprocess.run([beside if beside.exists() else "yowasp-yosys", "-q", "-p", script],
+                           capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(r.stdout + r.stderr)
         tmp.rename(aig)
