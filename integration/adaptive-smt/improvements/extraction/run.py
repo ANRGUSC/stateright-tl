@@ -1,9 +1,12 @@
-"""Build, test and benchmark. `python run.py [--quick | --bench | --table]`
+"""Build, test and benchmark. `python run.py [--quick | --tests | --bench | --table]`
 
 Writes coverage.csv and results.csv (results-quick.csv with --quick) and prints markdown
-tables made from them. --bench skips the tests, --table only prints the stored results.
+tables made from them. A full run or --bench also replaces the timing table in README.md, and
+nothing else there. --bench skips the tests, --tests the benchmark, --table only prints.
 """
 import csv
+import contextlib
+import io
 import sys
 import tempfile
 
@@ -19,7 +22,7 @@ RESULTS = HERE / ("results-quick.csv" if QUICK else "results.csv")
 DEPTH = 4
 LIMIT = 20 if QUICK else 30
 # inputs per step. The last group is the largest domain for which the proof goes through.
-SIZES = {"raft": (4, 16), "reno": (4, 64), "rtt": (8, 128)} if QUICK else {
+SIZES = {"raft": (12,), "reno": (16,), "rtt": (64,)} if QUICK else {
     "raft": (4, 8, 12, 16), "reno": (4, 16, 64), "rtt": (8, 64, 128)}
 HUGE = {"raft": 2**64 - 1, "reno": 2**54, "rtt": 2**29}
 
@@ -60,8 +63,9 @@ def bench():
                       smt(name, n, "k-induction", "kind", name, n, 3, expect="^(PASS|UNKNOWN not)"),
                       smt(name, n, "1-induction + invariant", "inv", name, n, 1)]
         n = HUGE[name]
-        cases += [smt(name, n, "Z3 BMC depth", "bmc", name, n, DEPTH),
-                  smt(name, n, "1-induction + invariant", "inv", name, n, 1)]
+        if not QUICK:
+            cases.append(smt(name, n, "Z3 BMC depth", "bmc", name, n, DEPTH))
+        cases += [smt(name, n, "1-induction + invariant", "inv", name, n, 1)]
         # Starting Python, parsing and lowering, which every Z3 row includes.
         cases.append(smt(name, sizes[0], "Z3 depth 0", "bmc", name, sizes[0], 0))
         cases += [Case(f"{name}-mutant-{sizes[-1]}", "BFS fixpoint", [BIN, "bfs", name + "_mutant", sizes[-1], 0], "^FAIL", LIMIT),
@@ -109,6 +113,15 @@ def results_table():
     print(f"\nLargest CPU use by other processes during one run: {max(float(r['foreign_cpu_s']) for r in rows):.1f} s")
 
 
+def update_readme():
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        results_table()
+    path = HERE / "README.md"
+    head, rest = path.read_text().split("<!-- timings -->\n")
+    _, tail = rest.split("<!-- end timings -->\n")
+    path.write_text(f"{head}<!-- timings -->\n{out.getvalue().strip()}\n<!-- end timings -->\n{tail}")
+
+
 if __name__ == "__main__":
     if "--table" not in sys.argv:
         write_coverage()
@@ -116,6 +129,10 @@ if __name__ == "__main__":
             build(test.synthetic())
         else:
             test.main()
+        if "--tests" in sys.argv:
+            sys.exit()
         bench()
+        if not QUICK:
+            update_readme()
     coverage_table()
     results_table()

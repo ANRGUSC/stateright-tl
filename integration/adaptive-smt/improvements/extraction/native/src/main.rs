@@ -5,6 +5,8 @@ use std::fmt::Debug;
 use std::hash::Hash;
 use std::io::{BufRead, Write};
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::Arc;
 
 type Tokens<'a> = std::str::SplitWhitespace<'a>;
 
@@ -57,6 +59,8 @@ include!(env!("EXTRACTED"));
 
 struct Case<S> {
     inputs: u64,
+    /// Set by next_state when a bounded run generates an unsafe successor.
+    violated: Option<Arc<AtomicBool>>,
     marker: std::marker::PhantomData<S>,
 }
 
@@ -86,11 +90,17 @@ impl<S: System> Model for Case<S> {
     fn next_state(&self, s: &Self::State, (kind, x, y): Self::Action) -> Option<Self::State> {
         let State::Live(s) = s else { return None };
         let mut t = s.clone();
-        match catch_unwind(AssertUnwindSafe(|| t.step(kind, x, y))) {
-            Ok(true) => Some(State::Live(t)),
-            Ok(false) => None,
-            Err(_) => Some(State::Panicked),
+        let next = match catch_unwind(AssertUnwindSafe(|| t.step(kind, x, y))) {
+            Ok(true) => State::Live(t),
+            Ok(false) => return None,
+            Err(_) => State::Panicked,
+        };
+        if let Some(violated) = &self.violated {
+            if !matches!(&next, State::Live(t) if t.safe()) {
+                violated.store(true, Relaxed);
+            }
         }
+        Some(next)
     }
     fn properties(&self) -> Vec<Property<Self>> {
         vec![Property::<Self>::always("safe", |_, s| match s {
@@ -100,15 +110,30 @@ impl<S: System> Model for Case<S> {
     }
 }
 
-/// depth 0 explores to a fixpoint. The initial state is at Stateright depth 1.
+/// depth 0 explores to a fixpoint. The initial state is at Stateright depth 1, and a target of
+/// t expands and evaluates only states of depth below t. So a target of depth + 1 generates all
+/// states within `depth` events, and the last layer is evaluated as it is generated.
 fn bfs<S: System>(inputs: u64, depth: usize) -> String {
+    let violated = Arc::new(AtomicBool::new(false));
+    let out = search::<S>(inputs, depth + usize::from(depth > 0), &violated);
+    if out.starts_with("PASS") && violated.load(Relaxed) {
+        // One more level makes Stateright evaluate the last layer itself and report the path.
+        let out = search::<S>(inputs, depth + 2, &violated);
+        assert!(out.starts_with("FAIL"));
+        return out;
+    }
+    out
+}
+
+fn search<S: System>(inputs: u64, target: usize, violated: &Arc<AtomicBool>) -> String {
     let case = Case::<S> {
+        violated: (target > 0).then(|| violated.clone()),
         inputs,
         marker: std::marker::PhantomData,
     };
     let mut builder = case.checker().threads(1);
-    if depth > 0 {
-        builder = builder.target_max_depth(depth + 1);
+    if target > 0 {
+        builder = builder.target_max_depth(target);
     }
     let c = builder.spawn_bfs().join();
     if let Some(path) = c.discovery("safe") {
@@ -127,6 +152,7 @@ fn bfs<S: System>(inputs: u64, depth: usize) -> String {
 /// Exit through the property: the last state must be the first unsafe one.
 fn replay<S: System>(actions: &[String]) -> String {
     let case = Case::<S> {
+        violated: None,
         inputs: u64::MAX,
         marker: std::marker::PhantomData,
     };

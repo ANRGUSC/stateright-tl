@@ -123,7 +123,7 @@ def reachable(name, inputs):
                 layer.append(tuple(s))
         layers.append(len(seen))
     assert len(fired) == len(SPECS[name][4]), "an event never fires"
-    # Stateright counts the initial state as depth 1, which bfs() compensates for.
+    # Counts only show what was generated. main() tests that the last layer is evaluated.
     for d in range(1, len(layers)):
         out = subprocess.check_output([BIN, "bfs", name, str(inputs), str(d)], text=True)
         assert f"PASS states={layers[d]} " in out, (d, layers, out)
@@ -302,12 +302,16 @@ def main():
         assert shallow.startswith("FAIL"), shallow
         length = len(shallow.split()) - 1
         assert check.main("bmc", name, "4", str(length-1), "--mutant").startswith("PASS")
+        # Bounded BFS must evaluate the last layer: safe just below the bound, caught at it.
+        for depth in range(1, length+1):
+            out = subprocess.check_output([BIN, "bfs", name + "_mutant", "4", str(depth)], text=True)
+            assert out.startswith("FAIL" if depth == length else "PASS"), (depth, out)
         found = check.main("bmc", name, "4", str(length), "--mutant")
         assert found.startswith("FAIL") and len(found.split()) - 1 == length, found
         replay(name + "_mutant", found[5:])
         # The strengthened induction must not go through either.
         assert not check.main("inv", name, "4", "1", "--mutant").startswith("PASS")
-        print(f"{name} mutant: BFS {shallow[5:].strip()} | Z3 {found[5:]}, replayed, same length")
+        print(f"{name} mutant: BFS {shallow[5:].strip()} | Z3 {found[5:]}, replayed, same length, bounded BFS agrees")
 
     # Where the arithmetic guards stop holding on the unmodified code.
     found = check.main("bmc", "rtt", str(1 << 32), "1")

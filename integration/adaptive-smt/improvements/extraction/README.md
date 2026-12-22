@@ -7,7 +7,7 @@ natively, compared with the Z3 terms, and checked by depth-free Stateright BFS a
     . /path/to/venv/bin/activate            # z3-solver 4.15.4.0, tree-sitter, tree-sitter-rust
     python run.py --quick                   # smaller tests, one repetition, writes results-quick.csv
     python run.py                           # everything, writes coverage.csv and results.csv
-    python run.py --bench | --table         # benchmark only | reprint the stored tables
+    python run.py --tests | --bench | --table   # correctness only | benchmark only | reprint
 
 ## Using the lowering
 
@@ -43,7 +43,9 @@ on rustc having accepted the source, and on 64-bit `usize`.
 * 42 functions in [tests/synthetic.rs](tests/synthetic.rs) target returns in nested branches, evaluation order, short circuits and
   widths. Three are run on every pair of 8-bit inputs and five more on a grid (all on a coarser grid in quick mode).
 * For each closed system every event is compared in every state reachable with a few inputs. That enumeration also
-  confirms the state count of Stateright at each depth: `target_max_depth(D+1)` explores exactly D events.
+  confirms the state count of Stateright at each depth.
+* `target_max_depth(D+1)` generates the states D events away but never evaluates properties on them. Bounded runs therefore
+  evaluate each successor as it is generated. Each mutant must pass one event below its shortest failure and fail at it.
 * 24 unsupported constructs must be rejected with their name and line. Five deliberately broken lowerings must be caught.
 * One mutated upstream line per system must fail in BFS and in Z3 at the same length, and the Z3 trace is replayed natively.
 
@@ -81,7 +83,7 @@ flight sizes below 2^64 bytes for Reno.
 
 No property failed under the adapters' input ranges. Outside them, on unmodified code (`test.py` prints and checks each trace):
 
-* `RttEstimator::sample` overflows `u32` for extreme samples: one sample of 1,431,658,563 ms (16.6 days), or two of 2^29 ms (6.2 days).
+* `RttEstimator::sample` overflows `u32` for extreme samples: for example one sample of 1,431,658,563 ms (16.6 days; Z3 may print another), or two of 2^29 ms (6.2 days).
   Below 2^29 ms no sequence panics, by induction. The caller passes elapsed time since a segment was sent. A release build would wrap instead.
 * `Progress::optimistic_update(1)` after `maybe_update(3)` gives `next_idx < matched`. `raft.rs` only sends entries from `next_idx` on.
 * `Reno` leaves recovery with `cwnd` above the receive window if a loss is reported with more than twice that window in flight.
@@ -89,7 +91,6 @@ No property failed under the adapters' input ranges. Outside them, on unmodified
 
 ## Results
 
-Provisional: other experiments were running. Refresh with `python run.py`, then `python run.py --table`.
 Per-method coverage with the first blocking construct and its line is in [coverage.csv](coverage.csv).
 
 Coverage is 31 of 36 methods of the four target types: all of `Progress` (16, over the `Inflights` stub), `Reno` (8) and
@@ -98,38 +99,24 @@ Coverage is 31 of 36 methods of the four target types: all of `Progress` (16, ov
 calls two `Duration` methods. After that run only a crash while reporting an error was fixed. The subset fits scalar state
 machines and small value types. Collections, `Option` state and floats stop it immediately.
 
-Median wall ms (results.csv). BFS depth and Z3 BMC depth are bounded to 4 events.
+### Timings
 
-| Component-inputs | BFS fixpoint | BFS depth | Z3 BMC depth | k-induction | 1-induction + invariant |
-|---|---:|---:|---:|---:|---:|
-| raft-4 | 4 (states=575) | 3 (states=466) | 484 | 1765 (not proved) | 208 |
-| raft-8 | 130 (states=13849) | 32 (states=8280) | 516 | 1898 (not proved) | 223 |
-| raft-12 | 2182 (states=96275) | 236 (states=43790) | 659 | 2275 (not proved) | 225 |
-| raft-16 | 14318 (states=389293) | 1003 (states=141684) | 700 | 1608 (not proved) | 223 |
-| raft-18446744073709551615 |  |  | 8432 |  | 1510 |
-| raft-mutant-16 | 3 |  | 185 |  |  |
-| reno-4 | 8 (states=4427) | 2 (states=31) | 3820 | 9106 (not proved) | 2998 |
-| reno-16 | 276 (states=65937) | 3 (states=230) | 6921 | 13072 (not proved) | 1964 |
-| reno-64 | 10960 (states=734173) | 13 (states=1190) | 6755 | 6900 (not proved) | 2168 |
-| reno-18014398509481984 |  |  | 24583 |  | 2302 |
-| reno-mutant-64 | 4 |  | 954 |  |  |
-| rtt-8 | 3 (states=300) | 3 (states=87) | 13776 | 4340 (not proved) | 1516 |
-| rtt-64 | 71 (states=18732) | 11 (states=3706) | 8395 | 1917 (not proved) | 1337 |
-| rtt-128 | 579 (states=74829) | 66 (states=14357) | 11083 | 3321 (not proved) | 1605 |
-| rtt-536870912 |  |  | 27597 [2/3] |  | 3162 |
-| rtt-mutant-128 | 70 |  | 1405 |  |  |
+`python run.py` or `python run.py --bench` replaces the table between the markers.
 
-Other: raft-4 Z3 depth 0 145 ms, reno-4 Z3 depth 0 129 ms, rtt-8 Z3 depth 0 226 ms, threshold-quorum validity, all u64 2370 ms, threshold-honest validity, all u64 2400 ms
+<!-- timings -->
+Not measured on an idle machine yet.
+<!-- end timings -->
 
-Largest CPU use by other processes during one run: 60.7 s
+`[2/3]` means that one of three runs gave no answer in time, and the median covers the others. Every Z3 row includes starting
+Python, parsing and lowering ("Z3 depth 0"). An empty BFS cell was not run, because its first step alone has too many events.
 
-`[2/3]` means that one of three runs hit the time limit, and the median covers the others. Every Z3 row includes starting Python,
-parsing and lowering ("Z3 depth 0"). An empty BFS cell was not run, because its first step alone has more events than can be enumerated.
+Expected from earlier runs on a busy machine. Recheck each line against the table:
 
-* Bounded, four events: BFS wins almost everywhere, by two to three orders of magnitude on Reno and RTT, where division
-  makes Z3 slow and few states are reachable. Z3 is only ahead on raft with 16 inputs, where 256-way events dominate.
-* Unbounded: BFS is faster on small input sets. Its cost grows steeply with the inputs, while the induction time hardly moves, so
-  induction is ahead from about 12 inputs on raft and between 16 and 64 on Reno. BFS is still ahead at the largest RTT size here.
-* Induction needed a hand-written invariant. The property alone was never inductive up to k = 3, so nothing here is automatic.
-  With it, one query covers the full input ranges, which BFS cannot.
-* Mutants are shallow, and BFS finds them first.
+* Bounded: BFS is far ahead of Z3 on Reno and RTT, where division makes Z3 slow and few states are reachable. Z3 catches up on
+  raft at the largest input size, where some events have 256 variants.
+* Unbounded: BFS is faster for small inputs and its cost grows steeply with them. The induction time hardly moves. So induction
+  overtakes BFS on raft and Reno within the listed sizes, and does not on RTT.
+* Bugs: BFS finds each mutant before Z3 does, since all three are shallow.
+
+Independent of timing: the property alone is not inductive for any k up to 3 at the listed sizes, so the unbounded Z3 proofs need the hand-written
+invariant. With it, one query covers the full input ranges, which enumeration cannot.
