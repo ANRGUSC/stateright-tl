@@ -10,12 +10,14 @@ running at a time on an idle machine.
    BFS explored every state again at each depth. Without it, BFS is faster than the old SMT path on Raft and Reno at the published
    size. With symmetry reduction it wins the largest Malachite case by about 90x.
 2. **SMT keeps two real advantages.** It wins when each step has thousands of possible inputs, and it can prove safety at
-   any depth for inputs up to 64 bits. The Raft proof takes about 0.13 s for 255 inputs and for 2^64-2.
+   any depth for inputs up to 64 bits. The Raft proof takes about 0.15 s whether inputs go up to 255 or 2^64-2.
 3. **Running Z3 inside Rust is the most useful engineering step.** It cuts the fixed cost from about 150 ms to 15 ms
    and moves the Raft and Reno crossover against depth-free BFS from 2,048-4,096 inputs down to 512-1,024.
 4. **Mixing explicit and symbolic state helps little.** The best split beat the better pure engine by 1.1x to 1.4x on 8 of 19 instances. Searching for
    that split cost more than it saved. On a larger Raft model, one plain induction query did as well as any mix.
-5. **A clever planner is barely needed.** With a spare core, start both engines at once.
+5. **State exploration can speed up hardware proofs.** Listing the reachable control states and giving them to the solver as a
+   checked lemma proved 16 of 17 cases. Plain k-induction proved 2. A standard hardware method (PDR) was still faster on 5.
+6. **A clever planner is barely needed.** With a spare core, start both engines at once.
 
 ## Corrected speedups
 
@@ -40,13 +42,25 @@ SMT was given no symmetry reduction, and we did not measure whether that would h
 | Experiment | Question | Result |
 |---|---|---|
 | [baseline](baseline/) | Does the speedup survive a strong BFS? | Mostly not. SMT never wins on four of eight models. It wins on queues from N=9, monitors from N=8, and Raft and Reno from 4,096 inputs |
-| [native](native/) | How much of SMT's cost is overhead? | About 130 ms of Python, process and parsing cost. Narrow bit-widths and the QF_BV solver each give another 2x |
-| [unbounded](unbounded/) | Can the same relations prove safety at any depth? | Yes for all eight models. The tally needs three invariants, found automatically from templates |
+| [native](native/) | How much of SMT's cost is overhead? | About 130 ms of Python, process and parsing cost. Narrow bit-widths and the QF_BV solver each halve the solving time |
+| [unbounded](unbounded/) | Can the same relations prove safety at any depth? | Yes for all eight models, at the sizes tested. The tally needs three invariants, found automatically from templates |
 | [partition](partition/) | Which variables should be explicit? | Control explicit, data symbolic is the best mix, by 1.1x to 1.4x on wide data. Racing the two pure engines beats searching |
 | [composite](composite/) | Do mixed engines win on a larger Raft leader model? | No. One induction query proves it in 0.3 to 0.7 s for 1 to 4 followers. The best mix ties at 4 |
 | [extraction](extraction/) | How much real Rust can be translated? | 31 of 36 methods in four target types, 33 of 77 in five others. Collections, `Option` fields and floats stop it |
-| [planner](planner/) | When should SMT join a running BFS? | At once if a core is free. Watching BFS saves about 6% CPU over one learned constant delay |
-| [handoff](handoff/) | Can explicit search speed up SMT, including for hardware? | Being measured |
+| [planner](planner/) | When should SMT join a running BFS? | At once if a core is free. Watching BFS saves about 5% CPU over one learned constant delay |
+| [handoff](handoff/) | Can explicit search speed up SMT, including for hardware? | Not for software-style bounded checks. For unbounded hardware proofs, yes: 16 of 17 proved, against 2 for plain induction. Small designs we wrote ourselves |
+
+## Using state exploration to speed up SMT
+
+[handoff](handoff/) tried two directions.
+
+* **Bounded checks: no real gain.** Passing the BFS frontier to Z3 beat the best single engine in 1 of 5 cells, by 6%. The first steps are the
+  cheapest ones for Z3, so skipping them saves little.
+* **Unbounded hardware proofs: a clear gain on some designs.** The control registers of a FIFO with 8 slots have 2^26 possible values but only 360
+  reachable ones. Listing those takes about 0.06 s. With them as a lemma, which the solver checks before use, the proof takes 0.55 s. Plain
+  k-induction, Z3's Spacer and ABC's PDR all timed out on that case. PDR won on the arbiter and on a design whose invariant involves data.
+
+Strengthening induction with reachable states is an established idea, so this is evidence about where it helps, not a new method.
 
 ## What this means for the research question
 
@@ -69,14 +83,14 @@ contracts, whose proof cost did not grow with the number of followers. We did no
 * **Encodings are tested, not proved.** Each is compared with native Rust on exhaustive small scopes, every deliberate mutant is
   caught, and every violation is replayed natively.
 * **Reviewed by separate agents**, which fuzzed the translator, the partition engine and the race. They found and fixed two wrong
-  translations and a rare hang. No published table changed verdict. The composite model was checked by reading only.
+  translations, a latent shift bug and a rare hang. No recorded verdict changed. The composite model has its own tests but no such independent review.
 * **Verdicts differ in scope.** Each README says whether a result is bounded, and for which inputs.
 
 A side finding for Stateright users: `target_max_depth(D+1)` never checks states D steps away (D+2 is needed), and with several threads a depth limit can skip states.
 
 ## Reproduce
 
-Linux, Rust, Python 3.10+, Valgrind and a C++ compiler. The full pass took about two and a half hours.
+Linux, Rust, Python 3.10+, Valgrind and a C++ compiler. The full pass takes just under three hours.
 
 ```sh
 python3 -m pip install -r integration/adaptive-smt/extraction/requirements.txt

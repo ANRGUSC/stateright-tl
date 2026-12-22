@@ -1,0 +1,53 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+fifo N=8 W=32 D=10,plain,0,1,5608.524,5554.877,107.3,0.07,,BOUNDED_SAFE cycles=0..10
+fifo N=8 W=32 D=10,raw,0,1,9335.683,9304.369,137.9,0.06,,BOUNDED_SAFE cycles=0..10 states=360 of=2^26 clauses=1 explore_ms=47 derive_ms=0 certify_ms=197
+fifo N=8 W=32 D=10,cubes,0,1,12020.519,11987.783,129.7,0.1,,BOUNDED_SAFE cycles=0..10 states=360 of=2^26 clauses=236 explore_ms=52 derive_ms=5632 certify_ms=186
+fifo N=8 W=32 D=10,plain,1,1,6213.998,6194.584,107.3,0.04,,BOUNDED_SAFE cycles=0..10
+fifo N=8 W=32 D=10,raw,1,1,8054.492,7989.373,137.9,0.09,,BOUNDED_SAFE cycles=0..10 states=360 of=2^26 clauses=1 explore_ms=58 derive_ms=0 certify_ms=216
+fifo N=8 W=32 D=10,cubes,1,1,12024.279,11974.904,129.8,0.1,,BOUNDED_SAFE cycles=0..10 states=360 of=2^26 clauses=236 explore_ms=53 derive_ms=5471 certify_ms=127
+fifo N=8 W=32 D=10,raw,2,1,8650.158,8588.24,137.8,0.11,,BOUNDED_SAFE cycles=0..10 states=360 of=2^26 clauses=1 explore_ms=51 derive_ms=0 certify_ms=235
+fifo N=8 W=32 D=10,cubes,2,1,14976.654,14948.56,129.8,0.06,,BOUNDED_SAFE cycles=0..10 states=360 of=2^26 clauses=236 explore_ms=54 derive_ms=6504 certify_ms=162
+fifo N=8 W=32 D=10,plain,2,1,5473.781,5418.081,107.3,0.08,,BOUNDED_SAFE cycles=0..10
+arbiter N=8 W=32 D=20,plain,0,1,16789.437,16728.814,190.0,0.1,,BOUNDED_SAFE cycles=0..20
+arbiter N=8 W=32 D=20,raw,0,1,19938.449,19854.47,235.8,0.16,,BOUNDED_SAFE cycles=0..20 states=72 of=2^15 clauses=1 explore_ms=44 derive_ms=0 certify_ms=22
+arbiter N=8 W=32 D=20,cubes,0,1,16876.611,16830.864,234.6,0.09,,BOUNDED_SAFE cycles=0..20 states=72 of=2^15 clauses=63 explore_ms=38 derive_ms=56 certify_ms=20
+arbiter N=8 W=32 D=20,plain,1,1,14524.647,14462.675,189.9,0.11,,BOUNDED_SAFE cycles=0..20
+arbiter N=8 W=32 D=20,raw,1,1,23287.928,23229.334,235.9,0.13,,BOUNDED_SAFE cycles=0..20 states=72 of=2^15 clauses=1 explore_ms=47 derive_ms=0 certify_ms=25
+arbiter N=8 W=32 D=20,cubes,1,1,18034.129,17962.035,234.6,0.12,,BOUNDED_SAFE cycles=0..20 states=72 of=2^15 clauses=63 explore_ms=69 derive_ms=96 certify_ms=32
+arbiter N=8 W=32 D=20,raw,2,1,25647.291,25588.573,235.8,0.12,,BOUNDED_SAFE cycles=0..20 states=72 of=2^15 clauses=1 explore_ms=53 derive_ms=0 certify_ms=32
+arbiter N=8 W=32 D=20,cubes,2,1,21591.641,21566.143,234.7,0.2,,BOUNDED_SAFE cycles=0..20 states=72 of=2^15 clauses=63 explore_ms=53 derive_ms=80 certify_ms=29
+arbiter N=8 W=32 D=20,plain,2,1,19017.097,18951.382,189.9,0.19,,BOUNDED_SAFE cycles=0..20
+pipe N=4 W=16 D=8,plain,0,1,5219.701,5178.595,88.3,0.05,,BOUNDED_SAFE cycles=0..8
+pipe N=4 W=16 D=8,raw,0,1,4340.791,4314.662,109.1,0.05,,BOUNDED_SAFE cycles=0..8 states=240 of=2^17 clauses=1 explore_ms=48 derive_ms=0 certify_ms=82
+pipe N=4 W=16 D=8,cubes,0,1,6029.197,6019.576,108.8,0.04,,BOUNDED_SAFE cycles=0..8 states=240 of=2^17 clauses=64 explore_ms=53 derive_ms=214 certify_ms=25
+pipe N=4 W=16 D=8,plain,1,1,4810.195,4791.881,88.3,0.02,,BOUNDED_SAFE cycles=0..8
+pipe N=4 W=16 D=8,raw,1,1,5630.357,5628.912,109.2,0.04,,BOUNDED_SAFE cycles=0..8 states=240 of=2^17 clauses=1 explore_ms=64 derive_ms=0 certify_ms=119
+pipe N=4 W=16 D=8,cubes,1,1,4349.258,4341.004,108.7,0.01,,BOUNDED_SAFE cycles=0..8 states=240 of=2^17 clauses=64 explore_ms=54 derive_ms=182 certify_ms=26
+pipe N=4 W=16 D=8,raw,2,1,5019.097,5005.011,109.1,0.04,,BOUNDED_SAFE cycles=0..8 states=240 of=2^17 clauses=1 explore_ms=51 derive_ms=0 certify_ms=79
+pipe N=4 W=16 D=8,cubes,2,1,4401.327,4389.618,108.9,0.02,,BOUNDED_SAFE cycles=0..8 states=240 of=2^17 clauses=64 explore_ms=49 derive_ms=191 certify_ms=29
+pipe N=4 W=16 D=8,plain,2,1,3903.117,3876.01,88.2,0.03,,BOUNDED_SAFE cycles=0..8
+fifo N=8 W=32 D=12 buggy,plain,0,1,2829.179,2822.55,88.0,0.01,,VIOLATION cycle=9
+fifo N=8 W=32 D=12 buggy,raw,0,1,4644.864,4631.692,116.3,0.03,,VIOLATION cycle=9 states=640 of=2^26 clauses=1 explore_ms=52 derive_ms=0 certify_ms=301
+fifo N=8 W=32 D=12 buggy,cubes,0,1,4084.764,4073.913,110.8,0.02,,VIOLATION cycle=9 states=640 of=2^26 clauses=92 explore_ms=52 derive_ms=46 certify_ms=30
+fifo N=8 W=32 D=12 buggy,plain,1,1,2965.1,2954.557,88.0,0.02,,VIOLATION cycle=9
+fifo N=8 W=32 D=12 buggy,raw,1,1,4021.083,4011.743,116.4,0.02,,VIOLATION cycle=9 states=640 of=2^26 clauses=1 explore_ms=42 derive_ms=0 certify_ms=275
+fifo N=8 W=32 D=12 buggy,cubes,1,1,3661.718,3660.836,110.8,0.0,,VIOLATION cycle=9 states=640 of=2^26 clauses=92 explore_ms=59 derive_ms=52 certify_ms=35
+fifo N=8 W=32 D=12 buggy,raw,2,1,5988.4,5985.25,116.4,0.03,,VIOLATION cycle=9 states=640 of=2^26 clauses=1 explore_ms=72 derive_ms=0 certify_ms=468
+fifo N=8 W=32 D=12 buggy,cubes,2,1,4142.106,4140.349,110.8,0.01,,VIOLATION cycle=9 states=640 of=2^26 clauses=92 explore_ms=71 derive_ms=67 certify_ms=45
+fifo N=8 W=32 D=12 buggy,plain,2,1,3952.019,3931.096,87.9,0.04,,VIOLATION cycle=9
+arbiter N=8 W=32 D=12 buggy,plain,0,1,680.988,678.951,68.2,0.0,,VIOLATION cycle=6
+arbiter N=8 W=32 D=12 buggy,raw,0,1,1128.971,1127.944,92.6,0.01,,VIOLATION cycle=6 states=528 of=2^15 clauses=1 explore_ms=56 derive_ms=0 certify_ms=121
+arbiter N=8 W=32 D=12 buggy,cubes,0,1,690.495,678.517,90.0,0.01,,VIOLATION cycle=6 states=528 of=2^15 clauses=38 explore_ms=54 derive_ms=28 certify_ms=14
+arbiter N=8 W=32 D=12 buggy,plain,1,1,449.915,447.697,68.2,0.01,,VIOLATION cycle=6
+arbiter N=8 W=32 D=12 buggy,raw,1,1,1047.84,1040.93,92.6,0.01,,VIOLATION cycle=6 states=528 of=2^15 clauses=1 explore_ms=51 derive_ms=0 certify_ms=139
+arbiter N=8 W=32 D=12 buggy,cubes,1,1,709.44,695.345,90.0,0.01,,VIOLATION cycle=6 states=528 of=2^15 clauses=38 explore_ms=53 derive_ms=35 certify_ms=18
+arbiter N=8 W=32 D=12 buggy,raw,2,1,987.683,980.07,92.6,0.01,,VIOLATION cycle=6 states=528 of=2^15 clauses=1 explore_ms=62 derive_ms=0 certify_ms=110
+arbiter N=8 W=32 D=12 buggy,cubes,2,1,581.995,574.22,90.0,0.0,,VIOLATION cycle=6 states=528 of=2^15 clauses=38 explore_ms=44 derive_ms=24 certify_ms=12
+arbiter N=8 W=32 D=12 buggy,plain,2,1,573.468,568.908,68.2,0.01,,VIOLATION cycle=6
+pipe N=6 W=32 D=12 buggy,plain,0,1,4429.759,4423.46,91.5,0.03,,VIOLATION cycle=8
+pipe N=6 W=32 D=12 buggy,raw,0,0,60163.686,59979.489,3488.9,0.38,,TIMEOUT
+pipe N=6 W=32 D=12 buggy,cubes,0,1,4790.969,4744.268,176.4,0.07,,VIOLATION cycle=8 states=107156 of=2^25 clauses=54 explore_ms=596 derive_ms=134 certify_ms=33
+pipe N=6 W=32 D=12 buggy,plain,1,1,3728.5,3707.933,91.5,0.06,,VIOLATION cycle=8
+pipe N=6 W=32 D=12 buggy,cubes,1,1,5180.682,5161.945,176.5,0.05,,VIOLATION cycle=8 states=107156 of=2^25 clauses=54 explore_ms=829 derive_ms=150 certify_ms=37
+pipe N=6 W=32 D=12 buggy,cubes,2,1,4607.693,4570.53,176.5,0.08,,VIOLATION cycle=8 states=107156 of=2^25 clauses=54 explore_ms=619 derive_ms=125 certify_ms=31
+pipe N=6 W=32 D=12 buggy,plain,2,1,3128.772,3118.361,91.6,0.02,,VIOLATION cycle=8

@@ -1,0 +1,207 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+fifo N=4 W=32,plain,0,0,30012.997,29887.548,184.6,0.23,,TIMEOUT
+fifo N=4 W=32,raw,0,1,228.606,226.117,78.5,0.01,,PROVED k=1 states=60 of=2^14 clauses=1 explore_ms=40 derive_ms=0 certify_ms=18
+fifo N=4 W=32,cubes,0,1,576.565,577.782,85.7,0.0,,PROVED k=1 states=60 of=2^14 clauses=53 explore_ms=46 derive_ms=345 certify_ms=24
+fifo N=4 W=32,spacer,0,0,30014.561,29957.564,223.8,0.18,,TIMEOUT
+fifo N=4 W=32,spacer-bits,0,0,30030.477,29923.298,261.5,0.22,,TIMEOUT
+fifo N=4 W=32,pdr,0,1,1633.602,1628.552,39.9,0.02,,"5 flops (out of 175) (cex = 0, ave = 6.55) Verification of invariant with 675 clauses was successful.  Time =     0.01 sec Property proved.  Time =     1.62 sec"
+fifo N=4 W=32,raw,1,1,228.162,224.684,78.4,0.01,,PROVED k=1 states=60 of=2^14 clauses=1 explore_ms=46 derive_ms=0 certify_ms=23
+fifo N=4 W=32,cubes,1,1,581.024,580.858,85.8,0.02,,PROVED k=1 states=60 of=2^14 clauses=53 explore_ms=47 derive_ms=347 certify_ms=23
+fifo N=4 W=32,pdr,1,1,1847.436,1821.709,39.7,0.04,,"5 flops (out of 175) (cex = 0, ave = 6.55) Verification of invariant with 675 clauses was successful.  Time =     0.01 sec Property proved.  Time =     1.83 sec"
+fifo N=4 W=32,cubes,2,1,482.391,480.596,85.7,0.01,,PROVED k=1 states=60 of=2^14 clauses=53 explore_ms=39 derive_ms=284 certify_ms=18
+fifo N=4 W=32,pdr,2,1,1774.782,1758.601,39.4,0.01,,"5 flops (out of 175) (cex = 0, ave = 6.55) Verification of invariant with 675 clauses was successful.  Time =     0.01 sec Property proved.  Time =     1.76 sec"
+fifo N=4 W=32,raw,2,1,230.375,227.359,78.5,0.01,,PROVED k=1 states=60 of=2^14 clauses=1 explore_ms=46 derive_ms=0 certify_ms=21
+fifo N=8 W=32,plain,0,0,30029.087,29984.568,276.5,0.15,,TIMEOUT
+fifo N=8 W=32,raw,0,1,549.922,547.352,81.4,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=53 derive_ms=0 certify_ms=199
+fifo N=8 W=32,cubes,0,1,5924.246,5920.17,109.1,0.02,,PROVED k=1 states=360 of=2^26 clauses=236 explore_ms=55 derive_ms=5427 certify_ms=141
+fifo N=8 W=32,spacer,0,0,30016.754,29944.996,232.6,0.2,,TIMEOUT
+fifo N=8 W=32,spacer-bits,0,0,30015.265,29870.914,233.0,0.32,,TIMEOUT
+fifo N=8 W=32,pdr,0,0,30033.854,29960.819,60.1,0.25,,"r/stateright-tl/target/handoff/fifo-N8-W32-BUG0.aig; strash; orpos; pdr -T 30"" Reached timeout (30 seconds) in frame 8. Property UNDECIDED.  Time =    30.02 sec"
+fifo N=8 W=32,raw,1,1,545.131,544.466,81.5,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=50 derive_ms=0 certify_ms=200
+fifo N=8 W=32,cubes,1,1,5203.713,5197.154,109.1,0.04,,PROVED k=1 states=360 of=2^26 clauses=236 explore_ms=56 derive_ms=4802 certify_ms=106
+fifo N=8 W=32,cubes,2,1,5015.829,5017.985,109.1,0.02,,PROVED k=1 states=360 of=2^26 clauses=236 explore_ms=58 derive_ms=4590 certify_ms=111
+fifo N=8 W=32,raw,2,1,733.908,724.082,81.4,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=61 derive_ms=0 certify_ms=312
+fifo N=16 W=32,plain,0,0,30028.436,29915.759,366.5,0.24,,TIMEOUT
+fifo N=16 W=32,raw,0,1,5144.353,5118.489,111.2,0.07,,PROVED k=1 states=2448 of=2^50 clauses=1 explore_ms=58 derive_ms=0 certify_ms=4159
+fifo N=16 W=32,cubes,0,0,30013.496,29912.417,194.7,0.21,,TIMEOUT
+fifo N=16 W=32,spacer,0,0,30024.624,29961.668,518.6,0.16,,TIMEOUT
+fifo N=16 W=32,spacer-bits,0,0,30027.073,29885.17,446.2,0.27,,TIMEOUT
+fifo N=16 W=32,pdr,0,0,30033.486,29900.299,65.3,0.23,,"/stateright-tl/target/handoff/fifo-N16-W32-BUG0.aig; strash; orpos; pdr -T 30"" Reached timeout (30 seconds) in frame 8. Property UNDECIDED.  Time =    30.02 sec"
+fifo N=16 W=32,raw,1,1,5053.416,5018.03,111.4,0.06,,PROVED k=1 states=2448 of=2^50 clauses=1 explore_ms=60 derive_ms=0 certify_ms=4038
+fifo N=16 W=32,raw,2,1,4490.343,4461.753,111.2,0.04,,PROVED k=1 states=2448 of=2^50 clauses=1 explore_ms=66 derive_ms=0 certify_ms=3578
+arbiter N=4 W=32,plain,0,0,10200.318,10146.098,206.1,0.08,,UNDECIDED k=20
+arbiter N=4 W=32,raw,0,1,199.222,197.059,76.9,0.01,,PROVED k=1 states=36 of=2^10 clauses=1 explore_ms=51 derive_ms=0 certify_ms=18
+arbiter N=4 W=32,cubes,0,1,199.218,198.212,79.2,0.01,,PROVED k=1 states=36 of=2^10 clauses=21 explore_ms=45 derive_ms=26 certify_ms=10
+arbiter N=4 W=32,spacer,0,1,344.078,341.965,69.8,0.0,,PROVED
+arbiter N=4 W=32,spacer-bits,0,1,823.847,820.484,70.1,0.01,,PROVED
+arbiter N=4 W=32,pdr,0,1,45.061,44.231,,0.0,," 73 flops (out of 75) (cex = 0, ave = 3.94) Verification of invariant with 77 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.03 sec"
+arbiter N=4 W=32,raw,1,1,199.069,198.464,76.9,0.0,,PROVED k=1 states=36 of=2^10 clauses=1 explore_ms=55 derive_ms=0 certify_ms=19
+arbiter N=4 W=32,cubes,1,1,199.359,198.819,79.1,0.0,,PROVED k=1 states=36 of=2^10 clauses=21 explore_ms=43 derive_ms=26 certify_ms=9
+arbiter N=4 W=32,spacer,1,1,274.545,273.671,69.7,0.0,,PROVED
+arbiter N=4 W=32,spacer-bits,1,1,745.162,739.972,70.1,0.02,,PROVED
+arbiter N=4 W=32,pdr,1,1,49.373,48.82,,0.0,," 73 flops (out of 75) (cex = 0, ave = 3.94) Verification of invariant with 77 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.04 sec"
+arbiter N=4 W=32,cubes,2,1,242.129,241.429,79.1,0.0,,PROVED k=1 states=36 of=2^10 clauses=21 explore_ms=57 derive_ms=33 certify_ms=12
+arbiter N=4 W=32,spacer,2,1,320.613,319.217,69.7,0.0,,PROVED
+arbiter N=4 W=32,spacer-bits,2,1,646.716,644.63,70.2,0.02,,PROVED
+arbiter N=4 W=32,pdr,2,1,44.721,43.825,,0.0,," 73 flops (out of 75) (cex = 0, ave = 3.94) Verification of invariant with 77 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.03 sec"
+arbiter N=4 W=32,raw,2,1,188.57,185.908,77.0,0.0,,PROVED k=1 states=36 of=2^10 clauses=1 explore_ms=47 derive_ms=0 certify_ms=18
+arbiter N=32 W=32,plain,0,0,30020.588,29811.519,548.8,0.33,,TIMEOUT
+arbiter N=32 W=32,raw,0,1,477.493,476.964,82.5,0.0,,PROVED k=1 states=288 of=2^41 clauses=1 explore_ms=48 derive_ms=0 certify_ms=124
+arbiter N=32 W=32,cubes,0,1,1554.387,1538.712,87.6,0.03,,PROVED k=1 states=288 of=2^41 clauses=691 explore_ms=48 derive_ms=632 certify_ms=400
+arbiter N=32 W=32,spacer,0,0,2848.105,2843.038,133.4,0.0,,
+arbiter N=32 W=32,spacer-bits,0,1,7987.907,7968.642,125.0,0.05,,PROVED
+arbiter N=32 W=32,pdr,0,1,265.924,265.133,,0.0,,"4 flops (out of 106) (cex = 0, ave = 7.33) Verification of invariant with 255 clauses was successful.  Time =     0.02 sec Property proved.  Time =     0.25 sec"
+arbiter N=32 W=32,raw,1,1,585.458,582.992,82.4,0.01,,PROVED k=1 states=288 of=2^41 clauses=1 explore_ms=66 derive_ms=0 certify_ms=142
+arbiter N=32 W=32,cubes,1,1,795.795,791.462,87.6,0.01,,PROVED k=1 states=288 of=2^41 clauses=691 explore_ms=47 derive_ms=302 certify_ms=170
+arbiter N=32 W=32,spacer-bits,1,1,8240.308,8217.265,124.9,0.04,,PROVED
+arbiter N=32 W=32,pdr,1,1,248.717,243.119,,0.02,,"4 flops (out of 106) (cex = 0, ave = 7.33) Verification of invariant with 255 clauses was successful.  Time =     0.02 sec Property proved.  Time =     0.23 sec"
+arbiter N=32 W=32,cubes,2,1,1001.993,1001.072,87.7,0.0,,PROVED k=1 states=288 of=2^41 clauses=691 explore_ms=66 derive_ms=444 certify_ms=203
+arbiter N=32 W=32,spacer-bits,2,1,8628.925,8573.112,125.0,0.08,,PROVED
+arbiter N=32 W=32,pdr,2,1,246.583,245.504,,0.0,,"4 flops (out of 106) (cex = 0, ave = 7.33) Verification of invariant with 255 clauses was successful.  Time =     0.02 sec Property proved.  Time =     0.23 sec"
+arbiter N=32 W=32,raw,2,1,423.706,422.587,82.5,0.0,,PROVED k=1 states=288 of=2^41 clauses=1 explore_ms=47 derive_ms=0 certify_ms=125
+arbiter N=8 W=32 STALL=0,plain,0,1,361.513,361.483,71.7,0.0,,PROVED k=5
+arbiter N=8 W=32 STALL=0,raw,0,1,201.156,200.665,77.8,0.0,,PROVED k=1 states=48 of=2^15 clauses=1 explore_ms=48 derive_ms=0 certify_ms=21
+arbiter N=8 W=32 STALL=0,cubes,0,1,252.992,252.671,80.0,0.0,,PROVED k=1 states=48 of=2^15 clauses=63 explore_ms=46 derive_ms=44 certify_ms=19
+arbiter N=8 W=32 STALL=0,spacer,0,0,251.998,250.078,68.8,0.0,,
+arbiter N=8 W=32 STALL=0,spacer-bits,0,1,990.271,988.582,72.9,0.01,,PROVED
+arbiter N=8 W=32 STALL=0,pdr,0,1,71.697,70.343,,0.0,," 78 flops (out of 80) (cex = 0, ave = 4.36) Verification of invariant with 96 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.06 sec"
+arbiter N=8 W=32 STALL=0,plain,1,1,360.326,359.722,71.6,0.0,,PROVED k=5
+arbiter N=8 W=32 STALL=0,raw,1,1,197.904,197.321,77.8,0.0,,PROVED k=1 states=48 of=2^15 clauses=1 explore_ms=45 derive_ms=0 certify_ms=21
+arbiter N=8 W=32 STALL=0,cubes,1,1,268.768,265.873,79.8,0.0,,PROVED k=1 states=48 of=2^15 clauses=63 explore_ms=49 derive_ms=59 certify_ms=23
+arbiter N=8 W=32 STALL=0,spacer-bits,1,1,985.259,984.087,72.8,0.01,,PROVED
+arbiter N=8 W=32 STALL=0,pdr,1,1,79.229,77.214,,0.0,," 78 flops (out of 80) (cex = 0, ave = 4.36) Verification of invariant with 96 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.07 sec"
+arbiter N=8 W=32 STALL=0,raw,2,1,213.047,211.143,77.8,0.0,,PROVED k=1 states=48 of=2^15 clauses=1 explore_ms=50 derive_ms=0 certify_ms=21
+arbiter N=8 W=32 STALL=0,cubes,2,1,271.395,270.347,79.9,0.01,,PROVED k=1 states=48 of=2^15 clauses=63 explore_ms=46 derive_ms=45 certify_ms=21
+arbiter N=8 W=32 STALL=0,spacer-bits,2,1,991.812,989.491,72.9,0.01,,PROVED
+arbiter N=8 W=32 STALL=0,pdr,2,1,79.356,77.98,,0.0,," 78 flops (out of 80) (cex = 0, ave = 4.36) Verification of invariant with 96 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.07 sec"
+arbiter N=8 W=32 STALL=0,plain,2,1,370.558,368.988,71.6,0.01,,PROVED k=5
+arbiter N=8 W=32 STALL=0 BL=16,plain,0,1,10291.836,10275.435,246.3,0.03,,PROVED k=17
+arbiter N=8 W=32 STALL=0 BL=16,raw,0,1,216.382,216.022,78.0,0.0,,PROVED k=1 states=144 of=2^17 clauses=1 explore_ms=46 derive_ms=0 certify_ms=30
+arbiter N=8 W=32 STALL=0 BL=16,cubes,0,1,256.479,256.23,80.3,0.0,,PROVED k=1 states=144 of=2^17 clauses=65 explore_ms=49 derive_ms=55 certify_ms=20
+arbiter N=8 W=32 STALL=0 BL=16,spacer,0,0,323.181,322.193,69.9,0.0,,
+arbiter N=8 W=32 STALL=0 BL=16,spacer-bits,0,1,943.847,941.751,74.7,0.01,,PROVED
+arbiter N=8 W=32 STALL=0 BL=16,pdr,0,1,73.258,72.605,,0.0,," 78 flops (out of 82) (cex = 0, ave = 4.36) Verification of invariant with 96 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.06 sec"
+arbiter N=8 W=32 STALL=0 BL=16,plain,1,1,10790.871,10767.194,246.2,0.07,,PROVED k=17
+arbiter N=8 W=32 STALL=0 BL=16,raw,1,1,225.715,224.84,78.1,0.0,,PROVED k=1 states=144 of=2^17 clauses=1 explore_ms=49 derive_ms=0 certify_ms=31
+arbiter N=8 W=32 STALL=0 BL=16,cubes,1,1,320.503,318.999,80.3,0.0,,PROVED k=1 states=144 of=2^17 clauses=65 explore_ms=48 derive_ms=81 certify_ms=38
+arbiter N=8 W=32 STALL=0 BL=16,spacer-bits,1,1,966.57,964.479,74.7,0.01,,PROVED
+arbiter N=8 W=32 STALL=0 BL=16,pdr,1,1,72.699,71.885,,0.01,," 78 flops (out of 82) (cex = 0, ave = 4.36) Verification of invariant with 96 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.06 sec"
+arbiter N=8 W=32 STALL=0 BL=16,raw,2,1,299.727,299.149,78.1,0.0,,PROVED k=1 states=144 of=2^17 clauses=1 explore_ms=67 derive_ms=0 certify_ms=43
+arbiter N=8 W=32 STALL=0 BL=16,cubes,2,1,279.062,275.507,80.3,0.0,,PROVED k=1 states=144 of=2^17 clauses=65 explore_ms=53 derive_ms=60 certify_ms=22
+arbiter N=8 W=32 STALL=0 BL=16,spacer-bits,2,1,961.586,960.335,74.6,0.01,,PROVED
+arbiter N=8 W=32 STALL=0 BL=16,pdr,2,1,67.947,67.158,,0.0,," 78 flops (out of 82) (cex = 0, ave = 4.36) Verification of invariant with 96 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.06 sec"
+arbiter N=8 W=32 STALL=0 BL=16,plain,2,1,9970.311,9954.294,246.3,0.06,,PROVED k=17
+pipe N=2 W=32,plain,0,0,30014.527,29873.99,150.9,0.24,,TIMEOUT
+pipe N=2 W=32,raw,0,1,329.748,325.912,79.4,0.0,,PROVED k=1 states=24 of=2^9 clauses=1 explore_ms=51 derive_ms=0 certify_ms=22
+pipe N=2 W=32,cubes,0,1,458.49,456.626,81.8,0.0,,PROVED k=1 states=24 of=2^9 clauses=20 explore_ms=48 derive_ms=134 certify_ms=12
+pipe N=2 W=32,spacer,0,1,2180.795,2160.935,111.1,0.04,,PROVED
+pipe N=2 W=32,spacer-bits,0,0,30017.607,29907.906,184.1,0.18,,TIMEOUT
+pipe N=2 W=32,pdr,0,1,20175.345,20120.021,47.6,0.11,," flops (out of 170) (cex = 0, ave = 8.29) Verification of invariant with 4601 clauses was successful.  Time =     0.05 sec Property proved.  Time =    20.16 sec"
+pipe N=2 W=32,raw,1,1,375.72,375.181,79.4,0.0,,PROVED k=1 states=24 of=2^9 clauses=1 explore_ms=60 derive_ms=0 certify_ms=22
+pipe N=2 W=32,cubes,1,1,511.685,507.589,81.8,0.0,,PROVED k=1 states=24 of=2^9 clauses=20 explore_ms=46 derive_ms=153 certify_ms=15
+pipe N=2 W=32,spacer,1,1,1762.468,1753.957,111.0,0.03,,PROVED
+pipe N=2 W=32,pdr,1,1,20866.731,20817.037,47.8,0.12,," flops (out of 170) (cex = 0, ave = 8.29) Verification of invariant with 4601 clauses was successful.  Time =     0.05 sec Property proved.  Time =    20.85 sec"
+pipe N=2 W=32,cubes,2,1,601.121,599.495,81.8,0.0,,PROVED k=1 states=24 of=2^9 clauses=20 explore_ms=72 derive_ms=183 certify_ms=17
+pipe N=2 W=32,spacer,2,1,1754.006,1748.748,111.1,0.01,,PROVED
+pipe N=2 W=32,pdr,2,1,20883.338,20772.853,47.8,0.18,," flops (out of 170) (cex = 0, ave = 8.29) Verification of invariant with 4601 clauses was successful.  Time =     0.05 sec Property proved.  Time =    20.87 sec"
+pipe N=2 W=32,raw,2,1,383.064,382.965,79.4,0.0,,PROVED k=1 states=24 of=2^9 clauses=1 explore_ms=53 derive_ms=0 certify_ms=22
+pipe N=4 W=32,plain,0,0,30014.527,29938.569,213.2,0.16,,TIMEOUT
+pipe N=4 W=32,raw,0,1,1338.148,1336.203,90.2,0.02,,PROVED k=1 states=240 of=2^17 clauses=1 explore_ms=49 derive_ms=0 certify_ms=82
+pipe N=4 W=32,cubes,0,1,2838.5,2838.582,91.7,0.01,,PROVED k=1 states=240 of=2^17 clauses=64 explore_ms=62 derive_ms=1428 certify_ms=46
+pipe N=4 W=32,spacer,0,1,22963.552,22908.314,244.1,0.1,,PROVED
+pipe N=4 W=32,spacer-bits,0,0,30015.967,29903.011,186.2,0.19,,TIMEOUT
+pipe N=4 W=32,pdr,0,0,30046.228,29959.127,49.0,0.18,,"r/stateright-tl/target/handoff/pipe-N4-W32-BUG0.aig; strash; orpos; pdr -T 30"" Reached timeout (30 seconds) in frame 5. Property UNDECIDED.  Time =    30.02 sec"
+pipe N=4 W=32,raw,1,1,1389.538,1385.88,90.2,0.0,,PROVED k=1 states=240 of=2^17 clauses=1 explore_ms=52 derive_ms=0 certify_ms=80
+pipe N=4 W=32,cubes,1,1,2671.631,2664.757,91.5,0.01,,PROVED k=1 states=240 of=2^17 clauses=64 explore_ms=50 derive_ms=1183 certify_ms=50
+pipe N=4 W=32,spacer,1,1,22964.572,22903.939,244.3,0.13,,PROVED
+pipe N=4 W=32,cubes,2,1,2361.962,2353.105,91.6,0.03,,PROVED k=1 states=240 of=2^17 clauses=64 explore_ms=68 derive_ms=1260 certify_ms=30
+pipe N=4 W=32,spacer,2,1,23360.356,23298.894,244.2,0.15,,PROVED
+pipe N=4 W=32,raw,2,1,1477.817,1469.593,90.1,0.02,,PROVED k=1 states=240 of=2^17 clauses=1 explore_ms=67 derive_ms=0 certify_ms=111
+pipe N=8 W=32,plain,0,0,30020.657,29901.969,242.6,0.19,,TIMEOUT
+pipe N=8 W=32,raw,0,0,30018.488,29917.778,340.3,0.18,,TIMEOUT
+pipe N=8 W=32,cubes,0,1,17708.814,17612.466,124.8,0.15,,PROVED k=1 states=11520 of=2^33 clauses=224 explore_ms=82 derive_ms=8328 certify_ms=102
+pipe N=8 W=32,spacer,0,0,30029.973,29958.505,667.4,0.19,,TIMEOUT
+pipe N=8 W=32,spacer-bits,0,0,30018.905,29931.897,191.9,0.2,,TIMEOUT
+pipe N=8 W=32,pdr,0,0,30042.085,29960.585,51.7,0.16,,"r/stateright-tl/target/handoff/pipe-N8-W32-BUG0.aig; strash; orpos; pdr -T 30"" Reached timeout (30 seconds) in frame 5. Property UNDECIDED.  Time =    30.02 sec"
+pipe N=8 W=32,cubes,1,1,19432.952,19374.732,124.9,0.15,,PROVED k=1 states=11520 of=2^33 clauses=224 explore_ms=112 derive_ms=9327 certify_ms=144
+pipe N=8 W=32,cubes,2,1,18106.332,17999.43,124.7,0.13,,PROVED k=1 states=11520 of=2^33 clauses=224 explore_ms=85 derive_ms=8523 certify_ms=168
+credit N=4 W=32,plain,0,0,1572.435,1573.563,161.8,0.01,,UNDECIDED k=20
+credit N=4 W=32,raw,0,0,1745.607,1746.223,177.4,0.0,,UNDECIDED k=20 states=8 of=2^5 clauses=1 explore_ms=55 derive_ms=0 certify_ms=13
+credit N=4 W=32,cubes,0,0,2255.515,2252.705,189.0,0.03,,UNDECIDED k=20 states=8 of=2^5 clauses=6 explore_ms=47 derive_ms=983 certify_ms=4
+credit N=4 W=32,spacer,0,1,152.849,151.438,65.5,0.0,,PROVED
+credit N=4 W=32,spacer-bits,0,1,152.298,151.201,65.9,0.0,,PROVED
+credit N=4 W=32,pdr,0,1,29.64,28.649,,0.0,," 33 flops (out of 37) (cex = 0, ave = 35.00) Verification of invariant with 1 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.02 sec"
+credit N=4 W=32,spacer,1,1,144.196,143.462,65.5,0.0,,PROVED
+credit N=4 W=32,spacer-bits,1,1,145.424,144.356,65.9,0.01,,PROVED
+credit N=4 W=32,pdr,1,1,32.345,31.281,,0.01,," 33 flops (out of 37) (cex = 0, ave = 35.00) Verification of invariant with 1 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.02 sec"
+credit N=4 W=32,spacer-bits,2,1,192.81,174.589,66.0,0.02,,PROVED
+credit N=4 W=32,pdr,2,1,38.65,37.645,,0.0,," 33 flops (out of 37) (cex = 0, ave = 35.00) Verification of invariant with 1 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.03 sec"
+credit N=4 W=32,spacer,2,1,144.696,144.052,65.4,0.01,,PROVED
+fifo N=8 W=1,plain,0,0,30010.393,29878.801,114.5,0.23,,TIMEOUT
+fifo N=8 W=1,raw,0,1,456.374,455.798,78.8,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=49 derive_ms=0 certify_ms=193
+fifo N=8 W=1,cubes,0,1,2681.173,2688.787,91.1,0.01,,PROVED k=1 states=360 of=2^26 clauses=231 explore_ms=48 derive_ms=2362 certify_ms=118
+fifo N=8 W=1,spacer,0,0,30017.369,29844.868,295.5,0.24,,TIMEOUT
+fifo N=8 W=1,spacer-bits,0,0,30013.338,29930.733,197.3,0.18,,TIMEOUT
+fifo N=8 W=1,pdr,0,1,693.923,691.869,49.6,0.0,,"6 flops (out of 36) (cex = 0, ave = 10.93) Verification of invariant with 539 clauses was successful.  Time =     0.01 sec Property proved.  Time =     0.68 sec"
+fifo N=8 W=1,raw,1,1,414.16,413.158,78.7,0.02,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=48 derive_ms=0 certify_ms=161
+fifo N=8 W=1,cubes,1,1,2441.96,2448.601,91.1,0.0,,PROVED k=1 states=360 of=2^26 clauses=231 explore_ms=51 derive_ms=2111 certify_ms=125
+fifo N=8 W=1,pdr,1,1,766.488,759.73,49.8,0.0,,"6 flops (out of 36) (cex = 0, ave = 10.93) Verification of invariant with 539 clauses was successful.  Time =     0.01 sec Property proved.  Time =     0.76 sec"
+fifo N=8 W=1,cubes,2,1,2427.91,2433.083,91.2,0.01,,PROVED k=1 states=360 of=2^26 clauses=231 explore_ms=46 derive_ms=2088 certify_ms=144
+fifo N=8 W=1,pdr,2,1,707.675,698.984,49.7,0.01,,"6 flops (out of 36) (cex = 0, ave = 10.93) Verification of invariant with 539 clauses was successful.  Time =     0.01 sec Property proved.  Time =     0.70 sec"
+fifo N=8 W=1,raw,2,1,404.784,403.684,78.8,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=51 derive_ms=0 certify_ms=158
+fifo N=8 W=8,plain,0,0,30011.243,29870.099,159.9,0.21,,TIMEOUT
+fifo N=8 W=8,raw,0,1,411.361,410.74,79.3,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=48 derive_ms=0 certify_ms=139
+fifo N=8 W=8,cubes,0,1,3254.853,3229.96,97.0,0.04,,PROVED k=1 states=360 of=2^26 clauses=235 explore_ms=59 derive_ms=2848 certify_ms=122
+fifo N=8 W=8,spacer,0,0,30016.29,30002.772,144.5,0.08,,TIMEOUT
+fifo N=8 W=8,spacer-bits,0,0,30014.765,29766.15,205.7,0.35,,TIMEOUT
+fifo N=8 W=8,pdr,0,1,4439.315,4407.097,52.4,0.06,," flops (out of 99) (cex = 0, ave = 11.02) Verification of invariant with 1722 clauses was successful.  Time =     0.03 sec Property proved.  Time =     4.43 sec"
+fifo N=8 W=8,raw,1,1,587.152,583.961,79.3,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=70 derive_ms=0 certify_ms=212
+fifo N=8 W=8,cubes,1,1,3274.972,3270.93,97.1,0.04,,PROVED k=1 states=360 of=2^26 clauses=235 explore_ms=50 derive_ms=2912 certify_ms=131
+fifo N=8 W=8,pdr,1,1,4305.112,4284.014,52.5,0.03,," flops (out of 99) (cex = 0, ave = 11.02) Verification of invariant with 1722 clauses was successful.  Time =     0.03 sec Property proved.  Time =     4.30 sec"
+fifo N=8 W=8,cubes,2,1,3229.494,3235.06,97.0,0.0,,PROVED k=1 states=360 of=2^26 clauses=235 explore_ms=47 derive_ms=2885 certify_ms=115
+fifo N=8 W=8,pdr,2,1,4314.103,4305.687,52.6,0.02,," flops (out of 99) (cex = 0, ave = 11.02) Verification of invariant with 1722 clauses was successful.  Time =     0.03 sec Property proved.  Time =     4.30 sec"
+fifo N=8 W=8,raw,2,1,417.471,416.645,79.2,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=49 derive_ms=0 certify_ms=143
+fifo N=8 W=128,plain,0,0,30012.905,29901.959,246.5,0.2,,TIMEOUT
+fifo N=8 W=128,raw,0,1,1286.308,1281.562,92.8,0.02,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=46 derive_ms=0 certify_ms=119
+fifo N=8 W=128,cubes,0,1,16091.405,16067.001,152.8,0.06,,PROVED k=1 states=360 of=2^26 clauses=229 explore_ms=45 derive_ms=14774 certify_ms=102
+fifo N=8 W=128,spacer,0,0,30019.277,29967.224,334.3,0.12,,TIMEOUT
+fifo N=8 W=128,spacer-bits,0,0,30012.153,29970.573,408.9,0.12,,TIMEOUT
+fifo N=8 W=128,pdr,0,0,30037.483,30003.262,70.9,0.11,,"/stateright-tl/target/handoff/fifo-N8-W128-BUG0.aig; strash; orpos; pdr -T 30"" Reached timeout (30 seconds) in frame 5. Property UNDECIDED.  Time =    30.02 sec"
+fifo N=8 W=128,raw,1,1,1323.182,1312.301,92.7,0.02,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=51 derive_ms=0 certify_ms=118
+fifo N=8 W=128,cubes,1,1,18793.971,18753.216,152.9,0.12,,PROVED k=1 states=360 of=2^26 clauses=229 explore_ms=41 derive_ms=17404 certify_ms=145
+fifo N=8 W=128,cubes,2,1,18634.241,18587.297,152.8,0.09,,PROVED k=1 states=360 of=2^26 clauses=229 explore_ms=43 derive_ms=17144 certify_ms=120
+fifo N=8 W=128,raw,2,1,1340.42,1336.326,92.8,0.0,,PROVED k=1 states=360 of=2^26 clauses=1 explore_ms=51 derive_ms=0 certify_ms=122
+fifo N=16 W=1,plain,0,0,30011.433,29904.357,140.9,0.21,,TIMEOUT
+fifo N=16 W=1,raw,0,1,4410.543,4395.794,115.3,0.02,,PROVED k=1 states=2448 of=2^50 clauses=1 explore_ms=59 derive_ms=0 certify_ms=3893
+fifo N=16 W=1,cubes,0,0,30012.503,29894.19,159.5,0.24,,TIMEOUT
+fifo N=16 W=1,spacer,0,0,30023.632,29929.745,297.8,0.2,,TIMEOUT
+fifo N=16 W=1,spacer-bits,0,0,30014.295,29885.584,199.3,0.21,,TIMEOUT
+fifo N=16 W=1,pdr,0,0,30034.551,29843.463,63.3,0.28,,"/stateright-tl/target/handoff/fifo-N16-W1-BUG0.aig; strash; orpos; pdr -T 30"" Reached timeout (30 seconds) in frame 14. Property UNDECIDED.  Time =    30.02 sec"
+fifo N=16 W=1,raw,1,1,7525.835,7515.066,115.4,0.03,,PROVED k=1 states=2448 of=2^50 clauses=1 explore_ms=98 derive_ms=0 certify_ms=6771
+fifo N=16 W=1,raw,2,1,6471.266,6458.112,115.5,0.04,,PROVED k=1 states=2448 of=2^50 clauses=1 explore_ms=57 derive_ms=0 certify_ms=5629
+pipe N=4 W=4,plain,0,0,30012.936,29821.904,130.1,0.26,,TIMEOUT
+pipe N=4 W=4,raw,0,1,358.29,357.891,78.0,0.0,,PROVED k=1 states=240 of=2^17 clauses=1 explore_ms=64 derive_ms=0 certify_ms=93
+pipe N=4 W=4,cubes,0,1,363.139,362.5,79.3,0.03,,PROVED k=1 states=240 of=2^17 clauses=64 explore_ms=61 derive_ms=73 certify_ms=38
+pipe N=4 W=4,spacer,0,1,9184.875,9148.841,147.0,0.06,,PROVED
+pipe N=4 W=4,spacer-bits,0,0,30011.434,29843.82,193.1,0.25,,TIMEOUT
+pipe N=4 W=4,pdr,0,1,411.295,407.726,36.9,0.01,,"54 flops (out of 54) (cex = 0, ave = 7.76) Verification of invariant with 311 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.40 sec"
+pipe N=4 W=4,raw,1,1,320.616,318.719,77.9,0.01,,PROVED k=1 states=240 of=2^17 clauses=1 explore_ms=52 derive_ms=0 certify_ms=87
+pipe N=4 W=4,cubes,1,1,285.033,283.732,79.4,0.0,,PROVED k=1 states=240 of=2^17 clauses=64 explore_ms=54 derive_ms=56 certify_ms=26
+pipe N=4 W=4,spacer,1,1,8044.254,7998.683,146.6,0.06,,PROVED
+pipe N=4 W=4,pdr,1,1,426.377,423.824,37.4,0.01,,"54 flops (out of 54) (cex = 0, ave = 7.76) Verification of invariant with 311 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.41 sec"
+pipe N=4 W=4,cubes,2,1,345.186,343.973,79.2,0.01,,PROVED k=1 states=240 of=2^17 clauses=64 explore_ms=72 derive_ms=64 certify_ms=31
+pipe N=4 W=4,spacer,2,1,6816.86,6755.287,146.9,0.08,,PROVED
+pipe N=4 W=4,pdr,2,1,440.201,437.068,37.2,0.0,,"54 flops (out of 54) (cex = 0, ave = 7.76) Verification of invariant with 311 clauses was successful.  Time =     0.00 sec Property proved.  Time =     0.43 sec"
+pipe N=4 W=4,raw,2,1,361.013,360.618,77.9,0.0,,PROVED k=1 states=240 of=2^17 clauses=1 explore_ms=55 derive_ms=0 certify_ms=97
+pipe N=8 W=4,plain,0,0,30012.728,29857.562,170.6,0.26,,TIMEOUT
+pipe N=8 W=4,raw,0,1,17718.264,17671.007,319.6,0.1,,PROVED k=1 states=11520 of=2^33 clauses=1 explore_ms=83 derive_ms=1 certify_ms=15162
+pipe N=8 W=4,cubes,0,1,670.878,670.36,92.4,0.01,,PROVED k=1 states=11520 of=2^33 clauses=224 explore_ms=105 derive_ms=213 certify_ms=105
+pipe N=8 W=4,spacer,0,0,30019.05,29859.616,229.2,0.25,,TIMEOUT
+pipe N=8 W=4,spacer-bits,0,0,30016.793,29838.33,196.2,0.28,,TIMEOUT
+pipe N=8 W=4,pdr,0,1,2453.111,2448.442,58.8,0.01,," flops (out of 102) (cex = 0, ave = 10.02) Verification of invariant with 767 clauses was successful.  Time =     0.01 sec Property proved.  Time =     2.44 sec"
+pipe N=8 W=4,raw,1,1,22723.512,22696.302,320.0,0.1,,PROVED k=1 states=11520 of=2^33 clauses=1 explore_ms=123 derive_ms=1 certify_ms=20208
+pipe N=8 W=4,cubes,1,1,743.486,743.925,92.5,0.01,,PROVED k=1 states=11520 of=2^33 clauses=224 explore_ms=97 derive_ms=231 certify_ms=140
+pipe N=8 W=4,pdr,1,1,2179.241,2137.13,58.9,0.05,," flops (out of 102) (cex = 0, ave = 10.02) Verification of invariant with 767 clauses was successful.  Time =     0.01 sec Property proved.  Time =     2.17 sec"
+pipe N=8 W=4,cubes,2,1,578.415,572.519,92.5,0.03,,PROVED k=1 states=11520 of=2^33 clauses=224 explore_ms=92 derive_ms=157 certify_ms=95
+pipe N=8 W=4,pdr,2,1,2171.114,2164.043,58.9,0.01,," flops (out of 102) (cex = 0, ave = 10.02) Verification of invariant with 767 clauses was successful.  Time =     0.01 sec Property proved.  Time =     2.16 sec"
+pipe N=8 W=4,raw,2,1,17858.593,17736.149,319.9,0.18,,PROVED k=1 states=11520 of=2^33 clauses=1 explore_ms=86 derive_ms=1 certify_ms=14975

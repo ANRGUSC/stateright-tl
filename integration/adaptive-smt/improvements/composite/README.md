@@ -13,18 +13,16 @@ ways of giving control to explicit search and indexes to Z3.
 
 * **Plain induction already solves this model.** One monolithic Z3 query proves every property for all indexes and any
   number of events, for each F. Neither mix proves more. End to end, monolithic was fastest up to F = 3, and close to a tie with
-  mixed B at F = 4. *Recheck: first table, "monolithic induction + invariant" against both mixed rows.*
+  mixed B at F = 4.
 * **The encoding mattered more than the partition.** Bit-blasting the same query takes seconds for one follower and gave
   no verdict in 30 s for two. Translated exactly to linear integer arithmetic it takes a fraction of a second.
-  *Recheck: "the same bit-blasted" row.*
 * **Splitting by control vector (mixed A) hurts.** It repeats the same index reasoning once per control vector, and the
-  number of vectors grows with F (8, 36, 120, 330). *Recheck: queries and Z3 time in the second table.*
+  number of vectors grows with F (8, 36, 120, 330).
 * **Splitting by follower (mixed B) helps explicit search clearly, and Z3 only at the largest F.** The follower contract does not depend on F, so its Z3 time stays flat
-  while the monolithic query grows. By F = 4 it needed less than half the Z3 time, but only tens to hundreds of milliseconds are at stake. The trend suggests a real gain for larger clusters, which we did not test. *Recheck: second table.* With
+  while the monolithic query grows. By F = 4 it needed less than half the Z3 time, but only tens to hundreds of milliseconds are at stake. The trend suggests a real gain for larger clusters, which we did not test. With
   native enumeration instead of Z3, the same decomposition reaches index bounds at which BFS of the whole cluster runs out of time or states,
-  although BFS is faster at tiny bounds. So this gain comes from composition, not from mixing engines. *Recheck: explicit table,
-  largest bounds.*
-* **Shallow bugs are found fastest by BFS** with indexes up to 3. *Recheck: mutant table.*
+  although BFS is faster at tiny bounds. So this gain comes from composition, not from mixing engines.
+* **Shallow bugs are found fastest by BFS** with indexes up to 3.
 
 This is one model with one kind of bug depth. It does not show that mixing never helps.
 

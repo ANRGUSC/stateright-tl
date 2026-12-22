@@ -114,15 +114,16 @@ their own differential tests in `engine/verify.py` and `extraction/verify.py`.
 
 ## Results
 
-What to look for when the tables are regenerated:
+What the tables show:
 
-* Symmetric models (ack, allocation, lock, malachite) should show no cell where
-  SMT wins. Their canonical state counts grow polynomially in N.
-* Queue and monitor store arbitrary data, so their state count grows by about
-  four per step in N. SMT should overtake here at some N, and pull away beyond.
-* Raft and Reno have few states but quadratically many transitions in the input
-  count. The crossover sits near the published 2,048 inputs or above it.
-  Increasing the depth costs SMT time and leaves the fixpoint unchanged.
+* **Symmetric models** (ack, allocation, lock, malachite): SMT wins in no cell. Their
+  canonical state counts grow polynomially in N.
+* **Queue and monitor** store arbitrary data, so their state count grows by about
+  four per step in N. SMT wins from the smallest sizes measured here, queue N=9 and
+  monitor N=8, and pulls away beyond.
+* **Raft and Reno** have few states but quadratically many transitions in the input
+  count. At depth 6 the crossover lies between 2,048 and 4,096 inputs. Going to depth 16
+  costs SMT time and leaves the fixpoint unchanged, so BFS wins there by more.
 * SMT gets neither the symmetry nor the depth-free fixpoint. The same argument
   would allow ordering the IDs in its encoding, and this experiment does not
   measure how much that helps. So a symmetric row compares a reduced explicit
