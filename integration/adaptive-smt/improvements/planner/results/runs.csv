@@ -1,0 +1,1245 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+ack-4-4,plain,0,1,4.263,3.687,,0.01,,PASS bounded=4 states=31 ms=0.472 cpu=0.669 id=11097
+ack-4-4,trace,0,1,4.973,4.723,,0.0,,PASS bounded=4 states=31 ms=0.841 cpu=1.458 id=11100
+ack-4-4,nfsqo,0,1,18.321,17.805,36.3,0.0,,PASS bounded=4 states=- ctx=8.229 unroll=1.351 solve=2.276 ms=12.204 cpu=12.506 id=11104
+ack-4-4,nfsq,0,1,18.153,17.812,36.3,0.0,,PASS bounded=4 states=- ctx=7.532 unroll=1.399 solve=3.324 ms=12.507 cpu=12.924 id=11106
+ack-4-4,trace,1,1,3.892,3.793,,0.01,,PASS bounded=4 states=31 ms=0.585 cpu=1.032 id=11108
+ack-4-4,nfsqo,1,1,14.772,14.295,36.3,0.0,,PASS bounded=4 states=- ctx=7.111 unroll=1.023 solve=1.520 ms=9.810 cpu=10.141 id=11112
+ack-4-4,nfsq,1,1,16.689,16.106,36.4,0.01,,PASS bounded=4 states=- ctx=7.309 unroll=1.221 solve=3.020 ms=11.810 cpu=12.152 id=11114
+ack-4-4,plain,1,1,4.751,4.339,,0.01,,PASS bounded=4 states=31 ms=0.553 cpu=0.735 id=11116
+ack-4-4,nfsqo,2,1,15.427,14.986,36.4,0.02,,PASS bounded=4 states=- ctx=6.971 unroll=0.994 solve=1.503 ms=9.632 cpu=9.971 id=11119
+ack-4-4,nfsq,2,1,24.069,23.698,36.4,0.01,,PASS bounded=4 states=- ctx=9.135 unroll=2.009 solve=5.370 ms=16.871 cpu=17.231 id=11121
+ack-4-4,plain,2,1,5.342,5.023,,0.0,,PASS bounded=4 states=31 ms=0.530 cpu=0.873 id=11123
+ack-4-4,trace,2,1,5.861,5.583,,0.0,,PASS bounded=4 states=31 ms=1.072 cpu=1.395 id=11126
+ack-4-4,nfsq,3,1,24.566,24.051,36.3,0.01,,PASS bounded=4 states=- ctx=9.834 unroll=2.045 solve=4.355 ms=16.705 cpu=17.050 id=11130
+ack-4-4,plain,3,1,6.713,6.479,,0.0,,PASS bounded=4 states=31 ms=0.640 cpu=0.957 id=11132
+ack-4-4,trace,3,1,4.68,4.446,,0.0,,PASS bounded=4 states=31 ms=0.632 cpu=1.275 id=11135
+ack-4-4,nfsqo,3,1,18.897,17.0,36.4,0.02,,PASS bounded=4 states=- ctx=7.611 unroll=1.328 solve=1.812 ms=11.042 cpu=11.398 id=11139
+ack-4-4,plain,4,1,5.061,4.767,,0.0,,PASS bounded=4 states=31 ms=0.518 cpu=0.809 id=11141
+ack-4-4,trace,4,1,5.216,4.851,,0.01,,PASS bounded=4 states=31 ms=0.621 cpu=1.206 id=11144
+ack-4-4,nfsqo,4,1,16.275,14.697,36.3,0.02,,PASS bounded=4 states=- ctx=6.738 unroll=0.960 solve=2.411 ms=10.423 cpu=9.881 id=11148
+ack-4-4,nfsq,4,1,20.396,19.57,36.3,0.0,,PASS bounded=4 states=- ctx=7.647 unroll=1.446 solve=3.855 ms=13.251 cpu=13.453 id=11150
+ack-6-6,plain,0,1,4.215,4.064,,0.01,,PASS bounded=6 states=127 ms=0.621 cpu=0.981 id=11153
+ack-6-6,trace,0,1,4.861,4.399,,0.0,,PASS bounded=6 states=127 ms=0.660 cpu=1.397 id=11156
+ack-6-6,nfsqo,0,1,22.757,19.507,36.6,0.02,,PASS bounded=6 states=- ctx=7.393 unroll=1.970 solve=5.370 ms=15.246 cpu=14.904 id=11160
+ack-6-6,nfsq,0,1,21.009,20.24,36.7,0.01,,PASS bounded=6 states=- ctx=6.929 unroll=1.484 solve=6.432 ms=15.202 cpu=15.425 id=11162
+ack-6-6,trace,1,1,4.996,5.121,,0.0,,PASS bounded=6 states=127 ms=0.806 cpu=1.624 id=11164
+ack-6-6,nfsqo,1,1,19.71,19.348,36.6,0.0,,PASS bounded=6 states=- ctx=7.466 unroll=1.330 solve=5.283 ms=14.487 cpu=14.881 id=11168
+ack-6-6,nfsq,1,1,34.9,34.734,36.7,0.01,,PASS bounded=6 states=- ctx=9.486 unroll=3.146 solve=12.868 ms=26.194 cpu=26.751 id=11170
+ack-6-6,plain,1,1,5.284,4.426,,0.0,,PASS bounded=6 states=127 ms=0.883 cpu=1.109 id=11172
+ack-6-6,nfsqo,2,1,21.213,20.409,36.6,0.01,,PASS bounded=6 states=- ctx=7.304 unroll=1.706 solve=5.700 ms=15.253 cpu=15.512 id=11175
+ack-6-6,nfsq,2,1,24.904,24.158,36.7,0.01,,PASS bounded=6 states=- ctx=7.730 unroll=1.946 solve=8.198 ms=18.450 cpu=18.880 id=11177
+ack-6-6,plain,2,1,4.614,4.354,,0.0,,PASS bounded=6 states=127 ms=0.553 cpu=0.896 id=11179
+ack-6-6,trace,2,1,4.982,4.144,,0.01,,PASS bounded=6 states=127 ms=0.828 cpu=1.066 id=11182
+ack-6-6,nfsq,3,1,21.256,20.716,36.7,0.0,,PASS bounded=6 states=- ctx=7.335 unroll=1.499 solve=6.798 ms=16.075 cpu=16.482 id=11186
+ack-6-6,plain,3,1,4.103,3.782,,0.02,,PASS bounded=6 states=127 ms=0.549 cpu=0.820 id=11188
+ack-6-6,trace,3,1,4.876,4.565,,0.0,,PASS bounded=6 states=127 ms=1.331 cpu=1.572 id=11191
+ack-6-6,nfsqo,3,1,25.046,19.21,36.6,0.02,,PASS bounded=6 states=- ctx=8.063 unroll=1.548 solve=4.684 ms=14.655 cpu=14.148 id=11195
+ack-6-6,plain,4,1,3.795,3.385,,0.01,,PASS bounded=6 states=127 ms=0.476 cpu=0.773 id=11197
+ack-6-6,trace,4,1,4.983,4.809,,0.01,,PASS bounded=6 states=127 ms=1.006 cpu=1.411 id=11200
+ack-6-6,nfsqo,4,1,18.14,17.618,36.6,0.0,,PASS bounded=6 states=- ctx=6.753 unroll=1.362 solve=4.794 ms=13.352 cpu=13.616 id=11204
+ack-6-6,nfsq,4,1,21.388,20.752,36.7,0.0,,PASS bounded=6 states=- ctx=8.230 unroll=1.436 solve=6.227 ms=16.259 cpu=16.669 id=11206
+ack-8-8,plain,0,1,3.925,3.736,,0.01,,PASS bounded=8 states=511 ms=0.837 cpu=1.147 id=11209
+ack-8-8,trace,0,1,4.578,4.46,,0.01,,PASS bounded=8 states=511 ms=1.081 cpu=1.660 id=11212
+ack-8-8,nfsqo,0,1,23.276,21.347,36.8,0.0,,PASS bounded=8 states=- ctx=7.875 unroll=1.986 solve=7.701 ms=18.566 cpu=17.403 id=11216
+ack-8-8,nfsq,0,1,37.695,37.545,38.0,0.0,,PASS bounded=8 states=- ctx=6.954 unroll=2.002 solve=22.672 ms=32.656 cpu=33.228 id=11218
+ack-8-8,trace,1,1,4.612,4.61,,0.01,,PASS bounded=8 states=511 ms=1.059 cpu=1.658 id=11220
+ack-8-8,nfsqo,1,1,20.569,20.141,36.7,0.0,,PASS bounded=8 states=- ctx=6.840 unroll=1.569 solve=6.657 ms=15.624 cpu=15.871 id=11224
+ack-8-8,nfsq,1,1,45.801,44.405,37.9,0.01,,PASS bounded=8 states=- ctx=7.611 unroll=2.743 solve=28.533 ms=40.133 cpu=39.514 id=11226
+ack-8-8,plain,1,1,5.04,4.353,,0.01,,PASS bounded=8 states=511 ms=1.044 cpu=1.220 id=11228
+ack-8-8,nfsqo,2,1,23.353,21.07,36.7,0.0,,PASS bounded=8 states=- ctx=7.034 unroll=1.597 solve=6.866 ms=16.090 cpu=16.262 id=11231
+ack-8-8,nfsq,2,1,36.311,35.448,38.1,0.0,,PASS bounded=8 states=- ctx=6.596 unroll=1.825 solve=21.732 ms=31.083 cpu=31.237 id=11233
+ack-8-8,plain,2,1,4.957,4.551,,0.0,,PASS bounded=8 states=511 ms=0.870 cpu=1.064 id=11235
+ack-8-8,trace,2,1,4.637,4.366,,0.01,,PASS bounded=8 states=511 ms=0.901 cpu=1.335 id=11238
+ack-8-8,nfsq,3,1,42.59,39.23,37.9,0.01,,PASS bounded=8 states=- ctx=8.842 unroll=2.269 solve=24.804 ms=36.887 cpu=34.812 id=11242
+ack-8-8,plain,3,1,4.463,4.174,,0.01,,PASS bounded=8 states=511 ms=0.969 cpu=1.236 id=11244
+ack-8-8,trace,3,1,7.571,5.405,,0.0,,PASS bounded=8 states=511 ms=1.030 cpu=1.672 id=11247
+ack-8-8,nfsqo,3,1,21.396,20.314,36.7,0.01,,PASS bounded=8 states=- ctx=7.768 unroll=1.680 solve=6.575 ms=16.502 cpu=16.246 id=11251
+ack-8-8,plain,4,1,5.798,5.289,,0.0,,PASS bounded=8 states=511 ms=1.131 cpu=1.286 id=11253
+ack-8-8,trace,4,1,4.622,4.17,,0.01,,PASS bounded=8 states=511 ms=1.179 cpu=1.411 id=11256
+ack-8-8,nfsqo,4,1,40.921,40.505,36.8,0.0,,PASS bounded=8 states=- ctx=11.299 unroll=2.549 solve=16.206 ms=31.420 cpu=31.762 id=11260
+ack-8-8,nfsq,4,1,39.779,39.293,38.0,0.02,,PASS bounded=8 states=- ctx=7.217 unroll=2.408 solve=23.751 ms=34.289 cpu=34.722 id=11262
+ack-10-10,plain,0,1,5.919,5.404,,0.01,,PASS bounded=10 states=2047 ms=2.260 cpu=2.450 id=11265
+ack-10-10,trace,0,1,5.778,5.809,,0.0,,PASS bounded=10 states=2047 ms=2.299 cpu=2.993 id=11268
+ack-10-10,nfsqo,0,1,28.106,27.577,37.2,0.01,,PASS bounded=10 states=- ctx=6.838 unroll=1.891 solve=13.181 ms=22.800 cpu=23.066 id=11272
+ack-10-10,nfsq,0,1,75.996,75.297,39.1,0.0,,PASS bounded=10 states=- ctx=7.895 unroll=3.455 solve=56.497 ms=69.944 cpu=70.037 id=11274
+ack-10-10,trace,1,1,6.01,5.797,,0.01,,PASS bounded=10 states=2047 ms=2.501 cpu=3.020 id=11276
+ack-10-10,nfsqo,1,1,33.774,33.272,37.2,0.0,,PASS bounded=10 states=- ctx=7.584 unroll=2.492 solve=16.742 ms=27.939 cpu=28.231 id=11280
+ack-10-10,nfsq,1,1,81.295,80.978,39.1,0.0,,PASS bounded=10 states=- ctx=7.607 unroll=3.422 solve=61.182 ms=74.327 cpu=75.044 id=11282
+ack-10-10,plain,1,1,6.37,5.923,,0.0,,PASS bounded=10 states=2047 ms=2.211 cpu=2.380 id=11284
+ack-10-10,nfsqo,2,1,34.073,33.656,37.2,0.01,,PASS bounded=10 states=- ctx=7.654 unroll=2.525 solve=16.752 ms=28.034 cpu=28.320 id=11287
+ack-10-10,nfsq,2,1,84.454,84.321,39.1,0.01,,PASS bounded=10 states=- ctx=7.679 unroll=3.451 solve=64.507 ms=77.847 cpu=78.483 id=11289
+ack-10-10,plain,2,1,6.749,6.39,,0.0,,PASS bounded=10 states=2047 ms=2.409 cpu=2.653 id=11291
+ack-10-10,trace,2,1,7.044,7.015,,0.0,,PASS bounded=10 states=2047 ms=2.856 cpu=3.481 id=11294
+ack-10-10,nfsq,3,1,70.825,70.616,39.0,0.02,,PASS bounded=10 states=- ctx=7.434 unroll=2.643 solve=53.287 ms=65.175 cpu=65.853 id=11298
+ack-10-10,plain,3,1,6.395,5.686,,0.0,,PASS bounded=10 states=2047 ms=2.500 cpu=2.735 id=11300
+ack-10-10,trace,3,1,7.971,6.56,,0.0,,PASS bounded=10 states=2047 ms=2.870 cpu=3.145 id=11303
+ack-10-10,nfsqo,3,1,38.035,37.701,37.3,0.01,,PASS bounded=10 states=- ctx=8.399 unroll=3.015 solve=18.903 ms=31.308 cpu=31.685 id=11307
+ack-10-10,plain,4,1,7.225,6.964,,0.0,,PASS bounded=10 states=2047 ms=2.688 cpu=2.942 id=11309
+ack-10-10,trace,4,1,9.203,7.716,,0.01,,PASS bounded=10 states=2047 ms=4.120 cpu=3.361 id=11312
+ack-10-10,nfsqo,4,1,28.886,28.417,37.1,0.0,,PASS bounded=10 states=- ctx=7.204 unroll=1.891 solve=13.408 ms=23.501 cpu=23.753 id=11316
+ack-10-10,nfsq,4,1,66.761,66.233,39.1,0.01,,PASS bounded=10 states=- ctx=7.253 unroll=2.752 solve=49.475 ms=61.301 cpu=61.637 id=11318
+ack-12-12,plain,0,1,14.537,14.065,,0.0,,PASS bounded=12 states=8191 ms=11.202 cpu=11.422 id=11321
+ack-12-12,trace,0,1,15.001,14.832,,0.01,,PASS bounded=12 states=8191 ms=10.228 cpu=10.820 id=11324
+ack-12-12,nfsqo,0,1,39.01,38.431,37.7,0.01,,PASS bounded=12 states=- ctx=7.806 unroll=2.679 solve=21.172 ms=32.917 cpu=33.154 id=11328
+ack-12-12,nfsq,0,1,164.908,159.855,42.0,0.03,,PASS bounded=12 states=- ctx=6.915 unroll=4.077 solve=145.651 ms=159.426 cpu=155.189 id=11330
+ack-12-12,trace,1,1,13.67,13.338,,0.0,,PASS bounded=12 states=8191 ms=9.987 cpu=10.441 id=11332
+ack-12-12,nfsqo,1,1,47.807,47.214,37.7,0.0,,PASS bounded=12 states=- ctx=7.876 unroll=3.232 solve=28.364 ms=41.094 cpu=41.374 id=11336
+ack-12-12,nfsq,1,1,179.466,179.159,42.0,0.01,,PASS bounded=12 states=- ctx=7.955 unroll=4.459 solve=154.810 ms=171.788 cpu=172.481 id=11338
+ack-12-12,plain,1,1,15.89,15.637,,0.0,,PASS bounded=12 states=8191 ms=11.544 cpu=11.800 id=11340
+ack-12-12,nfsqo,2,1,44.646,41.747,37.8,0.01,,PASS bounded=12 states=- ctx=7.401 unroll=4.326 solve=25.167 ms=38.494 cpu=36.695 id=11343
+ack-12-12,nfsq,2,1,134.874,132.853,42.0,0.02,,PASS bounded=12 states=- ctx=7.068 unroll=3.456 solve=115.971 ms=128.956 cpu=127.874 id=11345
+ack-12-12,plain,2,1,13.189,12.498,,0.01,,PASS bounded=12 states=8191 ms=9.598 cpu=9.744 id=11347
+ack-12-12,trace,2,1,14.449,13.364,,0.0,,PASS bounded=12 states=8191 ms=10.863 cpu=10.580 id=11350
+ack-12-12,nfsq,3,1,153.558,153.428,42.0,0.01,,PASS bounded=12 states=- ctx=7.904 unroll=4.524 solve=131.375 ms=146.868 cpu=147.591 id=11354
+ack-12-12,plain,3,1,12.829,12.384,,0.01,,PASS bounded=12 states=8191 ms=8.894 cpu=9.059 id=11356
+ack-12-12,trace,3,1,13.372,13.133,,0.0,,PASS bounded=12 states=8191 ms=9.383 cpu=9.963 id=11359
+ack-12-12,nfsqo,3,1,41.199,38.803,37.7,0.01,,PASS bounded=12 states=- ctx=9.254 unroll=3.189 solve=22.378 ms=35.987 cpu=34.552 id=11363
+ack-12-12,plain,4,1,15.071,14.086,,0.0,,PASS bounded=12 states=8191 ms=10.601 cpu=10.743 id=11365
+ack-12-12,trace,4,1,13.986,13.845,,0.0,,PASS bounded=12 states=8191 ms=9.477 cpu=10.247 id=11368
+ack-12-12,nfsqo,4,1,35.611,32.665,37.8,0.02,,PASS bounded=12 states=- ctx=6.487 unroll=2.220 solve=20.707 ms=30.499 cpu=28.485 id=11372
+ack-12-12,nfsq,4,1,149.634,147.36,42.0,0.0,,PASS bounded=12 states=- ctx=6.998 unroll=3.758 solve=129.740 ms=143.189 cpu=141.971 id=11374
+ack-13-13,plain,0,1,24.566,23.686,,0.01,,PASS bounded=13 states=16383 ms=20.781 cpu=20.431 id=11377
+ack-13-13,trace,0,1,23.636,23.756,,0.02,,PASS bounded=13 states=16383 ms=18.543 cpu=19.474 id=11380
+ack-13-13,nfsqo,0,1,47.505,47.065,37.9,0.0,,PASS bounded=13 states=- ctx=7.558 unroll=2.813 solve=30.194 ms=42.055 cpu=42.368 id=11384
+ack-13-13,nfsq,0,1,223.245,218.898,43.5,0.0,,PASS bounded=13 states=- ctx=7.843 unroll=4.722 solve=200.818 ms=216.622 cpu=213.348 id=11386
+ack-13-13,trace,1,1,23.508,23.487,,0.02,,PASS bounded=13 states=16383 ms=18.101 cpu=18.992 id=11388
+ack-13-13,nfsqo,1,1,45.441,44.865,38.0,0.01,,PASS bounded=13 states=- ctx=7.945 unroll=3.340 solve=27.350 ms=39.987 cpu=40.239 id=11394
+ack-13-13,nfsq,1,1,204.574,202.633,43.5,0.02,,PASS bounded=13 states=- ctx=8.123 unroll=4.145 solve=182.057 ms=197.240 cpu=196.161 id=11396
+ack-13-13,plain,1,1,22.744,22.318,,0.01,,PASS bounded=13 states=16383 ms=18.763 cpu=18.954 id=11398
+ack-13-13,nfsqo,2,1,46.664,46.19,38.0,0.02,,PASS bounded=13 states=- ctx=6.988 unroll=2.302 solve=31.275 ms=41.882 cpu=42.175 id=11401
+ack-13-13,nfsq,2,1,198.794,196.912,43.4,0.0,,PASS bounded=13 states=- ctx=7.137 unroll=4.249 solve=178.291 ms=192.761 cpu=191.650 id=11403
+ack-13-13,plain,2,1,28.73,27.824,,0.0,,PASS bounded=13 states=16383 ms=24.588 cpu=24.574 id=11405
+ack-13-13,trace,2,1,26.804,27.584,,0.01,,PASS bounded=13 states=16383 ms=22.120 cpu=23.710 id=11408
+ack-13-13,nfsq,3,1,188.323,186.811,43.4,0.0,,PASS bounded=13 states=- ctx=7.277 unroll=3.893 solve=167.620 ms=182.077 cpu=181.476 id=11414
+ack-13-13,plain,3,1,23.392,22.94,,0.02,,PASS bounded=13 states=16383 ms=19.907 cpu=20.147 id=11416
+ack-13-13,trace,3,1,20.908,21.013,,0.01,,PASS bounded=13 states=16383 ms=17.402 cpu=18.155 id=11419
+ack-13-13,nfsqo,3,1,45.248,44.053,38.0,0.0,,PASS bounded=13 states=- ctx=7.575 unroll=2.558 solve=28.111 ms=39.586 cpu=39.074 id=11423
+ack-13-13,plain,4,1,23.229,22.24,,0.01,,PASS bounded=13 states=16383 ms=19.548 cpu=19.075 id=11425
+ack-13-13,trace,4,1,24.013,24.208,,0.02,,PASS bounded=13 states=16383 ms=19.827 cpu=20.690 id=11428
+ack-13-13,nfsqo,4,1,50.344,43.957,37.9,0.03,,PASS bounded=13 states=- ctx=8.207 unroll=2.830 solve=28.638 ms=40.985 cpu=39.016 id=11432
+ack-13-13,nfsq,4,1,198.696,197.188,43.3,0.0,,PASS bounded=13 states=- ctx=7.952 unroll=4.566 solve=176.008 ms=191.705 cpu=191.324 id=11434
+ack-14-14,plain,0,1,36.076,35.227,,0.0,,PASS bounded=14 states=32767 ms=32.065 cpu=32.196 id=11437
+ack-14-14,trace,0,1,55.459,51.415,,0.02,,PASS bounded=14 states=32767 ms=50.213 cpu=47.079 id=11440
+ack-14-14,nfsqo,0,1,71.679,69.512,38.3,0.01,,PASS bounded=14 states=- ctx=8.058 unroll=3.799 solve=51.808 ms=65.357 cpu=64.321 id=11444
+ack-14-14,nfsq,0,1,239.988,233.065,43.9,0.01,,PASS bounded=14 states=- ctx=6.810 unroll=4.182 solve=218.164 ms=233.614 cpu=227.841 id=11446
+ack-14-14,trace,1,1,44.451,45.089,,0.01,,PASS bounded=14 states=32767 ms=40.738 cpu=42.245 id=11448
+ack-14-14,nfsqo,1,1,58.748,57.934,38.3,0.0,,PASS bounded=14 states=- ctx=7.151 unroll=2.727 solve=42.372 ms=53.682 cpu=53.928 id=11452
+ack-14-14,nfsq,1,1,223.159,217.886,43.8,0.03,,PASS bounded=14 states=- ctx=8.025 unroll=4.621 solve=199.014 ms=216.298 cpu=211.937 id=11454
+ack-14-14,plain,1,1,45.452,44.744,,0.02,,PASS bounded=14 states=32767 ms=41.739 cpu=41.886 id=11456
+ack-14-14,nfsqo,2,1,53.67,53.021,38.3,0.0,,PASS bounded=14 states=- ctx=6.489 unroll=2.474 solve=38.600 ms=48.976 cpu=49.171 id=11459
+ack-14-14,nfsq,2,1,238.974,234.254,43.9,0.02,,PASS bounded=14 states=- ctx=7.056 unroll=4.505 solve=214.954 ms=232.203 cpu=228.509 id=11461
+ack-14-14,plain,2,1,45.176,44.676,,0.02,,PASS bounded=14 states=32767 ms=40.997 cpu=41.152 id=11463
+ack-14-14,trace,2,1,42.606,43.501,,0.03,,PASS bounded=14 states=32767 ms=38.674 cpu=40.432 id=11466
+ack-14-14,nfsq,3,1,230.17,222.276,43.8,0.03,,PASS bounded=14 states=- ctx=7.366 unroll=3.926 solve=208.179 ms=223.639 cpu=216.409 id=11470
+ack-14-14,plain,3,1,43.776,43.257,,0.02,,PASS bounded=14 states=32767 ms=39.935 cpu=40.134 id=11472
+ack-14-14,trace,3,1,51.261,48.406,,0.0,,PASS bounded=14 states=32767 ms=46.693 cpu=44.627 id=11475
+ack-14-14,nfsqo,3,1,58.215,57.712,38.3,0.02,,PASS bounded=14 states=- ctx=6.890 unroll=2.822 solve=42.000 ms=53.273 cpu=53.499 id=11479
+ack-14-14,plain,4,1,45.439,43.511,,0.04,,PASS bounded=14 states=32767 ms=41.163 cpu=40.242 id=11481
+ack-14-14,trace,4,1,43.396,43.735,,0.0,,PASS bounded=14 states=32767 ms=38.239 cpu=39.494 id=11484
+ack-14-14,nfsqo,4,1,55.815,55.086,38.3,0.0,,PASS bounded=14 states=- ctx=6.533 unroll=2.517 solve=39.711 ms=50.524 cpu=50.646 id=11488
+ack-14-14,nfsq,4,1,215.134,213.916,43.9,0.02,,PASS bounded=14 states=- ctx=6.933 unroll=4.282 solve=194.843 ms=209.915 cpu=209.464 id=11490
+ack-15-15,plain,0,1,91.013,89.11,,0.0,,PASS bounded=15 states=65535 ms=87.529 cpu=86.316 id=11493
+ack-15-15,trace,0,1,97.425,99.214,,0.03,,PASS bounded=15 states=65535 ms=93.945 cpu=96.641 id=11496
+ack-15-15,nfsqo,0,1,54.1,53.645,38.6,0.01,,PASS bounded=15 states=- ctx=7.591 unroll=3.095 solve=34.344 ms=47.005 cpu=47.293 id=11500
+ack-15-15,nfsq,0,1,229.408,229.214,46.9,0.02,,PASS bounded=15 states=- ctx=7.140 unroll=4.666 solve=206.494 ms=222.602 cpu=223.251 id=11502
+ack-15-15,trace,1,1,96.071,97.55,,0.02,,PASS bounded=15 states=65535 ms=92.804 cpu=94.917 id=11504
+ack-15-15,nfsqo,1,1,45.186,44.771,38.6,0.01,,PASS bounded=15 states=- ctx=6.750 unroll=2.542 solve=29.237 ms=40.130 cpu=40.387 id=11508
+ack-15-15,nfsq,1,1,260.395,255.714,46.9,0.02,,PASS bounded=15 states=- ctx=7.279 unroll=4.384 solve=238.874 ms=255.330 cpu=251.404 id=11510
+ack-15-15,plain,1,1,102.038,99.071,,0.0,,PASS bounded=15 states=65535 ms=98.453 cpu=96.251 id=11512
+ack-15-15,nfsqo,2,1,52.686,52.116,38.7,0.01,,PASS bounded=15 states=- ctx=7.308 unroll=3.198 solve=35.034 ms=47.539 cpu=47.688 id=11515
+ack-15-15,nfsq,2,1,277.234,274.037,46.9,0.02,,PASS bounded=15 states=- ctx=8.182 unroll=5.677 solve=251.970 ms=270.684 cpu=268.147 id=11517
+ack-15-15,plain,2,1,97.124,95.011,,0.02,,PASS bounded=15 states=65535 ms=93.408 cpu=91.989 id=11519
+ack-15-15,trace,2,1,100.137,100.594,,0.01,,PASS bounded=15 states=65535 ms=96.027 cpu=97.168 id=11522
+ack-15-15,nfsq,3,1,258.567,254.509,46.9,0.02,,PASS bounded=15 states=- ctx=6.874 unroll=4.609 solve=237.409 ms=253.333 cpu=249.929 id=11526
+ack-15-15,plain,3,1,85.523,83.077,,0.03,,PASS bounded=15 states=65535 ms=81.872 cpu=80.010 id=11528
+ack-15-15,trace,3,1,100.852,101.669,,0.04,,PASS bounded=15 states=65535 ms=96.010 cpu=97.611 id=11531
+ack-15-15,nfsqo,3,1,49.647,48.814,38.7,0.0,,PASS bounded=15 states=- ctx=6.766 unroll=3.029 solve=33.524 ms=44.953 cpu=44.956 id=11535
+ack-15-15,plain,4,1,95.643,94.583,,0.0,,PASS bounded=15 states=65535 ms=92.222 cpu=91.764 id=11537
+ack-15-15,trace,4,1,106.28,105.85,,0.03,,PASS bounded=15 states=65535 ms=102.099 cpu=102.571 id=11540
+ack-15-15,nfsqo,4,1,55.721,54.957,38.5,0.0,,PASS bounded=15 states=- ctx=6.871 unroll=3.640 solve=37.589 ms=49.622 cpu=49.804 id=11544
+ack-15-15,nfsq,4,1,279.69,265.696,46.7,0.02,,PASS bounded=15 states=- ctx=7.282 unroll=5.077 solve=257.443 ms=274.467 cpu=261.330 id=11546
+ack-16-16,plain,0,1,222.854,219.026,,0.0,,PASS bounded=16 states=131071 ms=219.167 cpu=215.994 id=11549
+ack-16-16,trace,0,1,214.946,214.245,,0.04,,PASS bounded=16 states=131071 ms=210.849 cpu=211.194 id=11552
+ack-16-16,nfsqo,0,1,69.672,64.495,38.9,0.03,,PASS bounded=16 states=- ctx=6.794 unroll=3.175 solve=50.826 ms=62.585 cpu=60.162 id=11556
+ack-16-16,nfsq,0,1,468.377,465.747,48.3,0.0,,PASS bounded=16 states=- ctx=7.112 unroll=5.288 solve=443.465 ms=461.748 cpu=459.842 id=11558
+ack-16-16,trace,1,1,216.154,218.392,,0.04,,PASS bounded=16 states=131071 ms=211.001 cpu=214.167 id=11564
+ack-16-16,nfsqo,1,1,54.6,54.194,38.8,0.0,,PASS bounded=16 states=- ctx=6.988 unroll=2.601 solve=38.517 ms=49.773 cpu=50.008 id=11568
+ack-16-16,nfsq,1,1,454.494,446.96,48.5,0.01,,PASS bounded=16 states=- ctx=6.737 unroll=5.316 solve=428.998 ms=447.548 cpu=440.726 id=11570
+ack-16-16,plain,1,1,239.921,236.191,,0.02,,PASS bounded=16 states=131071 ms=236.124 cpu=233.095 id=11572
+ack-16-16,nfsqo,2,1,71.753,70.079,38.9,0.01,,PASS bounded=16 states=- ctx=8.339 unroll=4.610 solve=51.421 ms=66.081 cpu=65.349 id=11575
+ack-16-16,nfsq,2,1,466.16,466.196,48.5,0.01,,PASS bounded=16 states=- ctx=7.149 unroll=5.391 solve=441.081 ms=459.807 cpu=460.687 id=11577
+ack-16-16,plain,2,1,224.644,219.294,,0.01,,PASS bounded=16 states=131071 ms=220.860 cpu=216.169 id=11579
+ack-16-16,trace,2,1,227.416,226.511,,0.02,,PASS bounded=16 states=131071 ms=222.849 cpu=222.903 id=11582
+ack-16-16,nfsq,3,1,437.356,433.426,48.3,0.02,,PASS bounded=16 states=- ctx=6.630 unroll=4.932 solve=414.863 ms=432.020 cpu=429.121 id=11586
+ack-16-16,plain,3,1,206.239,205.566,,0.01,,PASS bounded=16 states=131071 ms=201.461 cpu=201.482 id=11588
+ack-16-16,trace,3,1,246.705,249.2,,0.01,,PASS bounded=16 states=131071 ms=243.152 cpu=246.362 id=11591
+ack-16-16,nfsqo,3,1,83.235,82.564,38.8,0.01,,PASS bounded=16 states=- ctx=7.623 unroll=3.523 solve=62.651 ms=76.468 cpu=76.761 id=11595
+ack-16-16,plain,4,1,258.457,256.872,,0.03,,PASS bounded=16 states=131071 ms=253.806 cpu=252.991 id=11597
+ack-16-16,trace,4,1,231.565,232.812,,0.0,,PASS bounded=16 states=131071 ms=227.895 cpu=229.966 id=11600
+ack-16-16,nfsqo,4,1,65.543,64.813,38.8,0.0,,PASS bounded=16 states=- ctx=7.017 unroll=3.522 solve=48.556 ms=60.912 cpu=61.017 id=11604
+ack-16-16,nfsq,4,1,511.015,504.622,48.3,0.04,,PASS bounded=16 states=- ctx=6.834 unroll=5.519 solve=487.448 ms=505.572 cpu=500.141 id=11606
+ack-16-8,plain,0,1,68.074,66.541,,0.0,,PASS bounded=8 states=65536 ms=64.392 cpu=63.591 id=11609
+ack-16-8,trace,0,1,72.685,71.984,,0.02,,PASS bounded=8 states=65536 ms=68.337 cpu=68.587 id=11612
+ack-16-8,nfsqo,0,1,34.899,33.849,37.4,0.0,,PASS bounded=8 states=- ctx=8.568 unroll=2.384 solve=17.124 ms=29.091 cpu=29.132 id=11616
+ack-16-8,nfsq,0,1,73.103,72.342,39.6,0.0,,PASS bounded=8 states=- ctx=6.965 unroll=2.388 solve=56.399 ms=67.285 cpu=67.591 id=11618
+ack-16-8,trace,1,1,62.531,63.413,,0.03,,PASS bounded=8 states=65536 ms=58.175 cpu=59.843 id=11624
+ack-16-8,nfsqo,1,1,30.672,29.646,37.3,0.02,,PASS bounded=8 states=- ctx=7.147 unroll=1.657 solve=14.520 ms=24.533 cpu=24.477 id=11628
+ack-16-8,nfsq,1,1,95.407,90.203,39.6,0.01,,PASS bounded=8 states=- ctx=7.669 unroll=2.867 solve=71.809 ms=84.325 cpu=84.858 id=11630
+ack-16-8,plain,1,1,72.511,70.608,,0.0,,PASS bounded=8 states=65536 ms=68.294 cpu=67.018 id=11632
+ack-16-8,nfsqo,2,1,35.516,34.984,37.5,0.0,,PASS bounded=8 states=- ctx=7.808 unroll=2.214 solve=18.330 ms=29.572 cpu=29.879 id=11635
+ack-16-8,nfsq,2,1,67.928,67.146,39.6,0.0,,PASS bounded=8 states=- ctx=7.441 unroll=2.117 solve=51.255 ms=62.218 cpu=62.268 id=11637
+ack-16-8,plain,2,1,81.927,81.32,,0.01,,PASS bounded=8 states=65536 ms=78.150 cpu=78.253 id=11639
+ack-16-8,trace,2,1,79.924,78.365,,0.0,,PASS bounded=8 states=65536 ms=75.928 cpu=75.119 id=11642
+ack-16-8,nfsq,3,1,73.146,72.084,39.6,0.02,,PASS bounded=8 states=- ctx=7.126 unroll=2.110 solve=57.115 ms=68.032 cpu=67.891 id=11646
+ack-16-8,plain,3,1,69.674,68.919,,0.01,,PASS bounded=8 states=65536 ms=64.487 cpu=64.384 id=11648
+ack-16-8,trace,3,1,75.19,76.051,,0.03,,PASS bounded=8 states=65536 ms=70.112 cpu=71.754 id=11651
+ack-16-8,nfsqo,3,1,27.852,27.186,37.4,0.0,,PASS bounded=8 states=- ctx=6.492 unroll=1.471 solve=12.811 ms=21.671 cpu=21.948 id=11655
+ack-16-8,plain,4,1,77.212,75.471,,0.02,,PASS bounded=8 states=65536 ms=72.405 cpu=71.375 id=11657
+ack-16-8,trace,4,1,79.146,75.875,,0.02,,PASS bounded=8 states=65536 ms=74.485 cpu=72.655 id=11660
+ack-16-8,nfsqo,4,1,29.097,28.283,37.5,0.0,,PASS bounded=8 states=- ctx=6.996 unroll=1.891 solve=14.084 ms=24.036 cpu=24.012 id=11664
+ack-16-8,nfsq,4,1,70.007,69.371,39.6,0.0,,PASS bounded=8 states=- ctx=7.508 unroll=1.988 solve=52.497 ms=63.507 cpu=63.804 id=11666
+ack-16-12,plain,0,1,200.916,199.915,,0.04,,PASS bounded=12 states=127858 ms=196.651 cpu=196.423 id=11669
+ack-16-12,trace,0,1,207.311,208.087,,0.02,,PASS bounded=12 states=127858 ms=203.405 cpu=205.106 id=11672
+ack-16-12,nfsqo,0,1,49.787,49.171,38.1,0.03,,PASS bounded=12 states=- ctx=7.083 unroll=2.390 solve=34.073 ms=45.090 cpu=45.134 id=11676
+ack-16-12,nfsq,0,1,150.197,148.537,42.0,0.01,,PASS bounded=12 states=- ctx=6.990 unroll=3.836 solve=130.187 ms=144.565 cpu=143.980 id=11678
+ack-16-12,trace,1,1,201.126,203.327,,0.04,,PASS bounded=12 states=127858 ms=196.705 cpu=199.585 id=11680
+ack-16-12,nfsqo,1,1,49.24,48.439,38.1,0.01,,PASS bounded=12 states=- ctx=6.922 unroll=2.293 solve=33.305 ms=44.043 cpu=44.068 id=11684
+ack-16-12,nfsq,1,1,159.099,153.417,42.1,0.02,,PASS bounded=12 states=- ctx=7.363 unroll=3.815 solve=138.327 ms=153.387 cpu=148.551 id=11686
+ack-16-12,plain,1,1,199.54,194.7,,0.02,,PASS bounded=12 states=127858 ms=195.266 cpu=191.208 id=11691
+ack-16-12,nfsqo,2,1,50.464,50.006,38.0,0.01,,PASS bounded=12 states=- ctx=7.173 unroll=2.477 solve=34.101 ms=45.288 cpu=45.531 id=11694
+ack-16-12,nfsq,2,1,133.376,132.852,41.9,0.02,,PASS bounded=12 states=- ctx=6.566 unroll=3.142 solve=115.557 ms=128.041 cpu=128.429 id=11696
+ack-16-12,plain,2,1,202.043,200.736,,0.04,,PASS bounded=12 states=127858 ms=197.170 cpu=196.737 id=11698
+ack-16-12,trace,2,1,201.946,200.95,,0.02,,PASS bounded=12 states=127858 ms=197.969 cpu=197.750 id=11701
+ack-16-12,nfsq,3,1,129.284,128.804,42.0,0.02,,PASS bounded=12 states=- ctx=6.626 unroll=3.105 solve=112.051 ms=124.558 cpu=124.819 id=11705
+ack-16-12,plain,3,1,197.955,197.246,,0.0,,PASS bounded=12 states=127858 ms=193.776 cpu=193.809 id=11707
+ack-16-12,trace,3,1,204.372,205.841,,0.03,,PASS bounded=12 states=127858 ms=199.052 cpu=201.459 id=11710
+ack-16-12,nfsqo,3,1,49.188,48.588,38.0,0.01,,PASS bounded=12 states=- ctx=7.056 unroll=2.312 solve=33.402 ms=44.211 cpu=44.432 id=11714
+ack-16-12,plain,4,1,207.11,202.021,,0.01,,PASS bounded=12 states=127858 ms=202.454 cpu=198.298 id=11716
+ack-16-12,trace,4,1,193.048,194.766,,0.02,,PASS bounded=12 states=127858 ms=189.063 cpu=191.739 id=11719
+ack-16-12,nfsqo,4,1,49.266,48.026,38.0,0.01,,PASS bounded=12 states=- ctx=6.366 unroll=2.299 solve=34.720 ms=44.819 cpu=44.346 id=11723
+ack-16-12,nfsq,4,1,152.267,145.577,41.9,0.01,,PASS bounded=12 states=- ctx=12.594 unroll=3.608 solve=127.098 ms=146.291 cpu=140.588 id=11725
+allocation-3-3,plain,0,1,3.69,3.341,,0.0,,PASS bounded=3 states=27 ms=0.415 cpu=0.640 id=11728
+allocation-3-3,trace,0,1,3.89,3.885,,0.01,,PASS bounded=3 states=27 ms=0.576 cpu=1.240 id=11731
+allocation-3-3,nfsqo,0,1,14.206,13.631,36.2,0.0,,PASS bounded=3 states=- ctx=6.757 unroll=0.995 solve=1.529 ms=9.508 cpu=9.738 id=11735
+allocation-3-3,nfsq,0,1,14.015,13.74,36.2,0.0,,PASS bounded=3 states=- ctx=6.386 unroll=1.027 solve=2.057 ms=9.665 cpu=10.014 id=11737
+allocation-3-3,trace,1,1,4.082,3.884,,0.0,,PASS bounded=3 states=27 ms=0.544 cpu=0.945 id=11739
+allocation-3-3,nfsqo,1,1,14.916,14.466,36.2,0.02,,PASS bounded=3 states=- ctx=7.045 unroll=0.905 solve=1.468 ms=9.696 cpu=9.961 id=11743
+allocation-3-3,nfsq,1,1,16.149,15.454,36.2,0.01,,PASS bounded=3 states=- ctx=7.036 unroll=1.173 solve=2.438 ms=10.867 cpu=11.226 id=11745
+allocation-3-3,plain,1,1,3.769,3.484,,0.0,,PASS bounded=3 states=27 ms=0.405 cpu=0.656 id=11747
+allocation-3-3,nfsqo,2,1,14.829,14.086,36.3,0.01,,PASS bounded=3 states=- ctx=7.047 unroll=0.992 solve=1.542 ms=9.751 cpu=9.967 id=11750
+allocation-3-3,nfsq,2,1,16.063,14.751,36.4,0.01,,PASS bounded=3 states=- ctx=7.196 unroll=1.081 solve=2.703 ms=11.310 cpu=10.862 id=11752
+allocation-3-3,plain,2,1,4.627,3.756,,0.01,,PASS bounded=3 states=27 ms=0.729 cpu=0.615 id=11754
+allocation-3-3,trace,2,1,5.409,5.011,,0.0,,PASS bounded=3 states=27 ms=0.638 cpu=1.302 id=11757
+allocation-3-3,nfsq,3,1,15.266,14.804,36.3,0.0,,PASS bounded=3 states=- ctx=7.245 unroll=0.912 solve=1.960 ms=10.304 cpu=10.644 id=11761
+allocation-3-3,plain,3,1,4.233,3.996,,0.01,,PASS bounded=3 states=27 ms=0.719 cpu=1.045 id=11763
+allocation-3-3,trace,3,1,4.975,4.881,,0.01,,PASS bounded=3 states=27 ms=0.686 cpu=1.244 id=11766
+allocation-3-3,nfsqo,3,1,17.08,15.551,36.3,0.0,,PASS bounded=3 states=- ctx=8.344 unroll=0.911 solve=1.225 ms=10.657 cpu=9.894 id=11770
+allocation-3-3,plain,4,1,5.113,4.093,,0.0,,PASS bounded=3 states=27 ms=0.481 cpu=0.707 id=11772
+allocation-3-3,trace,4,1,4.748,4.611,,0.01,,PASS bounded=3 states=27 ms=0.810 cpu=1.336 id=11775
+allocation-3-3,nfsqo,4,1,14.769,14.237,36.3,0.0,,PASS bounded=3 states=- ctx=6.814 unroll=1.042 solve=1.285 ms=9.345 cpu=9.543 id=11779
+allocation-3-3,nfsq,4,1,16.184,15.018,36.4,0.0,,PASS bounded=3 states=- ctx=7.324 unroll=1.016 solve=1.912 ms=10.402 cpu=10.146 id=11781
+allocation-4-4,plain,0,1,3.635,3.282,,0.0,,PASS bounded=4 states=81 ms=0.436 cpu=0.673 id=11785
+allocation-4-4,trace,0,1,4.953,4.868,,0.0,,PASS bounded=4 states=81 ms=0.677 cpu=1.297 id=11788
+allocation-4-4,nfsqo,0,1,15.987,14.928,36.2,0.01,,PASS bounded=4 states=- ctx=7.381 unroll=1.009 solve=1.959 ms=10.542 cpu=10.369 id=11792
+allocation-4-4,nfsq,0,1,16.998,16.171,36.4,0.0,,PASS bounded=4 states=- ctx=6.846 unroll=1.096 solve=3.016 ms=11.173 cpu=11.281 id=11794
+allocation-4-4,trace,1,1,4.127,4.089,,0.0,,PASS bounded=4 states=81 ms=0.626 cpu=1.110 id=11796
+allocation-4-4,nfsqo,1,1,15.814,15.33,36.3,0.01,,PASS bounded=4 states=- ctx=6.917 unroll=1.040 solve=2.036 ms=10.212 cpu=10.519 id=11800
+allocation-4-4,nfsq,1,1,17.005,16.04,36.3,0.01,,PASS bounded=4 states=- ctx=7.014 unroll=1.302 solve=3.546 ms=12.131 cpu=12.071 id=11802
+allocation-4-4,plain,1,1,4.274,3.53,,0.01,,PASS bounded=4 states=81 ms=0.396 cpu=0.618 id=11804
+allocation-4-4,nfsqo,2,1,17.87,14.649,36.3,0.0,,PASS bounded=4 states=- ctx=8.887 unroll=1.435 solve=2.397 ms=12.950 cpu=10.745 id=11807
+allocation-4-4,nfsq,2,1,17.288,16.792,36.4,0.0,,PASS bounded=4 states=- ctx=6.993 unroll=1.259 solve=3.367 ms=11.915 cpu=12.084 id=11809
+allocation-4-4,plain,2,1,5.175,4.605,,0.0,,PASS bounded=4 states=81 ms=0.480 cpu=0.805 id=11811
+allocation-4-4,trace,2,1,4.423,4.24,,0.0,,PASS bounded=4 states=81 ms=0.684 cpu=1.209 id=11814
+allocation-4-4,nfsq,3,1,16.47,15.876,36.3,0.01,,PASS bounded=4 states=- ctx=7.114 unroll=1.081 solve=3.271 ms=11.657 cpu=11.975 id=11818
+allocation-4-4,plain,3,1,3.921,3.351,,0.0,,PASS bounded=4 states=81 ms=0.501 cpu=0.708 id=11820
+allocation-4-4,trace,3,1,4.098,3.968,,0.01,,PASS bounded=4 states=81 ms=0.737 cpu=1.229 id=11823
+allocation-4-4,nfsqo,3,1,14.508,13.797,36.3,0.01,,PASS bounded=4 states=- ctx=6.689 unroll=0.989 solve=1.930 ms=9.786 cpu=9.994 id=11827
+allocation-4-4,plain,4,1,5.023,4.74,,0.0,,PASS bounded=4 states=81 ms=0.686 cpu=1.012 id=11829
+allocation-4-4,trace,4,1,4.369,4.283,,0.01,,PASS bounded=4 states=81 ms=0.820 cpu=1.315 id=11832
+allocation-4-4,nfsqo,4,1,15.271,14.898,36.3,0.0,,PASS bounded=4 states=- ctx=7.165 unroll=1.079 solve=2.045 ms=10.526 cpu=10.827 id=11836
+allocation-4-4,nfsq,4,1,15.552,15.206,36.4,0.01,,PASS bounded=4 states=- ctx=6.534 unroll=1.197 solve=2.985 ms=10.996 cpu=11.283 id=11838
+allocation-5-5,plain,0,1,4.12,3.39,,0.01,,PASS bounded=5 states=243 ms=0.681 cpu=0.918 id=11841
+allocation-5-5,trace,0,1,4.142,3.972,,0.01,,PASS bounded=5 states=243 ms=0.641 cpu=1.056 id=11844
+allocation-5-5,nfsqo,0,1,17.151,16.686,36.3,0.0,,PASS bounded=5 states=- ctx=7.045 unroll=1.158 solve=4.135 ms=12.627 cpu=12.796 id=11848
+allocation-5-5,nfsq,0,1,16.855,16.52,36.8,0.0,,PASS bounded=5 states=- ctx=6.512 unroll=1.240 solve=4.530 ms=12.554 cpu=12.900 id=11850
+allocation-5-5,trace,1,1,5.069,4.855,,0.01,,PASS bounded=5 states=243 ms=0.887 cpu=1.293 id=11852
+allocation-5-5,nfsqo,1,1,16.929,16.243,36.4,0.0,,PASS bounded=5 states=- ctx=6.667 unroll=1.185 solve=3.798 ms=11.925 cpu=12.045 id=11856
+allocation-5-5,nfsq,1,1,18.54,17.895,36.6,0.02,,PASS bounded=5 states=- ctx=7.107 unroll=1.359 solve=4.928 ms=13.679 cpu=13.997 id=11858
+allocation-5-5,plain,1,1,4.138,3.729,,0.0,,PASS bounded=5 states=243 ms=0.581 cpu=0.847 id=11860
+allocation-5-5,nfsqo,2,1,17.255,16.084,36.5,0.0,,PASS bounded=5 states=- ctx=6.649 unroll=1.029 solve=3.741 ms=11.674 cpu=11.685 id=11863
+allocation-5-5,nfsq,2,1,18.858,18.19,36.6,0.01,,PASS bounded=5 states=- ctx=7.123 unroll=1.331 solve=5.002 ms=13.746 cpu=14.161 id=11865
+allocation-5-5,plain,2,1,4.238,3.984,,0.01,,PASS bounded=5 states=243 ms=0.836 cpu=1.193 id=11867
+allocation-5-5,trace,2,1,4.536,4.308,,0.0,,PASS bounded=5 states=243 ms=1.177 cpu=1.548 id=11870
+allocation-5-5,nfsq,3,1,20.026,18.736,36.8,0.0,,PASS bounded=5 states=- ctx=7.824 unroll=1.376 solve=5.559 ms=15.100 cpu=14.597 id=11874
+allocation-5-5,plain,3,1,4.006,3.476,,0.0,,PASS bounded=5 states=243 ms=0.517 cpu=0.768 id=11876
+allocation-5-5,trace,3,1,4.115,3.947,,0.0,,PASS bounded=5 states=243 ms=0.740 cpu=1.248 id=11879
+allocation-5-5,nfsqo,3,1,18.175,17.296,36.4,0.0,,PASS bounded=5 states=- ctx=7.385 unroll=1.222 solve=4.321 ms=13.233 cpu=13.161 id=11883
+allocation-5-5,plain,4,1,4.099,3.734,,0.01,,PASS bounded=5 states=243 ms=0.652 cpu=0.912 id=11885
+allocation-5-5,trace,4,1,5.109,5.094,,0.0,,PASS bounded=5 states=243 ms=0.953 cpu=1.540 id=11888
+allocation-5-5,nfsqo,4,1,17.083,16.489,36.4,0.01,,PASS bounded=5 states=- ctx=6.711 unroll=1.086 solve=4.110 ms=12.198 cpu=12.325 id=11892
+allocation-5-5,nfsq,4,1,19.376,18.842,36.7,0.0,,PASS bounded=5 states=- ctx=7.153 unroll=1.392 solve=5.476 ms=14.344 cpu=14.608 id=11894
+allocation-6-6,plain,0,1,4.146,3.864,,0.01,,PASS bounded=6 states=729 ms=0.862 cpu=1.106 id=11897
+allocation-6-6,trace,0,1,4.849,4.534,,0.01,,PASS bounded=6 states=729 ms=1.284 cpu=1.632 id=11900
+allocation-6-6,nfsqo,0,1,19.892,19.517,36.7,0.01,,PASS bounded=6 states=- ctx=7.078 unroll=1.268 solve=6.023 ms=14.855 cpu=15.213 id=11904
+allocation-6-6,nfsq,0,1,31.078,30.459,37.3,0.0,,PASS bounded=6 states=- ctx=6.582 unroll=1.411 solve=17.256 ms=26.028 cpu=26.372 id=11906
+allocation-6-6,trace,1,1,4.355,4.355,,0.01,,PASS bounded=6 states=729 ms=1.198 cpu=1.742 id=11908
+allocation-6-6,nfsqo,1,1,19.967,19.278,36.7,0.01,,PASS bounded=6 states=- ctx=7.568 unroll=1.333 solve=5.686 ms=14.978 cpu=15.244 id=11912
+allocation-6-6,nfsq,1,1,30.448,29.83,37.3,0.0,,PASS bounded=6 states=- ctx=6.550 unroll=1.426 solve=16.882 ms=25.472 cpu=25.845 id=11914
+allocation-6-6,plain,1,1,4.368,4.194,,0.02,,PASS bounded=6 states=729 ms=1.091 cpu=1.460 id=11916
+allocation-6-6,nfsqo,2,1,17.456,17.031,36.7,0.0,,PASS bounded=6 states=- ctx=6.317 unroll=1.233 solve=5.034 ms=12.950 cpu=13.148 id=11919
+allocation-6-6,nfsq,2,1,30.177,29.528,37.4,0.01,,PASS bounded=6 states=- ctx=6.537 unroll=1.430 solve=16.570 ms=25.132 cpu=25.422 id=11921
+allocation-6-6,plain,2,1,4.356,4.103,,0.0,,PASS bounded=6 states=729 ms=0.900 cpu=1.143 id=11923
+allocation-6-6,trace,2,1,4.398,4.383,,0.02,,PASS bounded=6 states=729 ms=1.114 cpu=1.657 id=11926
+allocation-6-6,nfsq,3,1,32.76,32.48,37.4,0.02,,PASS bounded=6 states=- ctx=6.931 unroll=1.575 solve=18.371 ms=27.561 cpu=27.975 id=11930
+allocation-6-6,plain,3,1,4.752,4.299,,0.01,,PASS bounded=6 states=729 ms=1.195 cpu=1.375 id=11932
+allocation-6-6,trace,3,1,4.573,4.504,,0.02,,PASS bounded=6 states=729 ms=1.229 cpu=1.790 id=11935
+allocation-6-6,nfsqo,3,1,22.045,20.258,36.6,0.0,,PASS bounded=6 states=- ctx=8.319 unroll=1.331 solve=6.297 ms=16.546 cpu=15.466 id=11939
+allocation-6-6,plain,4,1,5.812,5.38,,0.0,,PASS bounded=6 states=729 ms=1.015 cpu=1.347 id=11941
+allocation-6-6,trace,4,1,5.919,5.852,,0.0,,PASS bounded=6 states=729 ms=1.581 cpu=2.190 id=11944
+allocation-6-6,nfsqo,4,1,19.677,18.93,36.7,0.0,,PASS bounded=6 states=- ctx=7.163 unroll=1.278 solve=5.782 ms=14.631 cpu=14.803 id=11948
+allocation-6-6,nfsq,4,1,33.312,32.565,37.5,0.02,,PASS bounded=6 states=- ctx=7.055 unroll=1.621 solve=17.855 ms=27.218 cpu=27.586 id=11950
+allocation-7-7,plain,0,1,6.353,5.898,,0.0,,PASS bounded=7 states=2187 ms=2.407 cpu=2.653 id=11953
+allocation-7-7,trace,0,1,7.702,7.617,,0.0,,PASS bounded=7 states=2187 ms=3.145 cpu=3.805 id=11956
+allocation-7-7,nfsqo,0,1,27.887,24.702,36.9,0.0,,PASS bounded=7 states=- ctx=7.760 unroll=1.891 solve=11.854 ms=22.158 cpu=19.975 id=11960
+allocation-7-7,nfsq,0,1,31.9,27.809,37.4,0.01,,PASS bounded=7 states=- ctx=7.042 unroll=1.842 solve=15.004 ms=24.572 cpu=23.480 id=11962
+allocation-7-7,trace,1,1,6.303,6.163,,0.0,,PASS bounded=7 states=2187 ms=2.636 cpu=3.149 id=11964
+allocation-7-7,nfsqo,1,1,24.579,24.085,36.9,0.01,,PASS bounded=7 states=- ctx=6.874 unroll=1.469 solve=10.443 ms=19.373 cpu=19.581 id=11968
+allocation-7-7,nfsq,1,1,26.611,25.994,37.5,0.0,,PASS bounded=7 states=- ctx=6.675 unroll=1.635 solve=12.840 ms=21.953 cpu=22.073 id=11970
+allocation-7-7,plain,1,1,6.086,5.807,,0.01,,PASS bounded=7 states=2187 ms=2.591 cpu=2.844 id=11972
+allocation-7-7,nfsqo,2,1,27.08,25.422,36.9,0.0,,PASS bounded=7 states=- ctx=7.961 unroll=2.156 solve=10.665 ms=21.421 cpu=20.553 id=11975
+allocation-7-7,nfsq,2,1,31.379,29.147,37.5,0.01,,PASS bounded=7 states=- ctx=8.274 unroll=1.975 solve=15.107 ms=26.301 cpu=24.901 id=11977
+allocation-7-7,plain,2,1,8.846,6.405,,0.0,,PASS bounded=7 states=2187 ms=2.893 cpu=3.157 id=11979
+allocation-7-7,trace,2,1,7.233,6.596,,0.0,,PASS bounded=7 states=2187 ms=2.780 cpu=3.220 id=11982
+allocation-7-7,nfsq,3,1,32.937,31.475,37.4,0.02,,PASS bounded=7 states=- ctx=7.574 unroll=2.490 solve=16.513 ms=27.423 cpu=26.673 id=11986
+allocation-7-7,plain,3,1,7.117,6.53,,0.0,,PASS bounded=7 states=2187 ms=2.905 cpu=2.918 id=11988
+allocation-7-7,trace,3,1,7.08,6.863,,0.0,,PASS bounded=7 states=2187 ms=3.156 cpu=3.718 id=11991
+allocation-7-7,nfsqo,3,1,24.54,23.723,36.9,0.01,,PASS bounded=7 states=- ctx=7.137 unroll=1.475 solve=9.705 ms=18.927 cpu=18.906 id=11995
+allocation-7-7,plain,4,1,6.049,5.528,,0.0,,PASS bounded=7 states=2187 ms=2.454 cpu=2.601 id=11997
+allocation-7-7,trace,4,1,7.548,7.288,,0.01,,PASS bounded=7 states=2187 ms=3.550 cpu=3.950 id=12000
+allocation-7-7,nfsqo,4,1,22.423,21.952,36.9,0.01,,PASS bounded=7 states=- ctx=6.726 unroll=1.375 solve=9.078 ms=17.757 cpu=18.058 id=12004
+allocation-7-7,nfsq,4,1,29.225,26.464,37.5,0.0,,PASS bounded=7 states=- ctx=6.601 unroll=1.580 solve=12.475 ms=21.348 cpu=21.723 id=12006
+allocation-8-8,plain,0,1,12.154,11.844,,0.0,,PASS bounded=8 states=6561 ms=8.593 cpu=8.945 id=12009
+allocation-8-8,trace,0,1,12.989,12.967,,0.02,,PASS bounded=8 states=6561 ms=8.654 cpu=9.424 id=12012
+allocation-8-8,nfsqo,0,1,25.808,22.983,37.0,0.01,,PASS bounded=8 states=- ctx=6.504 unroll=1.448 solve=12.063 ms=20.690 cpu=18.686 id=12016
+allocation-8-8,nfsq,0,1,40.438,39.044,38.3,0.02,,PASS bounded=8 states=- ctx=7.132 unroll=2.192 solve=24.197 ms=34.518 cpu=33.862 id=12018
+allocation-8-8,trace,1,1,12.652,12.639,,0.0,,PASS bounded=8 states=6561 ms=9.479 cpu=10.080 id=12020
+allocation-8-8,nfsqo,1,1,25.777,25.18,37.1,0.0,,PASS bounded=8 states=- ctx=7.626 unroll=1.948 solve=9.969 ms=20.159 cpu=20.496 id=12024
+allocation-8-8,nfsq,1,1,34.562,34.282,38.1,0.01,,PASS bounded=8 states=- ctx=6.604 unroll=1.937 solve=19.912 ms=29.470 cpu=29.923 id=12026
+allocation-8-8,plain,1,1,11.561,11.268,,0.0,,PASS bounded=8 states=6561 ms=8.260 cpu=8.463 id=12028
+allocation-8-8,nfsqo,2,1,26.546,25.638,37.0,0.0,,PASS bounded=8 states=- ctx=6.990 unroll=1.834 solve=10.902 ms=20.408 cpu=20.630 id=12031
+allocation-8-8,nfsq,2,1,37.219,36.777,38.1,0.01,,PASS bounded=8 states=- ctx=6.913 unroll=2.085 solve=20.814 ms=31.000 cpu=31.334 id=12033
+allocation-8-8,plain,2,1,11.985,11.263,,0.01,,PASS bounded=8 states=6561 ms=7.801 cpu=7.652 id=12035
+allocation-8-8,trace,2,1,9.641,9.65,,0.0,,PASS bounded=8 states=6561 ms=5.796 cpu=6.467 id=12038
+allocation-8-8,nfsq,3,1,36.042,35.378,38.2,0.0,,PASS bounded=8 states=- ctx=7.498 unroll=1.998 solve=20.070 ms=30.598 cpu=30.738 id=12042
+allocation-8-8,plain,3,1,12.3,11.768,,0.0,,PASS bounded=8 states=6561 ms=8.521 cpu=8.625 id=12044
+allocation-8-8,trace,3,1,11.844,11.897,,0.01,,PASS bounded=8 states=6561 ms=7.473 cpu=8.141 id=12047
+allocation-8-8,nfsqo,3,1,22.979,22.24,37.0,0.0,,PASS bounded=8 states=- ctx=6.657 unroll=1.397 solve=8.688 ms=17.368 cpu=17.594 id=12051
+allocation-8-8,plain,4,1,11.521,10.616,,0.0,,PASS bounded=8 states=6561 ms=7.486 cpu=7.332 id=12053
+allocation-8-8,trace,4,1,12.35,12.141,,0.01,,PASS bounded=8 states=6561 ms=8.149 cpu=8.552 id=12056
+allocation-8-8,nfsqo,4,1,25.473,24.873,37.0,0.01,,PASS bounded=8 states=- ctx=7.393 unroll=1.752 solve=10.122 ms=19.989 cpu=20.294 id=12060
+allocation-8-8,nfsq,4,1,35.98,35.336,38.2,0.0,,PASS bounded=8 states=- ctx=7.006 unroll=1.938 solve=19.815 ms=29.722 cpu=30.129 id=12062
+allocation-9-9,plain,0,1,27.538,26.873,,0.01,,PASS bounded=9 states=19683 ms=23.895 cpu=23.942 id=12065
+allocation-9-9,trace,0,1,30.69,30.978,,0.0,,PASS bounded=9 states=19683 ms=26.104 cpu=27.234 id=12068
+allocation-9-9,nfsqo,0,1,28.583,28.165,37.3,0.01,,PASS bounded=9 states=- ctx=6.648 unroll=1.708 solve=14.448 ms=23.753 cpu=24.057 id=12072
+allocation-9-9,nfsq,0,1,121.097,119.85,40.3,0.0,,PASS bounded=9 states=- ctx=7.096 unroll=2.940 solve=102.653 ms=114.744 cpu=114.428 id=12074
+allocation-9-9,trace,1,1,29.245,29.288,,0.0,,PASS bounded=9 states=19683 ms=25.884 cpu=26.544 id=12076
+allocation-9-9,nfsqo,1,1,31.904,29.897,37.3,0.01,,PASS bounded=9 states=- ctx=6.921 unroll=2.227 solve=15.780 ms=25.975 cpu=24.820 id=12080
+allocation-9-9,nfsq,1,1,111.025,110.443,40.3,0.02,,PASS bounded=9 states=- ctx=7.033 unroll=2.523 solve=93.994 ms=105.544 cpu=105.912 id=12082
+allocation-9-9,plain,1,1,30.554,28.608,,0.0,,PASS bounded=9 states=19683 ms=27.071 cpu=25.758 id=12084
+allocation-9-9,nfsqo,2,1,31.3,30.204,37.3,0.02,,PASS bounded=9 states=- ctx=7.608 unroll=1.767 solve=14.420 ms=24.697 cpu=24.873 id=12087
+allocation-9-9,nfsq,2,1,112.517,111.515,40.3,0.0,,PASS bounded=9 states=- ctx=8.497 unroll=2.865 solve=93.217 ms=106.514 cpu=106.376 id=12089
+allocation-9-9,plain,2,1,32.068,30.585,,0.01,,PASS bounded=9 states=19683 ms=27.269 cpu=26.598 id=12091
+allocation-9-9,trace,2,1,24.246,24.455,,0.01,,PASS bounded=9 states=19683 ms=20.368 cpu=21.358 id=12094
+allocation-9-9,nfsq,3,1,112.731,112.043,40.2,0.01,,PASS bounded=9 states=- ctx=7.743 unroll=2.735 solve=94.357 ms=106.769 cpu=106.967 id=12098
+allocation-9-9,plain,3,1,29.559,28.704,,0.02,,PASS bounded=9 states=19683 ms=25.300 cpu=25.234 id=12100
+allocation-9-9,trace,3,1,28.43,28.712,,0.0,,PASS bounded=9 states=19683 ms=24.208 cpu=25.204 id=12103
+allocation-9-9,nfsqo,3,1,30.953,30.423,37.3,0.02,,PASS bounded=9 states=- ctx=7.351 unroll=1.898 solve=14.653 ms=24.839 cpu=25.151 id=12107
+allocation-9-9,plain,4,1,31.15,30.624,,0.01,,PASS bounded=9 states=19683 ms=27.733 cpu=27.885 id=12109
+allocation-9-9,trace,4,1,31.798,32.106,,0.02,,PASS bounded=9 states=19683 ms=27.788 cpu=29.020 id=12112
+allocation-9-9,nfsqo,4,1,26.884,25.873,37.3,0.01,,PASS bounded=9 states=- ctx=6.661 unroll=1.579 solve=12.050 ms=21.225 cpu=21.436 id=12116
+allocation-9-9,nfsq,4,1,107.444,104.312,40.3,0.0,,PASS bounded=9 states=- ctx=6.887 unroll=2.247 solve=90.022 ms=101.707 cpu=99.345 id=12118
+allocation-10-10,plain,0,1,87.033,86.624,,0.0,,PASS bounded=10 states=59049 ms=83.019 cpu=83.136 id=12121
+allocation-10-10,trace,0,1,101.996,102.371,,0.04,,PASS bounded=10 states=59049 ms=97.279 cpu=98.691 id=12124
+allocation-10-10,nfsqo,0,1,42.368,41.758,37.7,0.01,,PASS bounded=10 states=- ctx=8.291 unroll=3.067 solve=23.676 ms=36.321 cpu=36.599 id=12128
+allocation-10-10,nfsq,0,1,117.931,117.672,40.9,0.02,,PASS bounded=10 states=- ctx=8.011 unroll=3.595 solve=97.906 ms=111.968 cpu=112.648 id=12130
+allocation-10-10,trace,1,1,93.044,94.526,,0.02,,PASS bounded=10 states=59049 ms=89.315 cpu=91.634 id=12132
+allocation-10-10,nfsqo,1,1,34.458,33.203,37.7,0.0,,PASS bounded=10 states=- ctx=7.015 unroll=2.096 solve=18.321 ms=28.715 cpu=28.901 id=12136
+allocation-10-10,nfsq,1,1,100.361,100.224,41.0,0.01,,PASS bounded=10 states=- ctx=7.239 unroll=2.747 solve=82.936 ms=95.162 cpu=95.786 id=12138
+allocation-10-10,plain,1,1,97.454,90.753,,0.02,,PASS bounded=10 states=59049 ms=94.076 cpu=88.146 id=12140
+allocation-10-10,nfsqo,2,1,36.83,35.163,37.6,0.0,,PASS bounded=10 states=- ctx=7.623 unroll=2.325 solve=20.217 ms=31.368 cpu=30.462 id=12143
+allocation-10-10,nfsq,2,1,98.558,98.478,41.0,0.0,,PASS bounded=10 states=- ctx=7.056 unroll=2.678 solve=80.624 ms=93.001 cpu=93.580 id=12145
+allocation-10-10,plain,2,1,105.124,103.613,,0.02,,PASS bounded=10 states=59049 ms=101.520 cpu=100.662 id=12147
+allocation-10-10,trace,2,1,93.528,93.171,,0.02,,PASS bounded=10 states=59049 ms=89.044 cpu=89.499 id=12150
+allocation-10-10,nfsq,3,1,141.372,141.023,40.8,0.0,,PASS bounded=10 states=- ctx=9.829 unroll=4.537 solve=115.342 ms=132.812 cpu=133.451 id=12154
+allocation-10-10,plain,3,1,107.825,106.796,,0.01,,PASS bounded=10 states=59049 ms=104.428 cpu=104.189 id=12156
+allocation-10-10,trace,3,1,93.757,92.336,,0.04,,PASS bounded=10 states=59049 ms=88.832 cpu=88.412 id=12159
+allocation-10-10,nfsqo,3,1,43.008,42.698,37.7,0.0,,PASS bounded=10 states=- ctx=8.000 unroll=2.661 solve=24.752 ms=36.766 cpu=37.168 id=12163
+allocation-10-10,plain,4,1,120.644,120.316,,0.0,,PASS bounded=10 states=59049 ms=116.623 cpu=116.897 id=12165
+allocation-10-10,trace,4,1,116.711,108.594,,0.03,,PASS bounded=10 states=59049 ms=112.622 cpu=105.146 id=12168
+allocation-10-10,nfsqo,4,1,41.204,40.755,37.7,0.02,,PASS bounded=10 states=- ctx=7.934 unroll=2.765 solve=23.674 ms=35.672 cpu=35.915 id=12172
+allocation-10-10,nfsq,4,1,131.124,130.875,40.9,0.02,,PASS bounded=10 states=- ctx=7.535 unroll=3.616 solve=110.304 ms=124.286 cpu=125.063 id=12174
+allocation-11-11,plain,0,1,398.27,395.761,,0.02,,PASS bounded=11 states=177147 ms=394.202 cpu=392.488 id=12180
+allocation-11-11,trace,0,1,358.191,359.858,,0.0,,PASS bounded=11 states=177147 ms=353.869 cpu=356.425 id=12183
+allocation-11-11,nfsqo,0,1,31.826,31.323,37.8,0.02,,PASS bounded=11 states=- ctx=6.468 unroll=1.937 solve=17.562 ms=26.975 cpu=27.262 id=12187
+allocation-11-11,nfsq,0,1,213.337,210.697,43.7,0.01,,PASS bounded=11 states=- ctx=6.789 unroll=3.127 solve=193.193 ms=206.138 cpu=206.299 id=12189
+allocation-11-11,trace,1,1,407.735,410.035,,0.04,,PASS bounded=11 states=177147 ms=402.062 cpu=405.661 id=12195
+allocation-11-11,nfsqo,1,1,37.697,34.258,37.8,0.02,,PASS bounded=11 states=- ctx=10.363 unroll=2.114 solve=19.188 ms=32.714 cpu=30.151 id=12199
+allocation-11-11,nfsq,1,1,229.913,223.427,43.8,0.02,,PASS bounded=11 states=- ctx=7.823 unroll=3.982 solve=209.037 ms=223.764 cpu=218.381 id=12201
+allocation-11-11,plain,1,1,404.716,399.254,,0.02,,PASS bounded=11 states=177147 ms=400.865 cpu=396.312 id=12203
+allocation-11-11,nfsqo,2,1,40.275,38.83,37.7,0.01,,PASS bounded=11 states=- ctx=7.059 unroll=2.165 solve=23.773 ms=34.393 cpu=34.163 id=12206
+allocation-11-11,nfsq,2,1,213.682,211.265,43.8,0.01,,PASS bounded=11 states=- ctx=7.217 unroll=3.454 solve=193.597 ms=207.474 cpu=205.910 id=12208
+allocation-11-11,plain,2,1,488.311,487.58,,0.02,,PASS bounded=11 states=177147 ms=483.936 cpu=483.915 id=12210
+allocation-11-11,trace,2,1,410.185,405.0,,0.03,,PASS bounded=11 states=177147 ms=405.715 cpu=401.556 id=12213
+allocation-11-11,nfsq,3,1,301.886,301.539,43.7,0.03,,PASS bounded=11 states=- ctx=9.140 unroll=4.889 solve=276.390 ms=294.637 cpu=295.299 id=12217
+allocation-11-11,plain,3,1,491.866,490.895,,0.02,,PASS bounded=11 states=177147 ms=487.329 cpu=487.055 id=12219
+allocation-11-11,trace,3,1,419.054,422.483,,0.01,,PASS bounded=11 states=177147 ms=414.255 cpu=418.562 id=12222
+allocation-11-11,nfsqo,3,1,45.369,44.933,37.7,0.01,,PASS bounded=11 states=- ctx=7.793 unroll=3.073 solve=26.299 ms=38.881 cpu=39.143 id=12226
+allocation-11-11,plain,4,1,428.417,425.906,,0.01,,PASS bounded=11 states=177147 ms=423.419 cpu=421.635 id=12228
+allocation-11-11,trace,4,1,400.857,400.538,,0.04,,PASS bounded=11 states=177147 ms=395.799 cpu=396.567 id=12231
+allocation-11-11,nfsqo,4,1,35.695,33.769,37.8,0.01,,PASS bounded=11 states=- ctx=6.453 unroll=2.113 solve=19.971 ms=29.593 cpu=28.941 id=12235
+allocation-11-11,nfsq,4,1,187.332,186.832,43.8,0.02,,PASS bounded=11 states=- ctx=6.742 unroll=3.104 solve=168.060 ms=181.035 cpu=181.356 id=12237
+allocation-12-12,plain,0,1,1555.886,1554.51,41.9,0.0,,PASS bounded=12 states=531441 ms=1550.437 cpu=1549.860 id=12240
+allocation-12-12,trace,0,1,1576.578,1576.405,41.9,0.06,,PASS bounded=12 states=531441 ms=1571.849 cpu=1572.639 id=12243
+allocation-12-12,nfsqo,0,1,42.051,41.468,38.1,0.01,,PASS bounded=12 states=- ctx=7.376 unroll=2.528 solve=26.088 ms=37.284 cpu=37.547 id=12247
+allocation-12-12,nfsq,0,1,202.322,197.822,45.7,0.02,,PASS bounded=12 states=- ctx=8.412 unroll=3.834 solve=179.806 ms=195.577 cpu=192.468 id=12249
+allocation-12-12,trace,1,1,1602.518,1604.962,41.8,0.0,,PASS bounded=12 states=531441 ms=1597.677 cpu=1600.871 id=12251
+allocation-12-12,nfsqo,1,1,42.103,41.367,38.2,0.0,,PASS bounded=12 states=- ctx=7.454 unroll=2.867 solve=25.691 ms=37.196 cpu=37.178 id=12255
+allocation-12-12,nfsq,1,1,260.211,260.07,45.8,0.01,,PASS bounded=12 states=- ctx=7.786 unroll=4.323 solve=238.251 ms=254.048 cpu=254.804 id=12259
+allocation-12-12,plain,1,1,1523.981,1523.206,41.9,0.04,,PASS bounded=12 states=531441 ms=1519.180 cpu=1518.980 id=12261
+allocation-12-12,nfsqo,2,1,52.079,51.074,38.1,0.01,,PASS bounded=12 states=- ctx=7.833 unroll=3.543 solve=32.452 ms=45.499 cpu=45.894 id=12264
+allocation-12-12,nfsq,2,1,267.095,258.043,45.7,0.02,,PASS bounded=12 states=- ctx=7.767 unroll=4.440 solve=242.729 ms=259.515 cpu=252.397 id=12266
+allocation-12-12,plain,2,1,1749.846,1738.45,42.0,0.02,,PASS bounded=12 states=531441 ms=1743.847 cpu=1733.638 id=12268
+allocation-12-12,trace,2,1,1772.476,1778.304,41.9,0.05,,PASS bounded=12 states=531441 ms=1767.191 cpu=1773.804 id=12271
+allocation-12-12,nfsq,3,1,285.241,283.485,45.8,0.01,,PASS bounded=12 states=- ctx=7.406 unroll=4.879 solve=262.880 ms=279.259 cpu=278.438 id=12275
+allocation-12-12,plain,3,1,1717.645,1707.235,42.0,0.07,,PASS bounded=12 states=531441 ms=1712.158 cpu=1702.659 id=12277
+allocation-12-12,trace,3,1,1914.732,1921.463,41.8,0.01,,PASS bounded=12 states=531441 ms=1910.328 cpu=1918.147 id=12280
+allocation-12-12,nfsqo,3,1,46.905,46.376,38.2,0.01,,PASS bounded=12 states=- ctx=6.829 unroll=2.319 solve=30.091 ms=40.901 cpu=41.209 id=12284
+allocation-12-12,plain,4,1,2018.4,2017.534,42.0,0.04,,PASS bounded=12 states=531441 ms=2013.427 cpu=2013.330 id=12286
+allocation-12-12,trace,4,1,1720.909,1716.059,41.7,0.03,,PASS bounded=12 states=531441 ms=1715.397 cpu=1711.666 id=12289
+allocation-12-12,nfsqo,4,1,43.657,41.742,38.1,0.02,,PASS bounded=12 states=- ctx=7.210 unroll=2.484 solve=26.782 ms=37.813 cpu=37.026 id=12293
+allocation-12-12,nfsq,4,1,316.272,306.162,45.7,0.02,,PASS bounded=12 states=- ctx=7.058 unroll=5.023 solve=290.775 ms=308.462 cpu=299.805 id=12295
+allocation-10-5,plain,0,1,13.746,13.494,,0.0,,PASS bounded=5 states=12585 ms=9.716 cpu=9.963 id=12298
+allocation-10-5,trace,0,1,11.03,11.113,,0.0,,PASS bounded=5 states=12585 ms=6.584 cpu=7.300 id=12301
+allocation-10-5,nfsqo,0,1,30.4,29.712,36.8,0.02,,PASS bounded=5 states=- ctx=7.784 unroll=1.506 solve=14.931 ms=25.013 cpu=25.238 id=12305
+allocation-10-5,nfsq,0,1,24.178,22.176,37.1,0.01,,PASS bounded=5 states=- ctx=7.494 unroll=1.358 solve=10.171 ms=19.515 cpu=18.307 id=12307
+allocation-10-5,trace,1,1,13.389,13.182,,0.0,,PASS bounded=5 states=12585 ms=9.580 cpu=10.158 id=12309
+allocation-10-5,nfsqo,1,1,26.73,25.581,37.0,0.0,,PASS bounded=5 states=- ctx=7.585 unroll=1.168 solve=11.893 ms=21.245 cpu=21.488 id=12313
+allocation-10-5,nfsq,1,1,28.817,25.478,37.1,0.01,,PASS bounded=5 states=- ctx=8.030 unroll=2.190 solve=11.707 ms=22.589 cpu=21.021 id=12315
+allocation-10-5,plain,1,1,11.468,11.044,,0.0,,PASS bounded=5 states=12585 ms=7.739 cpu=7.891 id=12317
+allocation-10-5,nfsqo,2,1,32.467,26.111,36.9,0.0,,PASS bounded=5 states=- ctx=9.886 unroll=1.272 solve=15.201 ms=27.011 cpu=21.864 id=12320
+allocation-10-5,nfsq,2,1,24.197,23.311,37.3,0.02,,PASS bounded=5 states=- ctx=7.276 unroll=1.452 solve=9.823 ms=19.163 cpu=19.144 id=12322
+allocation-10-5,plain,2,1,15.313,14.821,,0.01,,PASS bounded=5 states=12585 ms=10.894 cpu=11.185 id=12324
+allocation-10-5,trace,2,1,12.722,12.715,,0.0,,PASS bounded=5 states=12585 ms=9.121 cpu=9.818 id=12327
+allocation-10-5,nfsq,3,1,22.75,22.28,37.1,0.0,,PASS bounded=5 states=- ctx=7.060 unroll=1.321 solve=9.100 ms=18.113 cpu=18.444 id=12331
+allocation-10-5,plain,3,1,13.64,12.58,,0.02,,PASS bounded=5 states=12585 ms=9.354 cpu=9.138 id=12333
+allocation-10-5,trace,3,1,12.656,12.458,,0.0,,PASS bounded=5 states=12585 ms=8.847 cpu=9.485 id=12336
+allocation-10-5,nfsqo,3,1,27.1,26.329,36.8,0.0,,PASS bounded=5 states=- ctx=6.700 unroll=1.267 solve=12.265 ms=20.886 cpu=21.321 id=12340
+allocation-10-5,plain,4,1,12.998,12.341,,0.01,,PASS bounded=5 states=12585 ms=9.200 cpu=9.348 id=12342
+allocation-10-5,trace,4,1,15.096,15.124,,0.0,,PASS bounded=5 states=12585 ms=10.152 cpu=11.103 id=12345
+allocation-10-5,nfsqo,4,1,27.196,25.61,37.0,0.01,,PASS bounded=5 states=- ctx=8.282 unroll=1.606 solve=11.444 ms=21.941 cpu=21.515 id=12349
+allocation-10-5,nfsq,4,1,23.841,23.451,37.3,0.01,,PASS bounded=5 states=- ctx=7.147 unroll=1.385 solve=9.415 ms=18.462 cpu=18.994 id=12351
+allocation-12-6,plain,0,1,107.565,106.193,,0.03,,PASS bounded=6 states=94449 ms=103.465 cpu=102.877 id=12354
+allocation-12-6,trace,0,1,94.39,94.121,,0.04,,PASS bounded=6 states=94449 ms=88.804 cpu=89.278 id=12357
+allocation-12-6,nfsqo,0,1,32.186,31.547,37.1,0.01,,PASS bounded=6 states=- ctx=7.799 unroll=1.855 solve=16.170 ms=26.809 cpu=26.955 id=12361
+allocation-12-6,nfsq,0,1,59.393,57.572,38.7,0.02,,PASS bounded=6 states=- ctx=6.849 unroll=1.811 solve=43.572 ms=53.602 cpu=53.010 id=12363
+allocation-12-6,trace,1,1,99.606,101.328,,0.03,,PASS bounded=6 states=94449 ms=95.511 cpu=98.087 id=12365
+allocation-12-6,nfsqo,1,1,29.509,26.961,37.2,0.01,,PASS bounded=6 states=- ctx=7.021 unroll=2.525 solve=13.089 ms=23.652 cpu=22.078 id=12369
+allocation-12-6,nfsq,1,1,57.999,56.158,38.7,0.0,,PASS bounded=6 states=- ctx=7.269 unroll=1.668 solve=42.708 ms=53.123 cpu=51.999 id=12371
+allocation-12-6,plain,1,1,111.916,111.312,,0.01,,PASS bounded=6 states=94449 ms=107.243 cpu=107.533 id=12376
+allocation-12-6,nfsqo,2,1,34.378,33.967,37.1,0.01,,PASS bounded=6 states=- ctx=8.545 unroll=1.976 solve=16.302 ms=27.814 cpu=28.087 id=12379
+allocation-12-6,nfsq,2,1,73.544,73.304,38.6,0.02,,PASS bounded=6 states=- ctx=7.788 unroll=2.088 solve=55.611 ms=67.170 cpu=67.826 id=12381
+allocation-12-6,plain,2,1,90.64,88.031,,0.01,,PASS bounded=6 states=94449 ms=85.665 cpu=84.055 id=12383
+allocation-12-6,trace,2,1,101.153,98.823,,0.03,,PASS bounded=6 states=94449 ms=97.002 cpu=95.401 id=12386
+allocation-12-6,nfsq,3,1,75.827,75.648,38.7,0.01,,PASS bounded=6 states=- ctx=8.742 unroll=2.323 solve=56.943 ms=69.597 cpu=70.084 id=12391
+allocation-12-6,plain,3,1,96.512,89.784,,0.01,,PASS bounded=6 states=94449 ms=92.009 cpu=85.975 id=12393
+allocation-12-6,trace,3,1,85.552,86.808,,0.03,,PASS bounded=6 states=94449 ms=81.240 cpu=83.414 id=12396
+allocation-12-6,nfsqo,3,1,31.637,30.828,37.1,0.01,,PASS bounded=6 states=- ctx=7.649 unroll=1.633 solve=15.316 ms=25.546 cpu=25.845 id=12400
+allocation-12-6,plain,4,1,125.087,122.713,,0.01,,PASS bounded=6 states=94449 ms=120.554 cpu=119.048 id=12402
+allocation-12-6,trace,4,1,108.325,109.846,,0.04,,PASS bounded=6 states=94449 ms=103.522 cpu=105.935 id=12405
+allocation-12-6,nfsqo,4,1,32.339,31.729,37.1,0.01,,PASS bounded=6 states=- ctx=7.882 unroll=1.810 solve=15.195 ms=25.890 cpu=26.239 id=12409
+allocation-12-6,nfsq,4,1,60.982,54.745,38.5,0.01,,PASS bounded=6 states=- ctx=7.828 unroll=4.690 solve=41.660 ms=55.395 cpu=49.997 id=12411
+queue-3-5,plain,0,1,5.748,5.403,,0.0,,PASS unbounded states=64 ms=0.741 cpu=0.920 id=12414
+queue-3-5,trace,0,1,4.904,4.861,,0.01,,PASS unbounded states=64 ms=0.694 cpu=1.279 id=12417
+queue-3-5,nfsqo,0,1,17.455,16.776,36.1,0.0,,PASS bounded=5 states=- ctx=8.056 unroll=2.312 solve=0.557 ms=11.091 cpu=11.321 id=12421
+queue-3-5,nfsq,0,1,18.46,18.05,35.9,0.01,,PASS bounded=5 states=- ctx=8.141 unroll=2.366 solve=1.610 ms=12.312 cpu=12.605 id=12423
+queue-3-5,trace,1,1,5.1,4.797,,0.01,,PASS unbounded states=64 ms=0.794 cpu=1.285 id=12425
+queue-3-5,nfsqo,1,1,14.426,13.869,36.1,0.0,,PASS bounded=5 states=- ctx=7.050 unroll=1.799 solve=0.463 ms=9.466 cpu=9.739 id=12429
+queue-3-5,nfsq,1,1,18.116,17.491,36.0,0.01,,PASS bounded=5 states=- ctx=8.390 unroll=2.192 solve=1.408 ms=12.191 cpu=12.490 id=12431
+queue-3-5,plain,1,1,4.489,3.811,,0.0,,PASS unbounded states=64 ms=0.462 cpu=0.673 id=12433
+queue-3-5,nfsqo,2,1,15.823,14.181,36.0,0.01,,PASS bounded=5 states=- ctx=7.775 unroll=1.642 solve=0.493 ms=10.075 cpu=9.816 id=12436
+queue-3-5,nfsq,2,1,14.8,14.359,36.1,0.01,,PASS bounded=5 states=- ctx=7.271 unroll=1.683 solve=1.017 ms=10.152 cpu=10.453 id=12438
+queue-3-5,plain,2,1,3.791,3.545,,0.0,,PASS unbounded states=64 ms=0.511 cpu=0.783 id=12440
+queue-3-5,trace,2,1,5.251,4.321,,0.01,,PASS unbounded states=64 ms=0.678 cpu=0.989 id=12443
+queue-3-5,nfsq,3,1,15.09,14.338,36.0,0.0,,PASS bounded=5 states=- ctx=6.603 unroll=1.816 solve=1.267 ms=9.909 cpu=10.145 id=12447
+queue-3-5,plain,3,1,5.536,5.145,,0.0,,PASS unbounded states=64 ms=0.575 cpu=0.955 id=12449
+queue-3-5,trace,3,1,4.797,4.78,,0.01,,PASS unbounded states=64 ms=0.841 cpu=1.479 id=12452
+queue-3-5,nfsqo,3,1,14.244,13.907,36.1,0.01,,PASS bounded=5 states=- ctx=7.214 unroll=1.621 solve=0.480 ms=9.475 cpu=9.736 id=12456
+queue-3-5,plain,4,1,4.889,4.59,,0.02,,PASS unbounded states=64 ms=0.687 cpu=0.990 id=12458
+queue-3-5,trace,4,1,4.431,4.296,,0.0,,PASS unbounded states=64 ms=0.695 cpu=1.210 id=12461
+queue-3-5,nfsqo,4,1,16.569,15.942,36.1,0.0,,PASS bounded=5 states=- ctx=7.820 unroll=2.042 solve=0.591 ms=10.630 cpu=10.829 id=12465
+queue-3-5,nfsq,4,1,18.778,18.417,36.0,0.0,,PASS bounded=5 states=- ctx=7.670 unroll=2.246 solve=1.678 ms=11.774 cpu=12.161 id=12467
+queue-4-6,plain,0,1,4.103,3.659,,0.0,,PASS unbounded states=256 ms=0.591 cpu=0.848 id=12470
+queue-4-6,trace,0,1,5.295,5.21,,0.0,,PASS unbounded states=256 ms=0.864 cpu=1.465 id=12473
+queue-4-6,nfsqo,0,1,16.795,16.372,36.1,0.01,,PASS bounded=6 states=- ctx=7.439 unroll=2.536 solve=0.612 ms=10.785 cpu=11.076 id=12477
+queue-4-6,nfsq,0,1,15.483,15.108,36.1,0.0,,PASS bounded=6 states=- ctx=7.005 unroll=2.197 solve=1.531 ms=10.900 cpu=11.268 id=12479
+queue-4-6,trace,1,1,6.066,4.018,,0.01,,PASS unbounded states=256 ms=0.682 cpu=1.254 id=12481
+queue-4-6,nfsqo,1,1,16.037,14.995,36.0,0.02,,PASS bounded=6 states=- ctx=7.565 unroll=1.979 solve=0.572 ms=10.268 cpu=10.160 id=12485
+queue-4-6,nfsq,1,1,16.427,15.932,36.0,0.0,,PASS bounded=6 states=- ctx=7.351 unroll=2.536 solve=1.507 ms=11.652 cpu=11.997 id=12487
+queue-4-6,plain,1,1,4.076,3.507,,0.01,,PASS unbounded states=256 ms=0.545 cpu=0.770 id=12489
+queue-4-6,nfsqo,2,1,14.839,14.368,36.0,0.02,,PASS bounded=6 states=- ctx=7.091 unroll=2.113 solve=0.470 ms=9.848 cpu=10.107 id=12492
+queue-4-6,nfsq,2,1,15.124,14.769,35.9,0.02,,PASS bounded=6 states=- ctx=6.957 unroll=2.084 solve=1.309 ms=10.518 cpu=10.844 id=12494
+queue-4-6,plain,2,1,7.307,4.135,,0.01,,PASS unbounded states=256 ms=3.645 cpu=1.174 id=12496
+queue-4-6,trace,2,1,5.326,5.145,,0.0,,PASS unbounded states=256 ms=0.908 cpu=1.374 id=12499
+queue-4-6,nfsq,3,1,16.695,16.408,36.0,0.0,,PASS bounded=6 states=- ctx=6.801 unroll=2.423 solve=1.728 ms=11.116 cpu=11.555 id=12503
+queue-4-6,plain,3,1,4.859,4.332,,0.01,,PASS unbounded states=256 ms=0.651 cpu=0.958 id=12505
+queue-4-6,trace,3,1,4.089,3.851,,0.0,,PASS unbounded states=256 ms=0.729 cpu=1.204 id=12508
+queue-4-6,nfsqo,3,1,15.945,14.171,36.1,0.01,,PASS bounded=6 states=- ctx=6.909 unroll=2.444 solve=0.478 ms=9.983 cpu=9.871 id=12512
+queue-4-6,plain,4,1,4.695,4.494,,0.01,,PASS unbounded states=256 ms=0.671 cpu=0.986 id=12514
+queue-4-6,trace,4,1,4.448,4.234,,0.02,,PASS unbounded states=256 ms=0.818 cpu=1.289 id=12517
+queue-4-6,nfsqo,4,1,13.948,13.222,36.1,0.0,,PASS bounded=6 states=- ctx=6.971 unroll=1.895 solve=0.448 ms=9.450 cpu=9.458 id=12521
+queue-4-6,nfsq,4,1,19.51,19.205,36.0,0.02,,PASS bounded=6 states=- ctx=8.173 unroll=2.934 solve=1.998 ms=13.355 cpu=13.781 id=12523
+queue-5-7,plain,0,1,4.679,4.193,,0.0,,PASS unbounded states=1024 ms=1.042 cpu=1.296 id=12526
+queue-5-7,trace,0,1,5.528,4.994,,0.02,,PASS unbounded states=1024 ms=1.420 cpu=1.970 id=12529
+queue-5-7,nfsqo,0,1,19.046,18.224,36.1,0.0,,PASS bounded=7 states=- ctx=8.223 unroll=3.162 solve=0.683 ms=12.268 cpu=12.589 id=12533
+queue-5-7,nfsq,0,1,18.341,17.946,36.0,0.0,,PASS bounded=7 states=- ctx=7.354 unroll=2.956 solve=2.063 ms=12.574 cpu=12.882 id=12535
+queue-5-7,trace,1,1,4.75,4.537,,0.01,,PASS unbounded states=1024 ms=1.093 cpu=1.527 id=12537
+queue-5-7,nfsqo,1,1,19.408,18.793,36.1,0.0,,PASS bounded=7 states=- ctx=8.370 unroll=3.301 solve=0.640 ms=12.518 cpu=12.745 id=12541
+queue-5-7,nfsq,1,1,15.988,15.428,35.9,0.0,,PASS bounded=7 states=- ctx=7.273 unroll=2.533 solve=1.339 ms=11.297 cpu=11.520 id=12543
+queue-5-7,plain,1,1,5.159,4.882,,0.01,,PASS unbounded states=1024 ms=1.032 cpu=1.353 id=12545
+queue-5-7,nfsqo,2,1,15.609,14.045,36.1,0.02,,PASS bounded=7 states=- ctx=7.311 unroll=2.757 solve=0.443 ms=10.655 cpu=9.963 id=12548
+queue-5-7,nfsq,2,1,16.225,15.729,36.1,0.0,,PASS bounded=7 states=- ctx=6.907 unroll=2.521 solve=1.341 ms=10.931 cpu=11.275 id=12550
+queue-5-7,plain,2,1,4.477,4.19,,0.01,,PASS unbounded states=1024 ms=0.979 cpu=1.323 id=12552
+queue-5-7,trace,2,1,4.873,4.714,,0.01,,PASS unbounded states=1024 ms=1.079 cpu=1.605 id=12555
+queue-5-7,nfsq,3,1,17.36,17.165,36.0,0.0,,PASS bounded=7 states=- ctx=7.492 unroll=2.422 solve=1.521 ms=11.593 cpu=12.146 id=12559
+queue-5-7,plain,3,1,4.432,3.958,,0.01,,PASS unbounded states=1024 ms=0.920 cpu=1.076 id=12561
+queue-5-7,trace,3,1,5.531,5.019,,0.01,,PASS unbounded states=1024 ms=1.361 cpu=1.814 id=12564
+queue-5-7,nfsqo,3,1,16.88,16.26,36.0,0.0,,PASS bounded=7 states=- ctx=7.556 unroll=2.818 solve=0.569 ms=11.165 cpu=11.369 id=12568
+queue-5-7,plain,4,1,7.102,5.436,,0.0,,PASS unbounded states=1024 ms=1.190 cpu=1.478 id=12570
+queue-5-7,trace,4,1,4.465,4.303,,0.01,,PASS unbounded states=1024 ms=1.053 cpu=1.446 id=12573
+queue-5-7,nfsqo,4,1,16.761,16.108,36.0,0.0,,PASS bounded=7 states=- ctx=7.038 unroll=3.199 solve=0.698 ms=11.134 cpu=11.247 id=12577
+queue-5-7,nfsq,4,1,15.857,15.373,35.9,0.01,,PASS bounded=7 states=- ctx=7.031 unroll=2.395 solve=1.416 ms=10.993 cpu=11.275 id=12579
+queue-6-8,plain,0,1,6.325,6.018,,0.0,,PASS unbounded states=4096 ms=2.675 cpu=2.843 id=12582
+queue-6-8,trace,0,1,6.355,5.806,,0.0,,PASS unbounded states=4096 ms=2.504 cpu=3.061 id=12585
+queue-6-8,nfsqo,0,1,16.95,16.316,36.1,0.0,,PASS bounded=8 states=- ctx=7.419 unroll=3.017 solve=0.594 ms=11.388 cpu=11.581 id=12589
+queue-6-8,nfsq,0,1,18.162,17.524,36.1,0.01,,PASS bounded=8 states=- ctx=7.329 unroll=3.145 solve=2.059 ms=12.708 cpu=12.876 id=12591
+queue-6-8,trace,1,1,7.046,6.946,,0.0,,PASS unbounded states=4096 ms=3.044 cpu=3.676 id=12593
+queue-6-8,nfsqo,1,1,16.527,15.967,36.1,0.0,,PASS bounded=8 states=- ctx=7.868 unroll=2.792 solve=0.556 ms=11.352 cpu=11.499 id=12597
+queue-6-8,nfsq,1,1,16.194,15.692,36.0,0.01,,PASS bounded=8 states=- ctx=6.604 unroll=2.691 solve=1.936 ms=11.404 cpu=11.687 id=12599
+queue-6-8,plain,1,1,6.071,5.74,,0.0,,PASS unbounded states=4096 ms=2.842 cpu=3.041 id=12601
+queue-6-8,nfsqo,2,1,16.096,15.551,36.0,0.0,,PASS bounded=8 states=- ctx=7.086 unroll=2.814 solve=0.527 ms=10.590 cpu=10.842 id=12604
+queue-6-8,nfsq,2,1,17.681,17.17,35.9,0.0,,PASS bounded=8 states=- ctx=7.103 unroll=2.975 solve=1.814 ms=12.080 cpu=12.441 id=12606
+queue-6-8,plain,2,1,6.339,5.824,,0.0,,PASS unbounded states=4096 ms=2.548 cpu=2.794 id=12608
+queue-6-8,trace,2,1,5.897,5.94,,0.01,,PASS unbounded states=4096 ms=2.433 cpu=3.048 id=12611
+queue-6-8,nfsq,3,1,16.48,15.95,36.1,0.0,,PASS bounded=8 states=- ctx=7.061 unroll=2.963 solve=1.641 ms=11.828 cpu=11.945 id=12615
+queue-6-8,plain,3,1,6.164,5.724,,0.0,,PASS unbounded states=4096 ms=2.520 cpu=2.842 id=12617
+queue-6-8,trace,3,1,7.625,6.969,,0.0,,PASS unbounded states=4096 ms=3.262 cpu=3.629 id=12620
+queue-6-8,nfsqo,3,1,15.48,14.933,36.0,0.01,,PASS bounded=8 states=- ctx=7.528 unroll=2.580 solve=0.526 ms=10.772 cpu=10.966 id=12624
+queue-6-8,plain,4,1,6.06,5.882,,0.01,,PASS unbounded states=4096 ms=2.723 cpu=3.030 id=12626
+queue-6-8,trace,4,1,7.654,7.377,,0.0,,PASS unbounded states=4096 ms=3.254 cpu=3.916 id=12629
+queue-6-8,nfsqo,4,1,16.85,15.828,36.0,0.01,,PASS bounded=8 states=- ctx=7.617 unroll=2.752 solve=0.629 ms=11.143 cpu=11.197 id=12633
+queue-6-8,nfsq,4,1,16.518,15.612,36.1,0.0,,PASS bounded=8 states=- ctx=6.931 unroll=2.925 solve=1.855 ms=11.889 cpu=11.768 id=12635
+queue-7-9,plain,0,1,17.793,17.298,,0.0,,PASS unbounded states=16384 ms=13.761 cpu=14.093 id=12638
+queue-7-9,trace,0,1,14.173,14.113,,0.01,,PASS unbounded states=16384 ms=9.153 cpu=10.005 id=12641
+queue-7-9,nfsqo,0,1,19.863,19.119,36.1,0.0,,PASS bounded=9 states=- ctx=8.194 unroll=4.392 solve=0.675 ms=13.524 cpu=13.684 id=12645
+queue-7-9,nfsq,0,1,19.563,19.088,36.2,0.0,,PASS bounded=9 states=- ctx=7.722 unroll=3.990 solve=1.968 ms=13.877 cpu=14.283 id=12647
+queue-7-9,trace,1,1,17.499,17.704,,0.0,,PASS unbounded states=16384 ms=13.767 cpu=14.775 id=12649
+queue-7-9,nfsqo,1,1,15.138,14.734,36.1,0.01,,PASS bounded=9 states=- ctx=6.889 unroll=2.850 solve=0.454 ms=10.338 cpu=10.552 id=12653
+queue-7-9,nfsq,1,1,19.394,19.095,36.1,0.0,,PASS bounded=9 states=- ctx=7.017 unroll=3.812 solve=2.581 ms=13.636 cpu=13.989 id=12655
+queue-7-9,plain,1,1,11.756,10.941,,0.0,,PASS unbounded states=16384 ms=8.101 cpu=8.043 id=12657
+queue-7-9,nfsqo,2,1,17.398,16.944,36.0,0.0,,PASS bounded=9 states=- ctx=7.040 unroll=3.516 solve=0.688 ms=11.443 cpu=11.726 id=12660
+queue-7-9,nfsq,2,1,16.702,16.194,36.1,0.0,,PASS bounded=9 states=- ctx=7.116 unroll=2.962 solve=1.788 ms=12.005 cpu=12.293 id=12662
+queue-7-9,plain,2,1,14.111,13.612,,0.0,,PASS unbounded states=16384 ms=10.032 cpu=10.328 id=12664
+queue-7-9,trace,2,1,12.337,12.262,,0.0,,PASS unbounded states=16384 ms=8.540 cpu=9.221 id=12667
+queue-7-9,nfsq,3,1,17.487,16.887,36.1,0.0,,PASS bounded=9 states=- ctx=7.711 unroll=3.268 solve=1.784 ms=12.944 cpu=13.028 id=12671
+queue-7-9,plain,3,1,16.518,16.014,,0.0,,PASS unbounded states=16384 ms=11.634 cpu=11.937 id=12673
+queue-7-9,trace,3,1,12.85,12.877,,0.01,,PASS unbounded states=16384 ms=8.655 cpu=9.509 id=12676
+queue-7-9,nfsqo,3,1,19.642,16.925,36.0,0.0,,PASS bounded=9 states=- ctx=9.850 unroll=3.259 solve=0.489 ms=13.735 cpu=11.872 id=12680
+queue-7-9,plain,4,1,18.321,16.944,,0.0,,PASS unbounded states=16384 ms=13.373 cpu=13.566 id=12682
+queue-7-9,trace,4,1,18.892,17.788,,0.0,,PASS unbounded states=16384 ms=13.920 cpu=14.637 id=12685
+queue-7-9,nfsqo,4,1,15.053,14.032,36.1,0.01,,PASS bounded=9 states=- ctx=6.925 unroll=2.951 solve=0.510 ms=10.519 cpu=10.165 id=12689
+queue-7-9,nfsq,4,1,16.622,15.982,36.2,0.0,,PASS bounded=9 states=- ctx=7.429 unroll=2.916 solve=1.690 ms=12.186 cpu=12.353 id=12691
+queue-8-10,plain,0,1,53.036,51.318,,0.0,,PASS unbounded states=65536 ms=49.043 cpu=47.985 id=12694
+queue-8-10,trace,0,1,57.038,57.289,,0.0,,PASS unbounded states=65536 ms=52.197 cpu=53.665 id=12697
+queue-8-10,nfsqo,0,1,20.931,20.349,36.2,0.01,,PASS bounded=10 states=- ctx=8.423 unroll=4.840 solve=0.648 ms=14.079 cpu=14.323 id=12701
+queue-8-10,nfsq,0,1,16.922,16.497,36.1,0.0,,PASS bounded=10 states=- ctx=6.957 unroll=3.272 solve=1.743 ms=12.136 cpu=12.516 id=12703
+queue-8-10,trace,1,1,71.623,65.403,,0.0,,PASS unbounded states=65536 ms=67.381 cpu=61.933 id=12705
+queue-8-10,nfsqo,1,1,18.479,15.529,36.1,0.0,,PASS bounded=10 states=- ctx=9.135 unroll=3.359 solve=0.505 ms=13.139 cpu=11.171 id=12709
+queue-8-10,nfsq,1,1,18.04,17.593,36.0,0.02,,PASS bounded=10 states=- ctx=7.044 unroll=3.774 solve=2.003 ms=13.014 cpu=13.369 id=12711
+queue-8-10,plain,1,1,63.33,62.584,,0.01,,PASS unbounded states=65536 ms=58.921 cpu=59.235 id=12713
+queue-8-10,nfsqo,2,1,18.742,18.082,36.1,0.0,,PASS bounded=10 states=- ctx=8.008 unroll=4.164 solve=0.615 ms=12.943 cpu=13.244 id=12716
+queue-8-10,nfsq,2,1,16.262,15.894,36.2,0.0,,PASS bounded=10 states=- ctx=6.915 unroll=3.151 solve=1.696 ms=11.921 cpu=12.271 id=12718
+queue-8-10,plain,2,1,56.038,54.964,,0.03,,PASS unbounded states=65536 ms=51.057 cpu=50.541 id=12720
+queue-8-10,trace,2,1,52.562,53.443,,0.03,,PASS unbounded states=65536 ms=47.722 cpu=49.213 id=12723
+queue-8-10,nfsq,3,1,18.355,17.897,36.1,0.0,,PASS bounded=10 states=- ctx=7.069 unroll=4.001 solve=2.733 ms=14.019 cpu=14.234 id=12727
+queue-8-10,plain,3,1,52.722,51.204,,0.0,,PASS unbounded states=65536 ms=47.596 cpu=46.671 id=12729
+queue-8-10,trace,3,1,59.242,60.556,,0.02,,PASS unbounded states=65536 ms=54.169 cpu=56.140 id=12732
+queue-8-10,nfsqo,3,1,16.953,15.459,36.1,0.01,,PASS bounded=10 states=- ctx=7.657 unroll=3.786 solve=0.473 ms=12.038 cpu=11.602 id=12736
+queue-8-10,plain,4,1,51.749,50.176,,0.0,,PASS unbounded states=65536 ms=47.933 cpu=47.186 id=12738
+queue-8-10,trace,4,1,73.849,74.878,,0.03,,PASS unbounded states=65536 ms=69.456 cpu=71.667 id=12741
+queue-8-10,nfsqo,4,1,15.263,14.791,36.1,0.0,,PASS bounded=10 states=- ctx=6.816 unroll=3.053 solve=0.452 ms=10.436 cpu=10.709 id=12745
+queue-8-10,nfsq,4,1,21.786,21.161,36.0,0.01,,PASS bounded=10 states=- ctx=7.625 unroll=5.135 solve=3.136 ms=16.174 cpu=16.456 id=12747
+queue-9-11,plain,0,1,323.175,318.091,44.8,0.02,,PASS unbounded states=262144 ms=318.331 cpu=314.019 id=12750
+queue-9-11,trace,0,1,327.557,326.296,44.7,0.03,,PASS unbounded states=262144 ms=321.086 cpu=321.586 id=12753
+queue-9-11,nfsqo,0,1,17.236,16.604,36.1,0.0,,PASS bounded=11 states=- ctx=7.183 unroll=4.526 solve=0.558 ms=12.447 cpu=12.533 id=12757
+queue-9-11,nfsq,0,1,18.581,17.679,36.0,0.0,,PASS bounded=11 states=- ctx=6.745 unroll=4.282 solve=2.266 ms=13.497 cpu=13.635 id=12759
+queue-9-11,trace,1,1,345.491,344.16,44.8,0.03,,PASS unbounded states=262144 ms=340.917 cpu=340.450 id=12761
+queue-9-11,nfsqo,1,1,16.446,15.698,36.2,0.0,,PASS bounded=11 states=- ctx=7.200 unroll=3.885 solve=0.560 ms=11.794 cpu=11.908 id=12765
+queue-9-11,nfsq,1,1,19.669,18.093,36.2,0.0,,PASS bounded=11 states=- ctx=8.143 unroll=4.407 solve=2.392 ms=15.132 cpu=14.412 id=12767
+queue-9-11,plain,1,1,340.75,340.123,44.8,0.01,,PASS unbounded states=262144 ms=335.739 cpu=335.826 id=12769
+queue-9-11,nfsqo,2,1,18.35,17.927,36.2,0.01,,PASS bounded=11 states=- ctx=7.288 unroll=4.746 solve=0.673 ms=12.897 cpu=13.143 id=12772
+queue-9-11,nfsq,2,1,24.977,24.746,36.2,0.01,,PASS bounded=11 states=- ctx=8.491 unroll=6.210 solve=3.347 ms=18.281 cpu=18.847 id=12774
+queue-9-11,plain,2,1,321.442,306.38,44.8,0.03,,PASS unbounded states=262144 ms=316.207 cpu=301.769 id=12776
+queue-9-11,trace,2,1,331.705,333.175,44.8,0.04,,PASS unbounded states=262144 ms=326.428 cpu=328.980 id=12779
+queue-9-11,nfsq,3,1,21.959,21.483,36.0,0.02,,PASS bounded=11 states=- ctx=8.156 unroll=5.190 solve=2.852 ms=16.419 cpu=16.800 id=12783
+queue-9-11,plain,3,1,362.668,361.97,44.7,0.01,,PASS unbounded states=262144 ms=358.271 cpu=358.456 id=12785
+queue-9-11,trace,3,1,343.87,346.003,44.8,0.01,,PASS unbounded states=262144 ms=338.273 cpu=341.224 id=12788
+queue-9-11,nfsqo,3,1,15.736,15.144,36.2,0.01,,PASS bounded=11 states=- ctx=6.938 unroll=3.729 solve=0.476 ms=11.274 cpu=11.513 id=12792
+queue-9-11,plain,4,1,369.841,369.02,44.8,0.03,,PASS unbounded states=262144 ms=363.882 cpu=363.891 id=12794
+queue-9-11,trace,4,1,376.803,380.404,44.6,0.03,,PASS unbounded states=262144 ms=371.790 cpu=376.264 id=12797
+queue-9-11,nfsqo,4,1,19.841,19.181,36.2,0.0,,PASS bounded=11 states=- ctx=8.036 unroll=4.995 solve=0.624 ms=13.818 cpu=13.997 id=12801
+queue-9-11,nfsq,4,1,24.864,24.646,36.1,0.01,,PASS bounded=11 states=- ctx=8.758 unroll=5.477 solve=3.419 ms=17.875 cpu=18.388 id=12803
+queue-9-6,plain,0,1,4.798,4.629,,0.01,,PASS bounded=6 states=4096 ms=1.390 cpu=1.718 id=12806
+queue-9-6,trace,0,1,4.948,4.772,,0.0,,PASS bounded=6 states=4096 ms=1.509 cpu=1.977 id=12809
+queue-9-6,nfsqo,0,1,14.423,13.675,36.1,0.03,,PASS bounded=6 states=- ctx=7.057 unroll=1.961 solve=0.449 ms=9.598 cpu=9.789 id=12813
+queue-9-6,nfsq,0,1,16.79,15.705,36.1,0.0,,PASS bounded=6 states=- ctx=8.042 unroll=2.100 solve=1.729 ms=12.031 cpu=11.700 id=12815
+queue-9-6,trace,1,1,5.661,5.36,,0.0,,PASS bounded=6 states=4096 ms=2.164 cpu=2.595 id=12817
+queue-9-6,nfsqo,1,1,18.342,17.911,36.0,0.0,,PASS bounded=6 states=- ctx=8.047 unroll=2.864 solve=0.577 ms=11.723 cpu=12.002 id=12821
+queue-9-6,nfsq,1,1,19.971,19.464,36.0,0.0,,PASS bounded=6 states=- ctx=7.951 unroll=3.203 solve=2.257 ms=13.634 cpu=13.881 id=12823
+queue-9-6,plain,1,1,6.557,5.96,,0.01,,PASS bounded=6 states=4096 ms=1.643 cpu=1.895 id=12825
+queue-9-6,nfsqo,2,1,13.759,13.232,36.1,0.0,,PASS bounded=6 states=- ctx=6.899 unroll=1.789 solve=0.435 ms=9.239 cpu=9.391 id=12828
+queue-9-6,nfsq,2,1,16.603,15.856,36.0,0.0,,PASS bounded=6 states=- ctx=7.021 unroll=2.407 solve=1.556 ms=11.165 cpu=11.434 id=12830
+queue-9-6,plain,2,1,7.583,5.476,,0.01,,PASS bounded=6 states=4096 ms=1.743 cpu=1.907 id=12832
+queue-9-6,trace,2,1,6.336,6.488,,0.0,,PASS bounded=6 states=4096 ms=2.729 cpu=3.451 id=12835
+queue-9-6,nfsq,3,1,19.21,18.733,35.9,0.01,,PASS bounded=6 states=- ctx=9.091 unroll=2.507 solve=1.671 ms=13.430 cpu=13.684 id=12839
+queue-9-6,plain,3,1,6.137,5.705,,0.01,,PASS bounded=6 states=4096 ms=1.454 cpu=1.696 id=12841
+queue-9-6,trace,3,1,6.334,6.138,,0.0,,PASS bounded=6 states=4096 ms=1.960 cpu=2.535 id=12844
+queue-9-6,nfsqo,3,1,17.242,16.464,36.0,0.0,,PASS bounded=6 states=- ctx=7.411 unroll=2.726 solve=0.736 ms=11.119 cpu=11.219 id=12848
+queue-9-6,plain,4,1,5.364,4.916,,0.0,,PASS bounded=6 states=4096 ms=1.697 cpu=2.026 id=12850
+queue-9-6,trace,4,1,6.668,6.516,,0.0,,PASS bounded=6 states=4096 ms=2.045 cpu=2.604 id=12853
+queue-9-6,nfsqo,4,1,14.128,13.007,36.1,0.0,,PASS bounded=6 states=- ctx=6.758 unroll=1.834 solve=0.425 ms=9.134 cpu=9.029 id=12857
+queue-9-6,nfsq,4,1,18.09,17.686,36.1,0.0,,PASS bounded=6 states=- ctx=7.637 unroll=2.624 solve=1.745 ms=12.205 cpu=12.636 id=12859
+queue-9-8,plain,0,1,20.547,20.145,,0.0,,PASS bounded=8 states=65536 ms=16.662 cpu=16.841 id=12862
+queue-9-8,trace,0,1,27.03,27.441,,0.01,,PASS bounded=8 states=65536 ms=21.846 cpu=23.120 id=12865
+queue-9-8,nfsqo,0,1,19.475,18.913,36.1,0.0,,PASS bounded=8 states=- ctx=8.236 unroll=3.864 solve=0.692 ms=12.996 cpu=13.272 id=12869
+queue-9-8,nfsq,0,1,21.441,21.149,36.2,0.0,,PASS bounded=8 states=- ctx=8.377 unroll=3.938 solve=2.383 ms=15.015 cpu=15.476 id=12871
+queue-9-8,trace,1,1,28.727,29.052,,0.0,,PASS bounded=8 states=65536 ms=24.437 cpu=25.675 id=12873
+queue-9-8,nfsqo,1,1,14.736,14.063,36.0,0.02,,PASS bounded=8 states=- ctx=7.123 unroll=2.074 solve=0.411 ms=9.712 cpu=9.879 id=12877
+queue-9-8,nfsq,1,1,18.246,18.004,36.2,0.01,,PASS bounded=8 states=- ctx=7.667 unroll=2.924 solve=2.592 ms=13.373 cpu=13.894 id=12879
+queue-9-8,plain,1,1,25.669,25.196,,0.0,,PASS bounded=8 states=65536 ms=21.114 cpu=21.425 id=12881
+queue-9-8,nfsqo,2,1,17.659,17.132,36.1,0.0,,PASS bounded=8 states=- ctx=7.802 unroll=3.364 solve=0.532 ms=11.846 cpu=12.080 id=12884
+queue-9-8,nfsq,2,1,16.902,16.526,36.2,0.0,,PASS bounded=8 states=- ctx=7.107 unroll=2.644 solve=1.786 ms=11.681 cpu=12.071 id=12886
+queue-9-8,plain,2,1,23.726,22.899,,0.03,,PASS bounded=8 states=65536 ms=19.645 cpu=19.388 id=12888
+queue-9-8,trace,2,1,27.355,27.45,,0.0,,PASS bounded=8 states=65536 ms=22.612 cpu=23.607 id=12891
+queue-9-8,nfsq,3,1,16.839,16.388,36.0,0.0,,PASS bounded=8 states=- ctx=7.357 unroll=2.756 solve=1.686 ms=11.951 cpu=12.229 id=12895
+queue-9-8,plain,3,1,23.337,22.624,,0.04,,PASS bounded=8 states=65536 ms=18.257 cpu=18.390 id=12897
+queue-9-8,trace,3,1,29.994,29.642,,0.0,,PASS bounded=8 states=65536 ms=24.067 cpu=25.464 id=12900
+queue-9-8,nfsqo,3,1,19.198,18.622,36.0,0.01,,PASS bounded=8 states=- ctx=8.381 unroll=3.743 solve=0.596 ms=12.883 cpu=13.141 id=12904
+queue-9-8,plain,4,1,22.73,22.38,,0.01,,PASS bounded=8 states=65536 ms=17.999 cpu=18.227 id=12906
+queue-9-8,trace,4,1,24.289,24.586,,0.02,,PASS bounded=8 states=65536 ms=19.257 cpu=20.433 id=12909
+queue-9-8,nfsqo,4,1,18.837,18.402,36.0,0.0,,PASS bounded=8 states=- ctx=7.936 unroll=3.721 solve=0.648 ms=12.476 cpu=12.742 id=12913
+queue-9-8,nfsq,4,1,22.256,21.862,36.0,0.01,,PASS bounded=8 states=- ctx=8.638 unroll=4.172 solve=2.834 ms=15.880 cpu=16.398 id=12915
+monitor-3-6,plain,0,1,5.052,5.218,,0.0,,PASS unbounded states=448 ms=1.035 cpu=1.835 id=12918
+monitor-3-6,trace,0,1,4.301,4.148,,0.0,,PASS unbounded states=448 ms=0.670 cpu=1.240 id=12921
+monitor-3-6,nfsqo,0,1,13.858,13.164,36.3,0.01,,PASS bounded=6 states=- ctx=6.575 unroll=1.341 solve=1.016 ms=9.128 cpu=9.359 id=12925
+monitor-3-6,nfsq,0,1,19.649,18.343,36.3,0.0,,PASS bounded=6 states=- ctx=7.181 unroll=1.796 solve=4.999 ms=14.500 cpu=14.226 id=12927
+monitor-3-6,trace,1,1,4.372,4.311,,0.0,,PASS unbounded states=448 ms=0.854 cpu=1.460 id=12929
+monitor-3-6,nfsqo,1,1,17.001,17.778,36.4,0.01,,PASS bounded=6 states=- ctx=7.433 unroll=2.002 solve=1.501 ms=11.222 cpu=12.754 id=12933
+monitor-3-6,nfsq,1,1,15.8,15.031,36.3,0.0,,PASS bounded=6 states=- ctx=6.816 unroll=1.496 solve=2.431 ms=10.942 cpu=11.264 id=12935
+monitor-3-6,plain,1,1,4.596,4.377,,0.0,,PASS unbounded states=448 ms=0.603 cpu=0.826 id=12937
+monitor-3-6,nfsqo,2,1,17.027,16.464,36.4,0.0,,PASS bounded=6 states=- ctx=7.205 unroll=1.957 solve=1.554 ms=10.945 cpu=11.282 id=12940
+monitor-3-6,nfsq,2,1,19.751,19.487,36.3,0.02,,PASS bounded=6 states=- ctx=7.828 unroll=1.946 solve=3.533 ms=13.583 cpu=14.083 id=12942
+monitor-3-6,plain,2,1,5.044,4.796,,0.0,,PASS unbounded states=448 ms=0.847 cpu=1.130 id=12944
+monitor-3-6,trace,2,1,5.281,4.921,,0.02,,PASS unbounded states=448 ms=0.871 cpu=1.334 id=12947
+monitor-3-6,nfsq,3,1,19.336,18.764,36.3,0.0,,PASS bounded=6 states=- ctx=7.562 unroll=2.032 solve=3.486 ms=13.398 cpu=13.807 id=12951
+monitor-3-6,plain,3,1,5.313,4.815,,0.0,,PASS unbounded states=448 ms=0.736 cpu=1.072 id=12953
+monitor-3-6,trace,3,1,8.09,7.916,,0.0,,PASS unbounded states=448 ms=0.954 cpu=1.640 id=12956
+monitor-3-6,nfsqo,3,1,17.541,16.921,36.4,0.0,,PASS bounded=6 states=- ctx=7.655 unroll=1.902 solve=1.406 ms=11.194 cpu=11.518 id=12960
+monitor-3-6,plain,4,1,5.22,4.606,,0.01,,PASS unbounded states=448 ms=0.899 cpu=1.125 id=12962
+monitor-3-6,trace,4,1,5.201,5.091,,0.0,,PASS unbounded states=448 ms=0.711 cpu=1.416 id=12965
+monitor-3-6,nfsqo,4,1,14.626,14.188,36.3,0.02,,PASS bounded=6 states=- ctx=7.287 unroll=1.552 solve=1.034 ms=10.085 cpu=10.276 id=12969
+monitor-3-6,nfsq,4,1,17.52,16.842,36.4,0.01,,PASS bounded=6 states=- ctx=7.369 unroll=1.985 solve=3.047 ms=12.610 cpu=12.932 id=12971
+monitor-4-8,plain,0,1,5.113,4.566,,0.01,,PASS unbounded states=2048 ms=1.509 cpu=1.805 id=12974
+monitor-4-8,trace,0,1,6.11,5.64,,0.0,,PASS unbounded states=2048 ms=2.130 cpu=2.510 id=12977
+monitor-4-8,nfsqo,0,1,18.38,17.938,36.4,0.01,,PASS bounded=8 states=- ctx=7.657 unroll=2.574 solve=1.792 ms=12.280 cpu=12.491 id=12981
+monitor-4-8,nfsq,0,1,18.662,18.36,36.6,0.0,,PASS bounded=8 states=- ctx=6.915 unroll=2.090 solve=4.363 ms=13.654 cpu=14.147 id=12983
+monitor-4-8,trace,1,1,4.901,4.939,,0.02,,PASS unbounded states=2048 ms=1.457 cpu=2.043 id=12985
+monitor-4-8,nfsqo,1,1,17.513,16.938,36.3,0.0,,PASS bounded=8 states=- ctx=7.607 unroll=2.728 solve=1.903 ms=12.571 cpu=12.825 id=12989
+monitor-4-8,nfsq,1,1,18.071,17.552,36.4,0.0,,PASS bounded=8 states=- ctx=6.944 unroll=2.103 solve=4.017 ms=13.277 cpu=13.617 id=12991
+monitor-4-8,plain,1,1,5.062,4.569,,0.01,,PASS unbounded states=2048 ms=1.451 cpu=1.654 id=12993
+monitor-4-8,nfsqo,2,1,15.43,14.874,36.4,0.01,,PASS bounded=8 states=- ctx=7.044 unroll=1.945 solve=1.384 ms=10.578 cpu=10.697 id=12996
+monitor-4-8,nfsq,2,1,17.388,16.786,36.5,0.0,,PASS bounded=8 states=- ctx=6.828 unroll=2.027 solve=3.496 ms=12.558 cpu=12.848 id=12998
+monitor-4-8,plain,2,1,5.721,5.382,,0.01,,PASS unbounded states=2048 ms=1.409 cpu=1.628 id=13000
+monitor-4-8,trace,2,1,5.999,5.862,,0.0,,PASS unbounded states=2048 ms=1.477 cpu=2.022 id=13003
+monitor-4-8,nfsq,3,1,16.735,16.363,36.5,0.01,,PASS bounded=8 states=- ctx=6.704 unroll=1.995 solve=3.423 ms=12.331 cpu=12.635 id=13007
+monitor-4-8,plain,3,1,5.055,4.489,,0.0,,PASS unbounded states=2048 ms=1.373 cpu=1.623 id=13009
+monitor-4-8,trace,3,1,5.357,5.054,,0.0,,PASS unbounded states=2048 ms=1.608 cpu=2.049 id=13012
+monitor-4-8,nfsqo,3,1,16.771,14.869,36.3,0.03,,PASS bounded=8 states=- ctx=7.101 unroll=2.194 solve=1.391 ms=10.860 cpu=10.745 id=13016
+monitor-4-8,plain,4,1,5.088,4.462,,0.0,,PASS unbounded states=2048 ms=1.227 cpu=1.351 id=13018
+monitor-4-8,trace,4,1,5.035,5.181,,0.0,,PASS unbounded states=2048 ms=1.357 cpu=2.034 id=13021
+monitor-4-8,nfsqo,4,1,19.262,15.253,36.2,0.0,,PASS bounded=8 states=- ctx=10.326 unroll=2.040 solve=1.447 ms=13.996 cpu=10.961 id=13025
+monitor-4-8,nfsq,4,1,19.839,18.528,36.5,0.02,,PASS bounded=8 states=- ctx=7.125 unroll=2.298 solve=4.473 ms=14.158 cpu=14.318 id=13027
+monitor-5-10,plain,0,1,8.207,7.655,,0.0,,PASS unbounded states=9216 ms=4.165 cpu=4.335 id=13030
+monitor-5-10,trace,0,1,8.397,8.464,,0.02,,PASS unbounded states=9216 ms=4.519 cpu=5.212 id=13033
+monitor-5-10,nfsqo,0,1,14.972,14.167,36.5,0.0,,PASS bounded=10 states=- ctx=6.493 unroll=2.283 solve=1.516 ms=10.508 cpu=10.586 id=13037
+monitor-5-10,nfsq,0,1,22.642,20.593,36.7,0.01,,PASS bounded=10 states=- ctx=8.049 unroll=2.925 solve=6.754 ms=18.130 cpu=16.889 id=13039
+monitor-5-10,trace,1,1,10.469,9.384,,0.02,,PASS unbounded states=9216 ms=5.733 cpu=6.276 id=13041
+monitor-5-10,nfsqo,1,1,16.938,16.574,36.5,0.0,,PASS bounded=10 states=- ctx=7.393 unroll=2.628 solve=1.750 ms=11.948 cpu=12.181 id=13045
+monitor-5-10,nfsq,1,1,21.7,21.273,36.7,0.0,,PASS bounded=10 states=- ctx=7.166 unroll=2.945 solve=5.923 ms=16.279 cpu=16.728 id=13047
+monitor-5-10,plain,1,1,7.664,7.237,,0.01,,PASS unbounded states=9216 ms=4.081 cpu=4.380 id=13049
+monitor-5-10,nfsqo,2,1,17.225,16.136,36.4,0.0,,PASS bounded=10 states=- ctx=7.038 unroll=2.592 solve=1.890 ms=11.730 cpu=12.017 id=13052
+monitor-5-10,nfsq,2,1,27.623,27.286,36.8,0.01,,PASS bounded=10 states=- ctx=8.014 unroll=3.721 solve=8.753 ms=20.909 cpu=21.493 id=13054
+monitor-5-10,plain,2,1,8.68,8.304,,0.0,,PASS unbounded states=9216 ms=4.375 cpu=4.539 id=13056
+monitor-5-10,trace,2,1,11.455,10.31,,0.01,,PASS unbounded states=9216 ms=5.520 cpu=6.250 id=13059
+monitor-5-10,nfsq,3,1,29.64,29.152,36.7,0.0,,PASS bounded=10 states=- ctx=8.932 unroll=4.384 solve=9.150 ms=22.957 cpu=23.355 id=13063
+monitor-5-10,plain,3,1,9.427,9.042,,0.01,,PASS unbounded states=9216 ms=5.030 cpu=5.228 id=13065
+monitor-5-10,trace,3,1,10.092,9.982,,0.0,,PASS unbounded states=9216 ms=5.839 cpu=6.592 id=13068
+monitor-5-10,nfsqo,3,1,21.45,20.971,36.4,0.0,,PASS bounded=10 states=- ctx=8.659 unroll=3.769 solve=2.455 ms=15.233 cpu=15.557 id=13072
+monitor-5-10,plain,4,1,8.445,8.082,,0.0,,PASS unbounded states=9216 ms=4.773 cpu=4.957 id=13074
+monitor-5-10,trace,4,1,9.59,9.605,,0.0,,PASS unbounded states=9216 ms=4.951 cpu=5.758 id=13077
+monitor-5-10,nfsqo,4,1,19.985,19.355,36.5,0.0,,PASS bounded=10 states=- ctx=7.450 unroll=3.495 solve=2.354 ms=13.597 cpu=13.850 id=13081
+monitor-5-10,nfsq,4,1,21.475,20.959,36.8,0.02,,PASS bounded=10 states=- ctx=7.054 unroll=3.059 solve=6.390 ms=16.765 cpu=17.001 id=13083
+monitor-6-12,plain,0,1,26.687,26.38,,0.01,,PASS unbounded states=40960 ms=23.419 cpu=23.596 id=13086
+monitor-6-12,trace,0,1,27.933,28.375,,0.0,,PASS unbounded states=40960 ms=24.084 cpu=25.308 id=13089
+monitor-6-12,nfsqo,0,1,21.897,21.351,36.6,0.0,,PASS bounded=12 states=- ctx=7.647 unroll=4.546 solve=3.176 ms=15.718 cpu=15.947 id=13093
+monitor-6-12,nfsq,0,1,33.044,32.652,36.8,0.01,,PASS bounded=12 states=- ctx=8.278 unroll=5.603 solve=12.302 ms=26.648 cpu=27.177 id=13095
+monitor-6-12,trace,1,1,27.838,27.164,,0.02,,PASS unbounded states=40960 ms=23.481 cpu=23.488 id=13097
+monitor-6-12,nfsqo,1,1,18.255,17.798,36.6,0.0,,PASS bounded=12 states=- ctx=7.696 unroll=3.101 solve=2.263 ms=13.284 cpu=13.524 id=13101
+monitor-6-12,nfsq,1,1,26.383,26.016,36.8,0.0,,PASS bounded=12 states=- ctx=7.143 unroll=4.149 solve=9.719 ms=21.393 cpu=21.845 id=13103
+monitor-6-12,plain,1,1,32.561,32.377,,0.0,,PASS unbounded states=40960 ms=27.254 cpu=27.654 id=13105
+monitor-6-12,nfsqo,2,1,22.47,21.996,36.5,0.01,,PASS bounded=12 states=- ctx=7.746 unroll=4.902 solve=3.793 ms=16.783 cpu=17.049 id=13108
+monitor-6-12,nfsq,2,1,32.249,31.815,36.9,0.02,,PASS bounded=12 states=- ctx=7.728 unroll=5.278 solve=12.498 ms=25.985 cpu=26.401 id=13110
+monitor-6-12,plain,2,1,23.483,22.817,,0.0,,PASS unbounded states=40960 ms=19.334 cpu=19.484 id=13112
+monitor-6-12,trace,2,1,25.899,25.33,,0.0,,PASS unbounded states=40960 ms=21.099 cpu=21.424 id=13115
+monitor-6-12,nfsq,3,1,25.564,25.363,36.8,0.01,,PASS bounded=12 states=- ctx=6.895 unroll=4.275 solve=9.274 ms=20.779 cpu=21.221 id=13119
+monitor-6-12,plain,3,1,22.439,21.805,,0.0,,PASS unbounded states=40960 ms=18.629 cpu=18.719 id=13121
+monitor-6-12,trace,3,1,36.431,37.109,,0.0,,PASS unbounded states=40960 ms=31.208 cpu=32.861 id=13124
+monitor-6-12,nfsqo,3,1,22.343,21.932,36.5,0.01,,PASS bounded=12 states=- ctx=8.227 unroll=4.158 solve=3.366 ms=16.143 cpu=16.543 id=13128
+monitor-6-12,plain,4,1,33.317,31.925,,0.01,,PASS unbounded states=40960 ms=28.116 cpu=27.484 id=13130
+monitor-6-12,trace,4,1,27.13,26.609,,0.0,,PASS unbounded states=40960 ms=23.223 cpu=23.540 id=13133
+monitor-6-12,nfsqo,4,1,17.172,16.516,36.6,0.0,,PASS bounded=12 states=- ctx=6.640 unroll=3.605 solve=2.286 ms=12.794 cpu=12.831 id=13137
+monitor-6-12,nfsq,4,1,27.136,25.701,36.9,0.0,,PASS bounded=12 states=- ctx=7.008 unroll=5.690 solve=9.323 ms=22.320 cpu=21.719 id=13139
+monitor-7-14,plain,0,1,160.698,158.661,,0.02,,PASS unbounded states=180224 ms=156.247 cpu=154.898 id=13142
+monitor-7-14,trace,0,1,157.273,154.292,,0.02,,PASS unbounded states=180224 ms=152.422 cpu=150.332 id=13145
+monitor-7-14,nfsqo,0,1,25.635,25.152,36.5,0.0,,PASS bounded=14 states=- ctx=9.095 unroll=6.108 solve=3.921 ms=19.552 cpu=19.810 id=13149
+monitor-7-14,nfsq,0,1,40.106,40.091,37.1,0.01,,PASS bounded=14 states=- ctx=7.844 unroll=7.249 solve=18.376 ms=34.079 cpu=34.751 id=13151
+monitor-7-14,trace,1,1,151.13,151.439,,0.04,,PASS unbounded states=180224 ms=145.540 cpu=146.686 id=13153
+monitor-7-14,nfsqo,1,1,18.244,17.759,36.5,0.0,,PASS bounded=14 states=- ctx=7.047 unroll=3.950 solve=2.662 ms=13.890 cpu=14.072 id=13157
+monitor-7-14,nfsq,1,1,41.32,40.396,37.2,0.02,,PASS bounded=14 states=- ctx=7.661 unroll=7.652 solve=18.749 ms=34.690 cpu=35.344 id=13159
+monitor-7-14,plain,1,1,144.645,143.234,,0.01,,PASS unbounded states=180224 ms=140.042 cpu=139.402 id=13161
+monitor-7-14,nfsqo,2,1,18.931,18.398,36.6,0.0,,PASS bounded=14 states=- ctx=6.653 unroll=4.279 solve=2.967 ms=14.187 cpu=14.378 id=13164
+monitor-7-14,nfsq,2,1,31.414,30.784,37.1,0.03,,PASS bounded=14 states=- ctx=7.332 unroll=5.341 solve=12.847 ms=25.910 cpu=26.077 id=13166
+monitor-7-14,plain,2,1,151.123,149.299,,0.0,,PASS unbounded states=180224 ms=145.966 cpu=144.715 id=13168
+monitor-7-14,trace,2,1,144.203,144.901,,0.02,,PASS unbounded states=180224 ms=139.847 cpu=141.254 id=13171
+monitor-7-14,nfsq,3,1,30.956,29.762,37.1,0.0,,PASS bounded=14 states=- ctx=6.832 unroll=5.282 solve=13.804 ms=26.314 cpu=25.789 id=13175
+monitor-7-14,plain,3,1,161.95,161.408,,0.01,,PASS unbounded states=180224 ms=156.506 cpu=156.598 id=13177
+monitor-7-14,trace,3,1,175.396,177.046,,0.02,,PASS unbounded states=180224 ms=170.442 cpu=173.234 id=13180
+monitor-7-14,nfsqo,3,1,24.058,23.749,36.5,0.0,,PASS bounded=14 states=- ctx=7.763 unroll=6.059 solve=4.077 ms=18.322 cpu=18.672 id=13184
+monitor-7-14,plain,4,1,171.966,171.178,,0.02,,PASS unbounded states=180224 ms=167.530 cpu=167.461 id=13186
+monitor-7-14,trace,4,1,191.274,187.83,,0.01,,PASS unbounded states=180224 ms=186.612 cpu=184.000 id=13189
+monitor-7-14,nfsqo,4,1,26.412,25.541,36.6,0.01,,PASS bounded=14 states=- ctx=8.618 unroll=6.381 solve=4.119 ms=19.520 cpu=19.767 id=13193
+monitor-7-14,nfsq,4,1,39.952,39.648,37.1,0.01,,PASS bounded=14 states=- ctx=8.426 unroll=6.788 solve=17.548 ms=33.399 cpu=33.946 id=13195
+monitor-8-16,plain,0,1,1256.446,1251.577,86.6,0.05,,PASS unbounded states=786432 ms=1248.111 cpu=1243.822 id=13198
+monitor-8-16,trace,0,1,1193.76,1177.71,86.5,0.02,,PASS unbounded states=786432 ms=1185.082 cpu=1169.902 id=13201
+monitor-8-16,nfsqo,0,1,23.074,21.308,36.7,0.0,,PASS bounded=16 states=- ctx=7.171 unroll=5.811 solve=3.954 ms=17.202 cpu=17.313 id=13205
+monitor-8-16,nfsq,0,1,37.361,36.685,37.5,0.0,,PASS bounded=16 states=- ctx=6.825 unroll=6.329 solve=18.330 ms=31.988 cpu=32.332 id=13207
+monitor-8-16,trace,1,1,1209.186,1192.17,86.6,0.06,,PASS unbounded states=786432 ms=1202.323 cpu=1186.285 id=13210
+monitor-8-16,nfsqo,1,1,20.349,19.016,36.7,0.01,,PASS bounded=16 states=- ctx=6.632 unroll=5.257 solve=3.497 ms=15.652 cpu=15.548 id=13214
+monitor-8-16,nfsq,1,1,40.525,39.248,37.5,0.02,,PASS bounded=16 states=- ctx=7.146 unroll=7.251 solve=19.862 ms=34.825 cpu=34.870 id=13216
+monitor-8-16,plain,1,1,1309.677,1301.977,86.5,0.04,,PASS unbounded states=786432 ms=1303.137 cpu=1296.139 id=13218
+monitor-8-16,nfsqo,2,1,27.204,26.805,36.7,0.01,,PASS bounded=16 states=- ctx=7.814 unroll=7.514 solve=5.349 ms=21.103 cpu=21.494 id=13221
+monitor-8-16,nfsq,2,1,42.582,38.882,37.4,0.01,,PASS bounded=16 states=- ctx=7.120 unroll=7.296 solve=22.608 ms=37.599 cpu=34.622 id=13223
+monitor-8-16,plain,2,1,1248.231,1246.759,86.5,0.04,,PASS unbounded states=786432 ms=1241.159 cpu=1240.460 id=13225
+monitor-8-16,trace,2,1,1253.9,1237.791,86.4,0.06,,PASS unbounded states=786432 ms=1244.907 cpu=1231.638 id=13228
+monitor-8-16,nfsq,3,1,47.198,46.911,37.5,0.01,,PASS bounded=16 states=- ctx=7.742 unroll=9.176 solve=24.224 ms=41.812 cpu=42.354 id=13232
+monitor-8-16,plain,3,1,1213.972,1190.996,86.5,0.06,,PASS unbounded states=786432 ms=1205.991 cpu=1183.675 id=13234
+monitor-8-16,trace,3,1,1364.299,1368.658,86.4,0.01,,PASS unbounded states=786432 ms=1358.119 cpu=1363.381 id=13237
+monitor-8-16,nfsqo,3,1,29.613,28.853,36.8,0.01,,PASS bounded=16 states=- ctx=8.180 unroll=8.692 solve=5.824 ms=23.142 cpu=23.326 id=13241
+monitor-8-16,plain,4,1,1201.802,1175.018,86.5,0.06,,PASS unbounded states=786432 ms=1193.652 cpu=1167.657 id=13243
+monitor-8-16,trace,4,1,1227.314,1223.654,86.4,0.03,,PASS unbounded states=786432 ms=1218.807 cpu=1216.650 id=13246
+monitor-8-16,nfsqo,4,1,22.169,21.427,36.6,0.0,,PASS bounded=16 states=- ctx=7.399 unroll=5.697 solve=4.071 ms=17.434 cpu=17.323 id=13250
+monitor-8-16,nfsq,4,1,39.235,38.656,37.5,0.0,,PASS bounded=16 states=- ctx=6.990 unroll=6.719 solve=19.283 ms=33.522 cpu=34.018 id=13252
+monitor-8-8,plain,0,1,235.486,232.288,86.2,0.01,,PASS bounded=8 states=589824 ms=229.319 cpu=226.678 id=13255
+monitor-8-8,trace,0,1,252.852,254.808,86.2,0.02,,PASS bounded=8 states=589824 ms=246.816 cpu=249.673 id=13258
+monitor-8-8,nfsqo,0,1,16.643,14.965,36.4,0.02,,PASS bounded=8 states=- ctx=8.414 unroll=2.226 solve=1.296 ms=12.119 cpu=11.378 id=13262
+monitor-8-8,nfsq,0,1,19.204,18.753,36.5,0.0,,PASS bounded=8 states=- ctx=6.799 unroll=2.630 solve=4.081 ms=13.819 cpu=14.185 id=13264
+monitor-8-8,trace,1,1,227.429,227.876,86.0,0.0,,PASS bounded=8 states=589824 ms=221.358 cpu=222.760 id=13266
+monitor-8-8,nfsqo,1,1,17.23,14.592,36.3,0.02,,PASS bounded=8 states=- ctx=9.129 unroll=2.048 solve=1.198 ms=12.525 cpu=10.820 id=13270
+monitor-8-8,nfsq,1,1,17.38,16.962,36.5,0.0,,PASS bounded=8 states=- ctx=7.180 unroll=2.115 solve=3.141 ms=12.673 cpu=13.083 id=13272
+monitor-8-8,plain,1,1,244.998,235.665,86.2,0.01,,PASS bounded=8 states=589824 ms=237.997 cpu=229.540 id=13274
+monitor-8-8,nfsqo,2,1,14.856,14.292,36.3,0.01,,PASS bounded=8 states=- ctx=6.729 unroll=2.138 solve=1.280 ms=10.312 cpu=10.521 id=13277
+monitor-8-8,nfsq,2,1,23.568,23.062,36.6,0.0,,PASS bounded=8 states=- ctx=8.007 unroll=3.155 solve=5.128 ms=16.605 cpu=17.028 id=13279
+monitor-8-8,plain,2,1,233.551,230.217,86.2,0.02,,PASS bounded=8 states=589824 ms=225.974 cpu=223.250 id=13281
+monitor-8-8,trace,2,1,207.992,207.524,86.1,0.01,,PASS bounded=8 states=589824 ms=202.663 cpu=202.868 id=13284
+monitor-8-8,nfsq,3,1,15.922,15.334,36.5,0.0,,PASS bounded=8 states=- ctx=6.419 unroll=1.941 solve=2.911 ms=11.456 cpu=11.799 id=13288
+monitor-8-8,plain,3,1,232.06,221.119,86.2,0.01,,PASS bounded=8 states=589824 ms=224.484 cpu=214.211 id=13290
+monitor-8-8,trace,3,1,216.321,217.224,86.1,0.0,,PASS bounded=8 states=589824 ms=210.038 cpu=211.839 id=13297
+monitor-8-8,nfsqo,3,1,12.745,12.321,36.3,0.0,,PASS bounded=8 states=- ctx=6.101 unroll=1.583 solve=1.089 ms=8.919 cpu=9.165 id=13301
+monitor-8-8,plain,4,1,224.055,215.65,86.3,0.02,,PASS bounded=8 states=589824 ms=217.241 cpu=209.511 id=13303
+monitor-8-8,trace,4,1,222.048,216.21,86.1,0.02,,PASS bounded=8 states=589824 ms=214.832 cpu=209.739 id=13314
+monitor-8-8,nfsqo,4,1,16.277,15.682,36.3,0.01,,PASS bounded=8 states=- ctx=7.281 unroll=2.325 solve=1.412 ms=11.203 cpu=11.400 id=13318
+monitor-8-8,nfsq,4,1,21.665,21.311,36.5,0.0,,PASS bounded=8 states=- ctx=7.503 unroll=3.066 solve=4.593 ms=15.489 cpu=15.970 id=13320
+monitor-8-12,plain,0,1,1069.862,1064.056,86.5,0.05,,PASS unbounded states=786432 ms=1061.888 cpu=1056.723 id=13323
+monitor-8-12,trace,0,1,1121.779,1104.008,86.4,0.04,,PASS unbounded states=786432 ms=1115.458 cpu=1098.824 id=13326
+monitor-8-12,nfsqo,0,1,16.689,15.866,36.6,0.0,,PASS bounded=12 states=- ctx=6.478 unroll=3.229 solve=2.293 ms=12.241 cpu=12.449 id=13330
+monitor-8-12,nfsq,0,1,25.644,25.335,37.0,0.01,,PASS bounded=12 states=- ctx=7.123 unroll=4.302 solve=8.871 ms=20.635 cpu=21.068 id=13332
+monitor-8-12,trace,1,1,1098.264,1086.075,86.5,0.05,,PASS unbounded states=786432 ms=1090.038 cpu=1078.714 id=13334
+monitor-8-12,nfsqo,1,1,16.793,16.26,36.7,0.0,,PASS bounded=12 states=- ctx=6.617 unroll=3.402 solve=2.392 ms=12.622 cpu=12.900 id=13338
+monitor-8-12,nfsq,1,1,27.892,27.072,37.0,0.0,,PASS bounded=12 states=- ctx=7.450 unroll=5.185 solve=10.340 ms=23.305 cpu=23.404 id=13340
+monitor-8-12,plain,1,1,1139.144,1128.675,86.6,0.03,,PASS unbounded states=786432 ms=1130.781 cpu=1121.037 id=13342
+monitor-8-12,nfsqo,2,1,18.119,17.597,36.6,0.0,,PASS bounded=12 states=- ctx=7.046 unroll=3.573 solve=2.492 ms=13.394 cpu=13.502 id=13345
+monitor-8-12,nfsq,2,1,26.108,25.28,36.9,0.0,,PASS bounded=12 states=- ctx=6.973 unroll=4.259 solve=9.271 ms=20.808 cpu=21.143 id=13347
+monitor-8-12,plain,2,1,1106.092,1104.77,86.6,0.05,,PASS unbounded states=786432 ms=1098.595 cpu=1098.044 id=13349
+monitor-8-12,trace,2,1,1113.241,1113.777,86.4,0.05,,PASS unbounded states=786432 ms=1106.624 cpu=1108.160 id=13352
+monitor-8-12,nfsq,3,1,29.288,28.898,37.0,0.0,,PASS bounded=12 states=- ctx=8.540 unroll=4.914 solve=9.998 ms=23.801 cpu=24.268 id=13356
+monitor-8-12,plain,3,1,1124.248,1115.76,86.6,0.01,,PASS unbounded states=786432 ms=1116.803 cpu=1109.368 id=13358
+monitor-8-12,trace,3,1,1150.991,1149.152,86.5,0.07,,PASS unbounded states=786432 ms=1142.943 cpu=1142.128 id=13361
+monitor-8-12,nfsqo,3,1,17.547,17.042,36.5,0.0,,PASS bounded=12 states=- ctx=7.023 unroll=3.414 solve=2.380 ms=13.018 cpu=13.206 id=13365
+monitor-8-12,plain,4,1,1144.772,1137.455,86.5,0.02,,PASS unbounded states=786432 ms=1138.804 cpu=1132.214 id=13367
+monitor-8-12,trace,4,1,1153.518,1148.037,86.4,0.03,,PASS unbounded states=786432 ms=1144.319 cpu=1139.650 id=13370
+monitor-8-12,nfsqo,4,1,24.761,24.336,36.6,0.01,,PASS bounded=12 states=- ctx=8.685 unroll=5.690 solve=3.688 ms=18.403 cpu=18.727 id=13374
+monitor-8-12,nfsq,4,1,37.636,37.169,37.1,0.01,,PASS bounded=12 states=- ctx=10.332 unroll=6.860 solve=13.045 ms=30.633 cpu=31.146 id=13376
+lock-4-4,plain,0,1,4.69,4.264,,0.0,,PASS unbounded states=5 ms=0.471 cpu=0.631 id=13379
+lock-4-4,trace,0,1,5.338,5.24,,0.0,,PASS unbounded states=5 ms=0.632 cpu=1.307 id=13382
+lock-4-4,nfsqo,0,1,16.176,14.514,36.4,0.0,,PASS bounded=4 states=- ctx=7.350 unroll=1.000 solve=1.293 ms=9.825 cpu=9.963 id=13386
+lock-4-4,nfsq,0,1,16.717,15.647,36.3,0.0,,PASS bounded=4 states=- ctx=7.618 unroll=1.146 solve=2.669 ms=11.723 cpu=11.621 id=13388
+lock-4-4,trace,1,1,4.23,4.007,,0.02,,PASS unbounded states=5 ms=0.623 cpu=1.140 id=13390
+lock-4-4,nfsqo,1,1,15.956,14.08,36.3,0.01,,PASS bounded=4 states=- ctx=7.846 unroll=1.354 solve=1.424 ms=10.830 cpu=10.037 id=13394
+lock-4-4,nfsq,1,1,30.622,30.118,36.4,0.0,,PASS bounded=4 states=- ctx=13.820 unroll=2.728 solve=4.835 ms=22.020 cpu=22.406 id=13396
+lock-4-4,plain,1,1,3.987,3.472,,0.0,,PASS unbounded states=5 ms=0.385 cpu=0.604 id=13398
+lock-4-4,nfsqo,2,1,17.501,16.71,36.3,0.0,,PASS bounded=4 states=- ctx=7.967 unroll=1.169 solve=1.615 ms=11.035 cpu=11.366 id=13401
+lock-4-4,nfsq,2,1,18.814,17.653,36.4,0.02,,PASS bounded=4 states=- ctx=8.127 unroll=1.305 solve=3.522 ms=13.227 cpu=12.932 id=13403
+lock-4-4,plain,2,1,4.785,4.225,,0.01,,PASS unbounded states=5 ms=0.560 cpu=0.833 id=13405
+lock-4-4,trace,2,1,4.249,4.051,,0.0,,PASS unbounded states=5 ms=0.701 cpu=1.239 id=13408
+lock-4-4,nfsq,3,1,19.627,19.26,36.4,0.0,,PASS bounded=4 states=- ctx=8.452 unroll=1.402 solve=3.105 ms=13.188 cpu=13.521 id=13412
+lock-4-4,plain,3,1,5.386,4.825,,0.0,,PASS unbounded states=5 ms=0.531 cpu=0.733 id=13414
+lock-4-4,trace,3,1,5.204,5.299,,0.0,,PASS unbounded states=5 ms=0.898 cpu=1.615 id=13417
+lock-4-4,nfsqo,3,1,15.957,15.409,36.3,0.0,,PASS bounded=4 states=- ctx=7.311 unroll=1.073 solve=1.413 ms=10.069 cpu=10.358 id=13421
+lock-4-4,plain,4,1,4.877,4.32,,0.0,,PASS unbounded states=5 ms=0.537 cpu=0.833 id=13423
+lock-4-4,trace,4,1,4.477,4.356,,0.02,,PASS unbounded states=5 ms=0.639 cpu=1.331 id=13426
+lock-4-4,nfsqo,4,1,14.747,13.84,36.4,0.0,,PASS bounded=4 states=- ctx=6.287 unroll=0.917 solve=1.065 ms=8.418 cpu=8.545 id=13430
+lock-4-4,nfsq,4,1,19.883,18.808,36.4,0.01,,PASS bounded=4 states=- ctx=8.138 unroll=1.341 solve=3.234 ms=12.988 cpu=13.358 id=13432
+lock-8-8,plain,0,1,3.906,3.519,,0.0,,PASS unbounded states=9 ms=0.403 cpu=0.637 id=13435
+lock-8-8,trace,0,1,4.696,4.559,,0.01,,PASS unbounded states=9 ms=1.000 cpu=1.795 id=13438
+lock-8-8,nfsqo,0,1,25.185,22.431,36.9,0.03,,PASS bounded=8 states=- ctx=7.727 unroll=1.481 solve=9.727 ms=19.526 cpu=18.078 id=13442
+lock-8-8,nfsq,0,1,24.573,24.021,37.0,0.01,,PASS bounded=8 states=- ctx=7.196 unroll=1.853 solve=9.478 ms=19.136 cpu=19.546 id=13444
+lock-8-8,trace,1,1,4.646,4.269,,0.01,,PASS unbounded states=9 ms=0.703 cpu=1.289 id=13446
+lock-8-8,nfsqo,1,1,26.512,25.886,36.8,0.0,,PASS bounded=8 states=- ctx=8.031 unroll=1.807 solve=10.147 ms=20.533 cpu=20.839 id=13450
+lock-8-8,nfsq,1,1,26.099,22.97,37.0,0.01,,PASS bounded=8 states=- ctx=7.248 unroll=1.681 solve=9.407 ms=18.781 cpu=18.697 id=13452
+lock-8-8,plain,1,1,4.968,4.499,,0.0,,PASS unbounded states=9 ms=0.645 cpu=0.794 id=13454
+lock-8-8,nfsqo,2,1,23.989,23.279,36.8,0.0,,PASS bounded=8 states=- ctx=7.705 unroll=1.457 solve=8.932 ms=18.650 cpu=18.856 id=13457
+lock-8-8,nfsq,2,1,30.213,29.629,37.0,0.01,,PASS bounded=8 states=- ctx=8.291 unroll=2.383 solve=12.148 ms=23.556 cpu=24.056 id=13459
+lock-8-8,plain,2,1,4.565,3.718,,0.01,,PASS unbounded states=9 ms=0.470 cpu=0.684 id=13461
+lock-8-8,trace,2,1,4.931,4.81,,0.01,,PASS unbounded states=9 ms=0.729 cpu=1.267 id=13464
+lock-8-8,nfsq,3,1,25.591,25.209,37.0,0.0,,PASS bounded=8 states=- ctx=6.935 unroll=1.862 solve=10.675 ms=20.134 cpu=20.692 id=13468
+lock-8-8,plain,3,1,4.186,3.838,,0.0,,PASS unbounded states=9 ms=0.540 cpu=0.795 id=13470
+lock-8-8,trace,3,1,8.046,4.104,,0.01,,PASS unbounded states=9 ms=0.806 cpu=1.325 id=13473
+lock-8-8,nfsqo,3,1,24.976,24.348,36.9,0.02,,PASS bounded=8 states=- ctx=7.873 unroll=1.747 solve=9.632 ms=19.771 cpu=19.959 id=13477
+lock-8-8,plain,4,1,4.919,4.307,,0.01,,PASS unbounded states=9 ms=0.598 cpu=0.887 id=13479
+lock-8-8,trace,4,1,6.299,5.075,,0.0,,PASS unbounded states=9 ms=0.691 cpu=1.325 id=13482
+lock-8-8,nfsqo,4,1,26.323,25.584,36.8,0.0,,PASS bounded=8 states=- ctx=8.474 unroll=1.619 solve=9.059 ms=19.891 cpu=20.285 id=13486
+lock-8-8,nfsq,4,1,27.388,26.968,37.0,0.01,,PASS bounded=8 states=- ctx=7.762 unroll=1.864 solve=11.309 ms=21.577 cpu=22.012 id=13488
+lock-12-12,plain,0,1,5.097,4.891,,0.01,,PASS unbounded states=13 ms=0.566 cpu=0.927 id=13491
+lock-12-12,trace,0,1,4.637,3.876,,0.01,,PASS unbounded states=13 ms=0.667 cpu=0.925 id=13494
+lock-12-12,nfsqo,0,1,65.836,65.248,37.8,0.0,,PASS bounded=12 states=- ctx=8.384 unroll=2.472 solve=48.226 ms=60.171 cpu=60.273 id=13498
+lock-12-12,nfsq,0,1,41.989,41.581,38.5,0.0,,PASS bounded=12 states=- ctx=7.093 unroll=2.350 solve=26.068 ms=36.594 cpu=37.148 id=13500
+lock-12-12,trace,1,1,4.899,4.28,,0.0,,PASS unbounded states=13 ms=0.629 cpu=1.126 id=13502
+lock-12-12,nfsqo,1,1,54.196,53.25,37.6,0.01,,PASS bounded=12 states=- ctx=6.633 unroll=1.621 solve=39.816 ms=49.145 cpu=49.053 id=13506
+lock-12-12,nfsq,1,1,48.472,43.648,38.5,0.02,,PASS bounded=12 states=- ctx=7.616 unroll=2.717 solve=31.325 ms=42.837 cpu=38.686 id=13508
+lock-12-12,plain,1,1,4.098,3.749,,0.02,,PASS unbounded states=13 ms=0.484 cpu=0.806 id=13510
+lock-12-12,nfsqo,2,1,68.45,67.586,37.7,0.0,,PASS bounded=12 states=- ctx=7.129 unroll=2.680 solve=50.760 ms=61.959 cpu=62.258 id=13513
+lock-12-12,nfsq,2,1,56.687,56.617,38.5,0.01,,PASS bounded=12 states=- ctx=7.975 unroll=3.514 solve=36.758 ms=49.825 cpu=50.583 id=13515
+lock-12-12,plain,2,1,4.975,4.651,,0.0,,PASS unbounded states=13 ms=0.460 cpu=0.681 id=13517
+lock-12-12,trace,2,1,5.409,5.047,,0.0,,PASS unbounded states=13 ms=0.801 cpu=1.349 id=13520
+lock-12-12,nfsq,3,1,55.389,55.065,38.6,0.01,,PASS bounded=12 states=- ctx=8.017 unroll=3.255 solve=35.840 ms=48.702 cpu=49.176 id=13524
+lock-12-12,plain,3,1,5.788,5.008,,0.0,,PASS unbounded states=13 ms=0.550 cpu=0.773 id=13526
+lock-12-12,trace,3,1,4.823,4.752,,0.0,,PASS unbounded states=13 ms=0.619 cpu=1.157 id=13529
+lock-12-12,nfsqo,3,1,55.143,54.932,37.7,0.02,,PASS bounded=12 states=- ctx=7.237 unroll=1.713 solve=39.298 ms=49.252 cpu=49.945 id=13533
+lock-12-12,plain,4,1,4.383,4.11,,0.01,,PASS unbounded states=13 ms=0.463 cpu=0.710 id=13535
+lock-12-12,trace,4,1,7.158,5.799,,0.01,,PASS unbounded states=13 ms=2.258 cpu=1.480 id=13538
+lock-12-12,nfsqo,4,1,69.889,69.155,37.7,0.02,,PASS bounded=12 states=- ctx=8.087 unroll=2.314 solve=51.960 ms=63.604 cpu=63.824 id=13542
+lock-12-12,nfsq,4,1,46.667,46.441,38.5,0.01,,PASS bounded=12 states=- ctx=8.240 unroll=3.046 solve=28.096 ms=40.738 cpu=41.331 id=13544
+lock-16-16,plain,0,1,4.036,3.539,,0.0,,PASS unbounded states=17 ms=0.512 cpu=0.612 id=13547
+lock-16-16,trace,0,1,4.562,4.037,,0.01,,PASS unbounded states=17 ms=1.168 cpu=1.339 id=13550
+lock-16-16,nfsqo,0,1,77.717,75.548,38.9,0.01,,PASS bounded=16 states=- ctx=8.158 unroll=3.365 solve=57.390 ms=70.645 cpu=70.134 id=13554
+lock-16-16,nfsq,0,1,145.393,144.627,42.3,0.0,,PASS bounded=16 states=- ctx=7.398 unroll=4.220 solve=124.917 ms=139.523 cpu=139.649 id=13556
+lock-16-16,trace,1,1,4.817,4.47,,0.01,,PASS unbounded states=17 ms=0.666 cpu=1.148 id=13558
+lock-16-16,nfsqo,1,1,77.228,73.218,38.8,0.02,,PASS bounded=16 states=- ctx=9.909 unroll=2.335 solve=57.197 ms=71.172 cpu=68.332 id=13562
+lock-16-16,nfsq,1,1,144.672,136.743,42.3,0.0,,PASS bounded=16 states=- ctx=6.888 unroll=3.918 solve=116.730 ms=130.365 cpu=131.124 id=13564
+lock-16-16,plain,1,1,3.755,3.435,,0.01,,PASS unbounded states=17 ms=0.600 cpu=0.847 id=13566
+lock-16-16,nfsqo,2,1,77.3,76.277,38.9,0.0,,PASS bounded=16 states=- ctx=8.173 unroll=3.239 solve=58.231 ms=71.131 cpu=71.210 id=13569
+lock-16-16,nfsq,2,1,144.185,141.279,42.4,0.04,,PASS bounded=16 states=- ctx=7.704 unroll=3.742 solve=122.494 ms=136.950 cpu=135.511 id=13571
+lock-16-16,plain,2,1,3.968,3.608,,0.0,,PASS unbounded states=17 ms=0.487 cpu=0.771 id=13573
+lock-16-16,trace,2,1,4.371,4.205,,0.02,,PASS unbounded states=17 ms=0.686 cpu=1.099 id=13576
+lock-16-16,nfsq,3,1,148.643,143.948,42.2,0.02,,PASS bounded=16 states=- ctx=11.694 unroll=4.079 solve=124.083 ms=142.801 cpu=138.975 id=13580
+lock-16-16,plain,3,1,3.729,3.229,,0.0,,PASS unbounded states=17 ms=0.444 cpu=0.634 id=13582
+lock-16-16,trace,3,1,5.044,4.902,,0.01,,PASS unbounded states=17 ms=0.860 cpu=1.443 id=13585
+lock-16-16,nfsqo,3,1,71.365,70.364,38.7,0.0,,PASS bounded=16 states=- ctx=6.744 unroll=2.285 solve=56.082 ms=66.536 cpu=66.423 id=13589
+lock-16-16,plain,4,1,4.469,4.185,,0.01,,PASS unbounded states=17 ms=0.469 cpu=0.678 id=13591
+lock-16-16,trace,4,1,4.969,4.422,,0.01,,PASS unbounded states=17 ms=0.951 cpu=1.129 id=13594
+lock-16-16,nfsqo,4,1,83.652,83.163,38.8,0.0,,PASS bounded=16 states=- ctx=6.812 unroll=2.322 solve=66.648 ms=77.392 cpu=77.695 id=13598
+lock-16-16,nfsq,4,1,166.175,160.894,42.4,0.04,,PASS bounded=16 states=- ctx=7.090 unroll=3.856 solve=144.961 ms=159.718 cpu=155.325 id=13600
+raft-8-6,plain,0,1,4.044,3.445,,0.01,,PASS unbounded states=5 ms=0.460 cpu=0.689 id=13603
+raft-8-6,trace,0,1,4.498,4.085,,0.01,,PASS unbounded states=5 ms=0.702 cpu=1.123 id=13606
+raft-8-6,nfsqo,0,1,17.054,15.359,36.3,0.0,,PASS bounded=6 states=- ctx=8.520 unroll=1.670 solve=1.831 ms=12.207 cpu=11.302 id=13610
+raft-8-6,nfsq,0,1,21.049,18.25,36.5,0.03,,PASS bounded=6 states=- ctx=7.722 unroll=3.342 solve=3.940 ms=15.230 cpu=13.906 id=13612
+raft-8-6,trace,1,1,4.702,4.458,,0.0,,PASS unbounded states=5 ms=0.660 cpu=1.125 id=13614
+raft-8-6,nfsqo,1,1,20.838,20.191,36.3,0.0,,PASS bounded=6 states=- ctx=8.179 unroll=2.413 solve=2.362 ms=13.252 cpu=13.547 id=13618
+raft-8-6,nfsq,1,1,22.649,19.778,36.4,0.01,,PASS bounded=6 states=- ctx=7.764 unroll=2.309 solve=7.090 ms=17.497 cpu=15.670 id=13620
+raft-8-6,plain,1,1,4.535,3.691,,0.0,,PASS unbounded states=5 ms=0.572 cpu=0.695 id=13622
+raft-8-6,nfsqo,2,1,17.898,17.498,36.3,0.0,,PASS bounded=6 states=- ctx=7.774 unroll=2.012 solve=2.067 ms=12.132 cpu=12.457 id=13625
+raft-8-6,nfsq,2,1,17.108,16.505,36.5,0.01,,PASS bounded=6 states=- ctx=6.880 unroll=1.724 solve=3.436 ms=12.291 cpu=12.552 id=13627
+raft-8-6,plain,2,1,4.267,3.704,,0.0,,PASS unbounded states=5 ms=0.483 cpu=0.690 id=13629
+raft-8-6,trace,2,1,5.029,5.071,,0.0,,PASS unbounded states=5 ms=1.155 cpu=1.818 id=13632
+raft-8-6,nfsq,3,1,18.026,17.324,36.5,0.01,,PASS bounded=6 states=- ctx=7.138 unroll=1.830 solve=3.917 ms=13.115 cpu=13.257 id=13636
+raft-8-6,plain,3,1,4.537,3.398,,0.01,,PASS unbounded states=5 ms=0.652 cpu=0.592 id=13638
+raft-8-6,trace,3,1,4.698,4.345,,0.01,,PASS unbounded states=5 ms=0.791 cpu=1.271 id=13641
+raft-8-6,nfsqo,3,1,16.816,15.649,36.4,0.0,,PASS bounded=6 states=- ctx=7.870 unroll=1.696 solve=1.750 ms=11.503 cpu=11.247 id=13645
+raft-8-6,plain,4,1,5.621,3.708,,0.01,,PASS unbounded states=5 ms=0.404 cpu=0.604 id=13647
+raft-8-6,trace,4,1,4.388,4.297,,0.01,,PASS unbounded states=5 ms=0.657 cpu=1.296 id=13650
+raft-8-6,nfsqo,4,1,16.609,15.798,36.4,0.0,,PASS bounded=6 states=- ctx=7.230 unroll=1.818 solve=1.941 ms=11.268 cpu=11.467 id=13654
+raft-8-6,nfsq,4,1,18.639,18.205,36.5,0.0,,PASS bounded=6 states=- ctx=7.911 unroll=1.820 solve=3.657 ms=13.647 cpu=13.897 id=13656
+raft-64-6,plain,0,1,4.983,4.621,,0.0,,PASS unbounded states=61 ms=0.749 cpu=0.896 id=13659
+raft-64-6,trace,0,1,5.313,5.224,,0.0,,PASS unbounded states=61 ms=0.747 cpu=1.317 id=13662
+raft-64-6,nfsqo,0,1,20.929,20.38,36.4,0.02,,PASS bounded=6 states=- ctx=8.098 unroll=2.302 solve=3.693 ms=14.511 cpu=14.808 id=13666
+raft-64-6,nfsq,0,1,27.172,26.659,36.7,0.0,,PASS bounded=6 states=- ctx=7.601 unroll=2.731 solve=9.628 ms=20.432 cpu=20.924 id=13668
+raft-64-6,trace,1,1,5.358,5.094,,0.0,,PASS unbounded states=61 ms=0.954 cpu=1.374 id=13670
+raft-64-6,nfsqo,1,1,21.6,21.106,36.5,0.02,,PASS bounded=6 states=- ctx=8.386 unroll=2.374 solve=4.037 ms=15.233 cpu=15.540 id=13674
+raft-64-6,nfsq,1,1,28.006,27.688,36.6,0.0,,PASS bounded=6 states=- ctx=8.089 unroll=2.868 solve=10.069 ms=21.501 cpu=21.988 id=13676
+raft-64-6,plain,1,1,5.404,4.856,,0.0,,PASS unbounded states=61 ms=0.737 cpu=1.051 id=13678
+raft-64-6,nfsqo,2,1,20.255,19.868,36.5,0.0,,PASS bounded=6 states=- ctx=7.871 unroll=2.340 solve=3.962 ms=14.552 cpu=14.798 id=13681
+raft-64-6,nfsq,2,1,27.587,27.126,36.6,0.02,,PASS bounded=6 states=- ctx=7.985 unroll=2.706 solve=9.613 ms=20.798 cpu=21.382 id=13683
+raft-64-6,plain,2,1,4.241,3.919,,0.0,,PASS unbounded states=61 ms=0.625 cpu=0.975 id=13685
+raft-64-6,trace,2,1,3.954,3.863,,0.01,,PASS unbounded states=61 ms=0.682 cpu=1.201 id=13688
+raft-64-6,nfsq,3,1,26.426,25.849,36.6,0.0,,PASS bounded=6 states=- ctx=7.006 unroll=2.894 solve=10.690 ms=20.947 cpu=21.231 id=13692
+raft-64-6,plain,3,1,4.897,4.134,,0.0,,PASS unbounded states=61 ms=0.694 cpu=1.074 id=13694
+raft-64-6,trace,3,1,5.204,5.267,,0.0,,PASS unbounded states=61 ms=0.792 cpu=1.395 id=13697
+raft-64-6,nfsqo,3,1,20.535,20.147,36.5,0.0,,PASS bounded=6 states=- ctx=7.939 unroll=2.462 solve=3.647 ms=14.404 cpu=14.761 id=13701
+raft-64-6,plain,4,1,5.004,4.757,,0.01,,PASS unbounded states=61 ms=0.581 cpu=0.875 id=13703
+raft-64-6,trace,4,1,4.85,4.484,,0.02,,PASS unbounded states=61 ms=1.132 cpu=1.404 id=13706
+raft-64-6,nfsqo,4,1,17.413,16.537,36.5,0.0,,PASS bounded=6 states=- ctx=7.296 unroll=1.548 solve=2.546 ms=11.598 cpu=11.728 id=13710
+raft-64-6,nfsq,4,1,23.85,23.164,36.7,0.01,,PASS bounded=6 states=- ctx=8.276 unroll=1.926 solve=7.301 ms=17.779 cpu=17.903 id=13712
+raft-128-6,plain,0,1,4.208,3.586,,0.0,,PASS unbounded states=125 ms=0.889 cpu=1.013 id=13715
+raft-128-6,trace,0,1,4.845,4.502,,0.0,,PASS unbounded states=125 ms=1.178 cpu=1.599 id=13718
+raft-128-6,nfsqo,0,1,19.3,18.372,36.6,0.0,,PASS bounded=6 states=- ctx=7.640 unroll=1.587 solve=4.520 ms=14.024 cpu=14.270 id=13722
+raft-128-6,nfsq,0,1,20.602,20.22,36.6,0.0,,PASS bounded=6 states=- ctx=7.106 unroll=1.959 solve=5.691 ms=15.172 cpu=15.619 id=13724
+raft-128-6,trace,1,1,4.523,4.478,,0.02,,PASS unbounded states=125 ms=0.999 cpu=1.662 id=13726
+raft-128-6,nfsqo,1,1,19.522,18.994,36.7,0.01,,PASS bounded=6 states=- ctx=6.802 unroll=1.465 solve=4.878 ms=13.531 cpu=13.838 id=13730
+raft-128-6,nfsq,1,1,24.23,23.655,36.6,0.0,,PASS bounded=6 states=- ctx=7.509 unroll=2.703 solve=7.337 ms=18.034 cpu=18.379 id=13732
+raft-128-6,plain,1,1,6.904,6.256,,0.0,,PASS unbounded states=125 ms=1.235 cpu=1.372 id=13734
+raft-128-6,nfsqo,2,1,22.675,21.726,36.7,0.01,,PASS bounded=6 states=- ctx=8.145 unroll=2.128 solve=4.325 ms=15.038 cpu=15.317 id=13737
+raft-128-6,nfsq,2,1,19.28,18.813,36.6,0.0,,PASS bounded=6 states=- ctx=6.989 unroll=1.923 solve=5.214 ms=14.388 cpu=14.651 id=13739
+raft-128-6,plain,2,1,5.926,5.498,,0.0,,PASS unbounded states=125 ms=1.034 cpu=1.388 id=13741
+raft-128-6,trace,2,1,5.226,4.864,,0.01,,PASS unbounded states=125 ms=1.234 cpu=1.711 id=13744
+raft-128-6,nfsq,3,1,23.892,23.504,36.6,0.01,,PASS bounded=6 states=- ctx=7.288 unroll=2.558 solve=7.738 ms=18.089 cpu=18.577 id=13748
+raft-128-6,plain,3,1,4.742,4.41,,0.01,,PASS unbounded states=125 ms=1.036 cpu=1.279 id=13750
+raft-128-6,trace,3,1,5.194,4.971,,0.01,,PASS unbounded states=125 ms=1.183 cpu=1.808 id=13753
+raft-128-6,nfsqo,3,1,17.722,17.132,36.5,0.0,,PASS bounded=6 states=- ctx=7.104 unroll=1.667 solve=3.660 ms=12.692 cpu=12.965 id=13757
+raft-128-6,plain,4,1,4.567,4.189,,0.02,,PASS unbounded states=125 ms=0.991 cpu=1.164 id=13759
+raft-128-6,trace,4,1,5.831,5.196,,0.0,,PASS unbounded states=125 ms=1.413 cpu=1.663 id=13762
+raft-128-6,nfsqo,4,1,17.655,16.902,36.5,0.01,,PASS bounded=6 states=- ctx=7.248 unroll=1.638 solve=3.709 ms=12.866 cpu=12.951 id=13766
+raft-128-6,nfsq,4,1,22.814,22.263,36.6,0.0,,PASS bounded=6 states=- ctx=7.571 unroll=2.387 solve=6.494 ms=16.728 cpu=17.174 id=13768
+raft-256-6,plain,0,1,7.076,6.785,,0.0,,PASS unbounded states=253 ms=3.509 cpu=3.731 id=13771
+raft-256-6,trace,0,1,7.481,6.705,,0.01,,PASS unbounded states=253 ms=2.373 cpu=3.020 id=13774
+raft-256-6,nfsqo,0,1,25.767,25.143,36.7,0.0,,PASS bounded=6 states=- ctx=12.080 unroll=2.167 solve=5.037 ms=19.649 cpu=19.933 id=13778
+raft-256-6,nfsq,0,1,25.221,23.861,37.0,0.02,,PASS bounded=6 states=- ctx=7.521 unroll=1.883 solve=10.169 ms=20.084 cpu=19.962 id=13780
+raft-256-6,trace,1,1,7.327,7.139,,0.0,,PASS unbounded states=253 ms=2.640 cpu=3.338 id=13782
+raft-256-6,nfsqo,1,1,22.29,21.571,36.6,0.01,,PASS bounded=6 states=- ctx=9.625 unroll=2.262 solve=4.683 ms=16.880 cpu=17.075 id=13786
+raft-256-6,nfsq,1,1,30.941,30.22,36.9,0.01,,PASS bounded=6 states=- ctx=7.973 unroll=2.510 solve=12.442 ms=23.473 cpu=23.927 id=13788
+raft-256-6,plain,1,1,6.458,5.902,,0.0,,PASS unbounded states=253 ms=2.158 cpu=2.449 id=13790
+raft-256-6,nfsqo,2,1,23.676,23.226,36.7,0.01,,PASS bounded=6 states=- ctx=8.330 unroll=2.727 solve=5.637 ms=17.160 cpu=17.491 id=13793
+raft-256-6,nfsq,2,1,27.748,25.938,37.0,0.0,,PASS bounded=6 states=- ctx=7.235 unroll=2.060 solve=12.002 ms=21.856 cpu=21.309 id=13795
+raft-256-6,plain,2,1,7.33,6.681,,0.0,,PASS unbounded states=253 ms=2.795 cpu=2.903 id=13797
+raft-256-6,trace,2,1,7.485,5.751,,0.0,,PASS unbounded states=253 ms=2.366 cpu=2.817 id=13800
+raft-256-6,nfsq,3,1,25.181,23.766,37.0,0.02,,PASS bounded=6 states=- ctx=7.759 unroll=2.061 solve=9.663 ms=19.980 cpu=19.647 id=13804
+raft-256-6,plain,3,1,5.574,5.09,,0.0,,PASS unbounded states=253 ms=2.191 cpu=2.344 id=13806
+raft-256-6,trace,3,1,7.022,6.964,,0.0,,PASS unbounded states=253 ms=2.423 cpu=2.980 id=13809
+raft-256-6,nfsqo,3,1,18.58,17.818,36.7,0.01,,PASS bounded=6 states=- ctx=7.272 unroll=1.615 solve=4.311 ms=13.504 cpu=13.615 id=13813
+raft-256-6,plain,4,1,6.009,5.53,,0.0,,PASS unbounded states=253 ms=2.048 cpu=2.273 id=13815
+raft-256-6,trace,4,1,6.05,5.896,,0.0,,PASS unbounded states=253 ms=2.294 cpu=2.791 id=13818
+raft-256-6,nfsqo,4,1,25.005,24.29,36.7,0.02,,PASS bounded=6 states=- ctx=9.854 unroll=2.460 solve=5.561 ms=18.344 cpu=18.606 id=13822
+raft-256-6,nfsq,4,1,27.267,25.753,37.0,0.0,,PASS bounded=6 states=- ctx=8.289 unroll=2.081 solve=10.031 ms=21.195 cpu=21.369 id=13824
+raft-512-6,plain,0,1,12.585,12.087,,0.0,,PASS unbounded states=509 ms=9.299 cpu=9.289 id=13827
+raft-512-6,trace,0,1,12.813,12.418,,0.0,,PASS unbounded states=509 ms=7.982 cpu=8.440 id=13830
+raft-512-6,nfsqo,0,1,25.206,24.525,36.6,0.0,,PASS bounded=6 states=- ctx=8.771 unroll=2.433 solve=6.767 ms=18.560 cpu=18.795 id=13834
+raft-512-6,nfsq,0,1,29.7,26.805,37.1,0.0,,PASS bounded=6 states=- ctx=7.510 unroll=1.829 solve=14.798 ms=24.612 cpu=22.587 id=13836
+raft-512-6,trace,1,1,12.085,11.965,,0.01,,PASS unbounded states=509 ms=7.471 cpu=8.257 id=13838
+raft-512-6,nfsqo,1,1,19.625,19.008,36.6,0.01,,PASS bounded=6 states=- ctx=6.941 unroll=1.828 solve=5.064 ms=14.168 cpu=14.425 id=13842
+raft-512-6,nfsq,1,1,30.795,24.832,37.1,0.01,,PASS bounded=6 states=- ctx=6.998 unroll=1.775 solve=11.336 ms=20.516 cpu=20.742 id=13844
+raft-512-6,plain,1,1,10.508,10.073,,0.0,,PASS unbounded states=509 ms=7.028 cpu=7.319 id=13846
+raft-512-6,nfsqo,2,1,18.593,17.976,36.6,0.0,,PASS bounded=6 states=- ctx=7.140 unroll=1.619 solve=4.563 ms=13.610 cpu=13.899 id=13849
+raft-512-6,nfsq,2,1,26.388,25.871,37.1,0.0,,PASS bounded=6 states=- ctx=6.711 unroll=1.859 solve=12.446 ms=21.636 cpu=21.910 id=13851
+raft-512-6,plain,2,1,11.035,10.275,,0.02,,PASS unbounded states=509 ms=7.064 cpu=7.109 id=13853
+raft-512-6,trace,2,1,12.603,11.662,,0.0,,PASS unbounded states=509 ms=8.369 cpu=8.279 id=13856
+raft-512-6,nfsq,3,1,27.815,27.149,37.0,0.0,,PASS bounded=6 states=- ctx=7.258 unroll=1.960 solve=12.795 ms=22.574 cpu=23.002 id=13860
+raft-512-6,plain,3,1,10.637,10.121,,0.02,,PASS unbounded states=509 ms=7.258 cpu=7.369 id=13862
+raft-512-6,trace,3,1,14.532,11.377,,0.0,,PASS unbounded states=509 ms=8.407 cpu=8.137 id=13865
+raft-512-6,nfsqo,3,1,20.407,19.758,36.7,0.0,,PASS bounded=6 states=- ctx=7.454 unroll=1.646 solve=4.823 ms=14.390 cpu=14.652 id=13869
+raft-512-6,plain,4,1,12.505,10.871,,0.01,,PASS unbounded states=509 ms=7.992 cpu=8.054 id=13871
+raft-512-6,trace,4,1,13.437,12.311,,0.0,,PASS unbounded states=509 ms=8.338 cpu=8.926 id=13874
+raft-512-6,nfsqo,4,1,21.061,19.619,36.6,0.0,,PASS bounded=6 states=- ctx=7.453 unroll=1.773 solve=5.601 ms=15.157 cpu=15.158 id=13878
+raft-512-6,nfsq,4,1,31.445,29.421,37.1,0.0,,PASS bounded=6 states=- ctx=8.712 unroll=2.103 solve=14.556 ms=25.988 cpu=24.900 id=13880
+raft-1024-6,plain,0,1,30.143,29.743,,0.0,,PASS unbounded states=1021 ms=26.134 cpu=26.415 id=13883
+raft-1024-6,trace,0,1,35.501,34.751,,0.0,,PASS unbounded states=1021 ms=30.312 cpu=31.023 id=13886
+raft-1024-6,nfsqo,0,1,29.068,28.602,36.8,0.0,,PASS bounded=6 states=- ctx=9.877 unroll=3.346 solve=6.416 ms=20.036 cpu=20.348 id=13890
+raft-1024-6,nfsq,0,1,41.099,40.49,37.2,0.0,,PASS bounded=6 states=- ctx=9.128 unroll=3.107 solve=20.635 ms=33.628 cpu=34.041 id=13892
+raft-1024-6,trace,1,1,30.615,30.776,,0.03,,PASS unbounded states=1021 ms=25.851 cpu=26.922 id=13894
+raft-1024-6,nfsqo,1,1,19.62,18.573,36.8,0.0,,PASS bounded=6 states=- ctx=6.954 unroll=1.967 solve=5.009 ms=14.445 cpu=14.352 id=13898
+raft-1024-6,nfsq,1,1,30.295,29.361,37.1,0.01,,PASS bounded=6 states=- ctx=7.317 unroll=2.122 solve=15.334 ms=25.407 cpu=25.203 id=13900
+raft-1024-6,plain,1,1,37.812,36.275,,0.0,,PASS unbounded states=1021 ms=33.504 cpu=32.542 id=13902
+raft-1024-6,nfsqo,2,1,20.623,18.204,36.8,0.01,,PASS bounded=6 states=- ctx=9.133 unroll=1.615 solve=4.592 ms=15.673 cpu=14.146 id=13905
+raft-1024-6,nfsq,2,1,30.308,29.653,37.3,0.01,,PASS bounded=6 states=- ctx=6.988 unroll=2.023 solve=15.491 ms=25.090 cpu=25.133 id=13907
+raft-1024-6,plain,2,1,49.642,45.411,,0.0,,PASS unbounded states=1021 ms=45.948 cpu=42.414 id=13909
+raft-1024-6,trace,2,1,38.734,33.847,,0.03,,PASS unbounded states=1021 ms=33.076 cpu=29.177 id=13912
+raft-1024-6,nfsq,3,1,33.248,29.309,37.2,0.01,,PASS bounded=6 states=- ctx=6.618 unroll=1.976 solve=18.735 ms=27.916 cpu=25.354 id=13916
+raft-1024-6,plain,3,1,36.707,36.037,,0.02,,PASS unbounded states=1021 ms=32.337 cpu=32.497 id=13918
+raft-1024-6,trace,3,1,37.102,38.149,,0.02,,PASS unbounded states=1021 ms=32.087 cpu=33.989 id=13921
+raft-1024-6,nfsqo,3,1,24.531,23.9,36.8,0.0,,PASS bounded=6 states=- ctx=8.178 unroll=2.507 solve=6.612 ms=17.788 cpu=18.092 id=13925
+raft-1024-6,plain,4,1,32.392,31.217,,0.02,,PASS unbounded states=1021 ms=27.648 cpu=27.203 id=13927
+raft-1024-6,trace,4,1,31.64,31.768,,0.0,,PASS unbounded states=1021 ms=28.168 cpu=28.962 id=13930
+raft-1024-6,nfsqo,4,1,19.214,18.6,36.7,0.01,,PASS bounded=6 states=- ctx=7.167 unroll=2.002 solve=4.697 ms=14.169 cpu=14.405 id=13934
+raft-1024-6,nfsq,4,1,35.664,35.347,37.3,0.0,,PASS bounded=6 states=- ctx=8.241 unroll=2.492 solve=18.527 ms=29.852 cpu=30.268 id=13936
+raft-2048-6,plain,0,1,177.461,176.76,,0.01,,PASS unbounded states=2045 ms=172.951 cpu=173.017 id=13939
+raft-2048-6,trace,0,1,118.151,119.226,,0.0,,PASS unbounded states=2045 ms=111.242 cpu=113.273 id=13942
+raft-2048-6,nfsqo,0,1,22.803,21.923,36.8,0.02,,PASS bounded=6 states=- ctx=8.354 unroll=2.226 solve=5.816 ms=17.010 cpu=17.024 id=13946
+raft-2048-6,nfsq,0,1,30.413,29.803,37.1,0.01,,PASS bounded=6 states=- ctx=7.781 unroll=2.013 solve=13.072 ms=23.432 cpu=23.845 id=13948
+raft-2048-6,trace,1,1,101.792,103.572,,0.0,,PASS unbounded states=2045 ms=97.947 cpu=100.659 id=13950
+raft-2048-6,nfsqo,1,1,18.289,17.663,36.8,0.0,,PASS bounded=6 states=- ctx=6.693 unroll=1.545 solve=4.562 ms=13.159 cpu=13.467 id=13954
+raft-2048-6,nfsq,1,1,30.585,28.894,37.2,0.02,,PASS bounded=6 states=- ctx=9.907 unroll=2.086 solve=12.971 ms=25.611 cpu=25.012 id=13956
+raft-2048-6,plain,1,1,123.501,117.637,,0.01,,PASS unbounded states=2045 ms=119.318 cpu=114.121 id=13958
+raft-2048-6,nfsqo,2,1,18.928,18.498,36.8,0.01,,PASS bounded=6 states=- ctx=7.009 unroll=1.517 solve=5.126 ms=14.099 cpu=14.358 id=13961
+raft-2048-6,nfsq,2,1,36.915,36.639,37.2,0.01,,PASS bounded=6 states=- ctx=8.248 unroll=2.737 solve=18.059 ms=29.825 cpu=30.349 id=13963
+raft-2048-6,plain,2,1,105.521,102.451,,0.01,,PASS unbounded states=2045 ms=98.188 cpu=97.977 id=13965
+raft-2048-6,trace,2,1,121.285,122.59,,0.02,,PASS unbounded states=2045 ms=116.911 cpu=118.909 id=13984
+raft-2048-6,nfsq,3,1,35.091,34.487,37.3,0.01,,PASS bounded=6 states=- ctx=10.364 unroll=2.917 solve=14.092 ms=28.006 cpu=28.169 id=13988
+raft-2048-6,plain,3,1,134.143,133.641,,0.01,,PASS unbounded states=2045 ms=130.023 cpu=130.168 id=13990
+raft-2048-6,trace,3,1,119.865,121.681,,0.03,,PASS unbounded states=2045 ms=115.623 cpu=118.105 id=13993
+raft-2048-6,nfsqo,3,1,22.65,22.064,36.7,0.0,,PASS bounded=6 states=- ctx=7.747 unroll=2.234 solve=6.492 ms=16.947 cpu=17.170 id=13997
+raft-2048-6,plain,4,1,112.817,110.68,,0.02,,PASS unbounded states=2045 ms=108.450 cpu=107.374 id=14000
+raft-2048-6,trace,4,1,114.12,115.501,,0.02,,PASS unbounded states=2045 ms=110.423 cpu=112.559 id=14003
+raft-2048-6,nfsqo,4,1,18.842,18.336,36.7,0.01,,PASS bounded=6 states=- ctx=7.158 unroll=1.626 solve=4.900 ms=14.036 cpu=14.305 id=14007
+raft-2048-6,nfsq,4,1,26.546,25.602,37.3,0.0,,PASS bounded=6 states=- ctx=7.094 unroll=2.056 solve=11.956 ms=21.582 cpu=21.510 id=14009
+raft-4096-6,plain,0,1,459.628,451.178,,0.02,,PASS unbounded states=4093 ms=455.536 cpu=447.864 id=14012
+raft-4096-6,trace,0,1,380.844,378.818,,0.04,,PASS unbounded states=4093 ms=376.237 cpu=375.210 id=14015
+raft-4096-6,nfsqo,0,1,20.422,19.478,36.7,0.01,,PASS bounded=6 states=- ctx=8.052 unroll=1.815 solve=3.765 ms=14.016 cpu=14.122 id=14019
+raft-4096-6,nfsq,0,1,29.636,29.273,37.3,0.0,,PASS bounded=6 states=- ctx=7.305 unroll=2.357 solve=13.863 ms=24.163 cpu=24.568 id=14021
+raft-4096-6,trace,1,1,435.696,435.738,,0.01,,PASS unbounded states=4093 ms=431.668 cpu=432.552 id=14023
+raft-4096-6,nfsqo,1,1,18.001,16.634,36.6,0.01,,PASS bounded=6 states=- ctx=6.701 unroll=1.495 solve=4.532 ms=13.110 cpu=12.538 id=14027
+raft-4096-6,nfsq,1,1,34.763,34.087,37.3,0.0,,PASS bounded=6 states=- ctx=8.207 unroll=2.627 solve=16.681 ms=28.368 cpu=28.755 id=14029
+raft-4096-6,plain,1,1,476.142,470.136,,0.02,,PASS unbounded states=4093 ms=471.889 cpu=466.663 id=14034
+raft-4096-6,nfsqo,2,1,19.324,18.816,36.7,0.01,,PASS bounded=6 states=- ctx=8.026 unroll=1.858 solve=3.623 ms=13.942 cpu=14.140 id=14037
+raft-4096-6,nfsq,2,1,29.0,26.914,37.4,0.01,,PASS bounded=6 states=- ctx=7.498 unroll=1.793 solve=14.148 ms=23.955 cpu=22.602 id=14039
+raft-4096-6,plain,2,1,415.232,414.178,,0.03,,PASS unbounded states=4093 ms=410.157 cpu=409.764 id=14041
+raft-4096-6,trace,2,1,406.294,410.524,,0.04,,PASS unbounded states=4093 ms=401.658 cpu=406.691 id=14044
+raft-4096-6,nfsq,3,1,32.677,32.219,37.3,0.03,,PASS bounded=6 states=- ctx=8.043 unroll=2.964 solve=15.525 ms=27.078 cpu=27.415 id=14048
+raft-4096-6,plain,3,1,462.545,448.149,,0.02,,PASS unbounded states=4093 ms=456.640 cpu=444.440 id=14050
+raft-4096-6,trace,3,1,422.988,421.862,,0.02,,PASS unbounded states=4093 ms=417.202 cpu=417.773 id=14057
+raft-4096-6,nfsqo,3,1,16.899,16.114,36.7,0.0,,PASS bounded=6 states=- ctx=6.837 unroll=1.546 solve=3.668 ms=12.357 cpu=12.474 id=14061
+raft-4096-6,plain,4,1,458.24,455.236,,0.01,,PASS unbounded states=4093 ms=454.430 cpu=452.184 id=14063
+raft-4096-6,trace,4,1,424.053,425.193,,0.0,,PASS unbounded states=4093 ms=418.934 cpu=420.891 id=14070
+raft-4096-6,nfsqo,4,1,17.182,16.257,36.7,0.0,,PASS bounded=6 states=- ctx=6.696 unroll=1.608 solve=3.740 ms=12.454 cpu=12.450 id=14074
+raft-4096-6,nfsq,4,1,28.969,28.183,37.3,0.0,,PASS bounded=6 states=- ctx=7.233 unroll=2.088 solve=13.166 ms=23.141 cpu=23.493 id=14076
+raft-4096-2,plain,0,1,413.549,406.702,,0.01,,PASS unbounded states=4093 ms=409.871 cpu=403.802 id=14079
+raft-4096-2,trace,0,1,432.979,429.62,,0.02,,PASS unbounded states=4093 ms=428.000 cpu=425.668 id=14082
+raft-4096-2,nfsqo,0,1,15.014,13.847,36.3,0.01,,PASS bounded=2 states=- ctx=7.119 unroll=0.953 solve=1.143 ms=9.363 cpu=9.536 id=14086
+raft-4096-2,nfsq,0,1,14.179,13.623,36.4,0.01,,PASS bounded=2 states=- ctx=6.921 unroll=1.006 solve=1.503 ms=9.575 cpu=9.777 id=14088
+raft-4096-2,trace,1,1,451.129,448.171,,0.02,,PASS unbounded states=4093 ms=446.784 cpu=444.784 id=14090
+raft-4096-2,nfsqo,1,1,14.472,13.69,36.4,0.02,,PASS bounded=2 states=- ctx=7.019 unroll=1.125 solve=1.264 ms=9.609 cpu=9.776 id=14094
+raft-4096-2,nfsq,1,1,17.709,17.224,36.4,0.0,,PASS bounded=2 states=- ctx=7.802 unroll=1.313 solve=2.072 ms=11.380 cpu=11.829 id=14096
+raft-4096-2,plain,1,1,414.335,411.575,,0.02,,PASS unbounded states=4093 ms=409.863 cpu=408.060 id=14098
+raft-4096-2,nfsqo,2,1,14.334,13.731,36.4,0.01,,PASS bounded=2 states=- ctx=7.046 unroll=1.115 solve=1.130 ms=9.424 cpu=9.683 id=14101
+raft-4096-2,nfsq,2,1,18.039,15.014,36.3,0.0,,PASS bounded=2 states=- ctx=8.582 unroll=1.050 solve=3.003 ms=12.818 cpu=10.686 id=14103
+raft-4096-2,plain,2,1,447.181,443.357,,0.02,,PASS unbounded states=4093 ms=442.959 cpu=439.833 id=14105
+raft-4096-2,trace,2,1,434.7,437.265,,0.04,,PASS unbounded states=4093 ms=429.780 cpu=433.298 id=14108
+raft-4096-2,nfsq,3,1,19.0,15.347,36.3,0.02,,PASS bounded=2 states=- ctx=8.291 unroll=1.326 solve=2.030 ms=11.871 cpu=11.140 id=14112
+raft-4096-2,plain,3,1,469.153,468.003,,0.02,,PASS unbounded states=4093 ms=464.801 cpu=464.723 id=14114
+raft-4096-2,trace,3,1,424.385,425.973,,0.03,,PASS unbounded states=4093 ms=419.774 cpu=422.180 id=14117
+raft-4096-2,nfsqo,3,1,14.193,13.681,36.5,0.01,,PASS bounded=2 states=- ctx=7.231 unroll=1.005 solve=1.138 ms=9.523 cpu=9.765 id=14121
+raft-4096-2,plain,4,1,413.238,409.061,,0.03,,PASS unbounded states=4093 ms=409.472 cpu=406.021 id=14123
+raft-4096-2,trace,4,1,548.859,546.616,,0.03,,PASS unbounded states=4093 ms=544.878 cpu=543.642 id=14126
+raft-4096-2,nfsqo,4,1,17.392,16.692,36.4,0.01,,PASS bounded=2 states=- ctx=8.365 unroll=1.347 solve=1.540 ms=11.464 cpu=11.660 id=14130
+raft-4096-2,nfsq,4,1,15.143,14.083,36.4,0.01,,PASS bounded=2 states=- ctx=6.911 unroll=1.121 solve=1.794 ms=10.164 cpu=10.206 id=14132
+reno-8-6,plain,0,1,3.485,3.24,,0.01,,PASS unbounded states=4 ms=0.432 cpu=0.642 id=14135
+reno-8-6,trace,0,1,4.546,4.208,,0.01,,PASS unbounded states=4 ms=0.714 cpu=1.277 id=14138
+reno-8-6,nfsqo,0,1,19.868,17.665,36.5,0.0,,PASS bounded=6 states=- ctx=6.778 unroll=3.203 solve=2.838 ms=13.050 cpu=13.284 id=14142
+reno-8-6,nfsq,0,1,25.095,24.36,36.5,0.02,,PASS bounded=6 states=- ctx=8.097 unroll=3.936 solve=7.735 ms=20.096 cpu=20.102 id=14144
+reno-8-6,trace,1,1,5.594,4.501,,0.0,,PASS unbounded states=4 ms=0.600 cpu=1.188 id=14146
+reno-8-6,nfsqo,1,1,16.932,16.258,36.5,0.01,,PASS bounded=6 states=- ctx=6.869 unroll=2.680 solve=2.484 ms=12.221 cpu=12.401 id=14150
+reno-8-6,nfsq,1,1,22.43,21.778,36.6,0.01,,PASS bounded=6 states=- ctx=6.787 unroll=3.273 solve=6.761 ms=17.097 cpu=17.266 id=14152
+reno-8-6,plain,1,1,5.281,4.6,,0.0,,PASS unbounded states=4 ms=0.547 cpu=0.781 id=14154
+reno-8-6,nfsqo,2,1,18.602,17.576,36.5,0.01,,PASS bounded=6 states=- ctx=7.425 unroll=2.975 solve=2.924 ms=13.571 cpu=13.360 id=14157
+reno-8-6,nfsq,2,1,27.707,27.123,36.4,0.0,,PASS bounded=6 states=- ctx=7.563 unroll=4.465 solve=9.309 ms=21.795 cpu=22.207 id=14159
+reno-8-6,plain,2,1,4.144,3.834,,0.01,,PASS unbounded states=4 ms=0.394 cpu=0.642 id=14161
+reno-8-6,trace,2,1,4.512,3.93,,0.01,,PASS unbounded states=4 ms=0.784 cpu=1.110 id=14164
+reno-8-6,nfsq,3,1,28.917,25.109,36.5,0.0,,PASS bounded=6 states=- ctx=10.658 unroll=3.961 solve=8.469 ms=23.388 cpu=20.558 id=14168
+reno-8-6,plain,3,1,9.948,3.857,,0.01,,PASS unbounded states=4 ms=0.521 cpu=0.755 id=14170
+reno-8-6,trace,3,1,4.907,4.573,,0.02,,PASS unbounded states=4 ms=0.607 cpu=1.059 id=14173
+reno-8-6,nfsqo,3,1,20.009,19.57,36.6,0.01,,PASS bounded=6 states=- ctx=7.544 unroll=3.506 solve=3.128 ms=14.402 cpu=14.666 id=14177
+reno-8-6,plain,4,1,3.895,3.558,,0.01,,PASS unbounded states=4 ms=0.434 cpu=0.654 id=14179
+reno-8-6,trace,4,1,4.243,4.228,,0.0,,PASS unbounded states=4 ms=0.675 cpu=1.208 id=14182
+reno-8-6,nfsqo,4,1,21.667,21.12,36.5,0.02,,PASS bounded=6 states=- ctx=7.851 unroll=3.949 solve=3.480 ms=15.574 cpu=15.881 id=14186
+reno-8-6,nfsq,4,1,22.065,21.758,36.5,0.0,,PASS bounded=6 states=- ctx=7.306 unroll=3.226 solve=6.365 ms=17.141 cpu=17.657 id=14188
+reno-64-6,plain,0,1,4.927,4.521,,0.0,,PASS unbounded states=85 ms=0.675 cpu=1.006 id=14191
+reno-64-6,trace,0,1,4.521,4.172,,0.0,,PASS unbounded states=85 ms=0.832 cpu=1.406 id=14194
+reno-64-6,nfsqo,0,1,26.821,25.036,36.9,0.0,,PASS bounded=6 states=- ctx=7.298 unroll=2.755 solve=8.646 ms=19.184 cpu=19.491 id=14198
+reno-64-6,nfsq,0,1,30.786,30.004,37.3,0.0,,PASS bounded=6 states=- ctx=7.454 unroll=3.869 solve=14.097 ms=26.039 cpu=26.188 id=14200
+reno-64-6,trace,1,1,4.462,4.089,,0.0,,PASS unbounded states=85 ms=0.739 cpu=1.055 id=14202
+reno-64-6,nfsqo,1,1,26.48,24.148,36.9,0.01,,PASS bounded=6 states=- ctx=8.088 unroll=3.811 solve=8.692 ms=21.087 cpu=19.810 id=14206
+reno-64-6,nfsq,1,1,39.785,37.116,37.3,0.01,,PASS bounded=6 states=- ctx=7.932 unroll=4.364 solve=20.751 ms=33.885 cpu=32.247 id=14208
+reno-64-6,plain,1,1,4.817,4.325,,0.01,,PASS unbounded states=85 ms=0.811 cpu=1.046 id=14210
+reno-64-6,nfsqo,2,1,28.224,24.729,36.9,0.01,,PASS bounded=6 states=- ctx=7.633 unroll=3.116 solve=8.941 ms=20.184 cpu=19.892 id=14213
+reno-64-6,nfsq,2,1,32.737,32.041,37.2,0.02,,PASS bounded=6 states=- ctx=7.271 unroll=3.581 solve=16.261 ms=27.718 cpu=27.868 id=14215
+reno-64-6,plain,2,1,5.002,4.136,,0.01,,PASS unbounded states=85 ms=1.231 cpu=1.022 id=14217
+reno-64-6,trace,2,1,4.306,4.086,,0.02,,PASS unbounded states=85 ms=0.805 cpu=1.326 id=14220
+reno-64-6,nfsq,3,1,32.361,31.129,37.2,0.0,,PASS bounded=6 states=- ctx=6.972 unroll=3.642 solve=15.820 ms=27.173 cpu=26.677 id=14224
+reno-64-6,plain,3,1,4.923,4.61,,0.01,,PASS unbounded states=85 ms=0.742 cpu=1.034 id=14226
+reno-64-6,trace,3,1,5.942,5.154,,0.0,,PASS unbounded states=85 ms=1.231 cpu=1.371 id=14229
+reno-64-6,nfsqo,3,1,37.276,36.559,36.8,0.0,,PASS bounded=6 states=- ctx=9.437 unroll=4.646 solve=14.781 ms=29.818 cpu=30.157 id=14233
+reno-64-6,plain,4,1,4.148,3.709,,0.0,,PASS unbounded states=85 ms=0.687 cpu=0.898 id=14235
+reno-64-6,trace,4,1,4.916,4.754,,0.0,,PASS unbounded states=85 ms=0.996 cpu=1.748 id=14238
+reno-64-6,nfsqo,4,1,27.11,24.573,36.9,0.02,,PASS bounded=6 states=- ctx=9.186 unroll=3.051 solve=8.796 ms=21.536 cpu=20.184 id=14242
+reno-64-6,nfsq,4,1,34.783,34.606,37.2,0.02,,PASS bounded=6 states=- ctx=6.863 unroll=3.984 solve=16.980 ms=28.660 cpu=29.356 id=14244
+reno-128-6,plain,0,1,4.477,4.217,,0.0,,PASS unbounded states=181 ms=1.290 cpu=1.504 id=14247
+reno-128-6,trace,0,1,5.531,5.403,,0.0,,PASS unbounded states=181 ms=1.548 cpu=2.169 id=14250
+reno-128-6,nfsqo,0,1,38.201,37.597,37.0,0.02,,PASS bounded=6 states=- ctx=8.756 unroll=5.074 solve=16.401 ms=31.065 cpu=31.354 id=14254
+reno-128-6,nfsq,0,1,41.916,41.407,37.3,0.0,,PASS bounded=6 states=- ctx=8.100 unroll=5.055 solve=21.697 ms=35.641 cpu=36.057 id=14256
+reno-128-6,trace,1,1,7.781,6.462,,0.01,,PASS unbounded states=181 ms=3.649 cpu=3.079 id=14258
+reno-128-6,nfsqo,1,1,43.614,43.202,37.1,0.0,,PASS bounded=6 states=- ctx=10.427 unroll=4.942 solve=18.708 ms=35.226 cpu=35.642 id=14262
+reno-128-6,nfsq,1,1,44.61,44.017,37.3,0.02,,PASS bounded=6 states=- ctx=8.252 unroll=4.900 solve=23.130 ms=37.424 cpu=37.941 id=14264
+reno-128-6,plain,1,1,5.941,5.112,,0.0,,PASS unbounded states=181 ms=1.543 cpu=1.711 id=14266
+reno-128-6,nfsqo,2,1,27.137,26.558,37.0,0.0,,PASS bounded=6 states=- ctx=7.093 unroll=2.971 solve=11.466 ms=22.044 cpu=22.410 id=14269
+reno-128-6,nfsq,2,1,36.925,36.576,37.4,0.0,,PASS bounded=6 states=- ctx=7.688 unroll=4.388 solve=18.248 ms=31.032 cpu=31.498 id=14271
+reno-128-6,plain,2,1,4.714,4.237,,0.0,,PASS unbounded states=181 ms=1.250 cpu=1.506 id=14273
+reno-128-6,trace,2,1,5.526,5.321,,0.0,,PASS unbounded states=181 ms=1.832 cpu=2.231 id=14276
+reno-128-6,nfsq,3,1,32.211,30.626,37.3,0.03,,PASS bounded=6 states=- ctx=7.139 unroll=3.689 solve=15.602 ms=27.148 cpu=26.391 id=14280
+reno-128-6,plain,3,1,5.858,5.423,,0.0,,PASS unbounded states=181 ms=1.598 cpu=1.807 id=14282
+reno-128-6,trace,3,1,7.194,6.02,,0.0,,PASS unbounded states=181 ms=1.907 cpu=2.225 id=14285
+reno-128-6,nfsqo,3,1,27.778,26.534,37.1,0.0,,PASS bounded=6 states=- ctx=7.103 unroll=2.919 solve=12.131 ms=22.680 cpu=22.329 id=14289
+reno-128-6,plain,4,1,5.544,4.308,,0.0,,PASS unbounded states=181 ms=1.815 cpu=1.487 id=14291
+reno-128-6,trace,4,1,6.783,6.265,,0.0,,PASS unbounded states=181 ms=1.934 cpu=2.508 id=14294
+reno-128-6,nfsqo,4,1,34.588,34.0,37.1,0.02,,PASS bounded=6 states=- ctx=7.733 unroll=4.167 solve=14.911 ms=27.475 cpu=27.861 id=14298
+reno-128-6,nfsq,4,1,38.839,38.357,37.3,0.0,,PASS bounded=6 states=- ctx=7.930 unroll=4.054 solve=19.345 ms=32.215 cpu=32.647 id=14300
+reno-256-6,plain,0,1,8.903,7.672,,0.0,,PASS unbounded states=373 ms=4.125 cpu=4.292 id=14303
+reno-256-6,trace,0,1,8.627,8.594,,0.01,,PASS unbounded states=373 ms=5.036 cpu=5.823 id=14306
+reno-256-6,nfsqo,0,1,36.591,35.02,37.1,0.02,,PASS bounded=6 states=- ctx=8.755 unroll=3.965 solve=16.997 ms=30.489 cpu=30.013 id=14310
+reno-256-6,nfsq,0,1,52.487,52.07,37.5,0.02,,PASS bounded=6 states=- ctx=8.844 unroll=5.448 solve=30.159 ms=45.773 cpu=46.152 id=14312
+reno-256-6,trace,1,1,7.349,7.147,,0.0,,PASS unbounded states=373 ms=3.863 cpu=4.458 id=14314
+reno-256-6,nfsqo,1,1,31.531,30.349,37.2,0.01,,PASS bounded=6 states=- ctx=7.431 unroll=3.907 solve=14.156 ms=26.203 cpu=25.992 id=14318
+reno-256-6,nfsq,1,1,44.13,43.632,37.5,0.0,,PASS bounded=6 states=- ctx=6.821 unroll=4.158 solve=26.678 ms=38.560 cpu=38.965 id=14320
+reno-256-6,plain,1,1,8.808,8.366,,0.01,,PASS unbounded states=373 ms=4.234 cpu=4.454 id=14322
+reno-256-6,nfsqo,2,1,34.311,33.293,37.1,0.01,,PASS bounded=6 states=- ctx=7.785 unroll=3.742 solve=16.133 ms=28.360 cpu=28.543 id=14325
+reno-256-6,nfsq,2,1,54.57,41.734,37.5,0.02,,PASS bounded=6 states=- ctx=7.795 unroll=6.297 solve=33.980 ms=49.089 cpu=37.253 id=14327
+reno-256-6,plain,2,1,8.365,7.57,,0.0,,PASS unbounded states=373 ms=4.123 cpu=4.136 id=14329
+reno-256-6,trace,2,1,9.391,7.952,,0.01,,PASS unbounded states=373 ms=5.330 cpu=5.019 id=14332
+reno-256-6,nfsq,3,1,53.128,50.189,37.5,0.0,,PASS bounded=6 states=- ctx=7.572 unroll=5.624 solve=28.760 ms=42.966 cpu=43.360 id=14336
+reno-256-6,plain,3,1,7.764,7.291,,0.0,,PASS unbounded states=373 ms=3.985 cpu=4.159 id=14338
+reno-256-6,trace,3,1,9.152,9.262,,0.0,,PASS unbounded states=373 ms=4.991 cpu=5.758 id=14341
+reno-256-6,nfsqo,3,1,26.232,25.663,37.1,0.0,,PASS bounded=6 states=- ctx=6.504 unroll=2.730 solve=11.774 ms=21.591 cpu=21.838 id=14345
+reno-256-6,plain,4,1,8.51,7.218,,0.0,,PASS unbounded states=373 ms=4.173 cpu=3.944 id=14347
+reno-256-6,trace,4,1,7.969,7.897,,0.0,,PASS unbounded states=373 ms=4.470 cpu=5.057 id=14350
+reno-256-6,nfsqo,4,1,27.589,26.736,37.1,0.0,,PASS bounded=6 states=- ctx=6.898 unroll=2.782 solve=11.965 ms=22.257 cpu=22.509 id=14354
+reno-256-6,nfsq,4,1,48.753,48.413,37.4,0.01,,PASS bounded=6 states=- ctx=8.309 unroll=5.192 solve=28.646 ms=43.024 cpu=43.398 id=14356
+reno-512-6,plain,0,1,17.427,17.039,,0.0,,PASS unbounded states=757 ms=14.098 cpu=14.237 id=14359
+reno-512-6,trace,0,1,19.178,19.404,,0.0,,PASS unbounded states=757 ms=14.958 cpu=15.885 id=14362
+reno-512-6,nfsqo,0,1,32.573,31.868,37.2,0.01,,PASS bounded=6 states=- ctx=6.849 unroll=2.924 solve=16.606 ms=27.207 cpu=27.471 id=14366
+reno-512-6,nfsq,0,1,45.346,44.242,37.8,0.01,,PASS bounded=6 states=- ctx=7.669 unroll=3.542 solve=28.072 ms=40.286 cpu=40.002 id=14368
+reno-512-6,trace,1,1,18.63,18.74,,0.0,,PASS unbounded states=757 ms=14.462 cpu=15.282 id=14370
+reno-512-6,nfsqo,1,1,32.302,31.825,37.3,0.01,,PASS bounded=6 states=- ctx=7.379 unroll=2.957 solve=15.615 ms=26.565 cpu=26.752 id=14374
+reno-512-6,nfsq,1,1,48.711,45.621,37.7,0.01,,PASS bounded=6 states=- ctx=7.151 unroll=3.717 solve=30.926 ms=42.823 cpu=41.032 id=14376
+reno-512-6,plain,1,1,17.982,17.482,,0.01,,PASS unbounded states=757 ms=14.202 cpu=14.254 id=14378
+reno-512-6,nfsqo,2,1,37.215,36.353,37.3,0.01,,PASS bounded=6 states=- ctx=6.674 unroll=3.628 solve=19.654 ms=30.751 cpu=30.977 id=14381
+reno-512-6,nfsq,2,1,43.962,42.005,37.7,0.01,,PASS bounded=6 states=- ctx=8.113 unroll=3.547 solve=26.511 ms=39.125 cpu=38.002 id=14383
+reno-512-6,plain,2,1,19.365,18.072,,0.01,,PASS unbounded states=757 ms=14.528 cpu=14.676 id=14385
+reno-512-6,trace,2,1,23.244,23.497,,0.02,,PASS unbounded states=757 ms=19.498 cpu=20.418 id=14388
+reno-512-6,nfsq,3,1,44.653,43.844,37.7,0.01,,PASS bounded=6 states=- ctx=6.957 unroll=3.444 solve=27.899 ms=39.226 cpu=39.312 id=14392
+reno-512-6,plain,3,1,17.491,16.772,,0.0,,PASS unbounded states=757 ms=13.519 cpu=13.627 id=14394
+reno-512-6,trace,3,1,21.667,21.774,,0.01,,PASS unbounded states=757 ms=17.011 cpu=17.862 id=14397
+reno-512-6,nfsqo,3,1,31.45,30.988,37.3,0.02,,PASS bounded=6 states=- ctx=7.200 unroll=2.848 solve=15.681 ms=26.345 cpu=26.640 id=14401
+reno-512-6,plain,4,1,22.729,22.297,,0.02,,PASS unbounded states=757 ms=18.094 cpu=18.264 id=14403
+reno-512-6,trace,4,1,20.928,19.662,,0.0,,PASS unbounded states=757 ms=15.987 cpu=15.426 id=14406
+reno-512-6,nfsqo,4,1,39.848,35.056,37.3,0.0,,PASS bounded=6 states=- ctx=7.355 unroll=3.749 solve=18.375 ms=30.192 cpu=30.470 id=14410
+reno-512-6,nfsq,4,1,44.313,43.509,37.7,0.03,,PASS bounded=6 states=- ctx=6.931 unroll=3.669 solve=27.674 ms=39.322 cpu=39.310 id=14412
+reno-1024-6,plain,0,1,64.475,60.581,,0.01,,PASS unbounded states=1525 ms=60.592 cpu=57.194 id=14415
+reno-1024-6,trace,0,1,72.724,74.065,,0.0,,PASS unbounded states=1525 ms=68.960 cpu=71.191 id=14418
+reno-1024-6,nfsqo,0,1,43.852,41.288,37.4,0.04,,PASS bounded=6 states=- ctx=7.465 unroll=4.291 solve=25.642 ms=38.169 cpu=36.514 id=14422
+reno-1024-6,nfsq,0,1,96.593,96.355,38.3,0.0,,PASS bounded=6 states=- ctx=8.149 unroll=5.595 solve=73.832 ms=89.404 cpu=89.988 id=14424
+reno-1024-6,trace,1,1,74.343,75.555,,0.02,,PASS unbounded states=1525 ms=68.799 cpu=71.576 id=14426
+reno-1024-6,nfsqo,1,1,55.497,54.874,37.4,0.0,,PASS bounded=6 states=- ctx=7.967 unroll=4.711 solve=34.750 ms=48.458 cpu=48.823 id=14430
+reno-1024-6,nfsq,1,1,90.654,90.493,38.3,0.02,,PASS bounded=6 states=- ctx=8.331 unroll=5.017 solve=70.142 ms=84.890 cpu=85.595 id=14432
+reno-1024-6,plain,1,1,72.551,71.848,,0.01,,PASS unbounded states=1525 ms=68.275 cpu=68.490 id=14434
+reno-1024-6,nfsqo,2,1,46.84,45.863,37.4,0.01,,PASS bounded=6 states=- ctx=7.645 unroll=3.862 solve=28.629 ms=41.000 cpu=41.074 id=14437
+reno-1024-6,nfsq,2,1,62.947,60.403,38.3,0.01,,PASS bounded=6 states=- ctx=7.630 unroll=4.262 solve=43.341 ms=56.500 cpu=55.481 id=14439
+reno-1024-6,plain,2,1,72.028,71.723,,0.03,,PASS unbounded states=1525 ms=68.417 cpu=68.700 id=14441
+reno-1024-6,trace,2,1,70.94,72.24,,0.04,,PASS unbounded states=1525 ms=67.369 cpu=69.361 id=14444
+reno-1024-6,nfsq,3,1,88.212,88.078,38.3,0.0,,PASS bounded=6 states=- ctx=7.556 unroll=4.872 solve=68.292 ms=82.197 cpu=82.888 id=14448
+reno-1024-6,plain,3,1,73.879,73.485,,0.02,,PASS unbounded states=1525 ms=69.845 cpu=70.060 id=14450
+reno-1024-6,trace,3,1,75.177,75.91,,0.03,,PASS unbounded states=1525 ms=71.391 cpu=72.972 id=14453
+reno-1024-6,nfsqo,3,1,41.638,39.819,37.3,0.0,,PASS bounded=6 states=- ctx=7.224 unroll=3.091 solve=24.838 ms=35.969 cpu=35.437 id=14457
+reno-1024-6,plain,4,1,74.683,73.82,,0.02,,PASS unbounded states=1525 ms=70.362 cpu=70.501 id=14459
+reno-1024-6,trace,4,1,64.6,65.52,,0.02,,PASS unbounded states=1525 ms=60.252 cpu=61.947 id=14462
+reno-1024-6,nfsqo,4,1,36.516,35.897,37.4,0.01,,PASS bounded=6 states=- ctx=7.192 unroll=3.450 solve=20.176 ms=31.476 cpu=31.695 id=14466
+reno-1024-6,nfsq,4,1,66.306,65.919,38.3,0.01,,PASS bounded=6 states=- ctx=7.019 unroll=4.009 solve=49.084 ms=61.356 cpu=61.798 id=14468
+reno-2048-6,plain,0,1,238.749,233.761,,0.02,,PASS unbounded states=3061 ms=235.076 cpu=230.769 id=14471
+reno-2048-6,trace,0,1,234.622,235.469,,0.01,,PASS unbounded states=3061 ms=230.824 cpu=232.384 id=14474
+reno-2048-6,nfsqo,0,1,45.934,44.835,37.6,0.02,,PASS bounded=6 states=- ctx=6.736 unroll=2.868 solve=29.885 ms=40.230 cpu=40.419 id=14478
+reno-2048-6,nfsq,0,1,123.23,122.981,38.2,0.02,,PASS bounded=6 states=- ctx=7.981 unroll=5.392 solve=101.738 ms=116.696 cpu=117.237 id=14480
+reno-2048-6,trace,1,1,234.328,234.734,,0.02,,PASS unbounded states=3061 ms=229.898 cpu=230.928 id=14486
+reno-2048-6,nfsqo,1,1,40.733,39.037,37.5,0.0,,PASS bounded=6 states=- ctx=8.192 unroll=2.720 solve=24.365 ms=35.990 cpu=34.915 id=14491
+reno-2048-6,nfsq,1,1,105.772,103.889,38.1,0.02,,PASS bounded=6 states=- ctx=7.258 unroll=4.611 solve=86.265 ms=99.536 cpu=98.664 id=14493
+reno-2048-6,plain,1,1,259.858,256.208,,0.01,,PASS unbounded states=3061 ms=255.543 cpu=252.597 id=14495
+reno-2048-6,nfsqo,2,1,48.633,47.397,37.5,0.0,,PASS bounded=6 states=- ctx=6.679 unroll=3.287 solve=32.829 ms=43.577 cpu=43.233 id=14498
+reno-2048-6,nfsq,2,1,92.081,89.467,38.0,0.02,,PASS bounded=6 states=- ctx=7.180 unroll=4.160 solve=73.840 ms=86.390 cpu=84.693 id=14500
+reno-2048-6,plain,2,1,225.197,219.97,,0.02,,PASS unbounded states=3061 ms=221.459 cpu=216.900 id=14502
+reno-2048-6,trace,2,1,237.389,234.397,,0.03,,PASS unbounded states=3061 ms=233.977 cpu=231.679 id=14505
+reno-2048-6,nfsq,3,1,96.777,93.458,38.1,0.01,,PASS bounded=6 states=- ctx=7.289 unroll=4.120 solve=79.230 ms=91.788 cpu=89.098 id=14509
+reno-2048-6,plain,3,1,231.856,230.488,,0.03,,PASS unbounded states=3061 ms=227.599 cpu=226.861 id=14511
+reno-2048-6,trace,3,1,248.574,247.54,,0.03,,PASS unbounded states=3061 ms=244.189 cpu=244.050 id=14514
+reno-2048-6,nfsqo,3,1,48.31,47.552,37.5,0.0,,PASS bounded=6 states=- ctx=7.176 unroll=3.896 solve=30.603 ms=42.768 cpu=43.022 id=14518
+reno-2048-6,plain,4,1,214.545,212.214,,0.01,,PASS unbounded states=3061 ms=210.351 cpu=208.673 id=14520
+reno-2048-6,trace,4,1,247.635,248.887,,0.01,,PASS unbounded states=3061 ms=243.758 cpu=245.743 id=14523
+reno-2048-6,nfsqo,4,1,53.447,51.044,37.5,0.03,,PASS bounded=6 states=- ctx=7.927 unroll=3.181 solve=34.943 ms=46.853 cpu=45.533 id=14527
+reno-2048-6,nfsq,4,1,80.596,80.254,38.1,0.01,,PASS bounded=6 states=- ctx=6.791 unroll=3.788 solve=63.994 ms=75.672 cpu=76.103 id=14529
+reno-4096-6,plain,0,1,969.401,948.468,,0.04,,PASS unbounded states=6133 ms=965.133 cpu=944.943 id=14532
+reno-4096-6,trace,0,1,1300.315,1305.125,,0.04,,PASS unbounded states=6133 ms=1296.710 cpu=1302.400 id=14535
+reno-4096-6,nfsqo,0,1,99.507,98.894,37.6,0.01,,PASS bounded=6 states=- ctx=7.914 unroll=4.752 solve=78.882 ms=92.627 cpu=92.891 id=14539
+reno-4096-6,nfsq,0,1,201.337,201.206,38.2,0.0,,PASS bounded=6 states=- ctx=7.875 unroll=5.629 solve=180.737 ms=195.694 cpu=196.221 id=14541
+reno-4096-6,trace,1,1,735.03,738.696,,0.01,,PASS unbounded states=6133 ms=730.655 cpu=735.033 id=14543
+reno-4096-6,nfsqo,1,1,94.289,89.926,37.6,0.02,,PASS bounded=6 states=- ctx=7.438 unroll=3.856 solve=76.468 ms=88.746 cpu=85.156 id=14547
+reno-4096-6,nfsq,1,1,162.185,161.59,38.2,0.02,,PASS bounded=6 states=- ctx=8.035 unroll=5.240 solve=141.049 ms=155.815 cpu=155.932 id=14549
+reno-4096-6,plain,1,1,981.145,971.315,,0.04,,PASS unbounded states=6133 ms=976.560 cpu=967.520 id=14551
+reno-4096-6,nfsqo,2,1,66.993,65.894,37.7,0.01,,PASS bounded=6 states=- ctx=7.105 unroll=3.240 solve=50.517 ms=61.821 cpu=61.703 id=14554
+reno-4096-6,nfsq,2,1,152.037,150.873,38.4,0.0,,PASS bounded=6 states=- ctx=7.129 unroll=4.258 solve=133.469 ms=146.314 cpu=146.129 id=14556
+reno-4096-6,plain,2,1,875.307,861.281,,0.05,,PASS unbounded states=6133 ms=872.020 cpu=858.447 id=14558
+reno-4096-6,trace,2,1,912.277,914.888,,0.06,,PASS unbounded states=6133 ms=907.937 cpu=911.341 id=14561
+reno-4096-6,nfsq,3,1,230.093,229.851,38.2,0.04,,PASS bounded=6 states=- ctx=8.718 unroll=6.047 solve=206.449 ms=223.404 cpu=223.999 id=14565
+reno-4096-6,plain,3,1,872.35,870.948,,0.03,,PASS unbounded states=6133 ms=868.756 cpu=867.921 id=14567
+reno-4096-6,trace,3,1,1003.33,988.113,,0.08,,PASS unbounded states=6133 ms=999.415 cpu=985.192 id=14570
+reno-4096-6,nfsqo,3,1,67.476,66.571,37.7,0.02,,PASS bounded=6 states=- ctx=6.869 unroll=3.168 solve=51.515 ms=62.404 cpu=62.282 id=14574
+reno-4096-6,plain,4,1,1032.944,1027.758,,0.03,,PASS unbounded states=6133 ms=1029.090 cpu=1024.670 id=14576
+reno-4096-6,trace,4,1,925.801,928.035,,0.07,,PASS unbounded states=6133 ms=922.330 cpu=925.304 id=14579
+reno-4096-6,nfsqo,4,1,75.256,74.49,37.6,0.04,,PASS bounded=6 states=- ctx=7.357 unroll=3.436 solve=58.006 ms=70.025 cpu=70.130 id=14583
+reno-4096-6,nfsq,4,1,140.162,139.521,38.3,0.01,,PASS bounded=6 states=- ctx=6.770 unroll=3.971 solve=122.590 ms=134.526 cpu=134.989 id=14585
+reno-4096-2,plain,0,1,653.086,647.155,,0.02,,PASS bounded=2 states=6133 ms=649.612 cpu=644.254 id=14588
+reno-4096-2,trace,0,1,646.364,649.544,,0.03,,PASS bounded=2 states=6133 ms=642.501 cpu=646.797 id=14591
+reno-4096-2,nfsqo,0,1,38.255,37.764,36.6,0.01,,PASS bounded=2 states=- ctx=7.077 unroll=1.863 solve=23.366 ms=32.704 cpu=33.005 id=14595
+reno-4096-2,nfsq,0,1,47.282,46.625,36.8,0.03,,PASS bounded=2 states=- ctx=7.439 unroll=2.196 solve=30.848 ms=41.007 cpu=41.314 id=14597
+reno-4096-2,trace,1,1,653.543,654.426,,0.01,,PASS bounded=2 states=6133 ms=649.671 cpu=651.417 id=14599
+reno-4096-2,nfsqo,1,1,31.33,28.45,36.6,0.01,,PASS bounded=2 states=- ctx=7.326 unroll=1.449 solve=14.992 ms=24.089 cpu=24.039 id=14603
+reno-4096-2,nfsq,1,1,36.369,35.062,36.8,0.0,,PASS bounded=2 states=- ctx=6.885 unroll=1.517 solve=22.392 ms=31.101 cpu=30.854 id=14605
+reno-4096-2,plain,1,1,674.552,665.481,,0.06,,PASS bounded=2 states=6133 ms=670.640 cpu=662.202 id=14607
+reno-4096-2,nfsqo,2,1,40.849,40.301,36.6,0.0,,PASS bounded=2 states=- ctx=8.599 unroll=2.206 solve=23.937 ms=35.083 cpu=35.256 id=14610
+reno-4096-2,nfsq,2,1,44.257,43.625,36.7,0.02,,PASS bounded=2 states=- ctx=7.798 unroll=2.009 solve=28.007 ms=38.270 cpu=38.570 id=14612
+reno-4096-2,plain,2,1,649.373,646.783,,0.02,,PASS bounded=2 states=6133 ms=645.453 cpu=643.745 id=14614
+reno-4096-2,trace,2,1,643.934,637.227,,0.02,,PASS bounded=2 states=6133 ms=639.923 cpu=634.188 id=14617
+reno-4096-2,nfsq,3,1,35.121,34.425,36.8,0.01,,PASS bounded=2 states=- ctx=6.809 unroll=1.587 solve=21.483 ms=30.175 cpu=30.359 id=14621
+reno-4096-2,plain,3,1,653.406,652.209,,0.03,,PASS bounded=2 states=6133 ms=649.644 cpu=649.067 id=14623
+reno-4096-2,trace,3,1,662.65,659.37,,0.03,,PASS bounded=2 states=6133 ms=659.165 cpu=656.650 id=14626
+reno-4096-2,nfsqo,3,1,27.982,27.267,36.7,0.02,,PASS bounded=2 states=- ctx=6.808 unroll=1.337 solve=14.951 ms=23.369 cpu=23.393 id=14630
+reno-4096-2,plain,4,1,701.686,698.439,,0.01,,PASS bounded=2 states=6133 ms=697.390 cpu=694.746 id=14632
+reno-4096-2,trace,4,1,671.028,674.82,,0.02,,PASS bounded=2 states=6133 ms=667.452 cpu=672.121 id=14635
+reno-4096-2,nfsqo,4,1,26.681,26.188,36.6,0.01,,PASS bounded=2 states=- ctx=6.755 unroll=1.364 solve=13.887 ms=22.318 cpu=22.515 id=14639
+reno-4096-2,nfsq,4,1,45.404,44.917,36.8,0.01,,PASS bounded=2 states=- ctx=7.986 unroll=2.002 solve=29.112 ms=39.515 cpu=39.876 id=14641
+allocation-8-8,plain,callgrind,1,,,,,44215846,
+allocation-8-8,trace,callgrind,1,,,,,44548744,
+raft-256-6,plain,callgrind,1,,,,,13946056,
+raft-256-6,trace,callgrind,1,,,,,13995184,

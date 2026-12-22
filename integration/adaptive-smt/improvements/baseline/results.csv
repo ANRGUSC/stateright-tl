@@ -1,0 +1,723 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+ack 4/4,old,0,1,2.947,2.42,,0.0,,PASS 79
+ack 4/4,tagged,0,1,3.106,2.52,,0.0,,PASS 79
+ack 4/4,tagged-t4,0,1,3.643,3.508,,0.0,,PASS states=79 transitions=384
+ack 4/4,bounded,0,1,2.804,2.369,,0.0,,PASS states=32 transitions=248
+ack 4/4,fixpoint,0,1,3.27,2.814,,0.0,,PASS states=32 transitions=256
+ack 4/4,fixpoint-t4,0,1,4.086,4.275,,0.0,,PASS states=32 transitions=256
+ack 4/4,sym-bounded,0,1,2.954,2.513,,0.02,,PASS states=10 transitions=72
+ack 4/4,sym-fixpoint,0,1,3.279,2.816,,0.0,,PASS states=10 transitions=80
+ack 4/4,smt,0,1,197.808,197.386,58.7,0.0,,PASS 4
+ack 4/4,tagged,1,1,3.42,3.058,,0.01,,PASS 79
+ack 4/4,tagged-t4,1,1,3.321,3.445,,0.01,,PASS states=79 transitions=384
+ack 4/4,bounded,1,1,3.248,2.68,,0.01,,PASS states=32 transitions=248
+ack 4/4,fixpoint,1,1,3.352,2.971,,0.0,,PASS states=32 transitions=256
+ack 4/4,fixpoint-t4,1,1,3.61,3.837,,0.0,,PASS states=32 transitions=256
+ack 4/4,sym-bounded,1,1,2.996,2.423,,0.0,,PASS states=10 transitions=72
+ack 4/4,sym-fixpoint,1,1,2.932,2.531,,0.0,,PASS states=10 transitions=80
+ack 4/4,smt,1,1,187.116,186.837,58.7,0.02,,PASS 4
+ack 4/4,old,1,1,3.199,2.964,,0.01,,PASS 79
+ack 4/4,tagged-t4,2,1,3.853,4.214,,0.0,,PASS states=79 transitions=384
+ack 4/4,bounded,2,1,3.413,3.199,,0.0,,PASS states=32 transitions=248
+ack 4/4,fixpoint,2,1,3.694,3.216,,0.0,,PASS states=32 transitions=256
+ack 4/4,fixpoint-t4,2,1,3.835,3.967,,0.01,,PASS states=32 transitions=256
+ack 4/4,sym-bounded,2,1,2.636,2.352,,0.0,,PASS states=10 transitions=72
+ack 4/4,sym-fixpoint,2,1,2.563,2.383,,0.0,,PASS states=10 transitions=80
+ack 4/4,smt,2,1,140.595,139.621,58.8,0.0,,PASS 4
+ack 4/4,old,2,1,2.533,2.238,,0.0,,PASS 79
+ack 4/4,tagged,2,1,2.633,2.334,,0.01,,PASS 79
+ack 14/14,old,0,1,1020.555,1020.001,,0.03,,PASS 245759
+ack 14/14,tagged,0,1,303.089,302.67,,0.01,,PASS 245759
+ack 14/14,tagged-t4,0,1,863.487,3247.975,,0.0,,PASS states=245759 transitions=5963776
+ack 14/14,bounded,0,1,75.827,75.555,,0.0,,PASS states=32768 transitions=917476
+ack 14/14,fixpoint,0,1,58.843,58.645,,0.02,,PASS states=32768 transitions=917504
+ack 14/14,fixpoint-t4,0,1,104.035,361.712,,0.02,,PASS states=32768 transitions=917504
+ack 14/14,sym-bounded,0,1,3.553,2.509,,0.0,,PASS states=30 transitions=812
+ack 14/14,sym-fixpoint,0,1,2.957,2.665,,0.0,,PASS states=30 transitions=840
+ack 14/14,smt,0,1,328.177,319.843,65.5,0.01,,PASS 14
+ack 14/14,tagged,1,1,380.913,380.015,,0.01,,PASS 245759
+ack 14/14,tagged-t4,1,1,601.944,2192.111,,0.06,,PASS states=245759 transitions=5963776
+ack 14/14,bounded,1,1,42.275,41.795,,0.0,,PASS states=32768 transitions=917476
+ack 14/14,fixpoint,1,1,43.855,43.16,,0.0,,PASS states=32768 transitions=917504
+ack 14/14,fixpoint-t4,1,1,111.186,393.311,,0.0,,PASS states=32768 transitions=917504
+ack 14/14,sym-bounded,1,1,2.535,2.074,,0.01,,PASS states=30 transitions=812
+ack 14/14,sym-fixpoint,1,1,3.563,3.068,,0.02,,PASS states=30 transitions=840
+ack 14/14,smt,1,1,371.286,367.925,65.4,0.0,,PASS 14
+ack 14/14,old,1,1,950.102,947.122,,0.02,,PASS 245759
+ack 14/14,tagged-t4,2,1,668.093,2462.656,,0.0,,PASS states=245759 transitions=5963776
+ack 14/14,bounded,2,1,57.709,57.31,,0.01,,PASS states=32768 transitions=917476
+ack 14/14,fixpoint,2,1,53.586,46.053,,0.01,,PASS states=32768 transitions=917504
+ack 14/14,fixpoint-t4,2,1,122.826,437.939,,0.02,,PASS states=32768 transitions=917504
+ack 14/14,sym-bounded,2,1,2.581,2.135,,0.0,,PASS states=30 transitions=812
+ack 14/14,sym-fixpoint,2,1,3.616,3.234,,0.0,,PASS states=30 transitions=840
+ack 14/14,smt,2,1,428.488,428.677,65.4,0.0,,PASS 14
+ack 14/14,old,2,1,787.847,764.259,,0.06,,PASS 245759
+ack 14/14,tagged,2,1,358.48,355.855,,0.03,,PASS 245759
+ack 16/16,bounded,0,1,246.364,245.602,,0.0,,PASS states=131072 transitions=4194272
+ack 16/16,fixpoint,0,1,227.745,223.342,,0.01,,PASS states=131072 transitions=4194304
+ack 16/16,fixpoint-t4,0,1,588.595,2218.234,,0.05,,PASS states=131072 transitions=4194304
+ack 16/16,sym-bounded,0,1,2.601,2.037,,0.0,,PASS states=34 transitions=1056
+ack 16/16,sym-fixpoint,0,1,2.842,2.432,,0.02,,PASS states=34 transitions=1088
+ack 16/16,smt,0,1,401.479,395.14,68.0,0.02,,PASS 16
+ack 16/16,fixpoint,1,1,247.475,244.089,,0.02,,PASS states=131072 transitions=4194304
+ack 16/16,fixpoint-t4,1,1,567.676,2129.913,,0.0,,PASS states=131072 transitions=4194304
+ack 16/16,sym-bounded,1,1,2.637,2.144,,0.0,,PASS states=34 transitions=1056
+ack 16/16,sym-fixpoint,1,1,3.306,2.68,,0.0,,PASS states=34 transitions=1088
+ack 16/16,smt,1,1,537.809,538.204,68.1,0.0,,PASS 16
+ack 16/16,bounded,1,1,238.918,235.295,,0.02,,PASS states=131072 transitions=4194272
+ack 16/16,fixpoint-t4,2,1,513.762,1889.364,,0.0,,PASS states=131072 transitions=4194304
+ack 16/16,sym-bounded,2,1,3.359,2.837,,0.0,,PASS states=34 transitions=1056
+ack 16/16,sym-fixpoint,2,1,3.488,3.305,,0.0,,PASS states=34 transitions=1088
+ack 16/16,smt,2,1,700.306,700.897,68.1,0.03,,PASS 16
+ack 16/16,bounded,2,1,223.404,219.376,,0.03,,PASS states=131072 transitions=4194272
+ack 16/16,fixpoint,2,1,330.074,329.365,,0.04,,PASS states=131072 transitions=4194304
+ack 16/32,bounded,0,1,322.449,322.122,,0.01,,PASS states=131072 transitions=4194304
+ack 16/32,fixpoint,0,1,330.577,328.594,,0.01,,PASS states=131072 transitions=4194304
+ack 16/32,fixpoint-t4,0,1,501.097,1873.247,,0.02,,PASS states=131072 transitions=4194304
+ack 16/32,sym-bounded,0,1,2.885,2.433,,0.0,,PASS states=34 transitions=1088
+ack 16/32,sym-fixpoint,0,1,2.869,2.296,,0.02,,PASS states=34 transitions=1088
+ack 16/32,smt,0,1,828.66,809.563,88.3,0.05,,PASS 32
+ack 16/32,fixpoint,1,1,254.209,251.934,,0.01,,PASS states=131072 transitions=4194304
+ack 16/32,fixpoint-t4,1,1,597.169,2244.238,,0.01,,PASS states=131072 transitions=4194304
+ack 16/32,sym-bounded,1,1,2.427,2.034,,0.0,,PASS states=34 transitions=1088
+ack 16/32,sym-fixpoint,1,1,3.297,2.816,,0.0,,PASS states=34 transitions=1088
+ack 16/32,smt,1,1,728.344,726.319,88.3,0.02,,PASS 32
+ack 16/32,bounded,1,1,256.304,250.348,,0.04,,PASS states=131072 transitions=4194304
+ack 16/32,fixpoint-t4,2,1,512.488,1927.149,,0.0,,PASS states=131072 transitions=4194304
+ack 16/32,sym-bounded,2,1,2.81,2.287,,0.01,,PASS states=34 transitions=1088
+ack 16/32,sym-fixpoint,2,1,4.981,4.793,,0.0,,PASS states=34 transitions=1088
+ack 16/32,smt,2,1,998.3,999.583,88.3,0.0,,PASS 32
+ack 16/32,bounded,2,1,270.259,269.231,,0.0,,PASS states=131072 transitions=4194304
+ack 16/32,fixpoint,2,1,287.303,286.445,,0.03,,PASS states=131072 transitions=4194304
+allocation 4/4,old,0,1,3.019,2.649,,0.0,,PASS 189
+allocation 4/4,tagged,0,1,3.151,2.944,,0.0,,PASS 189
+allocation 4/4,tagged-t4,0,1,3.934,4.291,,0.0,,PASS states=189 transitions=1296
+allocation 4/4,bounded,0,1,3.309,2.785,,0.01,,PASS states=81 transitions=972
+allocation 4/4,fixpoint,0,1,3.709,3.126,,0.0,,PASS states=81 transitions=972
+allocation 4/4,fixpoint-t4,0,1,3.93,3.968,,0.01,,PASS states=81 transitions=972
+allocation 4/4,sym-bounded,0,1,3.705,3.034,,0.01,,PASS states=15 transitions=180
+allocation 4/4,sym-fixpoint,0,1,3.549,2.945,,0.01,,PASS states=15 transitions=180
+allocation 4/4,smt,0,1,196.344,196.132,59.4,0.0,,PASS 4
+allocation 4/4,tagged,1,1,7.671,3.056,,0.02,,PASS 189
+allocation 4/4,tagged-t4,1,1,4.175,4.373,,0.0,,PASS states=189 transitions=1296
+allocation 4/4,bounded,1,1,3.219,2.936,,0.01,,PASS states=81 transitions=972
+allocation 4/4,fixpoint,1,1,4.021,3.869,,0.0,,PASS states=81 transitions=972
+allocation 4/4,fixpoint-t4,1,1,3.87,4.094,,0.01,,PASS states=81 transitions=972
+allocation 4/4,sym-bounded,1,1,3.297,2.968,,0.0,,PASS states=15 transitions=180
+allocation 4/4,sym-fixpoint,1,1,3.618,3.188,,0.02,,PASS states=15 transitions=180
+allocation 4/4,smt,1,1,179.078,178.854,59.5,0.0,,PASS 4
+allocation 4/4,old,1,1,3.29,2.882,,0.01,,PASS 189
+allocation 4/4,tagged-t4,2,1,4.13,4.238,,0.01,,PASS states=189 transitions=1296
+allocation 4/4,bounded,2,1,3.503,2.99,,0.0,,PASS states=81 transitions=972
+allocation 4/4,fixpoint,2,1,3.64,3.064,,0.0,,PASS states=81 transitions=972
+allocation 4/4,fixpoint-t4,2,1,2.971,3.347,,0.0,,PASS states=81 transitions=972
+allocation 4/4,sym-bounded,2,1,3.695,3.424,,0.01,,PASS states=15 transitions=180
+allocation 4/4,sym-fixpoint,2,1,3.058,2.643,,0.0,,PASS states=15 transitions=180
+allocation 4/4,smt,2,1,138.923,132.844,59.4,0.02,,PASS 4
+allocation 4/4,old,2,1,2.924,2.463,,0.01,,PASS 189
+allocation 4/4,tagged,2,1,3.011,2.812,,0.0,,PASS 189
+allocation 10/10,old,0,1,952.583,948.937,36.1,0.03,,PASS 255879
+allocation 10/10,tagged,0,1,510.445,509.672,,0.02,,PASS 255879
+allocation 10/10,tagged-t4,0,1,883.86,3305.568,27.8,0.0,,PASS states=255879 transitions=5904900
+allocation 10/10,bounded,0,1,105.275,104.606,,0.02,,PASS states=59049 transitions=1771470
+allocation 10/10,fixpoint,0,1,110.576,109.977,,0.01,,PASS states=59049 transitions=1771470
+allocation 10/10,fixpoint-t4,0,1,196.812,732.317,,0.02,,PASS states=59049 transitions=1771470
+allocation 10/10,sym-bounded,0,1,2.324,2.062,,0.0,,PASS states=66 transitions=1980
+allocation 10/10,sym-fixpoint,0,1,2.993,2.508,,0.0,,PASS states=66 transitions=1980
+allocation 10/10,smt,0,1,255.604,255.738,64.8,0.0,,PASS 10
+allocation 10/10,tagged,1,1,426.667,425.292,,0.01,,PASS 255879
+allocation 10/10,tagged-t4,1,1,665.218,2446.824,29.9,0.06,,PASS states=255879 transitions=5904900
+allocation 10/10,bounded,1,1,129.093,128.771,,0.0,,PASS states=59049 transitions=1771470
+allocation 10/10,fixpoint,1,1,84.003,82.859,,0.02,,PASS states=59049 transitions=1771470
+allocation 10/10,fixpoint-t4,1,1,255.108,954.804,,0.01,,PASS states=59049 transitions=1771470
+allocation 10/10,sym-bounded,1,1,2.556,2.418,,0.0,,PASS states=66 transitions=1980
+allocation 10/10,sym-fixpoint,1,1,3.451,3.157,,0.01,,PASS states=66 transitions=1980
+allocation 10/10,smt,1,1,342.557,342.663,64.7,0.0,,PASS 10
+allocation 10/10,old,1,1,736.773,735.429,36.2,0.01,,PASS 255879
+allocation 10/10,tagged-t4,2,1,833.068,3127.415,28.8,0.08,,PASS states=255879 transitions=5904900
+allocation 10/10,bounded,2,1,108.047,107.183,,0.01,,PASS states=59049 transitions=1771470
+allocation 10/10,fixpoint,2,1,103.977,97.994,,0.01,,PASS states=59049 transitions=1771470
+allocation 10/10,fixpoint-t4,2,1,189.944,706.038,,0.0,,PASS states=59049 transitions=1771470
+allocation 10/10,sym-bounded,2,1,3.216,2.823,,0.01,,PASS states=66 transitions=1980
+allocation 10/10,sym-fixpoint,2,1,2.994,2.456,,0.0,,PASS states=66 transitions=1980
+allocation 10/10,smt,2,1,303.892,302.917,64.7,0.03,,PASS 10
+allocation 10/10,old,2,1,658.697,646.963,36.2,0.02,,PASS 255879
+allocation 10/10,tagged,2,1,406.06,403.115,,0.01,,PASS 255879
+allocation 12/12,bounded,0,1,1677.993,1664.866,39.7,0.07,,PASS states=531441 transitions=19131876
+allocation 12/12,fixpoint,0,1,1741.646,1731.534,39.7,0.03,,PASS states=531441 transitions=19131876
+allocation 12/12,fixpoint-t4,0,1,2064.333,7791.702,47.8,0.0,,PASS states=531441 transitions=19131876
+allocation 12/12,sym-bounded,0,1,3.011,2.582,,0.01,,PASS states=91 transitions=3276
+allocation 12/12,sym-fixpoint,0,1,4.111,2.413,,0.0,,PASS states=91 transitions=3276
+allocation 12/12,smt,0,1,340.513,340.544,65.4,0.0,,PASS 12
+allocation 12/12,fixpoint,1,1,1858.626,1829.015,39.7,0.03,,PASS states=531441 transitions=19131876
+allocation 12/12,fixpoint-t4,1,1,2780.053,10593.616,45.5,0.02,,PASS states=531441 transitions=19131876
+allocation 12/12,sym-bounded,1,1,3.18,2.725,,0.0,,PASS states=91 transitions=3276
+allocation 12/12,sym-fixpoint,1,1,3.635,3.285,,0.0,,PASS states=91 transitions=3276
+allocation 12/12,smt,1,1,356.785,356.864,65.3,0.01,,PASS 12
+allocation 12/12,bounded,1,1,1779.017,1765.803,39.7,0.03,,PASS states=531441 transitions=19131876
+allocation 12/12,fixpoint-t4,2,1,2064.493,7820.312,47.5,0.0,,PASS states=531441 transitions=19131876
+allocation 12/12,sym-bounded,2,1,2.656,2.378,,0.0,,PASS states=91 transitions=3276
+allocation 12/12,sym-fixpoint,2,1,3.137,2.602,,0.01,,PASS states=91 transitions=3276
+allocation 12/12,smt,2,1,274.306,273.969,65.3,0.01,,PASS 12
+allocation 12/12,bounded,2,1,1860.388,1859.142,39.6,0.04,,PASS states=531441 transitions=19131876
+allocation 12/12,fixpoint,2,1,1762.011,1755.878,39.7,0.06,,PASS states=531441 transitions=19131876
+queue 3/4,old,0,1,2.655,2.427,,0.02,,PASS 149
+queue 3/4,tagged,0,1,4.711,4.283,,0.01,,PASS 149
+queue 3/4,tagged-t4,0,1,3.921,4.42,,0.0,,PASS states=149 transitions=680
+queue 3/4,bounded,0,1,3.847,3.329,,0.0,,PASS states=64 transitions=512
+queue 3/4,fixpoint,0,1,3.816,3.382,,0.0,,PASS states=64 transitions=512
+queue 3/4,fixpoint-t4,0,1,4.588,4.566,,0.0,,PASS states=64 transitions=512
+queue 3/4,smt,0,1,149.967,148.643,57.9,0.01,,PASS 4
+queue 3/4,tagged,1,1,2.626,2.262,,0.01,,PASS 149
+queue 3/4,tagged-t4,1,1,3.832,4.356,,0.0,,PASS states=149 transitions=680
+queue 3/4,bounded,1,1,3.605,3.156,,0.02,,PASS states=64 transitions=512
+queue 3/4,fixpoint,1,1,2.988,2.772,,0.0,,PASS states=64 transitions=512
+queue 3/4,fixpoint-t4,1,1,4.288,4.311,,0.0,,PASS states=64 transitions=512
+queue 3/4,smt,1,1,205.251,204.979,57.8,0.03,,PASS 4
+queue 3/4,old,1,1,4.187,3.827,,0.01,,PASS 149
+queue 3/4,tagged-t4,2,1,3.9,3.94,,0.01,,PASS states=149 transitions=680
+queue 3/4,bounded,2,1,2.663,2.373,,0.0,,PASS states=64 transitions=512
+queue 3/4,fixpoint,2,1,3.444,3.079,,0.0,,PASS states=64 transitions=512
+queue 3/4,fixpoint-t4,2,1,4.013,3.933,,0.02,,PASS states=64 transitions=512
+queue 3/4,smt,2,1,152.242,151.843,57.8,0.0,,PASS 4
+queue 3/4,old,2,1,2.898,2.498,,0.0,,PASS 149
+queue 3/4,tagged,2,1,4.594,4.255,,0.01,,PASS 149
+queue 9/11,old,0,1,1189.716,1166.099,135.6,0.03,,PASS 873813
+queue 9/11,tagged,0,1,905.256,902.992,97.7,0.02,,PASS 873813
+queue 9/11,tagged-t4,0,1,654.604,2290.665,135.6,0.03,,PASS states=873813 transitions=4893352
+queue 9/11,bounded,0,1,351.675,349.248,43.2,0.0,,PASS states=262144 transitions=2097152
+queue 9/11,fixpoint,0,1,383.051,381.932,43.3,0.02,,PASS states=262144 transitions=2097152
+queue 9/11,fixpoint-t4,0,1,281.752,1005.319,44.3,0.01,,PASS states=262144 transitions=2097152
+queue 9/11,smt,0,1,217.742,218.078,60.2,0.0,,PASS 11
+queue 9/11,tagged,1,1,995.891,995.297,97.7,0.01,,PASS 873813
+queue 9/11,tagged-t4,1,1,733.415,2663.464,135.3,0.0,,PASS states=873813 transitions=4893352
+queue 9/11,bounded,1,1,317.97,316.505,43.2,0.0,,PASS states=262144 transitions=2097152
+queue 9/11,fixpoint,1,1,326.374,322.723,43.1,0.04,,PASS states=262144 transitions=2097152
+queue 9/11,fixpoint-t4,1,1,292.967,1055.437,42.7,0.0,,PASS states=262144 transitions=2097152
+queue 9/11,smt,1,1,201.703,201.381,60.1,0.01,,PASS 11
+queue 9/11,old,1,1,1114.624,1106.083,135.6,0.02,,PASS 873813
+queue 9/11,tagged-t4,2,1,633.799,2281.698,134.1,0.02,,PASS states=873813 transitions=4893352
+queue 9/11,bounded,2,1,336.434,335.737,43.2,0.0,,PASS states=262144 transitions=2097152
+queue 9/11,fixpoint,2,1,341.532,341.01,43.2,0.02,,PASS states=262144 transitions=2097152
+queue 9/11,fixpoint-t4,2,1,274.718,990.044,43.0,0.0,,PASS states=262144 transitions=2097152
+queue 9/11,smt,2,1,161.714,161.498,60.2,0.02,,PASS 11
+queue 9/11,old,2,1,1438.155,1417.465,135.7,0.04,,PASS 873813
+queue 9/11,tagged,2,1,825.272,820.205,97.7,0.02,,PASS 873813
+queue 9/11,tagged,callgrind,1,,,,,1811732415,
+queue 9/11,fixpoint,callgrind,1,,,,,772615471,
+queue 9/11,smt,callgrind,1,,,,,659405432,
+queue 7/9,bounded,0,1,13.343,13.028,,0.0,,PASS states=16384 transitions=131072
+queue 7/9,fixpoint,0,1,14.169,13.594,,0.01,,PASS states=16384 transitions=131072
+queue 7/9,fixpoint-t4,0,1,19.014,46.796,,0.0,,PASS states=16384 transitions=131072
+queue 7/9,smt,0,1,153.325,152.027,59.5,0.0,,PASS 9
+queue 7/9,fixpoint,1,1,12.079,11.761,,0.0,,PASS states=16384 transitions=131072
+queue 7/9,fixpoint-t4,1,1,20.114,54.928,,0.01,,PASS states=16384 transitions=131072
+queue 7/9,smt,1,1,149.626,149.308,59.6,0.02,,PASS 9
+queue 7/9,bounded,1,1,13.992,13.5,,0.01,,PASS states=16384 transitions=131072
+queue 7/9,fixpoint-t4,2,1,21.025,54.692,,0.01,,PASS states=16384 transitions=131072
+queue 7/9,smt,2,1,191.619,189.21,59.5,0.02,,PASS 9
+queue 7/9,bounded,2,1,14.398,14.055,,0.0,,PASS states=16384 transitions=131072
+queue 7/9,fixpoint,2,1,18.129,15.419,,0.0,,PASS states=16384 transitions=131072
+queue 8/10,bounded,0,1,57.111,56.17,,0.0,,PASS states=65536 transitions=524288
+queue 8/10,fixpoint,0,1,50.711,48.703,,0.0,,PASS states=65536 transitions=524288
+queue 8/10,fixpoint-t4,0,1,63.624,206.355,,0.0,,PASS states=65536 transitions=524288
+queue 8/10,smt,0,1,195.424,195.418,59.6,0.0,,PASS 10
+queue 8/10,fixpoint,1,1,50.79,49.265,,0.01,,PASS states=65536 transitions=524288
+queue 8/10,fixpoint-t4,1,1,77.982,268.327,,0.02,,PASS states=65536 transitions=524288
+queue 8/10,smt,1,1,176.013,175.328,59.7,0.01,,PASS 10
+queue 8/10,bounded,1,1,70.0,69.672,,0.03,,PASS states=65536 transitions=524288
+queue 8/10,fixpoint-t4,2,1,85.963,283.867,,0.0,,PASS states=65536 transitions=524288
+queue 8/10,smt,2,1,144.407,143.493,59.8,0.04,,PASS 10
+queue 8/10,bounded,2,1,62.182,61.581,,0.0,,PASS states=65536 transitions=524288
+queue 8/10,fixpoint,2,1,61.383,58.377,,0.02,,PASS states=65536 transitions=524288
+queue 10/12,bounded,0,1,1754.924,1751.124,173.3,0.02,,PASS states=1048576 transitions=8388608
+queue 10/12,fixpoint,0,1,1759.04,1756.22,173.4,0.02,,PASS states=1048576 transitions=8388608
+queue 10/12,fixpoint-t4,0,1,1273.769,4632.508,156.8,0.09,,PASS states=1048576 transitions=8388608
+queue 10/12,smt,0,1,242.887,242.76,60.2,0.01,,PASS 12
+queue 10/12,fixpoint,1,1,1725.969,1685.462,173.3,0.05,,PASS states=1048576 transitions=8388608
+queue 10/12,fixpoint-t4,1,1,1084.465,3854.313,169.6,0.0,,PASS states=1048576 transitions=8388608
+queue 10/12,smt,1,1,210.325,209.763,60.2,0.01,,PASS 12
+queue 10/12,bounded,1,1,1743.102,1741.76,173.4,0.01,,PASS states=1048576 transitions=8388608
+queue 10/12,fixpoint-t4,2,1,1110.397,4041.316,164.9,0.09,,PASS states=1048576 transitions=8388608
+queue 10/12,smt,2,1,201.081,199.091,60.3,0.02,,PASS 12
+queue 10/12,bounded,2,1,1680.045,1660.321,173.3,0.04,,PASS states=1048576 transitions=8388608
+queue 10/12,fixpoint,2,1,1601.52,1595.566,173.3,0.0,,PASS states=1048576 transitions=8388608
+queue 11/13,bounded,0,1,8307.065,8241.463,689.4,0.15,,PASS states=4194304 transitions=33554432
+queue 11/13,fixpoint,0,1,8250.886,8195.674,689.4,0.11,,PASS states=4194304 transitions=33554432
+queue 11/13,fixpoint-t4,0,1,5288.895,19554.738,713.9,0.32,,PASS states=4194304 transitions=33554432
+queue 11/13,smt,0,1,218.816,218.919,60.6,0.0,,PASS 13
+queue 11/13,fixpoint,1,1,8976.69,8921.352,689.5,0.12,,PASS states=4194304 transitions=33554432
+queue 11/13,fixpoint-t4,1,1,5424.279,19856.729,709.1,0.34,,PASS states=4194304 transitions=33554432
+queue 11/13,smt,1,1,180.938,180.622,60.7,0.01,,PASS 13
+queue 11/13,bounded,1,1,8867.023,8837.357,689.4,0.07,,PASS states=4194304 transitions=33554432
+queue 11/13,fixpoint-t4,2,1,4644.158,16926.207,637.4,0.07,,PASS states=4194304 transitions=33554432
+queue 11/13,smt,2,1,161.41,161.343,60.6,0.01,,PASS 13
+queue 11/13,bounded,2,1,9049.753,9011.388,689.4,0.1,,PASS states=4194304 transitions=33554432
+queue 11/13,fixpoint,2,1,9195.64,9170.864,689.4,0.09,,PASS states=4194304 transitions=33554432
+monitor 3/4,old,0,1,3.812,3.278,,0.01,,PASS 761
+monitor 3/4,tagged,0,1,3.435,3.111,,0.0,,PASS 761
+monitor 3/4,tagged-t4,0,1,6.305,3.974,,0.03,,PASS states=761 transitions=1592
+monitor 3/4,bounded,0,1,3.56,3.154,,0.0,,PASS states=448 transitions=2816
+monitor 3/4,fixpoint,0,1,3.375,2.848,,0.0,,PASS states=448 transitions=2816
+monitor 3/4,fixpoint-t4,0,1,4.335,3.998,,0.01,,PASS states=448 transitions=2816
+monitor 3/4,smt,0,1,129.64,125.857,57.9,0.0,,PASS 4
+monitor 3/4,tagged,1,1,2.789,2.458,,0.0,,PASS 761
+monitor 3/4,tagged-t4,1,1,3.88,4.016,,0.02,,PASS states=761 transitions=1592
+monitor 3/4,bounded,1,1,2.93,2.435,,0.01,,PASS states=448 transitions=2816
+monitor 3/4,fixpoint,1,1,3.088,2.848,,0.0,,PASS states=448 transitions=2816
+monitor 3/4,fixpoint-t4,1,1,3.249,3.403,,0.0,,PASS states=448 transitions=2816
+monitor 3/4,smt,1,1,125.444,125.094,57.9,0.0,,PASS 4
+monitor 3/4,old,1,1,2.715,2.492,,0.01,,PASS 761
+monitor 3/4,tagged-t4,2,1,3.234,3.247,,0.01,,PASS states=761 transitions=1592
+monitor 3/4,bounded,2,1,3.222,2.788,,0.0,,PASS states=448 transitions=2816
+monitor 3/4,fixpoint,2,1,3.029,2.695,,0.0,,PASS states=448 transitions=2816
+monitor 3/4,fixpoint-t4,2,1,4.225,4.256,,0.01,,PASS states=448 transitions=2816
+monitor 3/4,smt,2,1,124.999,124.115,57.9,0.02,,PASS 4
+monitor 3/4,old,2,1,3.035,2.692,,0.0,,PASS 761
+monitor 3/4,tagged,2,1,3.221,2.694,,0.0,,PASS 761
+monitor 8/10,old,0,1,4491.988,4480.294,377.4,0.05,,PASS 2330169
+monitor 8/10,tagged,0,1,3110.76,3088.015,276.2,0.05,,PASS 2330169
+monitor 8/10,tagged-t4,0,1,1569.119,5442.781,322.2,0.06,,PASS states=2330169 transitions=7573048
+monitor 8/10,bounded,0,1,1408.332,1407.395,87.3,0.02,,PASS states=786432 transitions=4194304
+monitor 8/10,fixpoint,0,1,1226.726,1220.762,87.3,0.04,,PASS states=786432 transitions=4194304
+monitor 8/10,fixpoint-t4,0,1,664.323,2405.876,102.4,0.03,,PASS states=786432 transitions=4194304
+monitor 8/10,smt,0,1,179.086,178.44,60.0,0.01,,PASS 10
+monitor 8/10,tagged,1,1,3541.075,3539.632,276.3,0.03,,PASS 2330169
+monitor 8/10,tagged-t4,1,1,1554.034,5464.34,325.6,0.11,,PASS states=2330169 transitions=7573048
+monitor 8/10,bounded,1,1,1256.558,1245.381,87.4,0.02,,PASS states=786432 transitions=4194304
+monitor 8/10,fixpoint,1,1,1498.272,1493.363,87.4,0.02,,PASS states=786432 transitions=4194304
+monitor 8/10,fixpoint-t4,1,1,636.336,2290.701,100.0,0.01,,PASS states=786432 transitions=4194304
+monitor 8/10,smt,1,1,188.023,187.754,60.0,0.01,,PASS 10
+monitor 8/10,old,1,1,4321.733,4317.1,377.4,0.03,,PASS 2330169
+monitor 8/10,tagged-t4,2,1,1620.863,5733.029,347.2,0.13,,PASS states=2330169 transitions=7573048
+monitor 8/10,bounded,2,1,1410.601,1409.434,87.4,0.01,,PASS states=786432 transitions=4194304
+monitor 8/10,fixpoint,2,1,1272.473,1269.09,87.3,0.02,,PASS states=786432 transitions=4194304
+monitor 8/10,fixpoint-t4,2,1,662.153,2434.984,99.9,0.06,,PASS states=786432 transitions=4194304
+monitor 8/10,smt,2,1,215.663,215.508,60.0,0.01,,PASS 10
+monitor 8/10,old,2,1,4256.644,4237.066,377.4,0.02,,PASS 2330169
+monitor 8/10,tagged,2,1,2924.164,2904.419,276.2,0.03,,PASS 2330169
+monitor 5/7,bounded,0,1,8.181,7.766,,0.01,,PASS states=9216 transitions=53248
+monitor 5/7,fixpoint,0,1,7.791,7.494,,0.0,,PASS states=9216 transitions=53248
+monitor 5/7,fixpoint-t4,0,1,10.612,23.775,,0.0,,PASS states=9216 transitions=53248
+monitor 5/7,smt,0,1,156.615,152.925,58.9,0.03,,PASS 7
+monitor 5/7,fixpoint,1,1,7.374,6.828,,0.0,,PASS states=9216 transitions=53248
+monitor 5/7,fixpoint-t4,1,1,11.962,29.068,,0.0,,PASS states=9216 transitions=53248
+monitor 5/7,smt,1,1,172.886,169.679,58.9,0.01,,PASS 7
+monitor 5/7,bounded,1,1,8.218,7.732,,0.0,,PASS states=9216 transitions=53248
+monitor 5/7,fixpoint-t4,2,1,14.71,32.453,,0.01,,PASS states=9216 transitions=53248
+monitor 5/7,smt,2,1,176.116,173.594,58.9,0.02,,PASS 7
+monitor 5/7,bounded,2,1,7.623,6.95,,0.0,,PASS states=9216 transitions=53248
+monitor 5/7,fixpoint,2,1,7.736,7.214,,0.0,,PASS states=9216 transitions=53248
+monitor 6/8,bounded,0,1,37.459,36.972,,0.0,,PASS states=40960 transitions=229376
+monitor 6/8,fixpoint,0,1,32.147,31.034,,0.02,,PASS states=40960 transitions=229376
+monitor 6/8,fixpoint-t4,0,1,34.34,105.239,,0.0,,PASS states=40960 transitions=229376
+monitor 6/8,smt,0,1,195.337,195.317,59.4,0.0,,PASS 8
+monitor 6/8,fixpoint,1,1,30.046,27.437,,0.01,,PASS states=40960 transitions=229376
+monitor 6/8,fixpoint-t4,1,1,38.147,120.166,,0.01,,PASS states=40960 transitions=229376
+monitor 6/8,smt,1,1,151.409,148.603,59.3,0.02,,PASS 8
+monitor 6/8,bounded,1,1,19.221,18.738,,0.01,,PASS states=40960 transitions=229376
+monitor 6/8,fixpoint-t4,2,1,33.276,100.848,,0.01,,PASS states=40960 transitions=229376
+monitor 6/8,smt,2,1,171.524,170.939,59.4,0.01,,PASS 8
+monitor 6/8,bounded,2,1,32.672,31.054,,0.01,,PASS states=40960 transitions=229376
+monitor 6/8,fixpoint,2,1,30.348,25.295,,0.0,,PASS states=40960 transitions=229376
+monitor 7/9,bounded,0,1,162.39,158.985,,0.0,,PASS states=180224 transitions=983040
+monitor 7/9,fixpoint,0,1,153.77,152.743,,0.04,,PASS states=180224 transitions=983040
+monitor 7/9,fixpoint-t4,0,1,153.854,534.124,,0.0,,PASS states=180224 transitions=983040
+monitor 7/9,smt,0,1,232.684,232.525,59.6,0.0,,PASS 9
+monitor 7/9,fixpoint,1,1,150.44,148.464,,0.03,,PASS states=180224 transitions=983040
+monitor 7/9,fixpoint-t4,1,1,146.388,517.681,26.9,0.01,,PASS states=180224 transitions=983040
+monitor 7/9,smt,1,1,161.367,154.07,59.6,0.04,,PASS 9
+monitor 7/9,bounded,1,1,213.868,213.082,,0.02,,PASS states=180224 transitions=983040
+monitor 7/9,fixpoint-t4,2,1,157.167,550.107,,0.03,,PASS states=180224 transitions=983040
+monitor 7/9,smt,2,1,218.261,218.184,59.6,0.0,,PASS 9
+monitor 7/9,bounded,2,1,287.906,287.311,,0.01,,PASS states=180224 transitions=983040
+monitor 7/9,fixpoint,2,1,153.157,151.842,,0.02,,PASS states=180224 transitions=983040
+monitor 9/11,bounded,0,1,7863.743,7833.686,385.7,0.06,,PASS states=3407872 transitions=17825792
+monitor 9/11,fixpoint,0,1,7860.203,7853.425,385.6,0.05,,PASS states=3407872 transitions=17825792
+monitor 9/11,fixpoint-t4,0,1,3438.973,12591.245,449.0,0.0,,PASS states=3407872 transitions=17825792
+monitor 9/11,smt,0,1,198.822,196.284,60.4,0.01,,PASS 11
+monitor 9/11,fixpoint,1,1,8043.426,8035.135,385.7,0.09,,PASS states=3407872 transitions=17825792
+monitor 9/11,fixpoint-t4,1,1,3328.542,12071.188,449.3,0.22,,PASS states=3407872 transitions=17825792
+monitor 9/11,smt,1,1,236.988,237.198,60.3,0.0,,PASS 11
+monitor 9/11,bounded,1,1,7865.41,7854.816,385.6,0.07,,PASS states=3407872 transitions=17825792
+monitor 9/11,fixpoint-t4,2,1,3368.242,12289.34,449.1,0.18,,PASS states=3407872 transitions=17825792
+monitor 9/11,smt,2,1,256.416,255.263,60.5,0.0,,PASS 11
+monitor 9/11,bounded,2,1,7570.143,7537.233,385.6,0.17,,PASS states=3407872 transitions=17825792
+monitor 9/11,fixpoint,2,1,7677.268,7670.9,385.6,0.11,,PASS states=3407872 transitions=17825792
+lock 4/4,old,0,1,2.523,2.039,,0.0,,PASS 20
+lock 4/4,tagged,0,1,2.751,2.304,,0.0,,PASS 20
+lock 4/4,tagged-t4,0,1,3.787,3.873,,0.0,,PASS states=20 transitions=108
+lock 4/4,bounded,0,1,2.948,2.533,,0.02,,PASS states=5 transitions=36
+lock 4/4,fixpoint,0,1,3.509,3.162,,0.01,,PASS states=5 transitions=36
+lock 4/4,fixpoint-t4,0,1,3.426,3.46,,0.0,,PASS states=5 transitions=36
+lock 4/4,sym-bounded,0,1,3.209,2.877,,0.0,,PASS states=2 transitions=12
+lock 4/4,sym-fixpoint,0,1,2.733,2.409,,0.01,,PASS states=2 transitions=12
+lock 4/4,smt,0,1,125.411,124.466,58.3,0.01,,PASS 4
+lock 4/4,tagged,1,1,2.641,2.073,,0.0,,PASS 20
+lock 4/4,tagged-t4,1,1,3.148,3.42,,0.0,,PASS states=20 transitions=108
+lock 4/4,bounded,1,1,2.945,2.577,,0.0,,PASS states=5 transitions=36
+lock 4/4,fixpoint,1,1,3.242,2.975,,0.01,,PASS states=5 transitions=36
+lock 4/4,fixpoint-t4,1,1,3.84,4.28,,0.01,,PASS states=5 transitions=36
+lock 4/4,sym-bounded,1,1,3.282,2.985,,0.0,,PASS states=2 transitions=12
+lock 4/4,sym-fixpoint,1,1,3.303,2.975,,0.0,,PASS states=2 transitions=12
+lock 4/4,smt,1,1,177.805,176.575,58.4,0.01,,PASS 4
+lock 4/4,old,1,1,3.151,2.762,,0.01,,PASS 20
+lock 4/4,tagged-t4,2,1,3.536,3.36,,0.0,,PASS states=20 transitions=108
+lock 4/4,bounded,2,1,3.106,2.921,,0.0,,PASS states=5 transitions=36
+lock 4/4,fixpoint,2,1,2.892,2.512,,0.0,,PASS states=5 transitions=36
+lock 4/4,fixpoint-t4,2,1,3.359,3.084,,0.0,,PASS states=5 transitions=36
+lock 4/4,sym-bounded,2,1,2.858,2.559,,0.0,,PASS states=2 transitions=12
+lock 4/4,sym-fixpoint,2,1,2.821,2.537,,0.02,,PASS states=2 transitions=12
+lock 4/4,smt,2,1,139.809,139.196,58.4,0.0,,PASS 4
+lock 4/4,old,2,1,2.712,2.339,,0.02,,PASS 20
+lock 4/4,tagged,2,1,3.533,3.297,,0.01,,PASS 20
+lock 16/32,old,0,1,4.721,4.046,,0.0,,PASS 544
+lock 16/32,tagged,0,1,4.452,3.921,,0.02,,PASS 544
+lock 16/32,tagged-t4,0,1,3.898,3.984,,0.0,,PASS states=544 transitions=16368
+lock 16/32,bounded,0,1,3.624,2.719,,0.0,,PASS states=17 transitions=528
+lock 16/32,fixpoint,0,1,5.112,4.114,,0.01,,PASS states=17 transitions=528
+lock 16/32,fixpoint-t4,0,1,3.62,3.642,,0.02,,PASS states=17 transitions=528
+lock 16/32,sym-bounded,0,1,3.143,2.344,,0.0,,PASS states=2 transitions=48
+lock 16/32,sym-fixpoint,0,1,2.762,2.353,,0.0,,PASS states=2 transitions=48
+lock 16/32,smt,0,1,948.891,942.986,90.4,0.01,,PASS 32
+lock 16/32,tagged,1,1,4.257,3.343,,0.0,,PASS 544
+lock 16/32,tagged-t4,1,1,3.52,4.005,,0.01,,PASS states=544 transitions=16368
+lock 16/32,bounded,1,1,3.176,2.574,,0.01,,PASS states=17 transitions=528
+lock 16/32,fixpoint,1,1,2.735,2.477,,0.0,,PASS states=17 transitions=528
+lock 16/32,fixpoint-t4,1,1,3.95,4.283,,0.0,,PASS states=17 transitions=528
+lock 16/32,sym-bounded,1,1,3.386,3.213,,0.0,,PASS states=2 transitions=48
+lock 16/32,sym-fixpoint,1,1,2.814,2.326,,0.02,,PASS states=2 transitions=48
+lock 16/32,smt,1,1,865.419,866.887,90.4,0.02,,PASS 32
+lock 16/32,old,1,1,5.398,5.064,,0.0,,PASS 544
+lock 16/32,tagged-t4,2,1,4.925,5.184,,0.0,,PASS states=544 transitions=16368
+lock 16/32,bounded,2,1,2.654,2.401,,0.0,,PASS states=17 transitions=528
+lock 16/32,fixpoint,2,1,3.423,2.834,,0.01,,PASS states=17 transitions=528
+lock 16/32,fixpoint-t4,2,1,3.826,3.88,,0.0,,PASS states=17 transitions=528
+lock 16/32,sym-bounded,2,1,2.775,2.462,,0.01,,PASS states=2 transitions=48
+lock 16/32,sym-fixpoint,2,1,3.125,2.65,,0.01,,PASS states=2 transitions=48
+lock 16/32,smt,2,1,819.627,821.185,90.6,0.01,,PASS 32
+lock 16/32,old,2,1,5.436,5.104,,0.0,,PASS 544
+lock 16/32,tagged,2,1,3.999,3.781,,0.01,,PASS 544
+malachite 4/4,old,0,1,3.862,3.539,,0.0,,result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.001135903
+malachite 4/4,tagged,0,1,3.59,2.946,,0.0,,result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.000787858
+malachite 4/4,tagged-t4,0,1,3.627,3.744,,0.01,,PASS states=185 transitions=840
+malachite 4/4,bounded,0,1,2.835,2.474,,0.02,,PASS states=81 transitions=648
+malachite 4/4,fixpoint,0,1,2.961,2.45,,0.0,,PASS states=81 transitions=648
+malachite 4/4,fixpoint-t4,0,1,3.882,4.141,,0.0,,PASS states=81 transitions=648
+malachite 4/4,sym-bounded,0,1,3.51,3.367,,0.0,,PASS states=15 transitions=120
+malachite 4/4,sym-fixpoint,0,1,3.421,2.653,,0.0,,PASS states=15 transitions=120
+malachite 4/4,smt,0,1,116.056,115.525,72.1,0.0,," 4, ""queries"": 4, ""setup_s"": 0.018921134000265738, ""solve_s"": 0.0030857679985274444, ""total_s"": 0.024407255000369332, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 4/4,tagged,1,1,3.146,2.985,,0.01,,result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.000740521
+malachite 4/4,tagged-t4,1,1,3.805,4.188,,0.02,,PASS states=185 transitions=840
+malachite 4/4,bounded,1,1,3.499,2.777,,0.0,,PASS states=81 transitions=648
+malachite 4/4,fixpoint,1,1,3.203,2.654,,0.0,,PASS states=81 transitions=648
+malachite 4/4,fixpoint-t4,1,1,3.867,4.297,,0.01,,PASS states=81 transitions=648
+malachite 4/4,sym-bounded,1,1,3.341,2.765,,0.0,,PASS states=15 transitions=120
+malachite 4/4,sym-fixpoint,1,1,2.937,2.556,,0.01,,PASS states=15 transitions=120
+malachite 4/4,smt,1,1,121.595,119.852,72.2,0.0,,": 4, ""queries"": 4, ""setup_s"": 0.018725610999354103, ""solve_s"": 0.003910359000656172, ""total_s"": 0.025074969999877794, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 4/4,old,1,1,3.168,2.713,,0.0,,result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.000701445
+malachite 4/4,tagged-t4,2,1,3.177,3.666,,0.0,,PASS states=185 transitions=840
+malachite 4/4,bounded,2,1,3.122,2.676,,0.0,,PASS states=81 transitions=648
+malachite 4/4,fixpoint,2,1,2.967,2.797,,0.0,,PASS states=81 transitions=648
+malachite 4/4,fixpoint-t4,2,1,3.203,3.213,,0.0,,PASS states=81 transitions=648
+malachite 4/4,sym-bounded,2,1,3.437,3.184,,0.01,,PASS states=15 transitions=120
+malachite 4/4,sym-fixpoint,2,1,3.124,2.497,,0.02,,PASS states=15 transitions=120
+malachite 4/4,smt,2,1,161.474,161.093,72.2,0.0,,""": 4, ""queries"": 4, ""setup_s"": 0.02408527600164234, ""solve_s"": 0.004152508998231497, ""total_s"": 0.031774594000125944, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 4/4,old,2,1,3.589,3.236,,0.0,,result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.000935422
+malachite 4/4,tagged,2,1,3.721,3.355,,0.01,,result=PASS unique_states=185 generated_states=841 max_depth=5 check_s=0.000702279
+malachite 10/10,old,0,1,1875.204,1870.512,41.8,0.01,,result=PASS unique_states=255869 generated_states=3936421 max_depth=11 check_s=1.871707199
+malachite 10/10,tagged,0,1,1184.254,1171.246,37.1,0.04,,result=PASS unique_states=255869 generated_states=3936421 max_depth=11 check_s=1.178547711
+malachite 10/10,tagged-t4,0,1,637.802,2327.531,45.5,0.0,,PASS states=255869 transitions=3936420
+malachite 10/10,bounded,0,1,323.206,322.617,,0.02,,PASS states=59049 transitions=1180980
+malachite 10/10,fixpoint,0,1,378.608,377.926,,0.01,,PASS states=59049 transitions=1180980
+malachite 10/10,fixpoint-t4,0,1,179.408,628.696,,0.0,,PASS states=59049 transitions=1180980
+malachite 10/10,sym-bounded,0,1,3.633,3.42,,0.01,,PASS states=66 transitions=1320
+malachite 10/10,sym-fixpoint,0,1,4.179,3.704,,0.0,,PASS states=66 transitions=1320
+malachite 10/10,smt,0,1,282.067,281.815,73.8,0.02,,""": 10, ""queries"": 10, ""setup_s"": 0.03415443000085361, ""solve_s"": 0.10262574000080349, ""total_s"": 0.14995777500007534, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 10/10,tagged,1,1,1296.258,1287.942,37.1,0.04,,result=PASS unique_states=255869 generated_states=3936421 max_depth=11 check_s=1.290388024
+malachite 10/10,tagged-t4,1,1,601.302,2156.136,45.1,0.01,,PASS states=255869 transitions=3936420
+malachite 10/10,bounded,1,1,232.065,222.002,,0.01,,PASS states=59049 transitions=1180980
+malachite 10/10,fixpoint,1,1,410.839,406.523,,0.02,,PASS states=59049 transitions=1180980
+malachite 10/10,fixpoint-t4,1,1,193.305,690.1,,0.03,,PASS states=59049 transitions=1180980
+malachite 10/10,sym-bounded,1,1,3.389,3.156,,0.0,,PASS states=66 transitions=1320
+malachite 10/10,sym-fixpoint,1,1,5.54,4.977,,0.0,,PASS states=66 transitions=1320
+malachite 10/10,smt,1,1,268.684,268.396,73.7,0.0,,"ted"": 10, ""queries"": 10, ""setup_s"": 0.03173091700136865, ""solve_s"": 0.099242334000337, ""total_s"": 0.1439608729997417, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 10/10,old,1,1,1741.727,1736.111,41.8,0.03,,result=PASS unique_states=255869 generated_states=3936421 max_depth=11 check_s=1.738902152
+malachite 10/10,tagged-t4,2,1,657.413,2349.816,46.2,0.02,,PASS states=255869 transitions=3936420
+malachite 10/10,bounded,2,1,249.443,248.9,,0.03,,PASS states=59049 transitions=1180980
+malachite 10/10,fixpoint,2,1,202.911,201.276,,0.01,,PASS states=59049 transitions=1180980
+malachite 10/10,fixpoint-t4,2,1,154.574,528.729,,0.01,,PASS states=59049 transitions=1180980
+malachite 10/10,sym-bounded,2,1,3.379,2.838,,0.0,,PASS states=66 transitions=1320
+malachite 10/10,sym-fixpoint,2,1,3.334,2.934,,0.0,,PASS states=66 transitions=1320
+malachite 10/10,smt,2,1,228.293,226.613,73.9,0.01,,": 10, ""queries"": 10, ""setup_s"": 0.027374947001590044, ""solve_s"": 0.07400531399980537, ""total_s"": 0.11135222200027783, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 10/10,old,2,1,2025.889,2022.943,41.8,0.04,,result=PASS unique_states=255869 generated_states=3936421 max_depth=11 check_s=2.021298362
+malachite 10/10,tagged,2,1,1307.954,1306.179,37.2,0.02,,result=PASS unique_states=255869 generated_states=3936421 max_depth=11 check_s=1.302251936
+malachite 12/12,old,0,1,27431.614,27316.778,403.4,0.19,,result=PASS unique_states=2657193 generated_states=51018073 max_depth=13 check_s=27.424640346
+malachite 12/12,tagged,0,1,22598.829,22516.601,356.0,0.15,,result=PASS unique_states=2657193 generated_states=51018073 max_depth=13 check_s=22.592259468
+malachite 12/12,tagged-t4,0,1,7327.871,27570.161,417.4,0.23,,PASS states=2657193 transitions=51018072
+malachite 12/12,bounded,0,1,3683.529,3679.984,84.4,0.02,,PASS states=531441 transitions=12754584
+malachite 12/12,fixpoint,0,1,3726.4,3715.777,84.5,0.03,,PASS states=531441 transitions=12754584
+malachite 12/12,fixpoint-t4,0,1,1576.503,5955.477,86.8,0.15,,PASS states=531441 transitions=12754584
+malachite 12/12,sym-bounded,0,1,4.117,3.502,,0.0,,PASS states=91 transitions=2184
+malachite 12/12,sym-fixpoint,0,1,3.533,3.281,,0.01,,PASS states=91 transitions=2184
+malachite 12/12,smt,0,1,375.961,373.255,75.1,0.0,,": 12, ""queries"": 12, ""setup_s"": 0.027883724996172532, ""solve_s"": 0.23165363899988733, ""total_s"": 0.27131394100069883, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 12/12,tagged,1,1,20180.932,20093.997,356.0,0.2,,result=PASS unique_states=2657193 generated_states=51018073 max_depth=13 check_s=20.174139846
+malachite 12/12,tagged-t4,1,1,7817.368,29573.262,406.4,0.28,,PASS states=2657193 transitions=51018072
+malachite 12/12,bounded,1,1,4181.411,4177.629,84.5,0.02,,PASS states=531441 transitions=12754584
+malachite 12/12,fixpoint,1,1,3393.722,3375.166,84.6,0.04,,PASS states=531441 transitions=12754584
+malachite 12/12,fixpoint-t4,1,1,1929.668,7279.061,88.5,0.12,,PASS states=531441 transitions=12754584
+malachite 12/12,sym-bounded,1,1,4.64,4.238,,0.0,,PASS states=91 transitions=2184
+malachite 12/12,sym-fixpoint,1,1,4.622,4.339,,0.0,,PASS states=91 transitions=2184
+malachite 12/12,smt,1,1,368.055,363.003,75.1,0.01,,"d"": 12, ""queries"": 12, ""setup_s"": 0.02915242599829071, ""solve_s"": 0.21791313699941384, ""total_s"": 0.2585898779998388, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 12/12,old,1,1,24389.031,24294.967,403.4,0.26,,result=PASS unique_states=2657193 generated_states=51018073 max_depth=13 check_s=24.383035732
+malachite 12/12,tagged-t4,2,1,8095.84,30290.999,460.8,0.15,,PASS states=2657193 transitions=51018072
+malachite 12/12,bounded,2,1,2779.031,2777.975,84.4,0.03,,PASS states=531441 transitions=12754584
+malachite 12/12,fixpoint,2,1,2602.668,2600.831,84.4,0.06,,PASS states=531441 transitions=12754584
+malachite 12/12,fixpoint-t4,2,1,1771.176,6660.052,87.8,0.06,,PASS states=531441 transitions=12754584
+malachite 12/12,sym-bounded,2,1,3.891,3.509,,0.01,,PASS states=91 transitions=2184
+malachite 12/12,sym-fixpoint,2,1,4.198,4.054,,0.0,,PASS states=91 transitions=2184
+malachite 12/12,smt,2,1,491.537,491.313,75.1,0.0,,"d"": 12, ""queries"": 12, ""setup_s"": 0.03601838400027191, ""solve_s"": 0.3086907879996943, ""total_s"": 0.36155703800068295, ""stage"": ""prefix-safety"", ""witness"": null}"
+malachite 12/12,old,2,1,24643.509,24591.919,403.3,0.27,,result=PASS unique_states=2657193 generated_states=51018073 max_depth=13 check_s=24.633704985
+malachite 12/12,tagged,2,1,18105.483,18053.352,356.1,0.22,,result=PASS unique_states=2657193 generated_states=51018073 max_depth=13 check_s=18.096014299
+raft 8/6,old,0,1,3.275,2.817,,0.0,,PASS 31
+raft 8/6,tagged,0,1,3.431,3.165,,0.01,,PASS 31
+raft 8/6,tagged-t4,0,1,3.815,4.145,,0.01,,PASS states=31 transitions=208
+raft 8/6,bounded,0,1,3.561,2.937,,0.02,,PASS states=5 transitions=40
+raft 8/6,fixpoint,0,1,3.33,3.003,,0.0,,PASS states=5 transitions=40
+raft 8/6,fixpoint-t4,0,1,4.176,4.208,,0.0,,PASS states=5 transitions=40
+raft 8/6,direct,0,1,3.858,3.178,,0.01,,PASS states=5 transitions=40
+raft 8/6,smt,0,1,150.976,144.474,62.0,0.01,,PASS 6
+raft 8/6,tagged,1,1,3.336,2.869,,0.0,,PASS 31
+raft 8/6,tagged-t4,1,1,3.649,3.926,,0.01,,PASS states=31 transitions=208
+raft 8/6,bounded,1,1,3.503,3.09,,0.01,,PASS states=5 transitions=40
+raft 8/6,fixpoint,1,1,3.525,2.88,,0.0,,PASS states=5 transitions=40
+raft 8/6,fixpoint-t4,1,1,4.024,3.991,,0.0,,PASS states=5 transitions=40
+raft 8/6,direct,1,1,3.192,2.718,,0.02,,PASS states=5 transitions=40
+raft 8/6,smt,1,1,121.0,120.656,61.9,0.01,,PASS 6
+raft 8/6,old,1,1,3.248,2.746,,0.01,,PASS 31
+raft 8/6,tagged-t4,2,1,3.88,4.192,,0.0,,PASS states=31 transitions=208
+raft 8/6,bounded,2,1,3.487,2.79,,0.01,,PASS states=5 transitions=40
+raft 8/6,fixpoint,2,1,3.306,2.796,,0.0,,PASS states=5 transitions=40
+raft 8/6,fixpoint-t4,2,1,3.252,3.705,,0.0,,PASS states=5 transitions=40
+raft 8/6,direct,2,1,3.28,2.704,,0.0,,PASS states=5 transitions=40
+raft 8/6,smt,2,1,193.071,192.808,62.0,0.02,,PASS 6
+raft 8/6,old,2,1,3.41,2.888,,0.0,,PASS 31
+raft 8/6,tagged,2,1,3.79,3.323,,0.01,,PASS 31
+raft 1024/6,old,0,1,398.062,396.401,,0.0,,PASS 6127
+raft 1024/6,tagged,0,1,151.227,148.99,,0.03,,PASS 6127
+raft 1024/6,tagged-t4,0,1,369.799,1072.5,,0.03,,PASS states=6127 transitions=5228544
+raft 1024/6,bounded,0,1,60.647,59.494,,0.0,,PASS states=1021 transitions=1045504
+raft 1024/6,fixpoint,0,1,48.499,47.736,,0.0,,PASS states=1021 transitions=1045504
+raft 1024/6,fixpoint-t4,0,1,48.748,48.751,,0.04,,PASS states=1021 transitions=1045504
+raft 1024/6,direct,0,1,35.294,34.499,,0.01,,PASS states=1021 transitions=1045504
+raft 1024/6,smt,0,1,155.419,148.869,62.9,0.02,,PASS 6
+raft 1024/6,tagged,1,1,154.727,154.032,,0.03,,PASS 6127
+raft 1024/6,tagged-t4,1,1,449.259,1421.546,,0.03,,PASS states=6127 transitions=5228544
+raft 1024/6,bounded,1,1,46.524,46.117,,0.02,,PASS states=1021 transitions=1045504
+raft 1024/6,fixpoint,1,1,47.576,46.977,,0.02,,PASS states=1021 transitions=1045504
+raft 1024/6,fixpoint-t4,1,1,55.768,56.566,,0.0,,PASS states=1021 transitions=1045504
+raft 1024/6,direct,1,1,41.671,41.216,,0.01,,PASS states=1021 transitions=1045504
+raft 1024/6,smt,1,1,151.169,150.027,62.9,0.0,,PASS 6
+raft 1024/6,old,1,1,427.095,426.321,,0.0,,PASS 6127
+raft 1024/6,tagged-t4,2,1,406.588,1188.462,,0.03,,PASS states=6127 transitions=5228544
+raft 1024/6,bounded,2,1,49.514,48.538,,0.02,,PASS states=1021 transitions=1045504
+raft 1024/6,fixpoint,2,1,48.345,47.672,,0.02,,PASS states=1021 transitions=1045504
+raft 1024/6,fixpoint-t4,2,1,52.576,48.582,,0.02,,PASS states=1021 transitions=1045504
+raft 1024/6,direct,2,1,28.039,27.337,,0.0,,PASS states=1021 transitions=1045504
+raft 1024/6,smt,2,1,188.402,187.233,62.8,0.0,,PASS 6
+raft 1024/6,old,2,1,387.547,386.812,,0.0,,PASS 6127
+raft 1024/6,tagged,2,1,158.331,157.631,,0.02,,PASS 6127
+raft 2048/6,old,0,1,1578.049,1572.5,,0.06,,PASS 12271
+raft 2048/6,tagged,0,1,566.68,565.919,,0.01,,PASS 12271
+raft 2048/6,tagged-t4,0,1,1845.368,6364.643,,0.09,,PASS states=12271 transitions=20942848
+raft 2048/6,bounded,0,1,180.441,179.498,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/6,fixpoint,0,1,181.768,181.002,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/6,fixpoint-t4,0,1,293.405,749.121,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/6,direct,0,1,109.026,108.477,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/6,smt,0,1,148.68,148.004,62.1,0.0,,PASS 6
+raft 2048/6,tagged,1,1,761.945,761.289,,0.04,,PASS 12271
+raft 2048/6,tagged-t4,1,1,1869.608,6904.291,,0.17,,PASS states=12271 transitions=20942848
+raft 2048/6,bounded,1,1,168.954,167.933,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/6,fixpoint,1,1,171.184,169.92,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/6,fixpoint-t4,1,1,239.255,546.704,,0.01,,PASS states=2045 transitions=4188160
+raft 2048/6,direct,1,1,93.984,93.474,,0.01,,PASS states=2045 transitions=4188160
+raft 2048/6,smt,1,1,155.433,153.882,62.1,0.03,,PASS 6
+raft 2048/6,old,1,1,2109.227,2104.507,,0.03,,PASS 12271
+raft 2048/6,tagged-t4,2,1,1668.2,5656.238,,0.05,,PASS states=12271 transitions=20942848
+raft 2048/6,bounded,2,1,210.996,210.14,,0.03,,PASS states=2045 transitions=4188160
+raft 2048/6,fixpoint,2,1,199.177,198.655,,0.01,,PASS states=2045 transitions=4188160
+raft 2048/6,fixpoint-t4,2,1,259.097,526.584,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/6,direct,2,1,113.555,113.242,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/6,smt,2,1,208.605,208.294,62.2,0.01,,PASS 6
+raft 2048/6,old,2,1,1726.333,1720.342,,0.02,,PASS 12271
+raft 2048/6,tagged,2,1,614.252,612.22,,0.01,,PASS 12271
+raft 2048/6,tagged,callgrind,1,,,,,4646485486,
+raft 2048/6,fixpoint,callgrind,1,,,,,991878452,
+raft 2048/6,direct,callgrind,1,,,,,555378641,
+raft 2048/6,smt,callgrind,1,,,,,532189551,
+raft 2048/16,bounded,0,1,171.876,171.423,,0.01,,PASS states=2045 transitions=4188160
+raft 2048/16,fixpoint,0,1,185.085,183.715,,0.04,,PASS states=2045 transitions=4188160
+raft 2048/16,fixpoint-t4,0,1,269.697,601.808,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/16,direct,0,1,98.633,95.265,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/16,smt,0,1,294.941,294.102,74.6,0.02,,PASS 16
+raft 2048/16,fixpoint,1,1,182.567,181.969,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/16,fixpoint-t4,1,1,303.958,721.181,,0.04,,PASS states=2045 transitions=4188160
+raft 2048/16,direct,1,1,97.964,97.436,,0.0,,PASS states=2045 transitions=4188160
+raft 2048/16,smt,1,1,308.277,306.988,74.6,0.02,,PASS 16
+raft 2048/16,bounded,1,1,174.812,174.232,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/16,fixpoint-t4,2,1,255.742,614.894,,0.01,,PASS states=2045 transitions=4188160
+raft 2048/16,direct,2,1,101.09,99.983,,0.02,,PASS states=2045 transitions=4188160
+raft 2048/16,smt,2,1,300.428,300.333,74.7,0.03,,PASS 16
+raft 2048/16,bounded,2,1,181.652,181.066,,0.03,,PASS states=2045 transitions=4188160
+raft 2048/16,fixpoint,2,1,181.293,179.299,,0.0,,PASS states=2045 transitions=4188160
+raft 4096/6,bounded,0,1,593.294,591.745,,0.01,,PASS states=4093 transitions=16764928
+raft 4096/6,fixpoint,0,1,586.794,584.613,,0.01,,PASS states=4093 transitions=16764928
+raft 4096/6,fixpoint-t4,0,1,1484.399,5010.065,,0.04,,PASS states=4093 transitions=16764928
+raft 4096/6,direct,0,1,392.845,390.555,,0.01,,PASS states=4093 transitions=16764928
+raft 4096/6,smt,0,1,195.821,195.477,62.2,0.01,,PASS 6
+raft 4096/6,fixpoint,1,1,694.535,693.095,,0.0,,PASS states=4093 transitions=16764928
+raft 4096/6,fixpoint-t4,1,1,1407.285,4516.458,,0.06,,PASS states=4093 transitions=16764928
+raft 4096/6,direct,1,1,403.664,401.496,,0.03,,PASS states=4093 transitions=16764928
+raft 4096/6,smt,1,1,141.286,140.691,62.1,0.01,,PASS 6
+raft 4096/6,bounded,1,1,687.283,685.138,,0.01,,PASS states=4093 transitions=16764928
+raft 4096/6,fixpoint-t4,2,1,1703.185,5677.325,,0.06,,PASS states=4093 transitions=16764928
+raft 4096/6,direct,2,1,476.942,476.176,,0.01,,PASS states=4093 transitions=16764928
+raft 4096/6,smt,2,1,140.167,139.669,62.1,0.01,,PASS 6
+raft 4096/6,bounded,2,1,719.605,719.012,,0.01,,PASS states=4093 transitions=16764928
+raft 4096/6,fixpoint,2,1,716.116,714.739,,0.05,,PASS states=4093 transitions=16764928
+raft 8192/6,bounded,0,1,2908.709,2904.937,,0.04,,PASS states=8189 transitions=67084288
+raft 8192/6,fixpoint,0,1,3636.903,3633.494,,0.07,,PASS states=8189 transitions=67084288
+raft 8192/6,fixpoint-t4,0,1,6256.513,22910.879,,0.14,,PASS states=8189 transitions=67084288
+raft 8192/6,direct,0,1,2053.897,2049.98,,0.02,,PASS states=8189 transitions=67084288
+raft 8192/6,smt,0,1,149.692,149.257,62.4,0.03,,PASS 6
+raft 8192/6,fixpoint,1,1,4519.901,4516.21,,0.04,,PASS states=8189 transitions=67084288
+raft 8192/6,fixpoint-t4,1,1,7715.326,28640.56,,0.2,,PASS states=8189 transitions=67084288
+raft 8192/6,direct,1,1,1468.284,1463.663,,0.04,,PASS states=8189 transitions=67084288
+raft 8192/6,smt,1,1,192.743,192.496,62.5,0.01,,PASS 6
+raft 8192/6,bounded,1,1,2939.317,2926.308,,0.02,,PASS states=8189 transitions=67084288
+raft 8192/6,fixpoint-t4,2,1,6106.665,22256.401,,0.17,,PASS states=8189 transitions=67084288
+raft 8192/6,direct,2,1,1521.726,1519.358,,0.04,,PASS states=8189 transitions=67084288
+raft 8192/6,smt,2,1,144.21,143.847,62.4,0.01,,PASS 6
+raft 8192/6,bounded,2,1,3263.186,3259.797,,0.04,,PASS states=8189 transitions=67084288
+raft 8192/6,fixpoint,2,1,3509.842,3507.207,,0.04,,PASS states=8189 transitions=67084288
+reno 8/6,old,0,1,3.007,2.628,,0.01,,PASS 18
+reno 8/6,tagged,0,1,3.337,2.659,,0.0,,PASS 18
+reno 8/6,tagged-t4,0,1,4.223,4.156,,0.01,,PASS states=18 transitions=120
+reno 8/6,bounded,0,1,3.168,2.495,,0.0,,PASS states=4 transitions=32
+reno 8/6,fixpoint,0,1,3.254,2.876,,0.01,,PASS states=4 transitions=32
+reno 8/6,fixpoint-t4,0,1,4.41,4.469,,0.0,,PASS states=4 transitions=32
+reno 8/6,direct,0,1,2.865,2.542,,0.01,,PASS states=4 transitions=32
+reno 8/6,smt,0,1,218.513,213.139,64.3,0.02,,PASS 6
+reno 8/6,tagged,1,1,2.859,2.459,,0.0,,PASS 18
+reno 8/6,tagged-t4,1,1,4.404,4.578,,0.01,,PASS states=18 transitions=120
+reno 8/6,bounded,1,1,3.474,2.993,,0.0,,PASS states=4 transitions=32
+reno 8/6,fixpoint,1,1,3.485,3.161,,0.01,,PASS states=4 transitions=32
+reno 8/6,fixpoint-t4,1,1,3.558,3.701,,0.01,,PASS states=4 transitions=32
+reno 8/6,direct,1,1,3.397,3.022,,0.0,,PASS states=4 transitions=32
+reno 8/6,smt,1,1,286.413,286.225,64.3,0.0,,PASS 6
+reno 8/6,old,1,1,3.129,2.703,,0.0,,PASS 18
+reno 8/6,tagged-t4,2,1,3.492,3.761,,0.01,,PASS states=18 transitions=120
+reno 8/6,bounded,2,1,3.274,2.991,,0.01,,PASS states=4 transitions=32
+reno 8/6,fixpoint,2,1,4.8,4.706,,0.01,,PASS states=4 transitions=32
+reno 8/6,fixpoint-t4,2,1,4.054,4.322,,0.01,,PASS states=4 transitions=32
+reno 8/6,direct,2,1,3.405,3.123,,0.0,,PASS states=4 transitions=32
+reno 8/6,smt,2,1,244.729,244.561,64.2,0.04,,PASS 6
+reno 8/6,old,2,1,2.477,2.148,,0.0,,PASS 18
+reno 8/6,tagged,2,1,3.103,2.501,,0.0,,PASS 18
+reno 1024/6,old,0,1,691.871,690.72,,0.02,,PASS 8637
+reno 1024/6,tagged,0,1,235.876,235.332,,0.03,,PASS 8637
+reno 1024/6,tagged-t4,0,1,565.327,1725.399,,0.03,,PASS states=8637 transitions=7283712
+reno 1024/6,bounded,0,1,77.979,77.091,,0.0,,PASS states=1525 transitions=1561600
+reno 1024/6,fixpoint,0,1,90.912,90.385,,0.03,,PASS states=1525 transitions=1561600
+reno 1024/6,fixpoint-t4,0,1,100.863,106.302,,0.03,,PASS states=1525 transitions=1561600
+reno 1024/6,direct,0,1,54.183,53.707,,0.0,,PASS states=1525 transitions=1561600
+reno 1024/6,smt,0,1,329.541,329.007,67.1,0.02,,PASS 6
+reno 1024/6,tagged,1,1,215.9,214.771,,0.02,,PASS 8637
+reno 1024/6,tagged-t4,1,1,762.956,2498.953,,0.02,,PASS states=8637 transitions=7283712
+reno 1024/6,bounded,1,1,78.189,77.662,,0.0,,PASS states=1525 transitions=1561600
+reno 1024/6,fixpoint,1,1,79.036,78.623,,0.01,,PASS states=1525 transitions=1561600
+reno 1024/6,fixpoint-t4,1,1,83.298,90.643,,0.01,,PASS states=1525 transitions=1561600
+reno 1024/6,direct,1,1,40.358,39.758,,0.01,,PASS states=1525 transitions=1561600
+reno 1024/6,smt,1,1,272.363,270.725,67.3,0.0,,PASS 6
+reno 1024/6,old,1,1,849.957,849.3,,0.0,,PASS 8637
+reno 1024/6,tagged-t4,2,1,595.013,1756.529,,0.03,,PASS states=8637 transitions=7283712
+reno 1024/6,bounded,2,1,73.993,73.527,,0.02,,PASS states=1525 transitions=1561600
+reno 1024/6,fixpoint,2,1,94.856,94.182,,0.01,,PASS states=1525 transitions=1561600
+reno 1024/6,fixpoint-t4,2,1,82.594,87.634,,0.01,,PASS states=1525 transitions=1561600
+reno 1024/6,direct,2,1,44.777,44.24,,0.02,,PASS states=1525 transitions=1561600
+reno 1024/6,smt,2,1,270.006,269.229,67.1,0.0,,PASS 6
+reno 1024/6,old,2,1,654.421,652.335,,0.02,,PASS 8637
+reno 1024/6,tagged,2,1,229.103,228.183,,0.01,,PASS 8637
+reno 2048/6,old,0,1,2411.977,2399.965,,0.07,,PASS 17341
+reno 2048/6,tagged,0,1,918.492,915.344,,0.0,,PASS 17341
+reno 2048/6,tagged-t4,0,1,3462.724,12206.602,,0.18,,PASS states=17341 transitions=29247488
+reno 2048/6,bounded,0,1,311.918,310.033,,0.04,,PASS states=3061 transitions=6268928
+reno 2048/6,fixpoint,0,1,319.066,314.501,,0.01,,PASS states=3061 transitions=6268928
+reno 2048/6,fixpoint-t4,0,1,619.342,1891.746,,0.03,,PASS states=3061 transitions=6268928
+reno 2048/6,direct,0,1,161.867,160.615,,0.02,,PASS states=3061 transitions=6268928
+reno 2048/6,smt,0,1,323.662,323.127,66.8,0.03,,PASS 6
+reno 2048/6,tagged,1,1,1057.811,1055.182,,0.02,,PASS 17341
+reno 2048/6,tagged-t4,1,1,2326.653,7845.068,,0.0,,PASS states=17341 transitions=29247488
+reno 2048/6,bounded,1,1,341.414,340.096,,0.02,,PASS states=3061 transitions=6268928
+reno 2048/6,fixpoint,1,1,318.183,316.331,,0.01,,PASS states=3061 transitions=6268928
+reno 2048/6,fixpoint-t4,1,1,458.018,1290.001,,0.04,,PASS states=3061 transitions=6268928
+reno 2048/6,direct,1,1,147.542,146.351,,0.01,,PASS states=3061 transitions=6268928
+reno 2048/6,smt,1,1,267.361,267.156,66.9,0.01,,PASS 6
+reno 2048/6,old,1,1,3129.716,3126.512,,0.04,,PASS 17341
+reno 2048/6,tagged-t4,2,1,2987.979,10212.755,,0.12,,PASS states=17341 transitions=29247488
+reno 2048/6,bounded,2,1,294.291,291.676,,0.03,,PASS states=3061 transitions=6268928
+reno 2048/6,fixpoint,2,1,376.278,370.244,,0.01,,PASS states=3061 transitions=6268928
+reno 2048/6,fixpoint-t4,2,1,571.704,1764.162,,0.0,,PASS states=3061 transitions=6268928
+reno 2048/6,direct,2,1,190.043,189.349,,0.04,,PASS states=3061 transitions=6268928
+reno 2048/6,smt,2,1,267.404,267.162,66.8,0.01,,PASS 6
+reno 2048/6,old,2,1,3285.148,3284.214,,0.07,,PASS 17341
+reno 2048/6,tagged,2,1,984.838,980.571,,0.02,,PASS 17341
+reno 2048/6,tagged,callgrind,1,,,,,7822484982,
+reno 2048/6,fixpoint,callgrind,1,,,,,1759345801,
+reno 2048/6,direct,callgrind,1,,,,,986676971,
+reno 2048/6,smt,callgrind,1,,,,,1422731708,
+reno 2048/16,bounded,0,1,351.759,351.03,,0.02,,PASS states=3061 transitions=6268928
+reno 2048/16,fixpoint,0,1,311.946,310.774,,0.02,,PASS states=3061 transitions=6268928
+reno 2048/16,fixpoint-t4,0,1,483.014,1366.052,,0.0,,PASS states=3061 transitions=6268928
+reno 2048/16,direct,0,1,144.922,144.285,,0.02,,PASS states=3061 transitions=6268928
+reno 2048/16,smt,0,1,1398.746,1397.392,99.0,0.03,,PASS 16
+reno 2048/16,fixpoint,1,1,309.896,309.045,,0.01,,PASS states=3061 transitions=6268928
+reno 2048/16,fixpoint-t4,1,1,489.408,1385.683,,0.0,,PASS states=3061 transitions=6268928
+reno 2048/16,direct,1,1,189.557,188.824,,0.0,,PASS states=3061 transitions=6268928
+reno 2048/16,smt,1,1,1595.917,1591.864,99.0,0.02,,PASS 16
+reno 2048/16,bounded,1,1,397.169,396.696,,0.0,,PASS states=3061 transitions=6268928
+reno 2048/16,fixpoint-t4,2,1,557.589,1584.812,,0.04,,PASS states=3061 transitions=6268928
+reno 2048/16,direct,2,1,194.344,193.893,,0.03,,PASS states=3061 transitions=6268928
+reno 2048/16,smt,2,1,2119.877,2120.224,98.9,0.02,,PASS 16
+reno 2048/16,bounded,2,1,308.309,307.175,,0.03,,PASS states=3061 transitions=6268928
+reno 2048/16,fixpoint,2,1,324.703,323.969,,0.02,,PASS states=3061 transitions=6268928
+reno 4096/6,bounded,0,1,1103.959,1102.877,,0.02,,PASS states=6133 transitions=25120768
+reno 4096/6,fixpoint,0,1,1249.19,1241.668,,0.02,,PASS states=6133 transitions=25120768
+reno 4096/6,fixpoint-t4,0,1,2611.399,9260.672,,0.04,,PASS states=6133 transitions=25120768
+reno 4096/6,direct,0,1,842.919,841.898,,0.02,,PASS states=6133 transitions=25120768
+reno 4096/6,smt,0,1,283.709,276.757,66.4,0.03,,PASS 6
+reno 4096/6,fixpoint,1,1,1299.047,1297.0,,0.01,,PASS states=6133 transitions=25120768
+reno 4096/6,fixpoint-t4,1,1,1996.826,6657.054,,0.07,,PASS states=6133 transitions=25120768
+reno 4096/6,direct,1,1,756.491,755.684,,0.02,,PASS states=6133 transitions=25120768
+reno 4096/6,smt,1,1,335.946,335.739,66.3,0.01,,PASS 6
+reno 4096/6,bounded,1,1,1007.686,1006.267,,0.05,,PASS states=6133 transitions=25120768
+reno 4096/6,fixpoint-t4,2,1,1915.797,6516.66,,0.04,,PASS states=6133 transitions=25120768
+reno 4096/6,direct,2,1,773.751,773.107,,0.03,,PASS states=6133 transitions=25120768
+reno 4096/6,smt,2,1,255.306,252.759,66.3,0.03,,PASS 6
+reno 4096/6,bounded,2,1,1357.695,1354.611,,0.08,,PASS states=6133 transitions=25120768
+reno 4096/6,fixpoint,2,1,1217.02,1215.389,,0.04,,PASS states=6133 transitions=25120768
+reno 8192/6,bounded,0,1,5056.249,5039.768,,0.06,,PASS states=12277 transitions=100573184
+reno 8192/6,fixpoint,0,1,4915.518,4870.432,,0.09,,PASS states=12277 transitions=100573184
+reno 8192/6,fixpoint-t4,0,1,9369.718,34856.091,,0.0,,PASS states=12277 transitions=100573184
+reno 8192/6,direct,0,1,2667.422,2661.656,,0.06,,PASS states=12277 transitions=100573184
+reno 8192/6,smt,0,1,293.472,289.73,68.3,0.03,,PASS 6
+reno 8192/6,fixpoint,1,1,5107.675,5102.373,,0.09,,PASS states=12277 transitions=100573184
+reno 8192/6,fixpoint-t4,1,1,8556.522,31170.994,,0.03,,PASS states=12277 transitions=100573184
+reno 8192/6,direct,1,1,2197.872,2195.539,,0.02,,PASS states=12277 transitions=100573184
+reno 8192/6,smt,1,1,323.596,322.871,68.4,0.04,,PASS 6
+reno 8192/6,bounded,1,1,5046.772,5035.495,,0.04,,PASS states=12277 transitions=100573184
+reno 8192/6,fixpoint-t4,2,1,8762.353,32076.663,,0.0,,PASS states=12277 transitions=100573184
+reno 8192/6,direct,2,1,2422.785,2415.533,,0.04,,PASS states=12277 transitions=100573184
+reno 8192/6,smt,2,1,297.65,295.692,68.3,0.01,,PASS 6
+reno 8192/6,bounded,2,1,4942.088,4924.926,,0.07,,PASS states=12277 transitions=100573184
+reno 8192/6,fixpoint,2,1,4929.562,4910.181,,0.05,,PASS states=12277 transitions=100573184

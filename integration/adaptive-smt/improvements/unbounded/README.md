@@ -84,34 +84,65 @@ One trick mattered. Proving that a popcount is preserved is hard while the voter
 | reno 2^55 | state+input [2048, 1024, 18446744073709551615, 65536, 0, 0, 36028797018963968]: checked build the harness computes (a/2)*1024 itself, outside the extracted method; wrapping build None |
 | reno-config floor((2^64-1)/3)+1 | state+input [2048, 6148914691236517206, 18446744073709551615, 6148914691236517203, 0, 0, 0, 0]: checked build PANIC; wrapping build [6148914691236517205, 6148914691236517206, 12297829382473034412, 6148914691236517203, 1, 0] |
 
-Median wall ms, whole process, 1 run(s) per cell (1 for BFS cells over 8 s). Another process used more than 10% of a core in 21 of 55 runs. A dash was not run.
+Median wall ms, whole process, 3 run(s) per cell (1 for BFS cells over 8 s). Other processes used more than 10% of a core (at least 40 ms) in 0 of 382 timed runs. Shorter disturbances do not show. A dash was not run.
 
 | Model | N or largest input | BFS to fixpoint | BFS states | auto proof | k-ind | simple path | Spacer |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ack | 8 | 4 | 512 | 121 | - | - | - |
-| ack | 12 | 13 | 8192 | 126 | - | - | - |
-| ack | 16 | 196 | 131072 | 123 | - | - | - |
-| allocation | 8 | 11 | 6561 | 107 | - | - | - |
-| allocation | 12 | 1,243 | 531441 | 119 | - | - | - |
-| allocation | 16 | - | - | 120 | - | - | - |
-| lock | 8 | 4 | 9 | 119 | - | - | - |
-| lock | 12 | 4 | 13 | 112 | - | - | - |
-| lock | 16 | 3 | 17 | 130 | - | - | - |
-| queue | 8 | 50 | 65536 | 265 | - | - | - |
-| queue | 10 | 1,403 | 1048576 | 276 | - | - | - |
-| monitor | 8 | 1,063 | 786432 | 1,026 | - | - | - |
-| monitor | 10 | over 30 s | - | 1,340 | - | - | - |
-| malachite | 8 | 17 | 6561 | 293 | - | - | - |
-| malachite | 12 | 1,892 | 531441 | 401 | - | - | - |
-| malachite | 16 | over 30 s | - | 507 | - | - | - |
-| raft | 255 | 6 | 253 | 103 | - | 114 | 110 |
-| raft | 4095 | 612 | 4093 | 121 | - | - | - |
-| raft | 2^64-2 | - | - | 113 | - | 120 | 114 |
-| reno | 255 | 8 | 373 | 237 | - | 566 | 891 |
-| reno | 4095 | 893 | 6133 | 341 | - | - | - |
-| reno | 2^55-1 | - | - | 374 | - | 728 | 1,169 |
-| reno-raw | 2^64-1 | - | - | 400 | - | 681 | 1,112 |
-| reno-config | floor((2^64-1)/3) | - | - | 1,628 | - | 1,296 | 1,310 |
+| ack | 8 | 5 | 512 | 167 | 130 | 164 | 159 |
+| ack | 12 | 16 | 8192 | 134 | - | - | - |
+| ack | 14 | 53 | 32768 | 143 | - | - | - |
+| ack | 16 | 215 | 131072 | 134 | - | - | - |
+| ack | 24 | over 30 s | - | 145 | - | - | - |
+| ack | 32 | - | - | 142 | - | - | - |
+| allocation | 8 | 14 | 6561 | 127 | 127 | 137 | 136 |
+| allocation | 12 | 1,448 | 531441 | 133 | - | - | - |
+| allocation | 14 | 23,410 | 4782969 | 136 | - | - | - |
+| allocation | 16 | over 30 s | - | 124 | - | - | - |
+| allocation | 24 | - | - | 124 | - | - | - |
+| allocation | 32 | - | - | 135 | - | - | - |
+| lock | 8 | 4 | 9 | 133 | 126 | 137 | 128 |
+| lock | 12 | 5 | 13 | 128 | - | - | - |
+| lock | 14 | 5 | 15 | 131 | - | - | - |
+| lock | 16 | 4 | 17 | 131 | - | - | - |
+| lock | 24 | 5 | 25 | 145 | - | - | - |
+| lock | 32 | 5 | 33 | 126 | - | - | - |
+| queue | 6 | 7 | 4096 | 244 | - | - | - |
+| queue | 8 | 66 | 65536 | 304 | 647 | 3,020 | 3,787 |
+| queue | 10 | 2,069 | 1048576 | 293 | - | - | - |
+| queue | 12 | over 30 s | - | 300 | - | - | - |
+| queue | 16 | - | - | 354 | - | - | - |
+| monitor | 6 | 24 | 40960 | 638 | - | - | - |
+| monitor | 8 | 1,200 | 786432 | 1,056 | 374 | 1,114 | 1,133 |
+| monitor | 10 | over 30 s | - | 1,385 | - | - | - |
+| monitor | 12 | - | - | 2,006 | - | - | - |
+| monitor | 16 | - | - | 2,939 | - | - | - |
+| malachite | 8 | 19 | 6561 | 327 | unknown | unknown | unknown |
+| malachite | 12 | 2,185 | 531441 | 479 | - | - | - |
+| malachite | 14 | over 30 s | - | 454 | - | - | - |
+| malachite | 16 | - | - | 565 | - | - | - |
+| malachite | 32 | - | - | 1,406 | - | - | - |
+| malachite | 64 | - | - | 5,118 | - | - | - |
+| raft | 255 | 8 | 253 | 161 | - | 118 | 135 |
+| raft | 1023 | 49 | 1021 | 145 | - | 128 | 144 |
+| raft | 2047 | 165 | 2045 | 127 | - | 136 | 152 |
+| raft | 4095 | 681 | 4093 | 126 | - | - | - |
+| raft | 8191 | 2,774 | 8189 | 136 | - | - | - |
+| raft | 16383 | 11,419 | 16381 | 128 | - | - | - |
+| raft | 32767 | over 30 s | - | 150 | - | - | - |
+| raft | 4294967295 | - | - | 127 | - | - | - |
+| raft | 2^55-1 | - | - | 144 | - | 163 | 132 |
+| raft | 2^64-2 | - | - | 128 | - | 175 | 172 |
+| reno | 255 | 10 | 373 | 331 | - | 747 | 1,051 |
+| reno | 1023 | 67 | 1525 | 467 | - | 737 | 1,186 |
+| reno | 2047 | 298 | 3061 | 315 | - | 841 | 938 |
+| reno | 4095 | 1,182 | 6133 | 399 | - | - | - |
+| reno | 8191 | 5,241 | 12277 | 361 | - | - | - |
+| reno | 16383 | 18,972 | 24565 | 325 | - | - | - |
+| reno | 32767 | over 30 s | - | 386 | - | - | - |
+| reno | 4294967295 | - | - | 359 | - | - | - |
+| reno | 2^55-1 | - | - | 474 | - | 850 | 1,283 |
+| reno-raw | 2^64-1 | - | - | 463 | - | 779 | 1,458 |
+| reno-config | floor((2^64-1)/3) | - | - | 2,184 | - | 1,425 | 1,458 |
 
 | Callgrind guest instructions | Largest input | Method | Millions |
 |---|---:|---|---:|

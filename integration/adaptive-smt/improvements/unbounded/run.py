@@ -22,7 +22,7 @@ from prove import Prover, candidates, prove
 from systems import EXTRACTED, FULL, SMALL, System, exact, lit, spec
 
 sys.path.insert(0, str(b.HERE.parent))
-from measure import LOCK, Case, instructions, medians, quiet_once
+from measure import LOCK, Case, contention, instructions, medians, quiet_once
 
 METHODS = ("kind", "simple", "houdini", "spacer")
 # name, sizes of the exhaustive history tree, N for the proof table, one shallow mutant scope
@@ -336,9 +336,8 @@ def table(proof_path, result_path, count_path):
     med = medians(timed)
     last = {(r["case"], r["method"]): r["output"] for r in raw}
     reps = 1 + max(int(r["rep"]) for r in raw)
-    dirty = sum(float(r["foreign_cpu_s"]) > .1 * float(r["wall_ms"]) / 1000 for r in raw)
-    out += ["", f"Median wall ms, whole process, {reps} run(s) per cell (1 for BFS cells over 8 s). Another process used "
-            f"more than 10% of a core in {dirty} of {len(raw)} runs. A dash was not run.", "",
+    out += ["", f"Median wall ms, whole process, {reps} run(s) per cell (1 for BFS cells over 8 s). "
+            f"{contention(raw)} A dash was not run.", "",
             "| Model | N or largest input | BFS to fixpoint | BFS states | auto proof | k-ind | simple path | Spacer |",
             "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for case in dict.fromkeys(r["case"] for r in sorted(raw, key=lambda r: int(r["case"].split("|")[1]))):
