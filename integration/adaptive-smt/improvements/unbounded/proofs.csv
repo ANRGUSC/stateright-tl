@@ -1,0 +1,52 @@
+model,param,method,verdict,certified,k,invariants
+ack,8,kind,PROVED,True,1,
+ack,8,simple,PROVED,True,1,
+ack,8,houdini,PROVED,True,1,
+ack,8,spacer,PROVED,True,,
+allocation,8,kind,PROVED,True,1,
+allocation,8,simple,PROVED,True,1,
+allocation,8,houdini,PROVED,True,1,
+allocation,8,spacer,PROVED,True,,
+queue,8,kind,PROVED,True,32,
+queue,8,simple,PROVED,True,32,
+queue,8,houdini,PROVED,True,0,x[1] == z[0]; x[3] == z[1]; x[5] == z[2]; x[7] == z[3]; x[9] == z[4]; x[11] == z[5]; x[13] == z[6]; x[15] == z[7]; z <= 255; x <= 65535; x[0] == y[0]; x[2] == y[1]; x[4] == y[2]; x[6] == y[3]; x[8] == y[4]; x[10] == y[5]; x[12] == y[6]; x[14] == y[7]; y <= 255
+queue,8,spacer,PROVED,True,,
+monitor,8,kind,PROVED,True,16,
+monitor,8,simple,PROVED,True,16,
+monitor,8,houdini,PROVED,True,0,phase==1 -> x[1] == y[1]; phase==2 -> x[3] == y[1]; phase==3 -> x[5] == y[1]; phase==4 -> x[7] == y[1]; phase==5 -> x[9] == y[1]; phase==6 -> x[11] == y[1]; phase==7 -> x[13] == y[1]; phase==8 -> x[15] == y[1]; x <= 65535; phase==1 -> x[0] == y[0]; phase==2 -> x[2] == y[0]; phase==3 -> x[4] == y[0]; phase==4 -> x[6] == y[0]; phase==5 -> x[8] == y[0]; phase==6 -> x[10] == y[0]; phase==7 -> x[12] == y[0]; phase==8 -> x[14] == y[0]; y <= 3
+monitor,8,spacer,PROVED,True,,
+lock,8,kind,PROVED,True,1,
+lock,8,simple,PROVED,True,1,
+lock,8,houdini,PROVED,True,1,
+lock,8,spacer,PROVED,True,,
+malachite,8,kind,UNKNOWN,,,timeout
+malachite,8,simple,UNKNOWN,,,timeout
+malachite,8,houdini,PROVED,True,0,popcount(firstB) == countB; firstA|firstB == seen; popcount(firstA) == countA
+malachite,8,spacer,UNKNOWN,False,,
+raft,2047,kind,PROVED,True,0,
+raft,2047,simple,PROVED,True,0,
+raft,2047,houdini,PROVED,True,0,
+raft,2047,spacer,PROVED,True,,
+reno,2047,kind,UNKNOWN,,,not 40-inductive
+reno,2047,simple,PROVED,True,2,
+reno,2047,houdini,PROVED,True,0,ssthresh >= 2048; mss == 1024; cwnd >= 1024
+reno,2047,spacer,PROVED,True,,
+raft,18446744073709551614,kind,PROVED,True,0,
+raft,18446744073709551614,simple,PROVED,True,0,
+raft,18446744073709551614,houdini,PROVED,True,0,
+raft,18446744073709551614,spacer,PROVED,True,,
+reno,36028797018963967,kind,UNKNOWN,,,not 40-inductive
+reno,36028797018963967,simple,PROVED,True,2,
+reno,36028797018963967,houdini,PROVED,True,0,ssthresh >= 2*mss; mss == 1024; cwnd >= 1024
+reno,36028797018963967,spacer,PROVED,True,,
+reno-raw,18446744073709551615,kind,UNKNOWN,,,not 40-inductive
+reno-raw,18446744073709551615,simple,PROVED,True,2,
+reno-raw,18446744073709551615,houdini,PROVED,True,0,ssthresh >= 2*mss; mss == 1024; cwnd >= 1024
+reno-raw,18446744073709551615,spacer,PROVED,True,,
+reno-config,6148914691236517205,kind,UNKNOWN,,,timeout
+reno-config,6148914691236517205,simple,PROVED,True,2,
+reno-config,6148914691236517205,houdini,PROVED,True,1,mss <= param
+reno-config,6148914691236517205,spacer,PROVED,True,,
+raft,18446744073709551615,overflow,REFUTED,True,,"state+input [3, 5, 1, 18446744073709551615]: checked build PANIC; wrapping build [18446744073709551615, 5, 0, 1]"
+reno,36028797018963968,overflow,REFUTED,True,,"state+input [2048, 1024, 18446744073709551615, 65536, 0, 0, 36028797018963968]: checked build the harness computes (a/2)*1024 itself, outside the extracted method; wrapping build None"
+reno-config,6148914691236517206,overflow,REFUTED,True,,"state+input [2048, 6148914691236517206, 18446744073709551615, 6148914691236517203, 0, 0, 0, 0]: checked build PANIC; wrapping build [6148914691236517205, 6148914691236517206, 12297829382473034412, 6148914691236517203, 1, 0]"

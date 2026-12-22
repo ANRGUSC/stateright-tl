@@ -1,0 +1,56 @@
+case,method,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output,rep
+ack|8,bfs,1,4.445,3.811,93.7,0.01,,PASS states=512 transitions=8193 diameter=10,0
+ack|12,bfs,1,13.183,12.621,93.8,0.0,,PASS states=8192 transitions=196609 diameter=14,0
+ack|16,bfs,1,195.883,194.875,93.8,0.03,,PASS states=131072 transitions=4194305 diameter=18,0
+ack|8,houdini,1,121.009,120.429,93.8,0.03,,PROVED k=1 invariants=0,0
+ack|12,houdini,1,126.152,125.823,93.8,0.0,,PROVED k=1 invariants=0,0
+ack|16,houdini,1,123.063,122.586,93.8,0.03,,PROVED k=1 invariants=0,0
+allocation|8,bfs,1,11.263,10.767,93.8,0.01,,PASS states=6561 transitions=157465 diameter=9,0
+allocation|12,bfs,1,1242.724,1242.127,93.8,0.01,,PASS states=531441 transitions=19131877 diameter=13,0
+allocation|8,houdini,1,107.332,107.198,93.8,0.01,,PROVED k=1 invariants=0,0
+allocation|12,houdini,1,119.25,118.8,93.8,0.0,,PROVED k=1 invariants=0,0
+allocation|16,houdini,1,119.754,119.199,93.8,0.02,,PROVED k=1 invariants=0,0
+lock|8,bfs,1,4.353,3.716,93.8,0.0,,PASS states=9 transitions=137 diameter=2,0
+lock|12,bfs,1,3.501,3.204,93.8,0.01,,PASS states=13 transitions=301 diameter=2,0
+lock|16,bfs,1,3.387,2.978,93.8,0.0,,PASS states=17 transitions=529 diameter=2,0
+lock|8,houdini,1,118.874,118.618,93.8,0.0,,PROVED k=1 invariants=0,0
+lock|12,houdini,1,112.215,111.731,93.9,0.03,,PROVED k=1 invariants=0,0
+lock|16,houdini,1,130.1,129.822,93.9,0.04,,PROVED k=1 invariants=0,0
+queue|8,bfs,1,50.315,49.733,93.9,0.02,,PASS states=65536 transitions=524289 diameter=9,0
+queue|10,bfs,1,1402.995,1402.382,172.6,0.01,,PASS states=1048576 transitions=8388609 diameter=11,0
+queue|8,houdini,1,264.631,268.456,93.9,0.01,,PROVED k=0 invariants=22,0
+queue|10,houdini,1,275.639,279.414,93.9,0.09,,PROVED k=0 invariants=26,0
+monitor|8,bfs,1,1062.749,1061.87,93.9,0.02,,PASS states=786432 transitions=4194305 diameter=10,0
+monitor|10,bfs,0,30080.739,30068.823,2058.2,0.59,,TIMEOUT,0
+monitor|8,houdini,1,1025.559,1030.311,94.1,0.07,,PROVED k=0 invariants=142,0
+monitor|10,houdini,1,1339.954,1345.993,94.1,0.04,,PROVED k=0 invariants=172,0
+malachite|8,bfs,1,17.143,16.685,94.1,0.01,,PASS states=6561 transitions=104977 diameter=9,0
+malachite|12,bfs,1,1891.51,1889.213,94.1,0.04,,PASS states=531441 transitions=12754585 diameter=13,0
+malachite|16,bfs,0,30087.266,30073.072,2272.7,0.98,,TIMEOUT,0
+malachite|8,houdini,1,292.931,298.423,94.1,0.04,,PROVED k=0 invariants=9,0
+malachite|12,houdini,1,401.449,407.382,94.1,0.04,,PROVED k=0 invariants=8,0
+malachite|16,houdini,1,507.382,513.984,94.1,0.09,,PROVED k=0 invariants=8,0
+raft|255,bfs,1,6.271,5.916,94.8,0.0,,PASS states=253 transitions=64769 diameter=2,0
+raft|4095,bfs,1,612.379,611.855,94.8,0.02,,PASS states=4093 transitions=16764929 diameter=2,0
+raft|255,houdini,1,103.309,102.718,94.8,0.01,,PROVED k=0 invariants=0,0
+raft|4095,houdini,1,121.411,120.359,94.8,0.02,,PROVED k=0 invariants=0,0
+raft|18446744073709551614,houdini,1,113.359,112.709,94.8,0.03,,PROVED k=0 invariants=0,0
+raft|255,simple,1,114.034,113.468,94.8,0.01,,PROVED k=0 invariants=0,0
+raft|255,spacer,1,109.555,109.001,94.8,0.02,,PROVED k=None invariants=0,0
+raft|18446744073709551614,simple,1,120.406,119.92,94.8,0.02,,PROVED k=0 invariants=0,0
+raft|18446744073709551614,spacer,1,113.802,113.317,94.8,0.01,,PROVED k=None invariants=0,0
+reno|255,bfs,1,8.371,7.982,95.8,0.0,,PASS states=373 transitions=95489 diameter=3,0
+reno|4095,bfs,1,892.762,892.337,95.8,0.04,,PASS states=6133 transitions=25120769 diameter=3,0
+reno|255,houdini,1,237.098,238.275,95.8,0.03,,PROVED k=0 invariants=12,0
+reno|4095,houdini,1,340.723,340.941,95.8,0.04,,PROVED k=0 invariants=11,0
+reno|36028797018963967,houdini,1,373.715,374.787,95.8,0.04,,PROVED k=0 invariants=11,0
+reno|255,simple,1,566.306,565.784,95.8,0.04,,PROVED k=2 invariants=0,0
+reno|255,spacer,1,891.069,890.326,128.0,0.01,,PROVED k=None invariants=0,0
+reno|36028797018963967,simple,1,728.377,727.589,95.8,0.02,,PROVED k=2 invariants=0,0
+reno|36028797018963967,spacer,1,1169.371,1168.697,132.1,0.04,,PROVED k=None invariants=0,0
+reno-raw|18446744073709551615,houdini,1,400.308,401.789,95.8,0.02,,PROVED k=0 invariants=11,0
+reno-raw|18446744073709551615,simple,1,680.905,680.581,95.8,0.05,,PROVED k=2 invariants=0,0
+reno-raw|18446744073709551615,spacer,1,1111.773,1109.783,133.0,0.02,,PROVED k=None invariants=0,0
+reno-config|6148914691236517205,houdini,1,1627.752,1626.045,95.8,0.05,,PROVED k=1 invariants=3,0
+reno-config|6148914691236517205,simple,1,1296.275,1295.555,95.8,0.04,,PROVED k=2 invariants=0,0
+reno-config|6148914691236517205,spacer,1,1310.083,1308.961,132.7,0.06,,PROVED k=None invariants=0,0

@@ -1,0 +1,151 @@
+# Unbounded proofs from the same transition relations
+
+The rest of this directory uses Z3 for bounded checks: no violation within D steps. This experiment asks whether the same relations can prove there is **no violation at any depth**, including for input domains that explicit search cannot enumerate. The explicit competitor is BFS on the same Rust models with the depth field removed, which also gives an unbounded verdict once its frontier is empty.
+
+```sh
+. integration/adaptive-smt/improvements/env.sh   # any environment with extraction/requirements.txt
+python integration/adaptive-smt/improvements/unbounded/run.py --malachite ../malachite          # everything, rewrites the CSVs and tables
+python integration/adaptive-smt/improvements/unbounded/run.py --quick --malachite ../malachite  # tests plus a small benchmark
+python integration/adaptive-smt/improvements/unbounded/prove.py houdini malachite 32            # one proof
+python integration/adaptive-smt/improvements/unbounded/run.py --table                           # tables from the CSVs
+```
+
+## Verdicts
+
+* `PROVED` means no reachable state violates the property at any depth, for this N or this input range only. Nothing is proved for all N at once.
+* `REFUTED` comes with concrete inputs that are replayed in native Rust.
+* `UNKNOWN`, a timeout and a solver crash are never safety.
+
+A possible arithmetic overflow counts as a violation. It is never assumed away.
+
+## Methods
+
+`fail(s, i)` is the negated property or an overflow. T is one step. Every claim has a base case from the initial state and a step case from arbitrary states.
+
+| Method | What it does |
+|---|---|
+| `kind` | k-induction, k = 0, 1, 2, ... The step starts in **any** state, reachable or not. k=0 means the property holds in every state, so no induction is needed. |
+| `simple` | The same, with all states on the step path distinct |
+| `houdini` | Tries k ≤ 1. If that fails, it instantiates templates, drops those that a sampled native execution contradicts, then drops every candidate that Z3 cannot show to hold initially and be preserved. Survivors are proved facts and strengthen the final step. |
+| `spacer` | Z3's Horn-clause engine, default settings, given the same T |
+
+The templates are constants, bounds, bit and mask relations, ratios, popcount against a counter, bits that always agree (register correspondence), and versions of each guarded by the control phase. Every finished proof, Spacer's included, is rechecked in fresh solvers (`Prover.certify`).
+
+## The tally without its history
+
+The published encoding decides whether a delivery is a validator's first vote by comparing it with every earlier delivery, so its formula grows with depth. Here the oracle is two masks, `firstA` and `firstB`. A delivery sets the validator's bit in the mask for its value if and only if the bit is in neither mask. A bit is therefore set exactly when that validator's first vote had that value, and a mask never forgets. The oracle never reads the tally's `seen` mask or counters. That they agree is the invariant Z3 must prove: `firstA|firstB == seen` and `popcount(firstV) == countV`.
+
+`run.py` compares the masks with the first occurrences in each of the 4,681 delivery histories up to four validators and four deliveries, and with the oracle in `tally.rs` along longer runs at 13, 32 and 64 validators.
+
+One trick mattered. Proving that a popcount is preserved is hard while the voter is symbolic, and easy once it is fixed. The proof enumerates the 2N possible votes and leaves the state symbolic. This is a small explicit/symbolic split inside an inductive step.
+
+## Tests
+
+* The depth-free Rust matches the published binaries on every history in small scopes, and the encoding matches both, mutants included. For the tally, the comparison is with the patched copy only. Long native walks check the encoding at larger N.
+* `exact.rs` runs the extracted methods from arbitrary, boundary-heavy u64 states in an overflow-checked and a wrapping build. Panics must coincide with the overflow term, and results with the encoding and with a Python-integer specification.
+* The interesting events (a quorum, a repeated loss and so on) are reachable and replay natively, so no claim is vacuous.
+* Each mutant yields a violation that replays natively. No method proves it, and the correct model's invariant fails its certificate on the mutant.
+
+## Results
+
+`run.py` rewrites everything between the markers from [`proofs.csv`](proofs.csv), [`counts.csv`](counts.csv) and [`results.csv`](results.csv). Check the timing statements under *Reading the results* against the table after a rerun.
+
+<!-- table -->
+| Model | N or largest input | kind | simple | houdini | spacer |
+|---|---|---|---|---|---|
+| ack | 8 | proved, k=1 | proved, k=1 | proved, k=1 | proved |
+| allocation | 8 | proved, k=1 | proved, k=1 | proved, k=1 | proved |
+| queue | 8 | proved, k=32 | proved, k=32 | proved, k=0 | proved |
+| monitor | 8 | proved, k=16 | proved, k=16 | proved, k=0 | proved |
+| lock | 8 | proved, k=1 | proved, k=1 | proved, k=1 | proved |
+| malachite | 8 | unknown | unknown | proved, k=0 | unknown |
+| raft | 2047 | proved, k=0 | proved, k=0 | proved, k=0 | proved |
+| reno | 2047 | unknown | proved, k=2 | proved, k=0 | proved |
+| raft | 2^64-2 | proved, k=0 | proved, k=0 | proved, k=0 | proved |
+| reno | 2^55-1 | unknown | proved, k=2 | proved, k=0 | proved |
+| reno-raw | 2^64-1 | unknown | proved, k=2 | proved, k=0 | proved |
+| reno-config | floor((2^64-1)/3) | unknown | proved, k=2 | proved, k=1 | proved |
+
+| Model | Invariants kept by Houdini, after deletion |
+|---|---|
+| queue (8) | `x[1] == z[0]`; `x[3] == z[1]`; `x[5] == z[2]`; `x[7] == z[3]`; `x[9] == z[4]`; `x[11] == z[5]`; ... (19 in total) |
+| monitor (8) | `phase==1 -> x[1] == y[1]`; `phase==2 -> x[3] == y[1]`; `phase==3 -> x[5] == y[1]`; `phase==4 -> x[7] == y[1]`; `phase==5 -> x[9] == y[1]`; `phase==6 -> x[11] == y[1]`; ... (18 in total) |
+| malachite (8) | `popcount(firstB) == countB`; `firstA\|firstB == seen`; `popcount(firstA) == countA` |
+| raft (2047) | `none needed` |
+| reno (2047) | `ssthresh >= 2048`; `mss == 1024`; `cwnd >= 1024` |
+| raft (2^64-2) | `none needed` |
+| reno (2^55-1) | `ssthresh >= 2*mss`; `mss == 1024`; `cwnd >= 1024` |
+| reno-raw (2^64-1) | `ssthresh >= 2*mss`; `mss == 1024`; `cwnd >= 1024` |
+| reno-config (floor((2^64-1)/3)) | `mss <= param` |
+
+| First failing domain | Native replay |
+|---|---|
+| raft 2^64-1 | state+input [3, 5, 1, 18446744073709551615]: checked build PANIC; wrapping build [18446744073709551615, 5, 0, 1] |
+| reno 2^55 | state+input [2048, 1024, 18446744073709551615, 65536, 0, 0, 36028797018963968]: checked build the harness computes (a/2)*1024 itself, outside the extracted method; wrapping build None |
+| reno-config floor((2^64-1)/3)+1 | state+input [2048, 6148914691236517206, 18446744073709551615, 6148914691236517203, 0, 0, 0, 0]: checked build PANIC; wrapping build [6148914691236517205, 6148914691236517206, 12297829382473034412, 6148914691236517203, 1, 0] |
+
+Median wall ms, whole process, 1 run(s) per cell (1 for BFS cells over 8 s). Another process used more than 10% of a core in 21 of 55 runs. A dash was not run.
+
+| Model | N or largest input | BFS to fixpoint | BFS states | auto proof | k-ind | simple path | Spacer |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ack | 8 | 4 | 512 | 121 | - | - | - |
+| ack | 12 | 13 | 8192 | 126 | - | - | - |
+| ack | 16 | 196 | 131072 | 123 | - | - | - |
+| allocation | 8 | 11 | 6561 | 107 | - | - | - |
+| allocation | 12 | 1,243 | 531441 | 119 | - | - | - |
+| allocation | 16 | - | - | 120 | - | - | - |
+| lock | 8 | 4 | 9 | 119 | - | - | - |
+| lock | 12 | 4 | 13 | 112 | - | - | - |
+| lock | 16 | 3 | 17 | 130 | - | - | - |
+| queue | 8 | 50 | 65536 | 265 | - | - | - |
+| queue | 10 | 1,403 | 1048576 | 276 | - | - | - |
+| monitor | 8 | 1,063 | 786432 | 1,026 | - | - | - |
+| monitor | 10 | over 30 s | - | 1,340 | - | - | - |
+| malachite | 8 | 17 | 6561 | 293 | - | - | - |
+| malachite | 12 | 1,892 | 531441 | 401 | - | - | - |
+| malachite | 16 | over 30 s | - | 507 | - | - | - |
+| raft | 255 | 6 | 253 | 103 | - | 114 | 110 |
+| raft | 4095 | 612 | 4093 | 121 | - | - | - |
+| raft | 2^64-2 | - | - | 113 | - | 120 | 114 |
+| reno | 255 | 8 | 373 | 237 | - | 566 | 891 |
+| reno | 4095 | 893 | 6133 | 341 | - | - | - |
+| reno | 2^55-1 | - | - | 374 | - | 728 | 1,169 |
+| reno-raw | 2^64-1 | - | - | 400 | - | 681 | 1,112 |
+| reno-config | floor((2^64-1)/3) | - | - | 1,628 | - | 1,296 | 1,310 |
+
+| Callgrind guest instructions | Largest input | Method | Millions |
+|---|---:|---|---:|
+| raft | 255 | bfs | 15 |
+| raft | 1023 | bfs | 225 |
+| raft | 2047 | bfs | 900 |
+| raft | 255 | houdini | 411 |
+| raft | 2^64-2 | houdini | 479 |
+| reno | 255 | bfs | 26 |
+| reno | 1023 | bfs | 412 |
+| reno | 2047 | bfs | 1,651 |
+| reno | 255 | houdini | 1,670 |
+| reno | 2^55-1 | houdini | 2,397 |
+<!-- end -->
+
+## Reading the results
+
+* **The proof cost for Raft and Reno barely depends on the input domain.** The formula is the same and only one constant changes. The Callgrind table shows this without timing noise: from 2^8 inputs to the largest provable domain, the count rises by less than half, solver search included. BFS visits about D states with D inputs each, so its work grows as D². More hardware moves its limit by a few doublings. It does not reach 2^64.
+* **These two proofs are easy for a reason.** Raft's property is a contract of one method call: it holds from every state (k=0), so reachability plays no part. Reno needs three small facts. A function-level verifier would find the same thing.
+* **BFS stays the better tool for small graphs.** `lock` has N+1 states and BFS should win at every N the encoding allows. For the others, compare the BFS and auto-proof columns row by row: BFS time follows the state count, while the proof pays a fixed startup and grows slowly with N.
+* **Plain k-induction is fragile.** It proves the queues only by flushing the whole 32-bit word, and never proves the tally or Reno, because a bad unreachable state can repeat harmless steps forever. Distinct states fix that for Reno and for small N.
+* **Spacer** needs no templates and does well on the small relations. On the correct tally, Z3 4.15.4 gave up in some runs and died with a segmentation fault in others, so `run.py` isolates it in its own process.
+
+## Overflow at the edge of the domain
+
+The proofs go through up to these limits, and the next value fails.
+
+* **Raft: `n <= 2^64-2`.** `maybe_update(2^64-1)` evaluates `n + 1`. A checked build panics. A wrapping build sets `matched` to 2^64-1 and leaves `next_idx` at 5.
+* **Reno, native harness inputs: `a <= 2^55-1`.** The harness computes `(a/2)*1024`. This limit belongs to our harness.
+* **Reno, raw byte counts: all of u64.** With the initial `mss` of 1024 no overflow is reachable.
+* **Reno, any `mss` and receive window: `mss <= floor((2^64-1)/3)`.** Beyond it, `3 * self.mss` overflows.
+
+These are facts about the extracted methods in isolation. Whether any upstream caller could pass such values is outside this slice, so they are not reported as upstream bugs.
+
+## Limits
+
+Reno covers only `on_loss` and `on_rto`, not acknowledgments or `set_mss`. The queue and monitor encodings pack two bits per slot into 32 bits, so N stops at 16. Ack, allocation and lock stop at 32. Our tally projection stops at 64 validators with equal weights. Templates were chosen with these models in mind, so success here is weak evidence for unseen models.
