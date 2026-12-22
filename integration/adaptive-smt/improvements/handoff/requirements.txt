@@ -1,0 +1,5 @@
+z3-solver==4.15.4.0
+numpy==2.5.5
+yowasp-yosys==0.72.0.0.post1310
+tree-sitter==0.25.2
+tree-sitter-rust==0.24.0

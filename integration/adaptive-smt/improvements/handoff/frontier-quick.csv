@@ -1,0 +1,25 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+allocation n=8 D=8,BFS to D,0,1,8.515,7.664,30.8,0.02,,PASS 6561
+allocation n=8 D=8,layered BFS to D,0,1,6.528,5.962,31.1,0.01,,PASS 6561
+allocation n=8 D=8,BFS fixpoint,0,1,8.185,7.819,31.1,0.01,,PASS 6561
+allocation n=8 D=8,race,0,1,52.669,51.742,31.1,0.11,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""bfs"", ""actions"": null}"
+allocation n=8 D=8,or k=0,0,1,248.878,250.408,63.6,0.52,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 1, ""handed"": 1, ""spurious"": 0, ""smt_ms"": 117}"
+allocation n=8 D=8,or k=1,0,1,257.789,256.874,62.4,0.52,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 17, ""handed"": 16, ""spurious"": 0, ""smt_ms"": 107}"
+allocation n=8 D=8,table k=1,0,1,174.462,174.3,61.1,0.36,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 17, ""handed"": 16, ""spurious"": 0, ""smt_ms"": 69}"
+allocation n=8 D=8,box k=1,0,1,224.336,224.345,63.3,0.47,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 17, ""handed"": 16, ""spurious"": 1, ""smt_ms"": 126}"
+allocation n=8 D=8,or k=2,0,1,183.273,181.75,62.0,0.38,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 129, ""handed"": 112, ""spurious"": 0, ""smt_ms"": 71}"
+allocation n=8 D=8,table k=2,0,1,186.639,184.645,62.2,0.41,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 129, ""handed"": 112, ""spurious"": 0, ""smt_ms"": 87}"
+allocation n=8 D=8,box k=2,0,1,238.191,233.584,61.9,0.49,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 129, ""handed"": 112, ""spurious"": 1, ""smt_ms"": 118}"
+allocation n=8 D=8,visited-table k=2,0,1,186.459,185.24,61.6,0.39,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 129, ""handed"": 129, ""spurious"": 0, ""smt_ms"": 81}"
+raft n=512 D=6,BFS to D,0,1,8.937,8.004,31.1,0.03,,PASS 509
+raft n=512 D=6,layered BFS to D,0,1,8.968,8.473,31.1,0.01,,PASS 509
+raft n=512 D=6,BFS fixpoint,0,1,10.196,9.937,31.1,0.04,,PASS 509
+raft n=512 D=6,race,0,1,51.616,50.81,31.1,0.12,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""bfs"", ""actions"": null}"
+raft n=512 D=6,or k=0,0,1,129.35,129.059,63.1,0.26,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 1, ""handed"": 1, ""spurious"": 0, ""smt_ms"": 28}"
+raft n=512 D=6,or k=1,0,1,228.23,227.859,66.4,0.48,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 509, ""handed"": 508, ""spurious"": 0, ""smt_ms"": 122}"
+raft n=512 D=6,table k=1,0,1,170.856,171.275,63.0,0.36,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 509, ""handed"": 508, ""spurious"": 0, ""smt_ms"": 68}"
+raft n=512 D=6,box k=1,0,1,167.903,167.394,62.6,0.34,,"{""result"": ""BOUNDED_SAFE"", ""by"": ""smt"", ""states"": 509, ""handed"": 508, ""spurious"": 0, ""smt_ms"": 36}"
+raft n=512 D=6,or k=2,0,1,103.56,118.133,54.5,0.21,,"{""result"": ""SAFE_UNBOUNDED"", ""by"": ""bfs"", ""states"": 509, ""handed"": 0, ""spurious"": 0}"
+raft n=512 D=6,table k=2,0,1,121.014,134.927,54.6,0.27,,"{""result"": ""SAFE_UNBOUNDED"", ""by"": ""bfs"", ""states"": 509, ""handed"": 0, ""spurious"": 0}"
+raft n=512 D=6,box k=2,0,1,137.686,146.74,54.4,0.27,,"{""result"": ""SAFE_UNBOUNDED"", ""by"": ""bfs"", ""states"": 509, ""handed"": 0, ""spurious"": 0}"
+raft n=512 D=6,visited-table k=2,0,1,119.472,126.844,54.6,0.24,,"{""result"": ""SAFE_UNBOUNDED"", ""by"": ""bfs"", ""states"": 509, ""handed"": 509, ""spurious"": 0}"

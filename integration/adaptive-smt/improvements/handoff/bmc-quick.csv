@@ -1,0 +1,7 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+fifo N=4 W=8 D=8 buggy,plain,0,1,211.631,207.187,59.4,0.65,,VIOLATION cycle=5
+fifo N=4 W=8 D=8 buggy,raw,0,1,291.679,287.745,78.9,0.88,,VIOLATION cycle=5 states=96 of=2^14 clauses=1 explore_ms=50 derive_ms=0 certify_ms=31
+fifo N=4 W=8 D=8 buggy,cubes,0,1,259.849,259.052,80.5,0.77,,VIOLATION cycle=5 states=96 of=2^14 clauses=22 explore_ms=49 derive_ms=22 certify_ms=9
+arbiter N=4 W=8 D=10,plain,0,1,364.265,342.904,62.3,1.13,,BOUNDED_SAFE cycles=0..10
+arbiter N=4 W=8 D=10,raw,0,1,441.246,436.972,81.9,1.3,,BOUNDED_SAFE cycles=0..10 states=36 of=2^10 clauses=1 explore_ms=72 derive_ms=0 certify_ms=24
+arbiter N=4 W=8 D=10,cubes,0,1,346.727,343.138,83.9,0.77,,BOUNDED_SAFE cycles=0..10 states=36 of=2^10 clauses=21 explore_ms=45 derive_ms=20 certify_ms=8
