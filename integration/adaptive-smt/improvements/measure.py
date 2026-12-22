@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 import fcntl
 import os
 import re
+import resource
 import shutil
 import signal
 import statistics
@@ -68,9 +69,13 @@ def once(case):
         foreign = max(0.0, _busy() - busy - cpu)
         out.seek(0)
         text = out.read().strip()
+    own = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     ok = not timed_out and re.search(case.expect, text, re.M) is not None
     return dict(case=case.case, method=case.method, ok=int(ok), wall_ms=round(wall * 1e3, 3),
-                cpu_ms=round(cpu * 1e3, 3), max_rss_mb=round(use.ru_maxrss / 1024, 1),
+                cpu_ms=round(cpu * 1e3, 3),
+                # The child inherits this process's peak at fork, so a value no larger
+                # than ours says nothing about the child. Leave it blank.
+                max_rss_mb=round(use.ru_maxrss / 1024, 1) if use.ru_maxrss > 1.05 * own else "",
                 foreign_cpu_s=round(foreign, 2), instructions="",
                 output="TIMEOUT" if timed_out else text.replace("\n", " ")[-160:])
 
