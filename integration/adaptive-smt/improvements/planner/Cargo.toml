@@ -1,0 +1,12 @@
+[workspace]
+[package]
+name = "planner"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+libc = "=0.2.192"
+stateright = { path = "../../../.." }
+z3 = "=0.19.15"
+[profile.test]
+opt-level = 3
