@@ -50,7 +50,8 @@ witness than the shortest one.
 ## Cancellation
 
 Z3 is interrupted through its context handle, repeatedly, and only while a check
-is running. Stateright has no external stop. `timeout` is fixed at start,
+is running. One that lands as a check answers SAT makes the model unreadable, so
+a cancelled run returns `UNKNOWN` there. Stateright has no external stop. `timeout` is fixed at start,
 and `finish_when` sees only discoveries, every 1,500 states. The model therefore returns
 no successors once a flag is set and records that it withheld some. A run that
 withheld anything can return a replayed witness or `UNKNOWN`, never `PASS`.

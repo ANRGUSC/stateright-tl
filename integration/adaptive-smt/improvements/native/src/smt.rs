@@ -259,7 +259,8 @@ impl<'a, const N: usize, P: Proto<N>> Unroll<'a, P, N> {
 }
 
 /// Lets another thread interrupt only while a check is running. Interrupting
-/// `simplify` would yield a null term, and an interrupt between checks is lost.
+/// `simplify` or a model evaluation would yield a null term. The caller must make
+/// `stopped` true before it interrupts.
 #[derive(Default)]
 pub struct Gate {
     solving: Mutex<bool>,
@@ -269,6 +270,10 @@ impl Gate {
         if *self.solving.lock().unwrap() {
             z3.interrupt()
         }
+    }
+    #[cfg(test)]
+    pub fn wait_until_solving(&self, done: &std::sync::atomic::AtomicBool) {
+        while !*self.solving.lock().unwrap() && !done.load(std::sync::atomic::Ordering::Relaxed) {}
     }
 }
 #[derive(Default, Debug)]
@@ -349,6 +354,12 @@ pub fn smt<const N: usize, P: Proto<N>>(
         match result {
             SatResult::Unknown => {
                 stop = Some(s.get_reason_unknown().unwrap_or_default());
+                break;
+            }
+            // An interrupt that lands as a check answers Sat leaves the context cancelled
+            // and the model unreadable. The flag is always set before an interrupt.
+            SatResult::Sat if stopped() => {
+                stop = Some("cancelled".into());
                 break;
             }
             SatResult::Sat => {
