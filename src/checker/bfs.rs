@@ -292,8 +292,6 @@ where
                 if next_state.is_none() {
                     continue;
                 }
-                let mut next_action_path = action_path.clone();
-                next_action_path.push(action_idx);
                 let next_state = next_state.unwrap();
                 // Skip if outside boundary.
                 if !model.within_boundary(&next_state) {
@@ -311,6 +309,10 @@ where
                 }
 
                 // Otherwise further checking is applicable.
+                // Copy the path only for new states, since most successors are duplicates.
+                let mut next_action_path = Vec::with_capacity(action_path.len() + 1);
+                next_action_path.extend_from_slice(&action_path);
+                next_action_path.push(action_idx);
                 pending.push_front((
                     next_state,
                     next_fingerprint,
