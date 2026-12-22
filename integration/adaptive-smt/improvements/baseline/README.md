@@ -82,7 +82,9 @@ An ID here means a responder, a resource, a client or a validator.
   and leaves the two weights unchanged.
 
 Queue and monitor positions are ordered, and Raft and Reno model one peer, so
-they have no interchangeable IDs. Canonicalization sorts the per-ID bits in the
+they have no interchangeable IDs. The queue symbols 1, 2 and 3 are interchangeable,
+which would divide the state count by up to 6, about one step in N. No variant
+uses that. Canonicalization sorts the per-ID bits in the
 harness. The checker's own `symmetry_fn` works for DFS only, and the
 `temporal::Symmetry` adapter does not forward properties, so neither can drive
 these timed runs. The adapter's `audit` is used to check the canonicalizers.
@@ -121,6 +123,11 @@ What to look for when the tables are regenerated:
 * Raft and Reno have few states but quadratically many transitions in the input
   count. The crossover sits near the published 2,048 inputs or above it.
   Increasing the depth costs SMT time and leaves the fixpoint unchanged.
+* SMT gets neither the symmetry nor the depth-free fixpoint. The same argument
+  would allow ordering the IDs in its encoding, and this experiment does not
+  measure how much that helps. So a symmetric row compares a reduced explicit
+  model with an unreduced SMT one. [`../unbounded`](../unbounded) measures
+  unbounded SMT proofs of these models.
 * Every SMT time includes about 0.1 s of Python and Z3 startup. A native
   driver would move the crossovers down.
 

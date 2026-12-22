@@ -195,12 +195,15 @@ def report(path):
     for c in order:
         smt = med[c, "smt"][0]
         def best(methods):
-            return min((med[c, m][0], m) for m in methods if med.get((c, m), (None,))[0])
+            # Failed everywhere counts as slower than any SMT answer, not as a missing cell.
+            return min(((med[c, m][0], m) for m in methods if med.get((c, m), (None,))[0]),
+                       default=(float("inf"), None))
         one, four = best(ONE_THREAD), best([*ONE_THREAD, "fixpoint-t4", "tagged-t4"])
         tagged = med.get((c, "tagged"), (None,))[0]
-        ratio = (lambda t: f"{t / smt:.2f}x" if t and smt else "")
+        ratio = (lambda t: "SMT failed" if not smt else "" if t is None else
+                 "no explicit answer" if t == float("inf") else f"{t / smt:.2f}x")
         speed.append([*c.split(), f"{was[c]:.2f}x" if c in was else "", ratio(tagged), ratio(one[0]),
-                      METHODS[one[1]], ratio(four[0]), METHODS[four[1]]])
+                      METHODS.get(one[1], ""), ratio(four[0]), METHODS.get(four[1], "")])
         if smt:
             model, size = c.split()
             wins.setdefault(model, []).append((size, one[0] > smt, four[0] > smt))
@@ -215,6 +218,20 @@ def report(path):
               [[r["case"], METHODS[r["method"]], f"{int(r['instructions'] or 0) / 1e6:,.0f}"] for r in grind])
 
 
+def check_report():
+    """Failures of either engine must be named, and must neither crash the report nor vanish."""
+    base = dict.fromkeys(FIELDS, "") | dict(case="queue 7/9", rep=0, foreign_cpu_s=0, wall_ms=5)
+    for explicit, smt, want in ((0, 1, "no explicit answer"), (1, 0, "SMT failed"), (1, 1, "1.00x")):
+        path, out = WORK / "check.csv", io.StringIO()
+        with path.open("w", newline="") as f:
+            w = csv.DictWriter(f, FIELDS)
+            w.writeheader()
+            w.writerows([base | dict(method="fixpoint", ok=explicit), base | dict(method="smt", ok=smt)])
+        with contextlib.redirect_stdout(out):
+            report(path)
+        assert want in out.getvalue() and ("failed" in out.getvalue()) == (not (explicit and smt)), out.getvalue()
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--checkout", type=Path, default=ROOT.parent / "malachite")
@@ -226,6 +243,7 @@ def main():
         return report(args.report)
     os.environ.pop("RUSTFLAGS", None)
     build(args.checkout)
+    check_report()
     sh(binary(""), "verify")
     path = HERE / ("quick.csv" if args.quick else "results.csv")
     benchmark(path, args.quick, args.reps)
