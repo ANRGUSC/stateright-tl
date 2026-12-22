@@ -1,0 +1,12 @@
+[workspace]
+[package]
+name = "extraction-native"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+stateright = { path = "../../../../.." }
+# An arithmetic overflow must panic, as in a debug build of the upstream crates.
+[profile.release]
+overflow-checks = true
+debug-assertions = true

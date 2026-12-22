@@ -1,0 +1,114 @@
+source,type,role,method,trait,extracted,blocked_by,at_line
+raft-rs,Progress,target,new,,1,,
+raft-rs,Progress,target,reset_state,,1,,
+raft-rs,Progress,target,reset,,1,,
+raft-rs,Progress,target,become_probe,,1,,
+raft-rs,Progress,target,become_replicate,,1,,
+raft-rs,Progress,target,become_snapshot,,1,,
+raft-rs,Progress,target,snapshot_failure,,1,,
+raft-rs,Progress,target,is_snapshot_caught_up,,1,,
+raft-rs,Progress,target,maybe_update,,1,,
+raft-rs,Progress,target,update_committed,,1,,
+raft-rs,Progress,target,optimistic_update,,1,,
+raft-rs,Progress,target,maybe_decr_to,,1,,
+raft-rs,Progress,target,is_paused,,1,,
+raft-rs,Progress,target,resume,,1,,
+raft-rs,Progress,target,pause,,1,,
+raft-rs,Progress,target,update_state,,1,,
+smoltcp,Reno,target,new,,1,,
+smoltcp,Reno,target,window,Controller,1,,
+smoltcp,Reno,target,on_ack,Controller,1,,
+smoltcp,Reno,target,on_dup_ack,Controller,1,,
+smoltcp,Reno,target,on_loss,Controller,1,,
+smoltcp,Reno,target,on_rto,Controller,1,,
+smoltcp,Reno,target,set_mss,Controller,1,,
+smoltcp,Reno,target,set_remote_window,Controller,1,,
+smoltcp,RttEstimator,target,default,Default,0,"field of unsupported type Option<(Instant, TcpSeqNumber)>",196
+smoltcp,RttEstimator,target,reset,,0,"field of unsupported type Option<(Instant, TcpSeqNumber)>",196
+smoltcp,RttEstimator,target,retransmission_timeout,,1,,
+smoltcp,RttEstimator,target,smoothed_rtt,,1,,
+smoltcp,RttEstimator,target,sample,,1,,
+smoltcp,RttEstimator,target,on_send,,0,field of unsupported type Option<TcpSeqNumber>,256
+smoltcp,RttEstimator,target,on_ack,,0,let chain,270
+smoltcp,RttEstimator,target,on_rto,,1,,
+smoltcp,RttEstimator,target,on_retransmit,,0,"field of unsupported type Option<(Instant, TcpSeqNumber)>",299
+malachite,ThresholdParam,target,new,,1,,
+malachite,ThresholdParam,target,is_met,,1,,
+malachite,ThresholdParam,target,min_expected,,1,,
+raft-rs,Inflights,held out,new,,0,field of unsupported type Vec<u64>,41
+raft-rs,Inflights,held out,set_cap,,0,method cmp/1 on usize,52
+raft-rs,Inflights,held out,full,,0,field of unsupported type Option<usize>,88
+raft-rs,Inflights,held out,add,,0,field of unsupported type Option<usize>,88
+raft-rs,Inflights,held out,free_to,,0,index_expression,119
+raft-rs,Inflights,held out,free_first_one,,0,index_expression,158
+raft-rs,Inflights,held out,reset,,0,field of unsupported type Vec<u64>,168
+raft-rs,Inflights,held out,count,,1,,
+raft-rs,Inflights,held out,buffer_capacity,,0,field of unsupported type Vec<u64>,183
+raft-rs,Inflights,held out,buffer_is_allocated,,0,field of unsupported type Vec<u64>,183
+raft-rs,Inflights,held out,maybe_free_buffer,,0,field of unsupported type Vec<u64>,198
+raft-rs,Configuration,held out,fmt,std::fmt::Display,0,type std::fmt::Result,19
+raft-rs,Configuration,held out,new,,0,field of unsupported type HashSet<u64>,35
+raft-rs,Configuration,held out,with_capacity,,0,field of unsupported type HashSet<u64>,41
+raft-rs,Configuration,held out,ids,,0,"type Iter<'_, u64>",46
+raft-rs,Configuration,held out,slice,,0,type Vec<u64>,51
+raft-rs,Configuration,held out,raw_slice,,0,type Vec<u64>,58
+raft-rs,Configuration,held out,committed_index,,0,"type (u64, bool)",70
+raft-rs,Configuration,held out,vote_result,,0,type VoteResult,130
+raft-rs,Configuration,held out,describe,,0,fn under #[cfg(test)],171
+raft-rs,Configuration,held out,deref,Deref,0,type HashSet<u64>,245
+raft-rs,Configuration,held out,deref_mut,DerefMut,0,&mut outside a receiver,252
+smoltcp,Cubic,held out,new,,0,field of unsupported type f64,46
+smoltcp,Cubic,held out,recompute_k,,0,type f64,11
+smoltcp,Cubic,held out,absorb_idle,,0,let chain,69
+smoltcp,Cubic,held out,w_cubic,,0,type f64,77
+smoltcp,Cubic,held out,window,Controller,1,,
+smoltcp,Cubic,held out,on_ack,Controller,0,let chain,69
+smoltcp,Cubic,held out,on_dup_ack,Controller,1,,
+smoltcp,Cubic,held out,post_transmit,Controller,0,let chain,69
+smoltcp,Cubic,held out,on_loss,Controller,0,field of unsupported type Option<Instant>,192
+smoltcp,Cubic,held out,on_rto,Controller,0,type f64,225
+smoltcp,Cubic,held out,set_mss,Controller,0,type f64,11
+smoltcp,Cubic,held out,set_remote_window,Controller,1,,
+smoltcp,Duration,held out,from_micros,,1,,
+smoltcp,Duration,held out,from_millis,,1,,
+smoltcp,Duration,held out,from_secs,,1,,
+smoltcp,Duration,held out,millis,,1,,
+smoltcp,Duration,held out,micros,,1,,
+smoltcp,Duration,held out,secs,,1,,
+smoltcp,Duration,held out,total_millis,,1,,
+smoltcp,Duration,held out,total_micros,,1,,
+smoltcp,Duration,held out,fmt,fmt::Display,0,type fmt::Result,238
+smoltcp,Duration,held out,format,defmt::Format,0,macro defmt::write!,246
+smoltcp,Duration,held out,add,ops::Add<Duration>,1,,
+smoltcp,Duration,held out,add_assign,ops::AddAssign<Duration>,1,,
+smoltcp,Duration,held out,sub,ops::Sub<Duration>,1,,
+smoltcp,Duration,held out,sub_assign,ops::SubAssign<Duration>,1,,
+smoltcp,Duration,held out,mul,ops::Mul<u32>,1,,
+smoltcp,Duration,held out,mul_assign,ops::MulAssign<u32>,1,,
+smoltcp,Duration,held out,div,ops::Div<u32>,1,,
+smoltcp,Duration,held out,div_assign,ops::DivAssign<u32>,1,,
+smoltcp,Duration,held out,shl,ops::Shl<u32>,1,,
+smoltcp,Duration,held out,shl_assign,ops::ShlAssign<u32>,1,,
+smoltcp,Duration,held out,shr,ops::Shr<u32>,1,,
+smoltcp,Duration,held out,shr_assign,ops::ShrAssign<u32>,1,,
+smoltcp,Duration,held out,from,From<::core::time::Duration>,0,method as_secs on opaque,343
+smoltcp,Instant,held out,from_micros,,0,generic function,33
+smoltcp,Instant,held out,from_micros_const,,1,,
+smoltcp,Instant,held out,from_millis,,0,generic function,44
+smoltcp,Instant,held out,from_millis_const,,1,,
+smoltcp,Instant,held out,from_secs,,0,generic function,58
+smoltcp,Instant,held out,now,,0,"fn under #[cfg(feature = ""std"")]",71
+smoltcp,Instant,held out,millis,,1,,
+smoltcp,Instant,held out,micros,,1,,
+smoltcp,Instant,held out,secs,,1,,
+smoltcp,Instant,held out,total_millis,,1,,
+smoltcp,Instant,held out,total_micros,,1,,
+smoltcp,Instant,held out,from,From<::std::time::Instant>,0,ambiguous fn from,107
+smoltcp,Instant,held out,from,From<::std::time::SystemTime>,0,ambiguous fn from,107
+smoltcp,Instant,held out,fmt,fmt::Display,0,type fmt::Result,134
+smoltcp,Instant,held out,format,defmt::Format,0,macro defmt::write!,142
+smoltcp,Instant,held out,add,ops::Add<Duration>,0,generic function,33
+smoltcp,Instant,held out,add_assign,ops::AddAssign<Duration>,1,,
+smoltcp,Instant,held out,sub,ops::Sub<Duration>,0,ambiguous fn sub,163
+smoltcp,Instant,held out,sub_assign,ops::SubAssign<Duration>,1,,
+smoltcp,Instant,held out,sub,ops::Sub<Instant>,0,ambiguous fn sub,163

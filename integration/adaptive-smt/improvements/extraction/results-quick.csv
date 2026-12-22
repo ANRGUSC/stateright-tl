@@ -1,0 +1,30 @@
+case,method,rep,ok,wall_ms,cpu_ms,max_rss_mb,foreign_cpu_s,instructions,output
+raft-12,BFS fixpoint,0,1,1652.855,1643.037,310.3,4.95,,PASS states=96275 generated=30220608
+raft-12,BFS depth,0,1,165.846,163.694,310.3,0.49,,PASS states=43790 generated=3452575
+raft-12,Z3 BMC depth,0,1,594.209,586.959,310.3,1.77,,PASS bounded depth=4
+raft-12,k-induction,0,1,1795.955,1760.516,310.3,5.42,,UNKNOWN not 3-inductive
+raft-12,1-induction + invariant,0,1,171.694,170.927,310.3,0.52,,PASS unbounded k=1
+raft-18446744073709551615,1-induction + invariant,0,1,1369.578,1263.833,310.3,4.21,,PASS unbounded k=1
+raft-12,Z3 depth 0,0,1,169.29,159.134,310.3,0.52,,PASS bounded depth=0
+raft-mutant-12,BFS fixpoint,0,1,10.64,2.268,310.3,0.05,,"FAIL 1,0,0"
+raft-mutant-12,Z3 BMC depth,0,1,315.395,195.018,310.3,1.06,,"FAIL 1,0,6"
+reno-16,BFS fixpoint,0,1,230.747,219.826,310.3,0.59,,PASS states=65937 generated=4285906
+reno-16,BFS depth,0,1,2.939,2.269,310.3,0.0,,PASS states=230 generated=9816
+reno-16,Z3 BMC depth,0,1,5322.488,5263.434,310.3,11.22,,PASS bounded depth=4
+reno-16,k-induction,0,1,10879.126,10812.54,501.3,19.86,,UNKNOWN not 3-inductive
+reno-16,1-induction + invariant,0,1,2200.612,2193.945,310.3,6.57,,PASS unbounded k=1
+reno-18014398509481984,1-induction + invariant,0,1,2115.04,2108.84,310.3,6.32,,PASS unbounded k=1
+reno-16,Z3 depth 0,0,1,117.669,112.323,310.3,0.36,,PASS bounded depth=0
+reno-mutant-16,BFS fixpoint,0,1,2.719,2.018,310.3,0.0,,"FAIL 2,0,0 0,0,0"
+reno-mutant-16,Z3 BMC depth,0,1,720.838,706.102,310.3,2.19,,"FAIL 2,3,0 0,0,0"
+rtt-64,BFS fixpoint,0,1,68.502,66.995,310.3,0.2,,PASS states=18732 generated=1217581
+rtt-64,BFS depth,0,1,11.282,10.551,310.3,0.04,,PASS states=3706 generated=139426
+rtt-64,Z3 BMC depth,0,1,6918.97,6871.85,310.3,20.78,,PASS bounded depth=4
+rtt-64,k-induction,0,1,1508.682,1500.644,310.3,4.51,,UNKNOWN not 3-inductive
+rtt-64,1-induction + invariant,0,1,1175.077,1172.948,310.3,3.54,,PASS unbounded k=1
+rtt-536870912,1-induction + invariant,0,1,2748.316,2718.431,310.3,8.25,,PASS unbounded k=1
+rtt-64,Z3 depth 0,0,1,169.097,167.0,310.3,0.52,,PASS bounded depth=0
+rtt-mutant-64,BFS fixpoint,0,1,7.994,7.358,310.3,0.02,,"FAIL 1,0,0 1,0,0 1,0,0"
+rtt-mutant-64,Z3 BMC depth,0,1,4889.508,4882.376,310.3,14.66,,"FAIL 1,0,0 1,0,0 1,0,0"
+threshold-quorum,"validity, all u64",0,1,2206.265,2182.472,310.3,6.62,,PASS all inputs
+threshold-honest,"validity, all u64",0,1,3137.162,3126.978,310.3,9.42,,PASS all inputs
