@@ -63,6 +63,10 @@ impl Word for Term {
         Term(resize(&x, x.get_size().min(32)))
     }
     fn shr(&self, by: u32) -> Self {
+        // The shift amount itself would be truncated to a narrow operand's width.
+        if by >= self.0.get_size() {
+            return Self::num(0);
+        }
         Term(self.0.bvlshr(numeral(by, self.0.get_size())))
     }
     fn lt(&self, b: &Self) -> Self {
@@ -678,3 +682,11 @@ fn scan(f: &Bool) -> (Vec<BV>, Vec<Dynamic>) {
     (free, ites)
 }
 const _: () = assert!(N <= 32);
+
+#[test]
+fn shifting_out_every_bit_gives_zero() {
+    for by in 1..9 {
+        let x = Term(numeral(1, 1)).shr(by);
+        assert_eq!(x.0.simplify().as_u64(), Some(0), "1 >> {by}");
+    }
+}

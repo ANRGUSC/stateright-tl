@@ -84,7 +84,7 @@ The six models, their widths and the "natural" control labels were fixed before 
 
 ## Online strategies
 
-Each arm is one mask in a forked process. SIGSTOP and SIGCONT pause it with its state intact, even inside a solver query. All strategies run on one core.
+Each arm is one mask in a forked process. SIGSTOP and SIGCONT pause it with its state intact, even inside a solver query. One arm runs at a time. The processes are not pinned to a core.
 
 | Strategy | Arms |
 |---|---|
@@ -100,9 +100,9 @@ Let T_k be the time mask k needs, p_k its share of the time (summing to 1), and 
 
 1. **Shares.** The scheduler serves the arm that would have the least time per share after one more quantum. So before mask k finishes, no arm j has used more than p_j (T_k + q) / p_k. Summing over arms, the total is at most **(T_k + q) / p_k for every k at once**. This gives (T + q) K for dovetail, 2 (T + q) against the better extreme for extremes, and for prior a factor below 4 against the static guess and either extreme, and 4K against every other mask.
 2. **Restarts.** If the best mask needs T\* > 4 ms, it finishes in the first round with budget b ≥ T\*, and b < 2T\*. All rounds together cost less than 2Kb, so doubling costs less than **4K T\***.
-3. **No general strategy can do better without information.** Take any deterministic strategy that sees only whether an arm has finished. Run it with no arm finishing until total time t. Arm k has then used u_k, and the u_k sum to at most t. Now let arm k finish just after u_k. If the strategy promises cost at most c_k T_k for every k, then c_k ≥ t / u_k, so the 1/c_k sum to at most 1. A uniform promise is therefore at least K, and dovetail matches it. A better factor needs a prior, or evidence about the masks.
+3. **No deterministic strategy can do better without information.** Take any deterministic strategy that sees only whether an arm has finished. Run it with no arm finishing until total time t. Arm k has then used u_k, and the u_k sum to at most t. Now let arm k finish just after u_k. If the strategy promises cost at most c_k T_k for every k, then c_k ≥ t / u_k, so the 1/c_k sum to at most 1. A uniform promise is therefore at least K, and dovetail matches it. A better factor needs a prior, or evidence about the masks.
 
-These bounds assume deterministic run times, that pausing is free (the paused processes share caches and all hold memory), and that arms gain nothing from each other. Forking and switching costs come on top. The comparison is with the best **fixed** mask. We prove nothing about changing the partition during a run, and we did not try it.
+These bounds assume deterministic run times, that pausing is free and does not change what an arm does, and that arms gain nothing from each other. None of this holds exactly here. Paused processes share caches and all hold memory, and the 100 ms limit on `qe2` keeps running while an arm is paused, so a paused arm can lose a projection it would finish alone and fall back to the quantified solver. Verdicts are unaffected. Forking and switching costs come on top. The comparison is with the best **fixed** mask. We prove nothing about changing the partition during a run, and we did not try it.
 
 ## Checks
 
