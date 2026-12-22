@@ -372,7 +372,8 @@ fn interrupting_a_satisfiable_check_is_a_witness_or_unknown() {
     assert!(found > 0 && unknown > 0, "{found} {unknown}");
 }
 
-/// Panics as soon as the SMT engine evaluates it.
+/// Panics when asked for its narrow width, which only the SMT engine does, always and
+/// before it looks at the stop flag.
 #[derive(Clone)]
 struct BrokenForSmt(Small);
 impl Proto<3> for BrokenForSmt {
@@ -387,13 +388,12 @@ impl Proto<3> for BrokenForSmt {
         self.0.choices()
     }
     fn narrow(&self) -> u32 {
-        self.0.narrow()
+        panic!("broken")
     }
     fn step<W: Word>(&self, op: u32, i: W, s: [W; 3]) -> [W; 3] {
         self.0.step(op, i, s)
     }
     fn bad<W: Word>(&self, phase: u32, s: [W; 3]) -> W {
-        assert!(!std::any::type_name::<W>().ends_with("Sym"), "broken");
         self.0.bad(phase, s)
     }
 }
