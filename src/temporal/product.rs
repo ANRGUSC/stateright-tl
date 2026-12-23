@@ -1,19 +1,27 @@
 //! Generalized Büchi tableau with transition acceptance, generated only on reachable edges.
 use super::{ltl::Expr, *};
+use std::{cell::OnceCell, hash::BuildHasher};
 use tlx_live::{Bits, Fairness as Class, Graph as Live};
 
 #[derive(Clone, Copy)]
-enum Node<'a, S, A> {
+enum Node {
     C(bool),
-    Lit(&'a dyn Fn(&S, Option<&A>, &S) -> bool, bool),
+    /// An atom of the formula, by index, and whether it is negated.
+    Lit(usize, bool),
     Both(usize, usize),
     Either(usize, usize),
     X(usize),
     U(usize, usize),
     R(usize, usize),
 }
+struct Atom<'a, S, A> {
+    test: &'a ltl::Test<S, A>,
+    /// It reads only the source state.
+    local: bool,
+}
 pub(super) struct Arena<'a, S, A> {
-    nodes: Vec<Node<'a, S, A>>,
+    nodes: Vec<Node>,
+    atoms: Vec<Atom<'a, S, A>>,
     ids: HashMap<(usize, bool), usize>,
     pub(super) untils: Vec<usize>,
 }
@@ -21,6 +29,7 @@ impl<'a, S, A> Arena<'a, S, A> {
     pub(super) fn negated(p: &'a Formula<S, A>) -> Result<(Self, usize), Reason> {
         let mut a = Self {
             nodes: vec![],
+            atoms: vec![],
             ids: HashMap::new(),
             untils: vec![],
         };
@@ -31,14 +40,27 @@ impl<'a, S, A> Arena<'a, S, A> {
         if depth > 256 {
             return Err(Reason::Unsupported("formula depth exceeds 256".into()));
         }
-        let key = (Arc::as_ptr(&f.0) as usize, neg);
-        if let Some(&i) = self.ids.get(&key) {
+        let ptr = Arc::as_ptr(&f.0) as usize;
+        if let Some(&i) = self.ids.get(&(ptr, neg)) {
             return Ok(i);
         }
         use Expr::*;
         let n = match f.0.as_ref() {
             Const(v) => Node::C(*v ^ neg),
-            Atom(_, p) => Node::Lit(&**p, neg),
+            Atom(_, test, local) => {
+                // Both polarities of a shared atom use one evaluation.
+                let twin = self.ids.get(&(ptr, !neg)).map(|&i| self.nodes[i]);
+                let atom = if let Some(Node::Lit(atom, _)) = twin {
+                    atom
+                } else {
+                    self.atoms.push(self::Atom {
+                        test: &**test,
+                        local: *local,
+                    });
+                    self.atoms.len() - 1
+                };
+                Node::Lit(atom, neg)
+            }
             Not(a) => return self.nnf(a, !neg, depth + 1),
             Next(a) => Node::X(self.nnf(a, neg, depth + 1)?),
             And(a, b) | Or(a, b) | Until(a, b) | Release(a, b) => {
@@ -57,7 +79,7 @@ impl<'a, S, A> Arena<'a, S, A> {
             self.untils.push(id)
         }
         self.nodes.push(n);
-        self.ids.insert(key, id);
+        self.ids.insert((ptr, neg), id);
         Ok(id)
     }
 }
@@ -65,10 +87,12 @@ impl<'a, S, A> Arena<'a, S, A> {
 struct Branch {
     todo: Vec<usize>,
     seen: Vec<bool>,
+    /// Atoms left open, with the value this branch needs, in order.
+    tests: Vec<(usize, bool)>,
     next: Vec<usize>,
     defer: Vec<bool>,
 }
-impl<'a, S, A> Arena<'a, S, A> {
+impl<S, A> Arena<'_, S, A> {
     /// For one letter, enumerate consistent successor obligations and postponed untils.
     pub(super) fn expand(
         &self,
@@ -77,14 +101,35 @@ impl<'a, S, A> Arena<'a, S, A> {
         limits: &Limits,
         mut emit: impl FnMut(Vec<usize>, &[bool]) -> Result<(), Reason>,
     ) -> Result<(), Reason> {
+        let value = |atom: usize| Some((self.atoms[atom].test)(letter.0, letter.1, letter.2));
+        self.branches(obligations, limits, usize::MAX, value, |b| {
+            emit(b.next, &b.defer)
+        })
+        .map(|_| ())
+    }
+    /// Expand obligations depth first. An atom without a value is left open in
+    /// the branch. Returns false after more than max branches, live or dead.
+    fn branches(
+        &self,
+        obligations: &[usize],
+        limits: &Limits,
+        max: usize,
+        value: impl Fn(usize) -> Option<bool>,
+        mut emit: impl FnMut(Branch) -> Result<(), Reason>,
+    ) -> Result<bool, Reason> {
         let mut work = vec![Branch {
             todo: obligations.to_vec(),
             seen: vec![false; self.nodes.len()],
-            next: vec![],
             defer: vec![false; self.nodes.len()],
+            ..Branch::default()
         }];
+        let mut count = 0;
         'branch: while let Some(mut b) = work.pop() {
             limits.poll()?;
+            if count == max {
+                return Ok(false);
+            }
+            count += 1;
             while let Some(i) = b.todo.pop() {
                 if b.seen[i] {
                     continue;
@@ -94,11 +139,11 @@ impl<'a, S, A> Arena<'a, S, A> {
                 match self.nodes[i] {
                     C(false) => continue 'branch,
                     C(true) => (),
-                    Lit(test, neg) => {
-                        if test(letter.0, letter.1, letter.2) == neg {
-                            continue 'branch;
-                        }
-                    }
+                    Lit(atom, neg) => match value(atom) {
+                        Some(v) if v == neg => continue 'branch,
+                        Some(_) => (),
+                        None => b.tests.push((atom, !neg)),
+                    },
                     Both(l, r) => b.todo.extend([l, r]),
                     Either(l, r) => {
                         let mut alt = b.clone();
@@ -126,16 +171,131 @@ impl<'a, S, A> Arena<'a, S, A> {
             }
             b.next.sort_unstable();
             b.next.dedup();
-            emit(b.next, &b.defer)?;
+            emit(b)?;
+        }
+        Ok(true)
+    }
+}
+
+/// Branches of one obligation set for any letter. The expansion order does not
+/// depend on the atoms, so filtering these yields the branches of a letter in
+/// the order expand gives.
+struct Plan(Vec<Outcome>);
+#[derive(Clone)]
+struct Outcome {
+    tests: Vec<(usize, bool)>,
+    next: u32,
+    /// For each until of the arena, whether it is met or absent.
+    met: Vec<bool>,
+}
+/// Obligation sets are few, while product edges are many. So number the sets,
+/// expand each once and evaluate each atom at most once per state or step.
+struct Planner<'a, 'b, S, A> {
+    arena: &'b Arena<'a, S, A>,
+    sets: Vec<Vec<usize>>,
+    ids: HashMap<Vec<usize>, u32>,
+    /// None is a set with too many branches to list without a letter.
+    plans: Vec<Option<Option<Arc<Plan>>>>,
+    /// Values of local atoms by state, then of the others at the current step.
+    local: Vec<Option<bool>>,
+    step: Vec<Option<bool>>,
+}
+impl<'a, 'b, S, A> Planner<'a, 'b, S, A> {
+    const MAX: usize = 256;
+    fn new(arena: &'b Arena<'a, S, A>, states: usize) -> Self {
+        let local = arena.atoms.iter().any(|a| a.local);
+        Self {
+            arena,
+            sets: vec![],
+            ids: HashMap::new(),
+            plans: vec![],
+            local: vec![None; if local { states * arena.atoms.len() } else { 0 }],
+            step: vec![None; arena.atoms.len()],
+        }
+    }
+    fn number(&mut self, set: Vec<usize>) -> Result<u32, Reason> {
+        if let Some(&i) = self.ids.get(&set) {
+            return Ok(i);
+        }
+        let i = u32::try_from(self.sets.len()).map_err(|_| Reason::Product)?;
+        self.sets.push(set.clone());
+        self.plans.push(None);
+        self.ids.insert(set, i);
+        Ok(i)
+    }
+    fn outcome(&mut self, b: Branch) -> Result<Outcome, Reason> {
+        Ok(Outcome {
+            next: self.number(b.next)?,
+            met: self.arena.untils.iter().map(|&u| !b.defer[u]).collect(),
+            tests: b.tests,
+        })
+    }
+    fn plan(&mut self, set: u32, limits: &Limits) -> Result<Option<Arc<Plan>>, Reason> {
+        if let Some(plan) = &self.plans[set as usize] {
+            return Ok(plan.clone());
+        }
+        let mut found = vec![];
+        let obligations = &self.sets[set as usize];
+        let complete = self.arena.branches(
+            obligations,
+            limits,
+            Self::MAX,
+            |_| None,
+            |b| {
+                found.push(b);
+                Ok(())
+            },
+        )?;
+        let plan = if complete {
+            let all: Result<_, _> = found.into_iter().map(|b| self.outcome(b)).collect();
+            Some(Arc::new(Plan(all?)))
+        } else {
+            None
+        };
+        self.plans[set as usize] = Some(plan.clone());
+        Ok(plan)
+    }
+    /// Emit the successor sets of one step from state number s.
+    fn successors(
+        &mut self,
+        set: u32,
+        s: usize,
+        letter: (&S, Option<&A>, &S),
+        limits: &Limits,
+        mut emit: impl FnMut(u32, &[bool]) -> Result<(), Reason>,
+    ) -> Result<(), Reason> {
+        limits.poll()?;
+        let Some(plan) = self.plan(set, limits)? else {
+            let (arena, obligations) = (self.arena, self.sets[set as usize].clone());
+            return arena.expand(&obligations, letter, limits, |next, defer| {
+                let met: Vec<_> = arena.untils.iter().map(|&u| !defer[u]).collect();
+                emit(self.number(next)?, &met)
+            });
+        };
+        self.step.fill(None);
+        let n = self.arena.atoms.len();
+        let (atoms, local, step) = (&self.arena.atoms, &mut self.local, &mut self.step);
+        let mut value = |i: usize| {
+            let atom = &atoms[i];
+            let slot = if atom.local {
+                &mut local[s * n + i]
+            } else {
+                &mut step[i]
+            };
+            *slot.get_or_insert_with(|| (atom.test)(letter.0, letter.1, letter.2))
+        };
+        for o in &plan.0 {
+            if o.tests.iter().all(|&(atom, wanted)| value(atom) == wanted) {
+                emit(o.next, &o.met)?;
+            }
         }
         Ok(())
     }
 }
-type Key = (usize, Vec<usize>);
-pub(super) fn insert(
-    keys: &mut Vec<Key>,
-    ids: &mut HashMap<Key, u32>,
-    key: Key,
+pub(super) fn insert<K: Clone + Eq + Hash>(
+    keys: &mut Vec<K>,
+    ids: &mut HashMap<K, u32, impl BuildHasher>,
+    key: K,
     l: &Limits,
 ) -> Result<u32, Reason> {
     if let Some(&i) = ids.get(&key) {
@@ -149,15 +309,40 @@ pub(super) fn insert(
     keys.push(key);
     Ok(i)
 }
-impl<M: Model> Graph<'_, M> {
+/// Where the fairness classes hold on the graph.
+type Valuation = Arc<(Live, Vec<Class>)>;
+/// Fairness assumptions on a graph, for checking several formulas. The first
+/// check evaluates the assumptions and finds whether any fair run exists. Later
+/// checks reuse both, and give the verdicts `Graph::check` would.
+pub struct Assuming<'g, 'm, M: Model> {
+    graph: &'g Graph<'m, M>,
+    fs: &'g [Fairness<M::State, M::Action>],
+    known: OnceCell<Result<Valuation, Reason>>,
+}
+impl<M: Model> Assuming<'_, '_, M> {
+    pub fn check(&self, p: &Formula<M::State, M::Action>) -> Verdict {
+        self.check_parallel(p, 1)
+    }
+    /// See [`Graph::check_parallel`].
+    pub fn check_parallel(&self, p: &Formula<M::State, M::Action>, workers: usize) -> Verdict {
+        let known = |workers| {
+            self.known
+                .get_or_init(|| self.graph.assume(self.fs, workers))
+                .clone()
+        };
+        self.graph
+            .product(p, self.fs, known, None, workers)
+            .unwrap_or_else(Verdict::Inconclusive)
+    }
+}
+impl<'m, M: Model> Graph<'m, M> {
     /// Universal LTL over all fair infinite runs. No fair behavior is explicitly inconclusive.
     pub fn check(
         &self,
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
     ) -> Verdict {
-        self.product(p, fs, None, 1)
-            .unwrap_or_else(Verdict::Inconclusive)
+        self.check_parallel(p, fs, 1)
     }
     /// Split reachable cyclic components among workers for fairness feasibility
     /// and negated product acceptance. The serial backend remains the default.
@@ -167,8 +352,28 @@ impl<M: Model> Graph<'_, M> {
         fs: &[Fairness<M::State, M::Action>],
         workers: usize,
     ) -> Verdict {
-        self.product(p, fs, None, workers)
+        self.product(p, fs, |workers| self.assume(fs, workers), None, workers)
             .unwrap_or_else(Verdict::Inconclusive)
+    }
+    /// Check several formulas under the same fairness assumptions, which are
+    /// evaluated only once.
+    pub fn assuming<'g>(&'g self, fs: &'g [Fairness<M::State, M::Action>]) -> Assuming<'g, 'm, M> {
+        Assuming {
+            graph: self,
+            fs,
+            known: OnceCell::new(),
+        }
+    }
+    fn assume(
+        &self,
+        fs: &[Fairness<M::State, M::Action>],
+        workers: usize,
+    ) -> Result<Valuation, Reason> {
+        let (base, classes) = self.valuations(fs)?;
+        if !fs.is_empty() && fair::acceptance(&self.limits, &base, &classes, workers)?.is_none() {
+            return Err(Reason::NoFairBehavior);
+        }
+        Ok(Arc::new((base, classes)))
     }
     /// Check and export the reachable negated product, including acceptance
     /// classes and projection. Opt-in because this retains a second copy.
@@ -178,13 +383,15 @@ impl<M: Model> Graph<'_, M> {
         fs: &[Fairness<M::State, M::Action>],
     ) -> Result<(Verdict, serde_json::Value), Reason> {
         let mut snapshot = serde_json::Value::Null;
-        let verdict = self.product(p, fs, Some(&mut snapshot), 1)?;
+        let known = |workers| self.assume(fs, workers);
+        let verdict = self.product(p, fs, known, Some(&mut snapshot), 1)?;
         Ok((verdict, snapshot))
     }
     fn product(
         &self,
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
+        assume: impl FnOnce(usize) -> Result<Valuation, Reason>,
         snapshot: Option<&mut serde_json::Value>,
         workers: usize,
     ) -> Result<Verdict, Reason> {
@@ -192,10 +399,9 @@ impl<M: Model> Graph<'_, M> {
             return Err(Reason::Invalid("zero workers".into()));
         }
         let (a, root) = Arena::negated(p)?;
-        let (base, mut classes) = self.valuations(fs)?;
-        if !fs.is_empty() && fair::acceptance(&self.limits, &base, &classes, workers)?.is_none() {
-            return Err(Reason::NoFairBehavior);
-        }
+        let known = assume(workers)?;
+        let base = &known.0;
+        let mut classes = known.1.clone();
         let offset = classes.len();
         if offset + a.untils.len() >= u32::MAX as usize {
             return Err(Reason::Product);
@@ -209,50 +415,58 @@ impl<M: Model> Graph<'_, M> {
             })
         }
         let mut live = Live::default();
-        let mut ids = HashMap::new();
-        let mut keys = vec![];
-        let mut projection = vec![];
+        let mut planner = Planner::new(&a, self.states.len());
+        let first = planner.number(vec![root])?;
+        // A node is a state and the number of an obligation set.
+        let mut ids = HashMap::with_hasher(ahash::RandomState::new());
+        let mut keys: Vec<(u32, u32)> = vec![];
+        // The slot in self.out behind each edge.
+        let mut slots: Vec<Vec<u32>> = vec![];
         for &s in &self.roots {
+            let key = (s as u32, first);
             live.init
-                .push(insert(&mut keys, &mut ids, (s, vec![root]), &self.limits)?)
+                .push(insert(&mut keys, &mut ids, key, &self.limits)?)
         }
         let mut i = 0;
         let mut count = 0usize;
         while i < keys.len() {
             self.limits.poll()?;
-            let (s, obligations) = keys[i].clone();
+            let (state, set) = keys[i];
+            let s = state as usize;
             let mut enabled = base.state_bits[s].clone();
             for j in offset..classes.len() {
                 enabled.set(j as u32, true)
             }
             live.state_bits.push(enabled);
-            let mut edges = vec![];
-            let mut slots = vec![];
+            let mut edges = Vec::with_capacity(self.out[s].len());
+            let mut row = Vec::with_capacity(self.out[s].len());
             for (k, e) in self.out[s].iter().enumerate() {
-                a.expand(
-                    &obligations,
+                planner.successors(
+                    set,
+                    s,
                     (&self.states[s], e.action.as_ref(), &self.states[e.to]),
                     &self.limits,
-                    |next, defer| {
+                    |next, met| {
                         if self.limits.product_edges.is_some_and(|n| count >= n)
                             || edges.len() >= u32::MAX as usize - 1
                         {
                             return Err(Reason::Product);
                         }
-                        let target = insert(&mut keys, &mut ids, (e.to, next), &self.limits)?;
+                        let target =
+                            insert(&mut keys, &mut ids, (e.to as u32, next), &self.limits)?;
                         let mut bits: Bits = base.edges[s][k].1.clone();
-                        for (j, &u) in a.untils.iter().enumerate() {
-                            bits.set((offset + j) as u32, !defer[u])
+                        for (j, &met) in met.iter().enumerate() {
+                            bits.set((offset + j) as u32, met)
                         }
                         edges.push((target, bits));
-                        slots.push((s, k));
+                        row.push(k as u32);
                         count += 1;
                         Ok(())
                     },
                 )?
             }
             live.edges.push(edges);
-            projection.push(slots);
+            slots.push(row);
             i += 1;
         }
         drop(ids);
@@ -270,23 +484,28 @@ impl<M: Model> Graph<'_, M> {
                     .enumerate()
                     .map(|(k, (dst, bits))| {
                         let taken: Vec<_> = classes.iter().map(|c| bits.get(c.taken)).collect();
-                        json!({"to":dst,"slot":projection[i][k].1,"taken":taken})
+                        json!({"to":dst,"slot":slots[i][k],"taken":taken})
                     })
                     .collect();
-                rows.push(json!({"state":keys[i].0,"obligations":keys[i].1,"enabled":enabled,"edges":edges}));
+                rows.push(json!({"state":keys[i].0,"obligations":planner.sets[keys[i].1 as usize],"enabled":enabled,"edges":edges}));
             }
             let strong: Vec<_> = classes.iter().map(|c| c.strong).collect();
             *snapshot = json!({"schema":"stateright.product/1","initial":live.init,"strong":strong,
                 "user_classes":offset,"until":a.untils,"rows":rows});
         }
-        drop(keys);
-        drop(base);
+        drop(planner);
+        drop(known);
         let Some(l) = fair::acceptance(&self.limits, &live, &classes, workers)? else {
             return Ok(Verdict::Verified);
         };
         let map = |part: Vec<(u32, u32)>| {
             part.into_iter()
-                .map(|(i, k)| projection[i as usize][k as usize])
+                .map(|(i, k)| {
+                    (
+                        keys[i as usize].0 as usize,
+                        slots[i as usize][k as usize] as usize,
+                    )
+                })
                 .collect::<Vec<Hop>>()
         };
         let prefix = map(l.prefix);

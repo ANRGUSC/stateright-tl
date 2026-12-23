@@ -221,7 +221,7 @@ where
             parent: vec![],
             stats: Stats::default(),
         };
-        let mut ids = HashMap::new();
+        let mut ids = HashMap::with_hasher(ahash::RandomState::new());
         g.limits.poll()?;
         for s in model.init_states() {
             let i = g.intern(&mut ids, s, None, 0)?;
@@ -272,7 +272,7 @@ where
     }
     fn intern(
         &mut self,
-        ids: &mut HashMap<M::State, usize>,
+        ids: &mut HashMap<M::State, usize, ahash::RandomState>,
         s: M::State,
         parent: Option<(usize, usize)>,
         d: usize,
@@ -319,6 +319,7 @@ pub use fair::Fairness;
 mod ltl;
 pub use ltl::Formula;
 mod product;
+pub use product::Assuming;
 mod refinement;
 
 /// Scope is a user declaration, never inferred from Rust code.

@@ -425,3 +425,82 @@ fn evidence() {
     );
     assert!(matches!(g.ranking(|_| false), Err(Verdict::Violated(_))));
 }
+
+#[test]
+fn state_atoms_are_evaluated_once_per_state() {
+    use std::{cell::Cell, rc::Rc};
+    // Every state steps to every state, so each has 21 edges with stuttering.
+    let n = 20;
+    let edges = (0..n).flat_map(|s| (0..n).map(move |t| (s, t))).collect();
+    let m = Net(vec![0], edges, None);
+    let g = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
+    let calls = Rc::new(Cell::new(0));
+    let seen = calls.clone();
+    let below = Formula::state("below", move |s: &u8| {
+        seen.set(seen.get() + 1);
+        *s < n
+    });
+    // Both polarities and several obligation sets share the evaluation.
+    let p = below
+        .clone()
+        .leads_to(below.clone())
+        .and(below.eventually());
+    assert_eq!(g.check(&p, &[]), Verdict::Verified);
+    assert_eq!(calls.get(), usize::from(n));
+}
+
+#[test]
+fn assumptions_are_shared_between_formulas() {
+    use std::{cell::Cell, rc::Rc};
+    let m = Net(vec![0], vec![(0, 2), (2, 0), (0, 1), (1, 1)], None);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let calls = Rc::new(Cell::new(0));
+    let seen = calls.clone();
+    let fs = [Fairness::strong("arrive", move |_, a: &u8, _| {
+        seen.set(seen.get() + 1);
+        *a == 1
+    })];
+    let at = |i| Formula::state("at", move |s: &u8| *s == i);
+    let assuming = g.assuming(&fs);
+    assert_eq!(assuming.check(&at(1).eventually()), Verdict::Verified);
+    assert_eq!(calls.get(), g.stats().edges);
+    assert_eq!(
+        assuming.check_parallel(&at(1).eventually().always(), 2),
+        Verdict::Verified
+    );
+    assert_eq!(calls.get(), g.stats().edges);
+    let verdict = assuming.check(&at(0).always());
+    assert!(matches!(&verdict, Verdict::Violated(t) if g.fair(t, &fs)));
+    assert_eq!(verdict, g.check(&at(0).always(), &fs));
+
+    let never = [Fairness::weak("never", |_, _, _| false).enabled(|_| true)];
+    let assuming = g.assuming(&never);
+    for _ in 0..2 {
+        assert_eq!(
+            assuming.check(&at(1).eventually()),
+            Verdict::Inconclusive(Reason::NoFairBehavior)
+        );
+    }
+}
+
+/// The negation has more branches than are listed in advance.
+#[test]
+fn formulas_with_many_branches() {
+    let n = 10;
+    let ring = |n: u8| Net(vec![0], (0..n).map(|s| (s, (s + 1) % n)).collect(), None);
+    let recurs = |i| {
+        Formula::state("at", move |s: &u8| *s == i)
+            .eventually()
+            .always()
+    };
+    let not_all = || !Formula::all((0..n).map(recurs));
+    let m = ring(n);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    let Verdict::Violated(t) = g.check(&not_all(), &[]) else {
+        panic!()
+    };
+    assert!(g.replay(&t) && g.holds(&t, &not_all()) == Some(false));
+    let m = ring(n - 1);
+    let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
+    assert_eq!(g.check(&not_all(), &[]), Verdict::Verified);
+}
