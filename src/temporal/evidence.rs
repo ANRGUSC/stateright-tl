@@ -116,7 +116,7 @@ where
         use Expr::*;
         let node = match f.0.as_ref() {
             Const(v) => json!(["const", v]),
-            Atom(name, test) => {
+            Atom(name, test, _) => {
                 let truth: Vec<Vec<bool>> = self
                     .out
                     .iter()

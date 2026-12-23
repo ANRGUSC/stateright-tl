@@ -4,7 +4,8 @@ use std::ops::Not;
 pub(super) type Test<S, A> = dyn Fn(&S, Option<&A>, &S) -> bool;
 pub(super) enum Expr<S, A> {
     Const(bool),
-    Atom(String, Box<Test<S, A>>),
+    /// The flag marks a test that reads only the source state.
+    Atom(String, Box<Test<S, A>>, bool),
     Not(Formula<S, A>),
     And(Formula<S, A>, Formula<S, A>),
     Or(Formula<S, A>, Formula<S, A>),
@@ -33,10 +34,10 @@ impl<S, A> Formula<S, A> {
         Self::new(Expr::Const(v))
     }
     pub fn state(name: impl Into<String>, p: impl Fn(&S) -> bool + 'static) -> Self {
-        Self::step(name, move |s, _, _| p(s))
+        Self::new(Expr::Atom(name.into(), Box::new(move |s, _, _| p(s)), true))
     }
     pub fn step(name: impl Into<String>, p: impl Fn(&S, Option<&A>, &S) -> bool + 'static) -> Self {
-        Self::new(Expr::Atom(name.into(), Box::new(p)))
+        Self::new(Expr::Atom(name.into(), Box::new(p), false))
     }
     pub fn and(self, b: Self) -> Self {
         Self::new(Expr::And(self, b))
@@ -102,10 +103,10 @@ impl<S, A> Formula<S, A> {
         let sub = |p: &Self| p.pullback(state.clone(), action.clone());
         match self.0.as_ref() {
             Const(v) => Formula::constant(*v),
-            Atom(n, _) => {
+            Atom(n, ..) => {
                 let e = self.clone();
                 Formula::step(n.clone(), move |s, a, t| {
-                    let Atom(_, p) = e.0.as_ref() else {
+                    let Atom(_, p, _) = e.0.as_ref() else {
                         unreachable!()
                     };
                     p(&state(s), action(s, a, t).as_ref(), &state(t))
@@ -147,7 +148,7 @@ pub(super) fn word<S, A>(
     let sub = |a| word(n, loop_at, a, atom);
     match p.0.as_ref() {
         Const(v) => vec![*v; n],
-        Atom(_, test) => (0..n).map(|i| atom(&**test, i)).collect(),
+        Atom(_, test, _) => (0..n).map(|i| atom(&**test, i)).collect(),
         Not(a) => sub(a).into_iter().map(|x| !x).collect(),
         And(a, b) => sub(a)
             .into_iter()
