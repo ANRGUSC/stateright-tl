@@ -88,8 +88,12 @@ theorem Covered.mono {g : Graph} {t t' : Tableau} {p p' : Product} {nodes : allo
 section
 variable {g : Graph} {t : Tableau}
 
+/-- Tree pointers stay in range. Edge numbers in `via` are one higher and at most `b`. -/
+def Tree (p : Product) (b : ℕ) : Prop :=
+  ∀ u < size p, nth p.via u ≤ b ∧ nth p.parent u < size p
+
 /-- Outcome of looking up or adding the node for `s` and `q`. -/
-structure Interned (g : Graph) (t : Tableau) (p p' : Product) (s q w : ℕ) : Prop where
+structure Interned (g : Graph) (t : Tableau) (p p' : Product) (s q w via parent : ℕ) : Prop where
   ok : ProdOk g t p'
   larger : Larger p p'
   row : p'.row = p.row
@@ -99,11 +103,12 @@ structure Interned (g : Graph) (t : Tableau) (p p' : Product) (s q w : ℕ) : Pr
   lt : w < size p'
   state : stateOf p' w = s
   set : setOf p' w = q
+  tree : ∀ b, Tree p b → via ≤ b → parent < size p' → Tree p' b
 
 @[step]
 theorem intern_spec (p : Product) (s q via parent max : Usize) (ok : ProdOk g t p)
     (hs : s.val < states g) (hq : q.val < t.sets.items.length) (hm : max.val ≤ 4000000000) :
-    intern p s q via parent max ⦃ o p' => ∀ w, o = some w → Interned g t p p' s.val q.val w.val ⦄ := by
+    intern p s q via parent max ⦃ o p' => ∀ w, o = some w → Interned g t p p' s.val q.val w.val via.val parent.val ⦄ := by
   have hsp : size p = p.pairs.left.length := rfl
   unfold intern
   step as ⟨i, i1, i2⟩
@@ -130,7 +135,7 @@ theorem intern_spec (p : Product) (s q via parent max : Usize) (ok : ProdOk g t 
         intro u; rw [nth_push r3, h3]
       refine ⟨⟨r1, by simp only [size]; omega, by simp only [size]; omega, by simp only [size]; omega, ok.edges,
         ok.edge, ok.leaf, fun u hu => ?_, fun u hu => ?_, fun k hk => ?_, ok.edge_lt, ok.leaf_lt⟩,
-        ⟨Ext.push r2, Ext.push r3, Ext.refl _, Ext.refl _, Ext.refl _⟩, rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩
+        ⟨Ext.push r2, Ext.push r3, Ext.refl _, Ext.refl _, Ext.refl _⟩, rfl, rfl, rfl, rfl, ?_, ?_, ?_, ?_⟩
       · simp only [size, hl] at hu
         simp only [stateOf, L]
         split
@@ -145,20 +150,29 @@ theorem intern_spec (p : Product) (s q via parent max : Usize) (ok : ProdOk g t 
       · simp only [size, hl]; omega
       · simp only [stateOf, L]; rw [ite_eq_right (by omega), ite_eq_left hi]
       · simp only [setOf, R]; rw [ite_eq_right (by omega), ite_eq_left hi]
+      · intro b hb hv hpar u hu
+        simp only [size, hl] at hu hpar ⊢
+        rw [nth_push v1, nth_push v1']
+        split
+        · rw [ite_eq_left (by omega)]
+          have := hb u (by omega); simp only [size] at this; exact ⟨this.1, by omega⟩
+        · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+          exact ⟨hv, hpar⟩
   · have hi : i.val < size p := by
       have : i.val ≠ p.pairs.left.length := fun h => ‹¬ i = p.pairs.left.len› (Vec.us_eq.mpr (by simpa using h))
       simp only [size]; omega
     obtain ⟨e1, e2⟩ := i2 hi
     simp only [WP.spec_ok, WP.uncurry', Option.some.injEq]
     rintro _ rfl
-    exact ⟨ok, Larger.refl p, rfl, rfl, rfl, rfl, hi, e1, e2⟩
+    exact ⟨ok, Larger.refl p, rfl, rfl, rfl, rfl, hi, e1, e2, fun _ h _ _ => h⟩
 
 theorem join_loop_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : TabOk nodes t) (p : Product)
     (u e c : Usize) (lim : Limits) (k : Usize) (ok : ProdOk g t p) (hm : lim.nodes.val ≤ 4000000000)
     (hme : lim.edges.val ≤ 4000000000) (he : e.val < g.dst.length) (hc : c.val < t.cases.left.length)
-    (hk : nth t.first c.val ≤ k.val) (hk' : k.val ≤ nth t.first (c.val + 1)) :
+    (hk : nth t.first c.val ≤ k.val) (hk' : k.val ≤ nth t.first (c.val + 1))
+    (tr : Tree p p.dst.length) (hu : u.val < size p) :
     join_loop g t.first t.leaves p u e c lim k ⦃ r p' => r = true → ProdOk g t p' ∧ Larger p p' ∧
-      p'.row = p.row ∧ ∀ j, k.val ≤ j → j < nth t.first (c.val + 1) →
+      p'.row = p.row ∧ Tree p' p'.dst.length ∧ ∀ j, k.val ≤ j → j < nth t.first (c.val + 1) →
         ∃ x, p.dst.length ≤ x ∧ x < p'.dst.length ∧ Stands g t p' e.val j x ⦄ := by
   have hf := tok.first
   have hrange := tok.range c.val hc
@@ -184,9 +198,11 @@ theorem join_loop_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : Tab
       cases o with
       | none => simp [WP.uncurry']
       | some w =>
-        obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9⟩ := h1 w rfl
+        obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9, q10⟩ := h1 w rfl
+        have hup : u.val < size p1 := lt_of_lt_of_le hu q2.left.le
+        have tr1 := q10 via.val (fun x hx => ⟨by have := (tr x hx).1; omega, (tr x hx).2⟩) le_rfl hup
         simp only []
-        rw [← q4] at hdl
+        rw [← q4] at hdl hvia
         have hd1' := q1.edge
         have hd2' := q1.leaf
         step as ⟨a, a1, a2⟩
@@ -216,10 +232,11 @@ theorem join_loop_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : Tab
             simp only [stateOf] at q8 ⊢; rw [q8, hd]
           · rw [nth_push a1, ite_eq_right (by omega), ite_eq_left rfl]
             simp only [setOf] at q9 ⊢; rw [q9, hl]
-        refine WP.spec_mono (join_loop_spec gok tok _ u e c lim k1 ok' hm hme he hc (by omega) (by omega)) ?_
+        refine WP.spec_mono (join_loop_spec gok tok _ u e c lim k1 ok' hm hme he hc (by omega) (by omega)
+          (fun x hx => ⟨by have := (tr1 x hx).1; simp only []; omega, (tr1 x hx).2⟩) hup) ?_
         rintro ⟨r, p2⟩ h2 hr
-        obtain ⟨z1, z2, z3, z4⟩ := h2 hr
-        refine ⟨z1, (q2.trans big).trans z2, by rw [z3]; exact q3, fun j j1 j2 => ?_⟩
+        obtain ⟨z1, z2, z3, z5, z4⟩ := h2 hr
+        refine ⟨z1, (q2.trans big).trans z2, by rw [z3]; exact q3, z5, fun j j1 j2 => ?_⟩
         rcases Nat.lt_or_ge k.val j with hlt | hge
         · obtain ⟨x, x1, x2, x3⟩ := z4 j (by omega) j2
           exact ⟨x, by simp only [] at x1; rw [q4] at a2; omega, x2, x3⟩
@@ -230,15 +247,16 @@ theorem join_loop_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : Tab
   · have : i1.val ≤ k.val := by scalar_tac
     simp only [WP.spec_ok, WP.uncurry']
     intro _
-    exact ⟨ok, Larger.refl p, by trivial, fun j j1 j2 => by omega⟩
+    exact ⟨ok, Larger.refl p, by trivial, tr, fun j j1 j2 => by omega⟩
 termination_by nth t.first (c.val + 1) - k.val
 decreasing_by (have : (1#usize).val = 1 := rfl); omega
 
 @[step]
 theorem join_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : TabOk nodes t) (p : Product)
     (u e c : Usize) (lim : Limits) (ok : ProdOk g t p) (hm : lim.nodes.val ≤ 4000000000)
-    (hme : lim.edges.val ≤ 4000000000) (he : e.val < g.dst.length) (hc : c.val < t.cases.left.length) :
-    join g t p u e c lim ⦃ r p' => r = true → ProdOk g t p' ∧ Larger p p' ∧ p'.row = p.row ∧
+    (hme : lim.edges.val ≤ 4000000000) (he : e.val < g.dst.length) (hc : c.val < t.cases.left.length)
+    (tr : Tree p p.dst.length) (hu : u.val < size p) :
+    join g t p u e c lim ⦃ r p' => r = true → ProdOk g t p' ∧ Larger p p' ∧ p'.row = p.row ∧ Tree p' p'.dst.length ∧
       ∀ j, nth t.first c.val ≤ j → j < nth t.first (c.val + 1) →
         ∃ x, p.dst.length ≤ x ∧ x < p'.dst.length ∧ Stands g t p' e.val j x ⦄ := by
   unfold join
@@ -247,7 +265,7 @@ theorem join_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : TabOk no
   have := (tok.range c.val hc).1
   have hk' : k.val = nth t.first c.val := by rw [hk]
   rw [← hk']
-  exact join_loop_spec gok tok p u e c lim k ok hm hme he hc (by omega) (by omega)
+  exact join_loop_spec gok tok p u e c lim k ok hm hme he hc (by omega) (by omega) tr hu
 
 end
 
@@ -271,9 +289,10 @@ variable {g : Graph} {f : Formula}
 theorem successors_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (t : Tableau) (p : Product)
     (u : Usize) (lim : Limits) (poll : P) (s q e : Usize) (st : Setting g f t) (ok : ProdOk g t p)
     (hm : lim.nodes.val ≤ 4000000000) (hme : lim.edges.val ≤ 4000000000) (hs : s.val < states g)
-    (hq : q.val < t.sets.items.length) (he : nth g.row s.val ≤ e.val) (he' : e.val ≤ nth g.row (s.val + 1)) :
+    (hq : q.val < t.sets.items.length) (he : nth g.row s.val ≤ e.val) (he' : e.val ≤ nth g.row (s.val + 1))
+    (tr : Tree p p.dst.length) (hu : u.val < size p) :
     successors_loop inst g.roots g.row g.dst f t p u lim poll s q e ⦃ r t' p' _ => r = true →
-      Setting g f t' ∧ ProdOk g t' p' ∧ Grows t t' ∧ Larger p p' ∧ p'.row = p.row ∧
+      Setting g f t' ∧ ProdOk g t' p' ∧ Grows t t' ∧ Larger p p' ∧ p'.row = p.row ∧ Tree p' p'.dst.length ∧
       ∀ x, e.val ≤ x → x < nth g.row (s.val + 1) → Covered g t' p' q.val x p.dst.length p'.dst.length ⦄ := by
   have hrow := st.graph.rows.length
   unfold successors_loop
@@ -296,15 +315,15 @@ theorem successors_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (
         have st1 := st.grow c2 c1
         have ok1 := ok.grow c2
         simp only []
-        step with join_spec (g := g) st.graph c1 p u e c lim ok1 hm hme heE c3 as ⟨r1, p1, h2⟩
+        step with join_spec (g := g) st.graph c1 p u e c lim ok1 hm hme heE c3 tr hu as ⟨r1, p1, h2⟩
         split
-        · obtain ⟨d1, d2, d3, d4⟩ := h2 (by assumption)
+        · obtain ⟨d1, d2, d3, d5, d4⟩ := h2 (by assumption)
           step as ⟨e1, he1⟩
           refine WP.spec_mono (successors_loop_spec ans t1 p1 u lim poll2 s q e1 st1 d1 hm hme hs
-            (lt_of_lt_of_le hq c2.sets.le) (by omega) (by omega)) ?_
+            (lt_of_lt_of_le hq c2.sets.le) (by omega) (by omega) d5 (lt_of_lt_of_le hu d2.left.le)) ?_
           rintro ⟨r, t2, p2, p'⟩ h3 hr
-          obtain ⟨z1, z2, z3, z4, z5, z6⟩ := h3 hr
-          refine ⟨z1, z2, c2.trans z3, d2.trans z4, by rw [z5, d3], fun x x1 x2 => ?_⟩
+          obtain ⟨z1, z2, z3, z4, z5, z7, z6⟩ := h3 hr
+          refine ⟨z1, z2, c2.trans z3, d2.trans z4, by rw [z5, d3], z7, fun x x1 x2 => ?_⟩
           rcases Nat.lt_or_ge e.val x with hx | hx
           · obtain ⟨c', w1, w2, w3, w4⟩ := z6 x (by omega) x2
             refine ⟨c', w1, w2, w3, fun k k1 k2 => ?_⟩
@@ -323,15 +342,15 @@ theorem successors_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (
   · have : i1.val ≤ e.val := by scalar_tac
     simp only [WP.spec_ok, WP.uncurry']
     intro _
-    exact ⟨st, ok, Grows.refl t, Larger.refl p, by trivial, fun x x1 x2 => by omega⟩
+    exact ⟨st, ok, Grows.refl t, Larger.refl p, by trivial, tr, fun x x1 x2 => by omega⟩
 termination_by nth g.row (s.val + 1) - e.val
 decreasing_by (have : (1#usize).val = 1 := rfl); omega
 
 theorem start_nodes_loop_spec (t : Tableau) (p : Product) (q : Usize) (lim : Limits) (i : Usize)
     (gok : GraphOk g) (ok : ProdOk g t p) (hm : lim.nodes.val ≤ 4000000000)
     (hq : q.val < t.sets.items.length)
-    (hp : ∀ j < i.val, ∃ u < size p, stateOf p u = nth g.roots j ∧ setOf p u = q.val) :
-    start_nodes_loop g p q lim i ⦃ r p' => r = true → ProdOk g t p' ∧ p'.row = p.row ∧ p'.dst = p.dst ∧
+    (tr : Tree p 0) (hp : ∀ j < i.val, ∃ u < size p, stateOf p u = nth g.roots j ∧ setOf p u = q.val) :
+    start_nodes_loop g p q lim i ⦃ r p' => r = true → ProdOk g t p' ∧ p'.row = p.row ∧ p'.dst = p.dst ∧ Tree p' 0 ∧
       ∀ j < g.roots.length, ∃ u < size p', stateOf p' u = nth g.roots j ∧ setOf p' u = q.val ⦄ := by
   have hsp : size p = p.pairs.left.length := rfl
   unfold start_nodes_loop
@@ -344,10 +363,11 @@ theorem start_nodes_loop_spec (t : Tableau) (p : Product) (q : Usize) (lim : Lim
     cases o with
     | none => simp [WP.uncurry']
     | some w =>
-      obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9⟩ := h1 w rfl
+      obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9, q10⟩ := h1 w rfl
+      have tr1 := q10 0 tr (by simp) (Nat.lt_of_le_of_lt (Nat.zero_le _) q7)
       simp only []
       step as ⟨j, hj⟩
-      refine WP.spec_mono (start_nodes_loop_spec t p1 q lim j gok q1 hm hq (fun x hx => ?_)) ?_
+      refine WP.spec_mono (start_nodes_loop_spec t p1 q lim j gok q1 hm hq tr1 (fun x hx => ?_)) ?_
       · rcases Nat.lt_or_ge x i.val with hlt' | hge
         · obtain ⟨u, u1, u2, u3⟩ := hp x hlt'
           have hr := ok.pairs.right
@@ -357,12 +377,12 @@ theorem start_nodes_loop_spec (t : Tableau) (p : Product) (q : Usize) (lim : Lim
           subst this
           exact ⟨w.val, q7, by rw [q8, hs], q9⟩
       · rintro ⟨r, p2⟩ h2 hr
-        obtain ⟨z1, z2, z3, z4⟩ := h2 hr
-        exact ⟨z1, z2.trans q3, z3.trans q4, z4⟩
+        obtain ⟨z1, z2, z3, z5, z4⟩ := h2 hr
+        exact ⟨z1, z2.trans q3, z3.trans q4, z5, z4⟩
   · have : g.roots.length ≤ i.val := by scalar_tac
     simp only [WP.spec_ok, WP.uncurry']
     intro _
-    exact ⟨ok, by trivial, by trivial, fun j hj => hp j (by omega)⟩
+    exact ⟨ok, by trivial, by trivial, tr, fun j hj => hp j (by omega)⟩
 termination_by g.roots.length - i.val
 decreasing_by scalar_decr_tac
 
@@ -371,6 +391,7 @@ structure Closed (g : Graph) (f : Formula) (t : Tableau) (p : Product) (q : ℕ)
   setting : Setting g f t
   ok : ProdOk g t p
   rows : RowsOk p.row p.dst (size p)
+  tree : Tree p p.dst.length
   roots : ∀ j < g.roots.length, ∃ u < size p, stateOf p u = nth g.roots j ∧ setOf p u = q
   covered : ∀ u < size p, ∀ e, nth g.row (stateOf p u) ≤ e → e < nth g.row (stateOf p u + 1) →
     Covered g t p (setOf p u) e (nth p.row u) (nth p.row (u + 1))
@@ -380,7 +401,7 @@ theorem explore_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (t :
     (hm : lim.nodes.val ≤ 4000000000) (hme : lim.edges.val ≤ 4000000000) (hu : u.val ≤ size p)
     (hq : q < t.sets.items.length) (hset : t.sets.items.val[q]! = set0)
     (hr : p.row.length = u.val + 1) (h0 : nth p.row 0 = 0) (hl : nth p.row u.val = p.dst.length)
-    (hmono : ∀ v < u.val, nth p.row v ≤ nth p.row (v + 1))
+    (hmono : ∀ v < u.val, nth p.row v ≤ nth p.row (v + 1)) (tr : Tree p p.dst.length)
     (roots : ∀ j < g.roots.length, ∃ u < size p, stateOf p u = nth g.roots j ∧ setOf p u = q)
     (cov : ∀ v < u.val, ∀ e, nth g.row (stateOf p v) ≤ e → e < nth g.row (stateOf p v + 1) →
       Covered g t p (setOf p v) e (nth p.row v) (nth p.row (v + 1))) :
@@ -403,10 +424,10 @@ theorem explore_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (t :
     step as ⟨e, he⟩
     have he2 : e.val = nth g.row s.val := by rw [he]
     step with successors_loop_spec ans t p u lim poll s a e st ok hm hme (by omega)
-      (by rw [ha2]; exact ok.set_lt _ hlt) (by omega) (by rw [he2]; exact st.graph.rows.mono _ (by omega))
+      (by rw [ha2]; exact ok.set_lt _ hlt) (by omega) (by rw [he2]; exact st.graph.rows.mono _ (by omega)) tr hlt
       as ⟨r1, t1, p1, poll1, h1⟩
     split
-    · obtain ⟨z1, z2, z3, z4, z5, z6⟩ := h1 (by assumption)
+    · obtain ⟨z1, z2, z3, z4, z5, z7, z6⟩ := h1 (by assumption)
       have hdle := z4.dst.le
       have hr1 : p1.row.length = u.val + 1 := by rw [z5]; exact hr
       step as ⟨row, w1, w2⟩
@@ -420,7 +441,7 @@ theorem explore_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (t :
         fun v hv => ⟨z4.left.nth hv, z4.right.nth (by omega)⟩
       refine explore_loop_spec ans t1 { p1 with row := row } lim poll1 u1 q set0 z1 okr hm hme
         (by simp only [size] at hsz1 hlt ⊢; omega) (lt_of_lt_of_le hq z3.sets.le)
-        (by rw [z3.sets.get hq]; exact hset) (by simp only []; omega) ?_ ?_ ?_ ?_ ?_
+        (by rw [z3.sets.get hq]; exact hset) (by simp only []; omega) ?_ ?_ ?_ z7 ?_ ?_
       · simp only [rw_]; rw [ite_eq_left (by omega)]; exact h0
       · simp only [rw_]; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       · intro v hv
@@ -454,7 +475,7 @@ theorem explore_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (t :
       omega
     simp only [WP.spec_ok, WP.uncurry']
     intro _
-    refine ⟨⟨st, ok, ⟨by omega, h0, by rw [← hu']; exact hl, fun v hv => hmono v (by omega), ok.dst_lt⟩, roots,
+    refine ⟨⟨st, ok, ⟨by omega, h0, by rw [← hu']; exact hl, fun v hv => hmono v (by omega), ok.dst_lt⟩, tr, roots,
       fun v hv => cov v (by omega)⟩, hset⟩
 termination_by 4000000000 - u.val
 decreasing_by (have : (1#usize).val = 1 := rfl); simp only [size] at *; omega
@@ -463,17 +484,17 @@ theorem explore_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (t : Tabl
     (q : Usize) (lim : Limits) (poll : P) (st : Setting g f t) (ok : ProdOk g t p)
     (hm : lim.nodes.val ≤ 4000000000) (hme : lim.edges.val ≤ 4000000000)
     (hq : q.val < t.sets.items.length) (hr : p.row.length = 1) (h0 : nth p.row 0 = 0)
-    (hd : p.dst.length = 0) :
+    (hd : p.dst.length = 0) (hz : size p = 0) :
     explore inst g f t p q lim poll ⦃ r t' p' _ => r = true → Closed g f t' p' q.val ∧
       t'.sets.items.val[q.val]! = t.sets.items.val[q.val]! ⦄ := by
   unfold explore
-  step with start_nodes_loop_spec t p q lim 0#usize st.graph ok hm hq (fun j hj => by simp at hj)
+  step with start_nodes_loop_spec t p q lim 0#usize st.graph ok hm hq (fun x hx => by omega) (fun j hj => by simp at hj)
     as ⟨b, p1, h1⟩
   split
-  · obtain ⟨z1, z2, z3, z4⟩ := h1 (by assumption)
+  · obtain ⟨z1, z2, z3, z5, z4⟩ := h1 (by assumption)
     exact explore_loop_spec ans t p1 lim poll 0#usize q.val _ st z1 hm hme (by simp) hq rfl
       (by rw [z2, hr]; rfl) (by rw [z2]; exact h0) (by rw [z2, z3, hd]; exact h0)
-      (fun v hv => by simp at hv) z4 (fun v hv => by simp at hv)
+      (fun v hv => by simp at hv) (by rw [z3, hd]; exact z5) z4 (fun v hv => by simp at hv)
   · simp [WP.uncurry']
 
 end

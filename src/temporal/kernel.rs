@@ -1386,13 +1386,15 @@ fn tour<P: Poll>(
 }
 
 /// Forget the tableau. A step is a graph state and the position of its edge.
+/// The edge leaves the state, so the subtraction never wraps. Replay would
+/// reject the step if it did.
 fn project(g: &Graph, p: &Product, path: &Path) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < path.edge.len() {
         let s = p.pairs.left[path.from[i]];
         let e = p.edge[path.edge[i]];
-        out.push((s, e - g.row[s]));
+        out.push((s, e.wrapping_sub(g.row[s])));
         i += 1;
     }
     out
