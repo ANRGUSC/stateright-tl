@@ -1,7 +1,7 @@
 import Proofs.Main
 
 /-!
-# Fair CTL* by reduction to singleton-root LTL
+# Fair CTL* by reduction to singleton and batched LTL
 
 The path language includes state observations and quantified subpaths. State
 formulas are the Boolean closure of observations and existential path queries.
@@ -9,7 +9,7 @@ This matches the two evaluation contexts in temporal/ctl_star.rs. Universal
 quantification is the dual of existential quantification.
 
 The bridge below uses the translated Rust refutation kernel. It needs
-correspondence of each actual query's tables, including its single root and
+correspondence of each actual query's tables, including its selected roots and
 negated path formula. No completeness assumption on the kernel is needed:
 the result applies only when every query used in the reduction is conclusive.
 The Rust adapter, caching and the separate optimized product search are outside
@@ -54,6 +54,110 @@ theorem kernel_bit_iff {G : TS} {F : List Fairness} {φ : LTL} {s : ℕ} {b : Bo
   · obtain ⟨_, run, hf, hp⟩ := refute_violated_genuine ans ok rg rf d
     rw [Holds] at hp
     exact ⟨fun _ => ⟨_, ⟨run, hf⟩, Classical.byContradiction hp⟩, fun _ => rfl⟩
+/-- A genuine lasso has its recorded start as the first source even when
+the prefix is empty. -/
+theorem first_source {G : TS} {s : ℕ} {pre cycle : List Step}
+    (h : ValidLasso G s pre cycle) : (unroll pre cycle 0).1 = s := by
+  obtain ⟨_, ne, entry, hp, hc⟩ := h
+  cases pre with
+  | cons x xs =>
+    rcases x with ⟨u, k⟩
+    simp [Leads] at hp
+    simpa [unroll, List.getElem!_eq_getElem?_getD] using hp.1
+  | nil =>
+    cases cycle with
+    | nil => exact False.elim (ne rfl)
+    | cons x xs =>
+      rcases x with ⟨u, k⟩
+      simp [Leads] at hp hc
+      simpa [unroll, List.getElem!_eq_getElem?_getD] using hc.1.trans hp.symm
+
+/-- One call using all unresolved roots. A verified refutation assigns
+false to all of them. A violation assigns true to its start only. -/
+def BatchReply (G : TS) (F : List Fairness) (φ : LTL) (R : ℕ → Prop) (a : Option ℕ) : Prop :=
+  ∃ (P : Type) (inst : Poll P) (g : Graph) (fair : alloc.vec.Vec Class)
+      (f : Formula) (lim : Limits) (p p' : P),
+    Answers inst ∧ RepresentsGraph g {G with initial := R} ∧ RepresentsFairness g fair F ∧
+    Denotes g f f.root.val (.not φ) ∧
+    ((a = none ∧ refute inst g fair f lim p = Result.ok (Outcome.Verified, p')) ∨
+     (∃ t, a = some t.start.val ∧
+       refute inst g fair f lim p = Result.ok (Outcome.Violated t, p')))
+
+theorem batch_reply_sound {G : TS} {F : List Fairness} {φ : LTL} {R : ℕ → Prop} {a : Option ℕ}
+    (h : BatchReply G F φ R a) :
+    match a with
+    | none => ∀ s, R s → ¬ ExistsPath G F φ s
+    | some s => R s ∧ ExistsPath G F φ s := by
+  obtain ⟨P, inst, g, fair, f, lim, p, p', ans, rg, rf, d, out⟩ := h
+  rcases out with ⟨rfl, ok⟩ | ⟨t, rfl, ok⟩
+  · rintro s hs ⟨ρ, ⟨run, hf⟩, hp⟩
+    have he : (ρ 0).1 = s := run.1
+    have hm : R (ρ 0).1 := he.symm ▸ hs
+    have hn := refute_verified_sound ans ok rg rf d ρ ⟨hm, run.2⟩ hf
+    rw [Holds] at hn
+    exact hn hp
+  · obtain ⟨hl, run, hf, hp⟩ := refute_violated_genuine ans ok rg rf d
+    rw [Holds] at hp
+    exact ⟨hl.initial, _, ⟨⟨first_source hl, run.2⟩, hf⟩, Classical.byContradiction hp⟩
+
+/-- A positive bit can instead be justified by replaying a supplied trace.
+Replay expects already validated inputs, unlike the search entry point. -/
+def RecordedPositive (G : TS) (F : List Fairness) (φ : LTL) (R : ℕ → Prop) (s : ℕ) : Prop :=
+  ∃ (g : Graph) (fair : alloc.vec.Vec Class) (f : Formula) (t : Trace),
+    GraphOk g ∧ ClassesOk fair (states g) g.dst.length ∧ FormulaOk f g.dst.length ∧
+    RepresentsGraph g {G with initial := R} ∧ RepresentsFairness g fair F ∧
+    Denotes g f f.root.val (.not φ) ∧ t.start.val = s ∧ refutes g fair f t = Result.ok true
+
+theorem recorded_positive_sound {G : TS} {F : List Fairness} {φ : LTL}
+    {R : ℕ → Prop} {s : ℕ} (h : RecordedPositive G F φ R s) :
+    R s ∧ ExistsPath G F φ s := by
+  obtain ⟨g, fair, f, t, hg, hc, hf, rg, rf, d, rfl, ok⟩ := h
+  have spec := refutes_spec g fair f t hg hc hf
+  rw [ok] at spec
+  simp only [WP.spec_ok] at spec
+  obtain ⟨hl, hfair, hbad⟩ := spec.1 rfl
+  have valid := lasso_of hg rg hl
+  have run := (runOf_iff hg rg _).mp hl.run
+  have hs := fun i => (hl.run.2 i).1
+  have hp : ¬ Holds (runOf t) (.not φ) 0 := fun hh => hbad ((satisfies_iff hf d hs).mpr hh)
+  rw [Holds] at hp
+  exact ⟨valid.initial, runOf t, ⟨⟨first_source valid, run.2⟩, (fairRun_iff rf hs).mp hfair⟩,
+    Classical.byContradiction hp⟩
+
+/-- A finite transcript, indexed by its remaining roots. No call is
+needed if the last positive answer exhausted the set. -/
+inductive Batch (G : TS) (F : List Fairness) (φ : LTL) (labels : ℕ → Bool) :
+    (ℕ → Prop) → Prop where
+  | empty {R : ℕ → Prop} (done : ∀ s, ¬ R s) : Batch G F φ labels R
+  | finish {R : ℕ → Prop} (last : BatchReply G F φ R none)
+      (zero : ∀ s, R s → labels s = false) : Batch G F φ labels R
+  | step {R : ℕ → Prop} {s : ℕ}
+      (hit : BatchReply G F φ R (some s) ∨ RecordedPositive G F φ R s)
+      (one : labels s = true)
+      (rest : Batch G F φ labels (fun t => R t ∧ t ≠ s)) : Batch G F φ labels R
+
+theorem batch_correct {G : TS} {F : List Fairness} {φ : LTL}
+    {labels : ℕ → Bool} {R : ℕ → Prop} (h : Batch G F φ labels R) :
+    ∀ s, R s → (labels s = true ↔ ExistsPath G F φ s) := by
+  induction h with
+  | empty done =>
+    intro s hs
+    exact False.elim (done s hs)
+  | finish last zero =>
+    intro s hs
+    have hn := batch_reply_sound last s hs
+    simp [zero s hs, hn]
+  | @step R s hit one rest ih =>
+    intro t ht
+    by_cases he : t = s
+    · subst t
+      have hpos : R s ∧ ExistsPath G F φ s := by
+        rcases hit with search | replay
+        · exact batch_reply_sound search
+        · exact recorded_positive_sound replay
+      exact ⟨fun _ => hpos.2, fun _ => one⟩
+    · exact ih t ⟨ht, he⟩
+
 end
 
 /-- Only require a label for actual vertices of the completed graph. -/
@@ -141,7 +245,13 @@ def label (o : Oracle) : State → ℕ → Bool
 /-- Local obligations for a table. Only the subqueries actually used in
 this formula are required, with a bit for each vertex. -/
 def Table (D : Domain G) (F : List Fairness) (o : Oracle) (φ : LTL) : Prop :=
-  ∀ s, D.member s → KernelBit G F φ s (o φ s)
+  (∀ s, D.member s → KernelBit G F φ s (o φ s)) ∨ Batch G F φ (o φ) D.member
+
+theorem table_iff {D : Domain G} {o : Oracle} {φ : LTL} (h : Table D F o φ)
+    (s : ℕ) (hs : D.member s) : o φ s = true ↔ ExistsPath G F φ s := by
+  rcases h with single | batch
+  · exact kernel_bit_iff (single s hs)
+  · exact batch_correct batch s hs
 
 def Ready (D : Domain G) (F : List Fairness) (o : Oracle) : Path → Prop
   | .atom _ => True
@@ -169,7 +279,7 @@ theorem flatten_correct {a : Path} (h : Ready D F o a) :
     simp only [flatten, Holds, meaning, ia h.1 ρ hm, ib h.2 ρ hm]
   | ex a ih =>
     intro ρ hm i
-    rw [flatten, Holds, meaning, kernel_bit_iff (h.2 _ (hm i))]
+    rw [flatten, Holds, meaning, table_iff h.2 _ (hm i)]
     constructor
     · rintro ⟨σ, hf, hp⟩
       exact ⟨σ, hf, (ih h.1 σ (stays D (hm i) hf) 0).mp hp⟩
@@ -187,7 +297,7 @@ theorem label_correct {a : State} (h : Checked D F o a) (s : ℕ) (hs : D.member
   | conj a b ia ib | disj a b ia ib =>
     simp [label, satisfies, ia h.1, ib h.2]
   | ex a =>
-    rw [label, satisfies, kernel_bit_iff (h.2 s hs)]
+    rw [label, satisfies, table_iff h.2 s hs]
     constructor
     · rintro ⟨ρ, hf, hp⟩
       exact ⟨ρ, hf, (flatten_correct h.1 ρ (stays D hs hf) 0).mp hp⟩
@@ -204,7 +314,7 @@ theorem initial_results {a : State} (h : Checked D F o a)
       ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) := by
   have hf (s : ℕ) (hs : G.initial s) :
       o (.const true) s = true ↔ ∃ ρ, FairFrom G F s ρ := by
-    rw [kernel_bit_iff (feas s (D.roots s hs))]
+    rw [table_iff feas s (D.roots s hs)]
     simp [ExistsPath, Holds]
   constructor
   · constructor <;> intro hall s hs

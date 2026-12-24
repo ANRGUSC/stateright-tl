@@ -1,14 +1,14 @@
 //! Branching-time model checking by bottom-up labeling of the completed graph.
-use super::{Graph, Model, Reason, Verdict};
+use super::{CtlCertificate, CtlEvidence, Graph, Model, Reason, Verdict};
 use std::{collections::HashMap, ops::Not, rc::Rc};
 
 #[derive(Clone, Copy)]
-enum Paths {
+pub(super) enum Paths {
     All,
     Exists,
 }
 
-enum Expr<S> {
+pub(super) enum Expr<S> {
     Constant(bool),
     State(String, Box<dyn Fn(&S) -> bool>),
     Not(Ctl<S>),
@@ -21,7 +21,7 @@ enum Expr<S> {
 
 /// A CTL state formula. Cloning shares subformulas. Atomic predicates must be pure.
 #[doc = include_str!("../../docs/ctl.md")]
-pub struct Ctl<S>(Rc<Expr<S>>);
+pub struct Ctl<S>(pub(super) Rc<Expr<S>>);
 
 impl<S> Clone for Ctl<S> {
     fn clone(&self) -> Self {
@@ -95,7 +95,7 @@ impl<S> Ctl<S> {
         Self(Rc::new(Expr::Globally(Paths::All, self)))
     }
 
-    fn id(&self) -> *const Expr<S> {
+    pub(super) fn id(&self) -> *const Expr<S> {
         Rc::as_ptr(&self.0)
     }
 }
@@ -129,6 +129,22 @@ impl<M: Model> Graph<'_, M> {
 
     /// Truth of a CTL formula at each state in [Self::states] order.
     pub fn ctl_labels(&self, formula: &Ctl<M::State>) -> Result<Vec<bool>, Reason> {
+        self.ctl_evaluate(formula, None)
+    }
+
+    /// Export the labels of every subformula and the discovery ranks of
+    /// least fixed points. Use [Self::ctl_problem] to validate these separately.
+    pub fn ctl_certificate(&self, formula: &Ctl<M::State>) -> Result<CtlCertificate, Reason> {
+        let mut cert = CtlCertificate { rows: Vec::new() };
+        self.ctl_evaluate(formula, Some(&mut cert))?;
+        Ok(cert)
+    }
+
+    fn ctl_evaluate(
+        &self,
+        formula: &Ctl<M::State>,
+        mut cert: Option<&mut CtlCertificate>,
+    ) -> Result<Vec<bool>, Reason> {
         use Expr::*;
         self.limits.poll()?;
         let n = self.states.len();
@@ -160,6 +176,8 @@ impl<M: Model> Graph<'_, M> {
                 continue;
             }
             let labels = |f: &Ctl<_>| &values[&f.id()];
+            let mut ranks = Vec::new();
+            let record = cert.is_some().then_some(&mut ranks);
             let value = match &*term.0 {
                 Constant(v) => vec![*v; n],
                 State(_, test) => {
@@ -191,9 +209,13 @@ impl<M: Model> Graph<'_, M> {
                         })
                         .collect()
                 }
-                Until(paths, guard, goal) => {
-                    self.ctl_until(&reverse, *paths, Some(labels(guard)), labels(goal).clone())?
-                }
+                Until(paths, guard, goal) => self.ctl_until(
+                    &reverse,
+                    *paths,
+                    Some(labels(guard)),
+                    labels(goal).clone(),
+                    record,
+                )?,
                 Globally(paths, a) => {
                     // EG p = !AF !p, AG p = !EF !p.
                     let dual = match paths {
@@ -201,12 +223,18 @@ impl<M: Model> Graph<'_, M> {
                         Paths::Exists => Paths::All,
                     };
                     let bad = labels(a).iter().map(|v| !v).collect();
-                    self.ctl_until(&reverse, dual, None, bad)?
+                    self.ctl_until(&reverse, dual, None, bad, record)?
                         .into_iter()
                         .map(|v| !v)
                         .collect()
                 }
             };
+            if let Some(c) = &mut cert {
+                c.rows.push(CtlEvidence {
+                    labels: value.clone(),
+                    ranks,
+                });
+            }
             values.insert(term.id(), value);
         }
         self.limits.poll()?;
@@ -221,7 +249,12 @@ impl<M: Model> Graph<'_, M> {
         paths: Paths,
         guard: Option<&[bool]>,
         mut result: Vec<bool>,
+        mut ranks: Option<&mut Vec<usize>>,
     ) -> Result<Vec<bool>, Reason> {
+        if let Some(r) = &mut ranks {
+            r.resize(result.len(), 0);
+        }
+        let mut discovery = 0;
         let mut work: Vec<_> = (0..result.len()).filter(|&s| result[s]).collect();
         let mut needed: Vec<_> = self
             .out
@@ -239,6 +272,12 @@ impl<M: Model> Graph<'_, M> {
                 }
                 needed[pred] -= 1;
                 if needed[pred] == 0 {
+                    // Every required successor has already been discovered.
+                    // The stack order need not give a shortest-path distance.
+                    if let Some(r) = &mut ranks {
+                        discovery += 1;
+                        r[pred] = discovery;
+                    }
                     result[pred] = true;
                     work.push(pred);
                 }

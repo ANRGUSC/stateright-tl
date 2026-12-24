@@ -75,3 +75,7 @@ required-features = ["temporal"]
 [[example]]
 name = "matched"
 required-features = ["temporal"]
+
+[[example]]
+name = "ctl_certificate"
+required-features = ["temporal"]

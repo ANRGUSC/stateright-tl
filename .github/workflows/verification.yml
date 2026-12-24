@@ -50,6 +50,8 @@ jobs:
         env:
           FETCH_MATHLIB: 1
         run: verification/check.sh --proofs
+      - name: Check CTL semantics and exported discovery ranks
+        run: sh verification/branch.sh
       - name: Break the kernel and require the proofs to fail
         run: verification/controls.sh
   mutants:
