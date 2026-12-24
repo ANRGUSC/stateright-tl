@@ -29,7 +29,9 @@ The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) 
 
 ## Temporal verification
 
-The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The proofs cover a bounded model and supplied finite data.
+The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The certificates cover a bounded model and supplied finite data.
+
+`Graph::check` runs a decision procedure that is [proved correct in Lean](docs/temporal/verified.md) from its Rust source: `Verified` holds on every fair execution, and every counterexample is genuine. The proofs start at the explored graph. Whether the model matches the real system is not covered.
 
 This branch adds an optional exact finite-state checker for existing Rust models. Start with [the migration guide](docs/temporal/guide.md), [results and limits](STATUS.md), [formal semantics](docs/temporal/semantics.md) and [reproduction instructions](validation/README.md).
 
