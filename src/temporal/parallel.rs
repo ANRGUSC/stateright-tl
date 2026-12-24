@@ -1,4 +1,4 @@
-//! Forward/backward decomposition with independent Kosaraju passes.
+//! Sequential Tarjan or parallel forward/backward decomposition with independent Kosaraju passes.
 //! No pruning or symmetry assumptions. Does not replace Streett acceptance.
 use super::*;
 use std::thread;
@@ -195,6 +195,87 @@ pub(super) fn partition<T: Target + Sync>(
     let Some(seed) = active.iter().position(|&x| x) else {
         return Ok(vec![0; out.len()]);
     };
+    if workers == 1 {
+        return tarjan(out, l, active);
+    }
+    kosaraju(out, l, workers, active, seed)
+}
+
+// Inspired by verse-lab/Lasso's TarjanSCC and StreettPrune. Close only
+// maximal SCCs of the induced graph. CTL* can change active between rounds.
+// This Rust implementation does not inherit the Lean proof.
+fn tarjan<T: Target>(out: &[Vec<T>], l: &Limits, active: &[bool]) -> Result<Vec<usize>, Reason> {
+    let n = out.len();
+    let mut index = vec![n; n];
+    let mut low = vec![0; n];
+    // A discovered vertex with label n is still on the component stack.
+    let mut label = vec![n; n];
+    let mut pending = Vec::new();
+    let mut frames = Vec::new();
+    let mut next = 0;
+    for root in 0..n {
+        l.poll()?;
+        if !active[root] {
+            label[root] = 0;
+            continue;
+        }
+        if index[root] != n {
+            continue;
+        }
+        frames.push((root, 0));
+        while let Some((v, k)) = frames.pop() {
+            l.poll()?;
+            if k == 0 {
+                index[v] = next;
+                low[v] = next;
+                next += 1;
+                pending.push(v);
+            }
+            if let Some(edge) = out[v].get(k) {
+                frames.push((v, k + 1));
+                let w = edge.target();
+                if active[w] {
+                    if index[w] == n {
+                        frames.push((w, 0));
+                    } else if label[w] == n {
+                        low[v] = low[v].min(index[w]);
+                    }
+                }
+                continue;
+            }
+            if low[v] == index[v] {
+                // DFS order can differ from ID order. Preserve canonical labels.
+                let mut start = pending.len();
+                let mut least = v;
+                loop {
+                    l.poll()?;
+                    start -= 1;
+                    let w = pending[start];
+                    least = least.min(w);
+                    if w == v {
+                        break;
+                    }
+                }
+                for w in pending.drain(start..) {
+                    label[w] = least;
+                }
+            }
+            if let Some(&(parent, _)) = frames.last() {
+                low[parent] = low[parent].min(low[v]);
+            }
+        }
+    }
+    l.poll()?;
+    Ok(label)
+}
+
+fn kosaraju<T: Target + Sync>(
+    out: &[Vec<T>],
+    l: &Limits,
+    workers: usize,
+    active: &[bool],
+    seed: usize,
+) -> Result<Vec<usize>, Reason> {
     let rev = Csr::reverse(out, l)?;
     let n = out.len();
     let mut part = vec![0u8; n];
@@ -295,4 +376,54 @@ pub(super) fn partition<T: Target + Sync>(
         l.poll()
     })?;
     Ok(result)
+}
+
+#[cfg(test)]
+mod scc_tests {
+    use super::*;
+
+    struct ArcTo(usize);
+    impl Target for ArcTo {
+        fn target(&self) -> usize {
+            self.0
+        }
+    }
+
+    #[test]
+    fn every_three_vertex_induced_graph() {
+        let l = Limits::default();
+        for bits in 0..512 {
+            let out: Vec<Vec<_>> = (0..3)
+                .map(|i| {
+                    (0..3)
+                        .filter(|j| bits & (1 << (3 * i + j)) != 0)
+                        .map(ArcTo)
+                        .collect()
+                })
+                .collect();
+            for mask in 0..8 {
+                let active: Vec<_> = (0..3).map(|i| mask & (1 << i) != 0).collect();
+                let old = kosaraju(&out, &l, 1, &active, 0).unwrap();
+                assert_eq!(
+                    partition(&out, &l, 1, &active).unwrap(),
+                    old,
+                    "graph {bits}, mask {mask}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn deep_cycle_and_pruned_chain() {
+        let n = 100_000;
+        let out: Vec<_> = (0..n).map(|i| vec![ArcTo((i + 1) % n)]).collect();
+        let mut active = vec![true; n];
+        let l = Limits::default();
+        assert_eq!(partition(&out, &l, 1, &active).unwrap(), vec![0; n]);
+        active[0] = false;
+        assert_eq!(
+            partition(&out, &l, 1, &active).unwrap(),
+            (0..n).collect::<Vec<_>>()
+        );
+    }
 }
