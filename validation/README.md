@@ -135,4 +135,4 @@ python3 validation/campaign.py 123719 2048
 python3 validation/lasso_mutants.py DIR     # DIR as used with setup.sh --build
 ```
 
-On 24 December 2026 all 18,960 cases agreed three ways. The mutation run breaks the bridge in 17 ways, one at a time, and requires the tests in tests/lasso.rs to notice. The first run left two alive. One was a gap: no test had a step predicate that depended on the ends of the step. The other mutant did not do what it claimed. With the test added and the mutant corrected all 17 are killed.
+On 24 December 2026 all 18,960 cases agreed three ways. The mutation run breaks the bridge in 18 ways, one at a time, and requires the tests in tests/lasso.rs to notice. The first run left two alive. One was a gap: no test had a step predicate that depended on the ends of the step. The other mutant did not do what it claimed. With the test added and the mutant corrected all 18 are killed.

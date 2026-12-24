@@ -121,10 +121,10 @@ def against_baseline(rows, malachite, problems):
 
 
 def spread(values):
-    """Median and interquartile range."""
+    """Median, with the interquartile range or, for fewer than four values, the full range."""
     values = sorted(values)
     if len(values) < 4:
-        return [round(statistics.median(values), 3), None]
+        return [round(statistics.median(values), 3), round(values[-1] - values[0], 3)]
     q = statistics.quantiles(values, n=4)
     return [round(q[1], 3), round(q[2] - q[0], 3)]
 
@@ -169,8 +169,8 @@ def markdown(summary):
     text.append(table(["model", "states", "steps with stutters", "explore", "Rust process peak KiB, by backend", "worker peak KiB"],
                       [[n, m["states"], m["steps"], round(m["explore_ms"], 1), m["peaks"], m["worker_peak_kib"]]
                        for n, m in summary["models"].items()]))
-    text.append("## Time for all queries with a verdict, median over trials (IQR)\n")
-    show = lambda e, p: "" if p not in e else f"{e[p][0]}" + (f" ({e[p][1]})" if e[p][1] is not None else "")
+    text.append("## Time for all queries with a verdict, median over trials (interquartile range, or full range for fewer than four trials)\n")
+    show = lambda e, p: "" if p not in e else f"{e[p][0]}" + f" ({e[p][1]})"
     rows = [[e["backend"], e["model"], e["engine"], e["verdict"], e["queries"], *(show(e, p + "_ms") for p in PHASES)]
             for e in summary["times"]]
     text.append(table(["backend", "model", "engine", "verdict", "queries", *PHASES], rows))

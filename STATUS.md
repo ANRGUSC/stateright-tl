@@ -1,5 +1,9 @@
 # Stateright temporal branch | engineering report
 
+## A second LTL engine
+
+The optional feature `temporal-lasso` lets [Lasso](https://github.com/verse-lab/Lasso), verified in Lean, decide the queries of `Graph::check`, alone or together with the Rust engine. See the [guide](docs/temporal/lasso.md), the [design and tests](integration/lasso/README.md) and the [measurements](integration/lasso/results/README.md). Both engines agreed on 217 queries of real models, including all 162 of the first experiment and Malachite with 694,774 states, on 18,960 cases that the subset oracle also decided, and on over 50,000 generated queries with nested operators, parallel steps and mixed fairness. Proved in Lean: the answer is right for the graph and predicate values the worker has decoded. Tested only: encoding, decoding and everything before them. Known limits: x86-64 Linux, no counterpart to product and memory limits, quadratic time for violations with very long cycles.
+
 ## Upstream sync through 82a0b94
 
 The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.
