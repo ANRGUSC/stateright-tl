@@ -297,6 +297,76 @@ pub(super) enum Evidence {
     Replay(std::vec::IntoIter<Vec<Trace>>),
 }
 
+struct Batch<'a> {
+    limits: &'a Limits,
+    product: kernel::Limits,
+    tables: &'a mut Tables,
+    negated: kernel::Formula,
+    replay: Option<std::vec::IntoIter<Trace>>,
+    collect: bool,
+    found: Vec<Trace>,
+    labels: Vec<bool>,
+    reason: Option<Reason>,
+}
+
+impl star_step::Batch for Batch<'_> {
+    fn empty(&self) -> bool {
+        self.tables.graph.roots.is_empty()
+    }
+
+    fn query(&mut self) -> star_step::Reply {
+        use star_step::{Reply, Request};
+        if let Err(reason) = self.limits.poll() {
+            self.reason = Some(reason);
+            return Reply::Stopped;
+        }
+        let request = match &mut self.replay {
+            None => Request::Search,
+            Some(row) => match row.next() {
+                Some(t) => Request::Replay(kernel::Trace {
+                    start: t.start,
+                    prefix: t.prefix,
+                    cycle: t.cycle,
+                }),
+                None => Request::Residual,
+            },
+        };
+        let mut watch = Watch {
+            limits: self.limits,
+            reason: None,
+            calls: 0,
+        };
+        let reply = star_step::step(
+            &self.tables.graph,
+            &self.tables.fair,
+            &self.negated,
+            &self.product,
+            &mut watch,
+            request,
+        );
+        self.reason = watch.reason;
+        reply
+    }
+
+    fn record(&mut self, t: kernel::Trace) -> bool {
+        let start = t.start;
+        let roots = &mut self.tables.graph.roots;
+        let Some(index) = roots.iter().position(|&s| s == start) else {
+            return false;
+        };
+        self.labels[start] = true;
+        roots.swap_remove(index);
+        if self.collect {
+            self.found.push(Trace {
+                start,
+                prefix: t.prefix,
+                cycle: t.cycle,
+            });
+        }
+        true
+    }
+}
+
 impl<M: Model> Graph<'_, M> {
     /// Refute !path. A lasso proves one positive root. A Verified reply
     /// excludes all remaining roots at once, even when no fair run exists.
@@ -335,9 +405,8 @@ impl<M: Model> Graph<'_, M> {
             return Err(Reason::Unsupported("CTL* kernel table limit".into()));
         }
         let negated = formula(flat.nodes, atoms);
-        let mut labels = vec![false; self.states.len()];
-        let mut found = Vec::new();
-        let mut replay = match evidence {
+        let labels = vec![false; self.states.len()];
+        let replay = match evidence {
             Evidence::Replay(rows) => Some(
                 rows.next()
                     .ok_or_else(|| Reason::Invalid("missing CTL* row".into()))?
@@ -346,67 +415,34 @@ impl<M: Model> Graph<'_, M> {
             _ => None,
         };
         tables.graph.roots = (0..labels.len()).collect();
-        while !tables.graph.roots.is_empty() {
-            use star_step::{Reply, Request};
-            self.limits.poll()?;
-            let request = match &mut replay {
-                None => Request::Search,
-                Some(row) => match row.next() {
-                    Some(t) => Request::Replay(kernel::Trace {
-                        start: t.start,
-                        prefix: t.prefix,
-                        cycle: t.cycle,
-                    }),
-                    None => Request::Residual,
-                },
-            };
-            let mut watch = Watch {
-                limits: &self.limits,
-                reason: None,
-                calls: 0,
-            };
-            let reply = star_step::step(
-                &tables.graph,
-                &tables.fair,
-                &negated,
-                &self.product_limits(),
-                &mut watch,
-                request,
-            );
-            let start = match reply {
-                Reply::Finish => break,
-                Reply::Found(t) => {
-                    let start = t.start;
-                    if matches!(evidence, Evidence::Collect(_)) {
-                        found.push(Trace {
-                            start,
-                            prefix: t.prefix,
-                            cycle: t.cycle,
-                        });
-                    }
-                    start
-                }
-                Reply::BadWitness => return Err(Reason::Invalid("bad CTL* witness".into())),
-                Reply::MissingWitness => {
-                    return Err(Reason::Invalid("missing CTL* witness".into()));
-                }
-                Reply::Stopped => return Err(watch.reason.unwrap_or(Reason::Product)),
-                Reply::Internal => return Err(Reason::Internal("CTL* kernel error".into())),
-            };
-            let roots = &mut tables.graph.roots;
-            let Some(index) = roots.iter().position(|&s| s == start) else {
-                return Err(Reason::Internal("incorrect CTL* root".into()));
-            };
-            labels[start] = true;
-            roots.swap_remove(index);
+        use star_step::Reply;
+        let mut batch = Batch {
+            limits: &self.limits,
+            product: self.product_limits(),
+            tables,
+            negated,
+            replay,
+            collect: matches!(evidence, Evidence::Collect(_)),
+            found: Vec::new(),
+            labels,
+            reason: None,
+        };
+        match star_step::run(&mut batch) {
+            Reply::Finish => {}
+            Reply::BadWitness => return Err(Reason::Invalid("bad CTL* witness".into())),
+            Reply::MissingWitness => return Err(Reason::Invalid("missing CTL* witness".into())),
+            Reply::Stopped => return Err(batch.reason.unwrap_or(Reason::Product)),
+            Reply::Internal | Reply::Found(_) => {
+                return Err(Reason::Internal("CTL* kernel error".into()));
+            }
         }
-        if replay.is_some_and(|mut row| row.next().is_some()) {
+        if batch.replay.is_some_and(|mut row| row.next().is_some()) {
             return Err(Reason::Invalid("extra CTL* witness".into()));
         }
         if let Evidence::Collect(rows) = evidence {
-            rows.push(found);
+            rows.push(batch.found);
         }
         self.limits.poll()?;
-        Ok(labels)
+        Ok(batch.labels)
     }
 }

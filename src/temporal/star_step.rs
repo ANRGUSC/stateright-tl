@@ -50,3 +50,26 @@ pub fn step<P: Poll>(
         },
     }
 }
+
+/// Host operations for the unresolved roots, result labels and trace stream.
+pub trait Batch {
+    fn empty(&self) -> bool;
+    fn query(&mut self) -> Reply;
+    fn record(&mut self, t: Trace) -> bool;
+}
+
+/// A successful batch always returns Finish. A failed query or root
+/// update exits before the host can publish any labels.
+pub fn run<B: Batch>(batch: &mut B) -> Reply {
+    while !batch.empty() {
+        match batch.query() {
+            Reply::Found(t) => {
+                if !batch.record(t) {
+                    return Reply::Internal;
+                }
+            }
+            other => return other,
+        }
+    }
+    Reply::Finish
+}
