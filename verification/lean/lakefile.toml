@@ -1,0 +1,11 @@
+name = "stateright-verification"
+defaultTargets = ["StaterightVerification"]
+
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "nightly-2026.12.24-e70d34e"
+subDir = "backends/lean"
+
+[[lean_lib]]
+name = "StaterightVerification"
