@@ -50,6 +50,8 @@ jobs:
         env:
           FETCH_MATHLIB: 1
         run: verification/check.sh --proofs
+      - name: Check CTL semantics and exported discovery ranks
+        run: sh verification/branch.sh
       - name: Break the kernel and require the proofs to fail
         run: verification/controls.sh
   mutants:
@@ -62,3 +64,14 @@ jobs:
       - run: cargo fetch
       - name: Break the Rust source and require the tests to fail
         run: python3 validation/checker_mutants.py
+  branching:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cross-check branching-time engines and measure nested fairness
+        run: |
+          cargo test --release --features temporal --test ctl_cert --test fair_ctl_star
+          cargo test --release --features temporal --test fair_ctl_star branching_costs -- --ignored --nocapture
