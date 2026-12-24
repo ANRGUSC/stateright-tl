@@ -1,0 +1,20 @@
+name: Lasso comparison
+on:
+  push:
+    branches: [explore/lasso-scc]
+    paths: ['integration/lasso/**', '.github/workflows/lasso-experiment.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash integration/lasso/run.sh
+        if: hashFiles('integration/lasso/run.sh') != ''
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison
+          path: results/
