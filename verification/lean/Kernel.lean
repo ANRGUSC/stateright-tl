@@ -29,8 +29,8 @@ namespace kernel
 @[global_simps, irreducible] def kernel.TABLE : Std.Usize := 1000000000#usize
 
 /-- [kernel::kernel::BUCKETS]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 21:0-21:30 -/
-@[global_simps, irreducible] def kernel.BUCKETS : Std.Usize := 65536#usize
+    Source: 'src/../../../src/temporal/kernel.rs', lines 21:0-21:29 -/
+@[global_simps, irreducible] def kernel.BUCKETS : Std.Usize := 1024#usize
 
 /-- [kernel::kernel::Graph]
     Source: 'src/../../../src/temporal/kernel.rs', lines 24:0-28:1
