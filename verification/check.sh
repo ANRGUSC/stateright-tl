@@ -11,7 +11,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 # The crate must compile the very file that was translated, and call it.
 python3 -I "$here/shipped.py" "$here/.."
 grep -q 'path = "../../../src/temporal/kernel.rs"' "$here/extract/src/lib.rs"
-if grep -nE 'cfg|unsafe|extern|include|macro_rules|debug_assert|#\[' "$here/../src/temporal/kernel.rs"; then
+if grep -nE 'cfg|unsafe|extern|include|macro_rules|debug_assert|#\[' "$here/../src/temporal/kernel.rs" "$here"/../src/temporal/*_step.rs "$here/../src/temporal/roots.rs"; then
     echo "The kernel must not use the constructs above." >&2
     exit 1
 fi

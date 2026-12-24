@@ -9,9 +9,9 @@ refines a BranchStar batch action. The driver below uses a list of roots
 in storage order and a label map. Its two removal rules describe the final
 slot and interior slot cases of Vec::swap_remove.
 
-The driver model assumes that Rust supplies the represented tables at
-each call, implements the indicated list and label operations, and only
-returns labels on success. Invocation order, table building, storage,
+The translated loop refines this model under local callback contracts.
+The host supplies the represented tables, performs the list and label
+operations, and only publishes labels on success. Table building, storage,
 predicate evaluation and formula caching are outside this source proof.
 -/
 namespace BranchStar.Rust
@@ -155,9 +155,81 @@ inductive Driver (G : TS) (F : List Fairness) (φ : LTL) :
       (rest : Driver G F φ next (mark labels t.start.val) result) :
       Driver G F φ roots labels result
 
+/-- Local obligations on the host adapter. Only a successful record
+needs to preserve the invariant and remove one chosen root. -/
+structure Adapter {B : Type} (ops : kernel.star_step.Batch B)
+    (G : TS) (F : List Fairness) (φ : LTL) where
+  valid : B → Prop
+  roots : B → List ℕ
+  labels : B → ℕ → Bool
+  empty : ∀ b, valid b → ops.empty b = Result.ok ((roots b).isEmpty)
+  query : ∀ b, valid b → roots b ≠ [] → ∃ r c, ops.query b = Result.ok (r,c) ∧
+    labels c = labels b ∧
+    (r = .Stopped ∨ Call G F φ (roots b) r)
+  record : ∀ b c t, valid b → roots b ≠ [] → ops.query b = Result.ok (.Found t,c) →
+    ∃ ok d, ops.record c t = Result.ok (ok,d) ∧
+      (ok = true → valid d ∧ Remove t.start.val (roots b) (roots d) ∧
+        labels d = mark (labels b) t.start.val)
+
+variable {B : Type} {ops : kernel.star_step.Batch B}
+
+private theorem bind_ok {α β : Type} (x : α) (f : α → Result β) :
+    (Result.ok x >>= f) = f x := rfl
+
+theorem run_loop_driver (a : Adapter ops G F φ) (b : B) (hb : a.valid b)
+    {z : B} (h : kernel.star_step.run_loop ops b = Result.ok (.Finish,z)) :
+    Driver G F φ (a.roots b) (a.labels b) (a.labels z) := by
+  unfold kernel.star_step.run_loop at h
+  rw [a.empty b hb] at h
+  by_cases he : a.roots b = []
+  · rw [he] at h ⊢
+    change Result.ok (Reply.Finish,b) = Result.ok (.Finish,z) at h
+    cases h
+    exact .empty _
+  have hn : (a.roots b).isEmpty = false := by simp [he]
+  obtain ⟨r,c,hq,labels,hc⟩ := a.query b hb he
+  simp only [hn, hq, bind_ok, Bool.false_eq_true, ite_false] at h
+  cases r with
+  | Finish =>
+    cases h
+    rw [labels]
+    exact .finish (hc.resolve_left (by intro e; cases e))
+  | Found t =>
+    obtain ⟨ok,d,hr,post⟩ := a.record b c t hb he hq
+    simp only [hr, bind_ok] at h
+    cases ok with
+    | false => cases h
+    | true =>
+      obtain ⟨hd,drop,mark_eq⟩ := post rfl
+      have small := (remove_perm drop).length_eq
+      have ih := run_loop_driver a d hd h
+      rw [mark_eq] at ih
+      exact .found (hc.resolve_left (by intro e; cases e)) drop ih
+  | _ => cases h
+termination_by (a.roots b).length
+decreasing_by simp only [List.length_cons] at small; omega
+
+theorem run_driver (a : Adapter ops G F φ) {b z : B} (hb : a.valid b)
+    (h : kernel.star_step.run ops b = Result.ok (.Finish,z)) :
+    Driver G F φ (a.roots b) (a.labels b) (a.labels z) :=
+  run_loop_driver a b hb h
+
+/-- Success of the translated loop with a view of the incoming roots,
+zeroed labels and final result. -/
+def RunRow (G : TS) (F : List Fairness) (φ : LTL) (n : ℕ) (result : ℕ → Bool) : Prop :=
+  ∃ (B : Type) (ops : kernel.star_step.Batch B) (a : Adapter ops G F φ) (b z : B),
+    a.valid b ∧ a.roots b = List.range n ∧ a.labels b = (fun _ => false) ∧
+    kernel.star_step.run ops b = Result.ok (.Finish,z) ∧ a.labels z = result
+
+theorem row_driver {n : ℕ} (h : RunRow G F φ n after) :
+    Driver G F φ (List.range n) (fun _ => false) after := by
+  obtain ⟨_, _, a, b, _, hb, hr, hl, h, rfl⟩ := h
+  rw [← hr, ← hl]
+  exact run_driver a hb h
+
 theorem batch_receipt (h : Driver G F φ roots before after) (unique : roots.Nodup)
     (zero : ∀ s ∈ roots, before s = false) :
-    Batch G F φ after (fun s => s ∈ roots) ∧ ∀ s, before s = true → after s = true := by
+    BranchStar.Batch G F φ after (fun s => s ∈ roots) ∧ ∀ s, before s = true → after s = true := by
   induction h with
   | empty => exact ⟨.empty (by simp), fun _ h => h⟩
   | finish reply =>
@@ -208,7 +280,7 @@ def Gated (D : Domain G) (F : List Fairness) (o : Oracle) (φ : LTL) : Prop :=
     (∀ i, D.member i ↔ i < n.val) ∧
     (∀ i, D.member i → o φ i = shared.val[i]!) ∧
     kernel.shared_step.agrees shared reference n = Result.ok true ∧
-    Driver G F φ (List.range n.val) (fun _ => false) (fun i => reference.val[i]!)
+    RunRow G F φ n.val (fun i => reference.val[i]!)
 
 theorem driver_row (h : Gated D F o φ) : SharedStar.Row D F o φ := by
   obtain ⟨shared, reference, n, bounds, read, pass, run⟩ := h
@@ -216,7 +288,7 @@ theorem driver_row (h : Gated D F o φ) : SharedStar.Row D F o φ := by
   have dom : D.member = (fun s => s ∈ List.range n.val) :=
     funext fun s => propext ((bounds s).trans List.mem_range.symm)
   rw [dom]
-  exact (batch_receipt run List.nodup_range (fun _ _ => rfl)).1
+  exact (batch_receipt (row_driver run) List.nodup_range (fun _ _ => rfl)).1
 
 open SharedStar
 

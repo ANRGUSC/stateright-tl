@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 cleanup() {
     if [ "$?" -ne 0 ]; then
-        for log in audit embed worklist star link bad.log; do
+        for log in audit embed worklist ctlbridge star link bad.log; do
             if [ -f "$work/$log" ]; then tail -80 "$work/$log"; fi
         done
     fi
@@ -27,6 +27,9 @@ grep -q 'Changed theorem inventory' "$work/missing"
 LEAN_PATH="$work" lean -o "$work/BranchWorklist.olean" BranchWorklist.lean > "$work/worklist"
 cat "$work/worklist"
 python3 branch_audit.py BranchWorklist.lean "$work/worklist"
+(cd lean && lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean ../CTLBridge.lean' _ "$work") > "$work/ctlbridge"
+cat "$work/ctlbridge"
+python3 branch_audit.py CTLBridge.lean "$work/ctlbridge"
 (cd "$work" && LEAN_PATH=. lean -o Example.olean Example.lean)
 LEAN_PATH="$work" lean BranchSample.lean
 LEAN_PATH="$work" lean BranchControls.lean

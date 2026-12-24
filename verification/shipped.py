@@ -32,3 +32,20 @@ need(re.fullmatch(r"(#\[allow\([\w:,\s]*\)\]\s*)?", found[0][0]), "the kernel mo
 need(not (src / "temporal/kernel").exists(), "there must be no other kernel module.")
 for name in ("check", "refute", "feasible"):
     need(re.search(rf"\|w\| kernel::{name}\(", lower), f"lower.rs must call kernel::{name}.")
+
+# Check wiring separately from the semantic proofs of the translated functions.
+extract = code(src.parent / "verification/extract/src/lib.rs")
+for module, (host, calls) in {
+    "ctl_step": ("ctl", ["drive", "threshold"]),
+    "star_step": ("lower", ["star_step::step", "star_step::run"]),
+    "shared_step": ("ctl_star", ["shared_step::agrees"]),
+    "roots": ("ctl_star", ["roots::decide"]),
+}.items():
+    found = re.findall(attributes + rf"([^\n;{{}}]*)\bmod\s+{module}\s*(;|{{)", temporal)
+    need(len(found) == 1 and found[0][1:] == ("", ";"), f"Expected one plain {module} module.")
+    need(re.fullmatch(r"(#\[allow\([\w:,\s]*\)\]\s*)?", found[0][0]), f"Unexpected attribute on {module}.")
+    need(f'#[path = "../../../src/temporal/{module}.rs"]\npub mod {module};' in extract,
+         f"Missing extraction of {module}.")
+    source = code(src / f"temporal/{host}.rs")
+    for call in calls:
+        need(re.search(rf"\b{call}\(", source), f"{host}.rs must call {call}.")

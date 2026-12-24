@@ -9,3 +9,7 @@ replay judges weak fairness as strong|Proofs.Replay|else kernel.enabled_in c cyc
 replay accepts an open cycle|Proofs.Replay|if «end» = entry|if true
 replay accepts a slot past the row|Proofs.Replay|if k >= i5|if k > i5
 replay evaluates the wrong subformula|Proofs.Replay|else ok (f.root, truth)|else ok (0#usize, truth)
+AU needs no successors|Proofs.CTLStep|if all\n  then ok degree\n  else ok 1#usize|if all\n  then ok 0#usize\n  else ok 1#usize
+residual accepts omitted witnesses|Proofs.StarStep|kernel.Outcome.Violated _ => ok (star_step.Reply.MissingWitness, poll1)|kernel.Outcome.Violated _ => ok (star_step.Reply.Finish, poll1)
+ignore shared row differences|Proofs.SharedStar|shared_step.agrees_loop shared reference 0#usize|ok true
+ignore initial failures|Proofs.Roots|roots.decide_loop roots labels feasible false 0#usize|ok roots.Answer.Pass
