@@ -194,7 +194,7 @@ These are evidence for the parts without proofs, and independent of the theorems
 | Weak against strong fairness, infeasible and never enabled classes, leader election | `cargo test --features temporal --test verified` | pass |
 | 16 faults in the kernel, the adapter and the older searches | `python3 validation/checker_mutants.py` | 16 caught |
 | 11 faults in the translated kernel | `verification/controls.sh` | 11 rejected by the proofs |
-| Kernel, the earlier search and Lasso on real models | [`integration/lasso`](../../integration/lasso/README.md) | see there |
+| Kernel, the earlier search and Lasso on real models | [`integration/lasso`](../../integration/lasso/README.md) | 216 answers agree, up to 986,231 states |
 
 ## Migration
 
