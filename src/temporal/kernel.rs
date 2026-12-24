@@ -18,7 +18,7 @@ const CAP: usize = 4_000_000_000;
 const TABLE: usize = 1_000_000_000;
 
 /// Least size of a table of buckets.
-const BUCKETS: usize = 65_536;
+const BUCKETS: usize = 1_024;
 
 /// A finite graph in compressed row form. Parallel edges and self-loops are allowed.
 pub struct Graph {

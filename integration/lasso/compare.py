@@ -51,7 +51,8 @@ def once(name, engine, command, graph):
     return rows, int(peak.read_text().split()[-1])
 
 
-pairs = csv.writer((results / "pairs.csv").open("w"))
+pairs_file = (results / "pairs.csv").open("w", buffering=1)
+pairs = csv.writer(pairs_file)
 pairs.writerow(["model", "states", "property", "fairness", "kernel", "base", "lasso"])
 times = csv.writer((results / "times.csv").open("w"))
 times.writerow(["model", "states", "engine", "runs", "verified", "violated",
@@ -99,7 +100,7 @@ def compare(name, commands, runs):
 agreed = 0
 
 
-def example(name, main, tags, flags):
+def example(name, main, tags, flags, mode="Tlc"):
     global agreed
     for root in roots.values():
         path = root / f"examples/{name}.rs"
@@ -114,7 +115,7 @@ fn main() {
     let flag = std::env::args().nth(1).unwrap() == "1";
     let _ = flag;
     let m = """ + main + """;
-    let g = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
+    let g = Graph::explore(&m, Mode::""" + mode + """, Limits::default()).unwrap();
     compare_graph(&g, """ + tags + """);
 }
 """)
@@ -125,7 +126,8 @@ fn main() {
         agreed += compare(name + flag, commands, RUNS)
 
 
-example("race", "Race", "|s| *s == At::Goal, |s| *s == At::A, |_, a| *a == Do::Win", ["0"])
+# Without implicit stuttering no run can wait at B, so only the choice at A matters.
+example("race", "Race", "|s| *s == At::Goal, |s| *s == At::A, |_, a| *a == Do::Win", ["0"], "Terminal")
 example("heartbeat", "Pair { partitions: flag }",
         "|s| s.up, |s| s.missed == 0, |_, a| matches!(a, Tick::Heartbeat)", ["0", "1"])
 example("leader", "Proposers { defer: flag }",
@@ -163,5 +165,8 @@ for name, params, runs in [("small", "rounds=1 adversary=2 relay=0", RUNS),
     args = [*common.split(), *params.split()]
     agreed += compare("malachite-" + name, {e: [binaries[e], *args] for e in binaries}, runs)
 print("AGREED", agreed, flush=True)
+split = [r for r in csv.DictReader((results / "pairs.csv").open()) if r["model"] == "race0" and r["property"] == "0"]
+if [r["kernel"] for r in split] != ["X", "X", "V"]:
+    bad.append(("race0 does not separate weak from strong fairness", split))
 if bad:
     sys.exit(str(bad))

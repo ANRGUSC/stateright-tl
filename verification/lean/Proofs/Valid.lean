@@ -8,7 +8,7 @@ namespace kernel.kernel
   simp [CAP]
 @[simp, scalar_tac_simps, grind =] theorem TABLE_val : TABLE.val = 1000000000 := by
   simp [TABLE]
-@[simp, scalar_tac_simps, grind =] theorem BUCKETS_val : BUCKETS.val = 65536 := by
+@[simp, scalar_tac_simps, grind =] theorem BUCKETS_val : BUCKETS.val = 1024 := by
   simp [BUCKETS]
 
 /-- Compressed rows: `row` is ascending from 0 to the number of edges and every
