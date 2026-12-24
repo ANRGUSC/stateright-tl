@@ -10,3 +10,7 @@ lean -o "$work/BranchCTL.olean" BranchCTL.lean > "$work/audit"
 cat "$work/audit"
 if grep -E 'sorryAx|ofReduceBool' "$work/audit"; then exit 1; fi
 LEAN_PATH="$work" lean "$work/Example.lean"
+LEAN_PATH="$work" lean BranchControls.lean
+(cd lean && lake env lean ../BranchAudit.lean) > "$work/star"
+cat "$work/star"
+if grep -E 'sorryAx|ofReduceBool' "$work/star"; then exit 1; fi

@@ -196,6 +196,13 @@ theorem checkLabels_sound (g : Graph n) (f : Formula n) (labels : Label n)
   rw [eq_of_beq eq]
   exact eval_spec g f s
 
+theorem checkLabels_complete (g : Graph n) (f : Formula n) (labels : Label n)
+    (h : ∀ s, labels s = true ↔ Holds g f s) :
+    checkLabels g f labels = true := by
+  apply List.all_eq_true.mpr
+  intro s _
+  exact beq_iff_eq.mpr (Bool.eq_iff_iff.mpr ((h s).trans (eval_spec g f s).symm))
+
 /-- Check both inclusions for a proposed EU/AU row. The first test enforces
 closure, including at every *false* state. The second requires all positive
 non-goal claims to be justified by smaller ranks. Ranks of other states need
@@ -436,10 +443,88 @@ theorem au_path (g : Graph n) (total : Total g) (a b : Pred n) (s : Fin n) :
         exact (prop k).2 (ih (by omega)) (ha k hk)
     exact out j (Nat.le_refl _) (until_intro g true a b (ρ j) (.inl hj))
 
+theorem eg_path (g : Graph n) (total : Total g) (a : Formula n) (s : Fin n) :
+    Holds g (.globally false a) s ↔
+      ∃ ρ, Path g s ρ ∧ ∀ k, Holds g a (ρ k) := by
+  simp [Holds, au_path g total, Hit, Classical.not_forall]
+
+theorem ag_path (g : Graph n) (total : Total g) (a : Formula n) (s : Fin n) :
+    Holds g (.globally true a) s ↔
+      ∀ ρ, Path g s ρ → ∀ k, Holds g a (ρ k) := by
+  simp [Holds, eu_path g total, Hit]
+
+/-! ## Worklist discovery order
+
+A push is justified by the goal or by the guard and a predecessor test over
+already discovered states. Stack, queue and parallel-edge counters are abstracted
+away. The final row must still be closed. Verifying these two hypotheses for
+the Rust loops themselves would be an additional refinement theorem.
+-/
+def put {α : Type} (row : Fin n → α) (i : Fin n) (v : α) : Fin n → α :=
+  fun j => if j = i then v else row j
+
+inductive Discovery (g : Graph n) (all : Bool) (a b : Label n) :
+    Nat → Label n → (Fin n → Nat) → Prop where
+  | empty : Discovery g all a b 0 (fun _ => false) (fun _ => 0)
+  | push {k : Nat} {v : Label n} {r : Fin n → Nat} (i : Fin n)
+      (prev : Discovery g all a b k v r) (fresh : v i = false)
+      (ok : b i = true ∨ (a i = true ∧ Pre g all (fun t => v t = true) i)) :
+      Discovery g all a b (k+1) (put v i true) (put r i k)
+
+theorem discovery_invariant (g : Graph n) (all : Bool) (a b : Label n)
+    {k : Nat} {v : Label n} {r : Fin n → Nat} (d : Discovery g all a b k v r) :
+    ∀ s, v s = true → r s < k ∧ (b s = true ∨ (a s = true ∧
+      Pre g all (fun t => v t = true ∧ r t < r s) s)) := by
+  induction d with
+  | empty => simp
+  | @push k v r i _ fresh ok ih =>
+    intro s hs
+    by_cases eq : s = i
+    · subst s
+      simp only [put, ite_true]
+      refine ⟨Nat.lt_succ_self _, ok.imp_right ?_⟩
+      intro hp
+      refine ⟨hp.1, pre_mono g all i ?_ hp.2⟩
+      intro t ht
+      have ne : t ≠ i := fun e => by simp [e, fresh] at ht
+      simp [ne, ht, (ih t ht).1]
+    · simp only [put, eq, ite_false] at hs ⊢
+      have old := ih s hs
+      refine ⟨Nat.lt_succ_of_lt old.1, old.2.imp_right ?_⟩
+      intro hp
+      refine ⟨hp.1, pre_mono g all s ?_ hp.2⟩
+      intro t ht
+      have ne : t ≠ i := fun e => by simp [e, fresh] at ht
+      simpa [ne] using ht
+
+theorem discovery_checked (g : Graph n) (all : Bool) (a b : Label n)
+    {k : Nat} {v : Label n} {r : Fin n → Nat} (d : Discovery g all a b k v r)
+    (closed : ∀ s, b s = true ∨ (a s = true ∧ Pre g all (fun t => v t = true) s) →
+      v s = true) : checkUntil g all a b v r = true := by
+  apply List.all_eq_true.mpr
+  intro s _
+  apply (Bool.and_eq_true _ _).mpr
+  constructor
+  · cases h : (b s || (a s && preB g all v s)) with
+    | false => rfl
+    | true =>
+      simp only [Bool.or_eq_true, Bool.and_eq_true, preB_spec] at h
+      simp [closed s h]
+  · cases hs : v s with
+    | false => simp
+    | true =>
+      simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true,
+        preB_spec, decide_eq_true_eq]
+      exact (discovery_invariant g all a b d s hs).2
+
 #print axioms eval_spec
 #print axioms checkUntil_sound
 #print axioms checkUntil_complete
 #print axioms checkLabels_sound
+#print axioms checkLabels_complete
 #print axioms eu_path
 #print axioms au_path
+#print axioms eg_path
+#print axioms ag_path
+#print axioms discovery_checked
 end BranchCTL

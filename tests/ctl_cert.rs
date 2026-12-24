@@ -51,7 +51,12 @@ fn reject_circular_membership_and_omitted_membership() {
         let cert = g.ctl_certificate(&f).unwrap();
         assert_eq!(problem.validate(&cert).unwrap(), [false, true, true]);
         assert!(!problem.satisfies(&cert).unwrap());
-        assert!(problem.lean_source(&cert).unwrap().contains("theorem violated"));
+        assert!(
+            problem
+                .lean_source(&cert)
+                .unwrap()
+                .contains("theorem violated")
+        );
         // A naive fixed-point equality would accept the self-loop.
         let mut bad = cert.clone();
         let row = bad.rows.last_mut().unwrap();
@@ -82,7 +87,12 @@ fn serialized_evidence_is_checked_against_separate_inputs() {
     assert!(problem.satisfies(&restored).unwrap());
     let other = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
     assert!(other.ctl_problem(&f).unwrap().validate(&cert).is_err());
-    assert!(g.ctl_problem(&atom(1).af()).unwrap().validate(&cert).is_err());
+    assert!(
+        g.ctl_problem(&atom(1).af())
+            .unwrap()
+            .validate(&cert)
+            .is_err()
+    );
     for i in 0..cert.rows.len() {
         let mut bad = cert.clone();
         bad.rows[i].labels[0] ^= true;
@@ -102,7 +112,10 @@ fn serialized_evidence_is_checked_against_separate_inputs() {
         ("roots", serde_json::json!([2])),
         ("edges", serde_json::json!([[1], []])),
         ("edges", serde_json::json!([[2], [1]])),
-        ("nodes", serde_json::json!([{"Not": 0}, {"Not": 0}, {"Not": 1}])),
+        (
+            "nodes",
+            serde_json::json!([{"Not": 0}, {"Not": 0}, {"Not": 1}]),
+        ),
     ] {
         let mut tampered = wire.clone();
         tampered[key] = value;

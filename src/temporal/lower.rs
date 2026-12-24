@@ -290,14 +290,21 @@ impl<M: Model> Graph<'_, M> {
     }
 }
 
+/// Evidence for the successive existential queries in a fixed formula DAG.
+pub(super) enum Evidence {
+    Ignore,
+    Collect(Vec<Vec<Trace>>),
+    Replay(std::vec::IntoIter<Vec<Trace>>),
+}
+
 impl<M: Model> Graph<'_, M> {
-    /// E p at s iff the universal query !p from the singleton root s
-    /// has a counterexample. Use refute, not check: no fair continuation
-    /// means false here, not an error. Tables are private to this evaluation.
+    /// Refute !path. A lasso proves one positive root. A Verified reply
+    /// excludes all remaining roots at once, even when no fair run exists.
     pub(super) fn kernel_exists(
         &self,
         tables: &mut Tables,
         path: &Formula<usize, ()>,
+        evidence: &mut Evidence,
     ) -> Result<Vec<bool>, Reason> {
         let mut flat = Flat {
             nodes: vec![],
@@ -319,16 +326,57 @@ impl<M: Model> Graph<'_, M> {
             atoms.push(bits);
         }
         let negated = formula(flat.nodes, atoms);
-        let mut labels = Vec::with_capacity(self.states.len());
-        for i in 0..self.states.len() {
-            tables.graph.roots.clear();
-            tables.graph.roots.push(i);
-            let result = self.refute(tables, &negated, &self.product_limits())?;
-            labels.push(match result {
-                Verdict::Verified => false,
-                Verdict::Violated(t) if t.start == i => true,
-                _ => return Err(Reason::Internal("unexpected CTL* kernel result".into())),
-            });
+        let mut labels = vec![false; self.states.len()];
+        let mut found = Vec::new();
+        let mut replay = match evidence {
+            Evidence::Replay(rows) => Some(
+                rows.next()
+                    .ok_or_else(|| Reason::Invalid("missing CTL* row".into()))?
+                    .into_iter(),
+            ),
+            _ => None,
+        };
+        tables.graph.roots = (0..labels.len()).collect();
+        while !tables.graph.roots.is_empty() {
+            self.limits.poll()?;
+            let start = if let Some(t) = replay.as_mut().and_then(Iterator::next) {
+                let trace = kernel::Trace {
+                    start: t.start,
+                    prefix: t.prefix,
+                    cycle: t.cycle,
+                };
+                if !kernel::refutes(&tables.graph, &tables.fair, &negated, &trace) {
+                    return Err(Reason::Invalid("bad CTL* witness".into()));
+                }
+                trace.start
+            } else {
+                match self.refute(tables, &negated, &self.product_limits())? {
+                    Verdict::Verified => break,
+                    Verdict::Violated(t) => {
+                        if replay.is_some() {
+                            return Err(Reason::Invalid("missing CTL* witness".into()));
+                        }
+                        let start = t.start;
+                        if matches!(evidence, Evidence::Collect(_)) {
+                            found.push(t);
+                        }
+                        start
+                    }
+                    _ => return Err(Reason::Internal("unexpected CTL* result".into())),
+                }
+            };
+            let roots = &mut tables.graph.roots;
+            let Some(index) = roots.iter().position(|&s| s == start) else {
+                return Err(Reason::Internal("incorrect CTL* root".into()));
+            };
+            labels[start] = true;
+            roots.swap_remove(index);
+        }
+        if replay.is_some_and(|mut row| row.next().is_some()) {
+            return Err(Reason::Invalid("extra CTL* witness".into()));
+        }
+        if let Evidence::Collect(rows) = evidence {
+            rows.push(found);
         }
         Ok(labels)
     }

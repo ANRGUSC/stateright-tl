@@ -240,7 +240,11 @@ impl CtlProblem {
             let ranks = &ev.ranks;
             writeln!(out, "def r{i} : Fin {n} → Nat := fun s =>").unwrap();
             writeln!(out, "  ({ranks:?} : List Nat).getD s.val 0").unwrap();
-            writeln!(out, "example : checkUntil g {args} r{i} = true := by decide").unwrap();
+            writeln!(
+                out,
+                "example : checkUntil g {args} r{i} = true := by decide"
+            )
+            .unwrap();
         }
         let k = self.nodes.len() - 1;
         let claim = format!("∀ s ∈ roots, Holds g f{k} s");

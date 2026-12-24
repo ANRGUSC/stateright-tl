@@ -115,7 +115,7 @@ theorem recorded_positive_sound {G : TS} {F : List Fairness} {φ : LTL}
   have spec := refutes_spec g fair f t hg hc hf
   rw [ok] at spec
   simp only [WP.spec_ok] at spec
-  obtain ⟨hl, hfair, hbad⟩ := spec.1 rfl
+  obtain ⟨hl, hfair, hbad⟩ := spec.1 (by trivial)
   have valid := lasso_of hg rg hl
   have run := (runOf_iff hg rg _).mp hl.run
   have hs := fun i => (hl.run.2 i).1
@@ -304,18 +304,41 @@ theorem label_correct {a : State} (h : Checked D F o a) (s : ℕ) (hs : D.member
     · rintro ⟨ρ, hf, hp⟩
       exact ⟨ρ, hf, (flatten_correct h.1 ρ (stays D hs hf) 0).mpr hp⟩
 
+/-- On a completed graph, repeatedly taking the first edge witnesses
+feasibility when no fairness classes were supplied. -/
+theorem completed_run (s : ℕ) (hs : D.member s)
+    (total : ∀ u, D.member u → 0 < G.deg u) : ∃ ρ, FairFrom G [] s ρ := by
+  let walk : ℕ → ℕ := Nat.rec s (fun _ t => G.target t 0)
+  have hm : ∀ i, D.member (walk i) := by
+    intro i
+    induction i with
+    | zero => exact hs
+    | succ i ih => exact D.closed _ 0 ih (total _ ih)
+  refine ⟨fun i => (walk i, 0), ⟨rfl, fun i => ⟨total _ (hm i), rfl⟩⟩, ?_⟩
+  simp
+
+/-- The explicit feasibility check can be skipped only with a justification
+for the all-true labels used on that branch. -/
+def Feasibility (D : Domain G) (F : List Fairness) (o : Oracle) : Prop :=
+  Table D F o (.const true) ∨
+    (F = [] ∧ (∀ u, D.member u → 0 < G.deg u) ∧ ∀ u, D.member u → o (.const true) u = true)
+
+theorem feasible_iff (feas : Feasibility D F o) (s : ℕ) (hs : G.initial s) :
+    o (.const true) s = true ↔ ∃ ρ, FairFrom G F s ρ := by
+  rcases feas with query | ⟨rfl, total, ok⟩
+  · rw [table_iff query s (D.roots s hs)]
+    simp [ExistsPath, Holds]
+  · exact ⟨fun _ => completed_run s (D.roots s hs) total, fun _ => ok s (D.roots s hs)⟩
+
 /-- All initial states must be feasible to verify. A feasible failing root
 takes priority over a different root without a fair continuation. -/
 theorem initial_results {a : State} (h : Checked D F o a)
-    (feas : Table D F o (.const true)) :
+    (feas : Feasibility D F o) :
     ((∀ s, G.initial s → o (.const true) s = true ∧ label o a s = true) ↔
       ∀ s, G.initial s → (∃ ρ, FairFrom G F s ρ) ∧ satisfies G F a s) ∧
     ((∃ s, G.initial s ∧ o (.const true) s = true ∧ label o a s ≠ true) ↔
       ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) := by
-  have hf (s : ℕ) (hs : G.initial s) :
-      o (.const true) s = true ↔ ∃ ρ, FairFrom G F s ρ := by
-    rw [table_iff feas s (D.roots s hs)]
-    simp [ExistsPath, Holds]
+  have hf := feasible_iff feas
   constructor
   · constructor <;> intro hall s hs
     · exact ⟨(hf s hs).mp (hall s hs).1, (label_correct h s (D.roots s hs)).mp (hall s hs).2⟩
@@ -323,5 +346,20 @@ theorem initial_results {a : State} (h : Checked D F o a)
   · constructor <;> rintro ⟨s, hs, good, bad⟩
     · exact ⟨s, hs, (hf s hs).mp good, fun hp => bad ((label_correct h s (D.roots s hs)).mpr hp)⟩
     · exact ⟨s, hs, (hf s hs).mpr good, fun hp => bad ((label_correct h s (D.roots s hs)).mp hp)⟩
+
+/-- The remaining fair-check outcome requires a missing initial continuation
+and no feasible initial violation. -/
+theorem no_fair_behavior_iff {a : State} (h : Checked D F o a)
+    (feas : Feasibility D F o) :
+    ((∃ s, G.initial s ∧ o (.const true) s ≠ true) ∧
+      ¬ ∃ s, G.initial s ∧ o (.const true) s = true ∧ label o a s ≠ true) ↔
+    ((∃ s, G.initial s ∧ ¬ ∃ ρ, FairFrom G F s ρ) ∧
+      ¬ ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) := by
+  rw [(initial_results h feas).2]
+  apply and_congr_left
+  intro _
+  constructor <;> rintro ⟨s, hs, hn⟩
+  · exact ⟨s, hs, fun hp => hn ((feasible_iff feas s hs).mpr hp)⟩
+  · exact ⟨s, hs, fun hp => hn ((feasible_iff feas s hs).mp hp)⟩
 
 end BranchStar

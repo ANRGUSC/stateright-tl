@@ -96,6 +96,17 @@ pub struct PathWitness {
     pub from: usize,
 }
 
+/// Replayable evidence for nested CTL* on a supplied completed graph.
+/// Rows follow the depth-first order of distinct quantified subformulas.
+/// Keep the formula's sharing structure when validating the evidence.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CtlStarCertificate {
+    pub labels: Vec<bool>,
+    pub feasible: Vec<bool>,
+    pub rows: Vec<Vec<Trace>>,
+}
+
 struct Step {
     to: u32,
     slot: u32,
@@ -124,6 +135,7 @@ struct Evaluator<'a, 'm, M: Model> {
     graph: &'a Graph<'m, M>,
     fair: Assumptions,
     tables: Option<lower::Tables>,
+    evidence: lower::Evidence,
     labels: HashMap<*const Expr<M::State>, Labels>,
     paths: HashMap<*const Expr<M::State>, Letter>,
 }
@@ -132,6 +144,7 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
         Ok(Self {
             graph,
             tables: None,
+            evidence: lower::Evidence::Ignore,
             fair: if fs.is_empty() {
                 None
             } else {
@@ -203,7 +216,7 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
             Exists(p) => {
                 let path = self.path(p, d + 1)?;
                 match &mut self.tables {
-                    Some(t) => self.graph.kernel_exists(t, &path)?,
+                    Some(t) => self.graph.kernel_exists(t, &path, &mut self.evidence)?,
                     None => self.graph.existential_labels(path, &self.fair)?,
                 }
             }
@@ -303,7 +316,7 @@ impl<M: Model> Graph<'_, M> {
     }
 
     /// Recompute each existential subquery through the Lean-verified LTL
-    /// kernel, once per state. Useful for independent checks of the shared
+    /// kernel, batching negative roots. Useful for independent checks of the shared
     /// product on small models. The Rust reduction itself is not verified.
     /// Like [Self::fair_ctl_star_labels], these are local truth values, even
     /// at states without fair continuations. Limits apply per kernel call.
@@ -319,7 +332,7 @@ impl<M: Model> Graph<'_, M> {
         Ok(Rc::unwrap_or_clone(result))
     }
 
-    /// Check initial states with the per-state LTL kernel backend.
+    /// Check initial states with the LTL kernel backend.
     /// A violation identifies a failing root only. As in
     /// [Self::check_fair_ctl_star], a feasible failure takes precedence over
     /// a different initial state without a fair path.
@@ -328,28 +341,89 @@ impl<M: Model> Graph<'_, M> {
         f: &CtlStar<M::State>,
         fs: &[Fairness<M::State, M::Action>],
     ) -> Verdict {
-        let run = || {
-            let labels = self.kernel_ctl_star_labels(f, fs)?;
-            let mut missing = false;
-            let feasible = if fs.is_empty() {
-                vec![true; self.states.len()]
-            } else {
-                self.kernel_exists(&mut self.fair_tables(fs)?, &Letter::constant(true))?
-            };
-            for &i in self.initial() {
-                if !feasible[i] {
-                    missing = true;
-                } else if !labels[i] {
-                    return Ok(Verdict::Violated(self.path(i)));
-                }
-            }
-            if missing {
-                Err(Reason::NoFairBehavior)
-            } else {
-                Ok(Verdict::Verified)
-            }
+        match self.kernel_rows(f, fs, lower::Evidence::Ignore) {
+            Ok((labels, feasible, _)) => self.kernel_verdict(&labels, &feasible),
+            Err(e) => Verdict::Inconclusive(e),
+        }
+    }
+
+    /// Record one fair lasso per positive root per existential subquery.
+    /// The final row covers feasibility when fairness assumptions are present.
+    /// Each lasso starts at its own local state, possibly a noninitial one.
+    pub fn ctl_star_certificate(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<CtlStarCertificate, Reason> {
+        let mode = lower::Evidence::Collect(Vec::new());
+        let (labels, feasible, evidence) = self.kernel_rows(f, fs, mode)?;
+        let lower::Evidence::Collect(rows) = evidence else {
+            unreachable!()
         };
-        run().unwrap_or_else(Verdict::Inconclusive)
+        Ok(CtlStarCertificate {
+            labels: Rc::unwrap_or_clone(labels),
+            feasible,
+            rows,
+        })
+    }
+
+    /// Validate against the caller's own graph, formula DAG and assumptions.
+    /// Replay positive traces and re-search remaining roots for each row.
+    /// Returns an error on malformed evidence or resource limits. A validated
+    /// violation identifies an initial state rather than a single path.
+    pub fn validate_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+        cert: CtlStarCertificate,
+    ) -> Result<Verdict, Reason> {
+        let mode = lower::Evidence::Replay(cert.rows.into_iter());
+        let (labels, feasible, evidence) = self.kernel_rows(f, fs, mode)?;
+        if !matches!(evidence, lower::Evidence::Replay(rows) if rows.len() == 0)
+            || *labels != cert.labels
+            || feasible != cert.feasible
+        {
+            return Err(Reason::Invalid("inconsistent CTL* certificate".into()));
+        }
+        Ok(self.kernel_verdict(&labels, &feasible))
+    }
+
+    fn kernel_rows(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+        evidence: lower::Evidence,
+    ) -> Result<(Labels, Vec<bool>, lower::Evidence), Reason> {
+        let mut ev = Evaluator::new(self, &[])?;
+        ev.tables = Some(self.fair_tables(fs)?);
+        ev.evidence = evidence;
+        let labels = ev.state(f, 0)?;
+        let feasible = if fs.is_empty() {
+            vec![true; self.states.len()]
+        } else {
+            self.kernel_exists(
+                ev.tables.as_mut().unwrap(),
+                &Letter::constant(true),
+                &mut ev.evidence,
+            )?
+        };
+        Ok((labels, feasible, ev.evidence))
+    }
+
+    fn kernel_verdict(&self, labels: &[bool], feasible: &[bool]) -> Verdict {
+        let mut missing = false;
+        for &i in self.initial() {
+            if !feasible[i] {
+                missing = true;
+            } else if !labels[i] {
+                return Verdict::Violated(self.path(i));
+            }
+        }
+        if missing {
+            Verdict::Inconclusive(Reason::NoFairBehavior)
+        } else {
+            Verdict::Verified
+        }
     }
 
     /// Check all initial states without fairness. A violation identifies a
