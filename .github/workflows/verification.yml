@@ -1,0 +1,27 @@
+name: Verification
+
+on:
+  push:
+    branches: [temporal, "verify/**"]
+  pull_request:
+    branches: [temporal]
+
+permissions:
+  contents: read
+
+jobs:
+  extraction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Translate the kernel
+        run: verification/extract.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kernel.lean
+          path: verification/lean/Kernel.lean
+      - name: Compare with the committed translation
+        run: git diff --exit-code -- verification/lean/Kernel.lean && test -z "$(git status --porcelain verification/lean/Kernel.lean)"

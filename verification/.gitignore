@@ -1,0 +1,4 @@
+.tools/
+extract/target/
+extract/Cargo.lock
+lean/.lake/
