@@ -30,7 +30,14 @@ impl<S, A> Fairness<S, A> {
         self
     }
 }
+#[cfg(test)]
+thread_local! {
+    /// How often this thread has searched for an accepting run.
+    pub(super) static SEARCHES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
 pub(super) fn search(l: &Limits, g: &Live, p: &Ltl, f: &[Class]) -> Result<Option<Lasso>, Reason> {
+    #[cfg(test)]
+    SEARCHES.set(SEARCHES.get() + 1);
     l.poll()?;
     let result = tlx_live::check_lasso_within(g, p, f, &mut |_, _, _| l.poll().is_ok());
     l.poll()?;
@@ -256,6 +263,8 @@ pub(super) fn acceptance(
     classes: &[Class],
     workers: usize,
 ) -> Result<Option<Lasso>, Reason> {
+    #[cfg(test)]
+    SEARCHES.set(SEARCHES.get() + 1);
     if workers == 1 {
         return search(l, g, &Ltl::False, classes);
     }

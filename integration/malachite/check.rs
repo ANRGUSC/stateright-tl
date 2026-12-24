@@ -4,6 +4,7 @@
 //!     check run    name=ID out=DIR [key=value ...]   every check, one CSV row per check
 //!     check replay FILE                        re-execute an exported trace without the checker
 //!     check audit  [key=value ...]             compare every pair of merged states
+//!     check compare name=ID [key=value ...]    the same queries by Rust and by Lasso, see ../lasso
 //!
 //! Configuration keys: faulty (bit mask, bit i is validator i), rounds (highest round), values,
 //! invalid, app, relay (polka certificates), rcert (round certificates), certs, nil, precommits, anyround, sched (unordered, batch or turn), adversary and
@@ -15,6 +16,10 @@ use stateright::temporal::*;
 use stateright::Model;
 use std::sync::Arc;
 use std::time::Instant;
+
+#[cfg(feature = "lasso")]
+#[path = "../lasso/suite.rs"]
+mod suite;
 
 fn arg<'a>(args: &'a [String], key: &str) -> Option<&'a str> {
     args.iter()
@@ -318,6 +323,47 @@ fn run(args: &[String]) {
     }
 }
 
+/// The standard formulas, then the termination claims of `run`.
+#[cfg(feature = "lasso")]
+fn compare(args: &[String]) {
+    let name = arg(args, "name").expect("name");
+    let m = Arc::new(Tendermint::new(config(args)));
+    let start = Instant::now();
+    let g = explore(&m, args).unwrap();
+    let time = start.elapsed();
+    let honest = |m: &Arc<Tendermint>| {
+        let m = m.clone();
+        move |s: &State, a: &Action| !m.adversarial(s, a)
+    };
+    let mut groups = suite::standard(props::some_decided, props::all_decided, honest(&m));
+    if arg(args, "termination") == Some("1") {
+        let model = m.clone();
+        let timely = Formula::step("timely", move |s: &State, a: Option<&Action>, _: &State| {
+            a.is_none_or(|a| !model.premature(s, a, 0))
+        });
+        let some = Formula::state("some decided", props::some_decided).eventually();
+        let all = Formula::state("all decided", props::all_decided).eventually();
+        let step = honest(&m);
+        groups.push(suite::Group {
+            fairness: "honest steps".into(),
+            assumptions: vec![Fairness::weak("honest steps", move |s, a, _| step(s, a))],
+            cases: vec![
+                ("F some decided".into(), some.clone()),
+                ("F all decided".into(), all.clone()),
+                (
+                    "G timely => F some decided".into(),
+                    timely.clone().always().implies(some),
+                ),
+                (
+                    "G timely => F all decided".into(),
+                    timely.always().implies(all),
+                ),
+            ],
+        });
+    }
+    suite::run(name, &g, time, &groups);
+}
+
 /// Re-execute an exported trace on fresh drivers. No graph and no checker are involved.
 fn replay(path: &str) {
     let e: Export = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
@@ -490,6 +536,8 @@ fn main() {
         "run" => run(rest),
         "replay" => replay(&rest[0]),
         "audit" => audit(rest),
+        #[cfg(feature = "lasso")]
+        "compare" => compare(rest),
         other => panic!("unknown command {other}"),
     }
 }

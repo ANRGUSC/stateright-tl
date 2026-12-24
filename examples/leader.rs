@@ -6,6 +6,10 @@
 //! about possibility, the inner one about every fair future.
 use stateright::{Model, temporal::*};
 
+#[cfg(feature = "temporal-lasso")]
+#[path = "../integration/lasso/suite.rs"]
+mod suite;
+
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 struct State {
     leader: u8,
@@ -133,7 +137,70 @@ fn experiment() {
     }
 }
 
+/// Input for integration/lasso/compare.py. The standard formulas all fail here, so ask a few that can hold
+/// once every proposer keeps running.
+#[cfg(feature = "temporal-lasso")]
+fn compare() {
+    for defer in [false, true] {
+        let model = Proposers { defer };
+        let start = std::time::Instant::now();
+        let graph = Graph::explore(&model, Mode::Tlc, Limits::default()).unwrap();
+        let explore = start.elapsed();
+        let mut groups = suite::standard(
+            |s: &State| s.decided,
+            |s| s.settled,
+            |_, a| matches!(a, Step::Accept(_)),
+        );
+        let decided = Formula::state("decided", |s: &State| s.decided);
+        let settled = Formula::state("settled", |s: &State| s.settled);
+        let promised = Formula::state("promised", |s: &State| s.promised.is_some());
+        let recurs = |f: Formula<State, Step>| f.eventually().always();
+        let detector = Fairness::weak("settle", |_: &State, a: &Step, _: &State| {
+            matches!(a, Step::Settle)
+        });
+        let mut settles = scheduling();
+        settles.push(detector);
+        for (fairness, assumptions) in [
+            ("scheduling", scheduling()),
+            ("scheduling and settling", settles),
+        ] {
+            groups.push(suite::Group {
+                fairness: fairness.into(),
+                assumptions,
+                cases: [
+                    ("GF decided", recurs(decided.clone())),
+                    ("GF promised", recurs(promised.clone())),
+                    (
+                        "F settled => GF decided",
+                        settled
+                            .clone()
+                            .eventually()
+                            .implies(recurs(decided.clone())),
+                    ),
+                    (
+                        "settled ~> decided",
+                        settled.clone().leads_to(decided.clone()),
+                    ),
+                    ("F settled", settled.clone().eventually()),
+                    (
+                        "G(settled => G settled)",
+                        settled.clone().leads_to(settled.clone().always()),
+                    ),
+                ]
+                .map(|(name, f)| (name.to_string(), f))
+                .into(),
+            });
+        }
+        let name = format!("leader{}", defer as u8);
+        suite::run(&name, &graph, explore, &groups);
+    }
+}
+
 fn main() {
+    #[cfg(feature = "temporal-lasso")]
+    if std::env::args().nth(1).as_deref() == Some("compare") {
+        return compare();
+    }
     experiment();
 }
 

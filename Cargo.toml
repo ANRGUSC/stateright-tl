@@ -81,3 +81,8 @@ required-features = ["temporal"]
 [[example]]
 name = "backends"
 required-features = ["temporal-lasso"]
+
+# Plays its own mock workers, so it cannot use the default harness.
+[[test]]
+name = "lasso_faults"
+harness = false

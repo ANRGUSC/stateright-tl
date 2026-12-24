@@ -2,6 +2,10 @@
 //! and steps down on a heartbeat. Examine both a healthy link and partitions.
 use stateright::{Model, temporal::*};
 
+#[cfg(feature = "temporal-lasso")]
+#[path = "../integration/lasso/suite.rs"]
+mod suite;
+
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 struct State {
     up: bool,
@@ -101,7 +105,29 @@ fn experiment() {
         }
     }
 }
+/// Input for integration/lasso/compare.py
+#[cfg(feature = "temporal-lasso")]
+fn compare() {
+    for partitions in [false, true] {
+        let pair = Pair { partitions };
+        let start = std::time::Instant::now();
+        let graph = Graph::explore(&pair, Mode::Tlc, Limits::default()).unwrap();
+        let explore = start.elapsed();
+        let groups = suite::standard(
+            |s: &State| s.up,
+            |s| s.missed == 0,
+            |_, a| matches!(a, Tick::Heartbeat),
+        );
+        let name = format!("heartbeat{}", partitions as u8);
+        suite::run(&name, &graph, explore, &groups);
+    }
+}
+
 fn main() {
+    #[cfg(feature = "temporal-lasso")]
+    if std::env::args().nth(1).as_deref() == Some("compare") {
+        return compare();
+    }
     experiment();
 }
 

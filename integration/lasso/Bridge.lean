@@ -134,17 +134,18 @@ theorem mem_letterOf {atom : Nat → Atom} {n p : Nat} {a : Atom} :
         · exact Std.HashSet.mem_insert.mpr (Or.inr this)
         · exact this
 
-/-- Columns with the letters of all patterns, if those are few. -/
+/-- Columns with the letters of the first patterns, which are all of them if the columns are few. -/
 structure Labels where
   atom : Nat → Atom
   columns : List Column
   table : Array (Std.HashSet Atom)
   table_eq : ∀ p (h : p < table.size), table[p] = letterOf atom columns.length p
 
-def Labels.of (atom : Nat → Atom) (columns : List Column) : Labels where
+/-- `count` is the number of places to label. Preparing more letters than that is a waste. -/
+def Labels.of (atom : Nat → Atom) (columns : List Column) (count : Nat) : Labels where
   atom := atom
   columns := columns
-  table := Array.ofFn (n := 2 ^ min columns.length 10) fun p => letterOf atom columns.length p
+  table := Array.ofFn (n := min (2 ^ min columns.length 10) count) fun p => letterOf atom columns.length p
   table_eq := by intro p h; simp
 
 def pattern (i : Nat) : List Column → Nat
@@ -192,7 +193,8 @@ structure Query where
   step : Labels
 
 /-- The columns of a query. State columns get even atoms and step columns odd ones. -/
-def Query.of (state step : List Column) : Query := ⟨.of stateAtom state, .of stepAtom step⟩
+def Query.of (g : Raw) (state step : List Column) : Query :=
+  ⟨.of stateAtom state g.states, .of stepAtom step g.targets.size⟩
 
 /-- The steps and labels of a state or clone. Ids outside the graph have no steps and are never reached. -/
 def system (g : Graph) (q : Query) : LSys.StepFn Atom Nat := fun u =>
@@ -262,7 +264,7 @@ theorem system_finite (q : Query) :
     · simp [system, hs] at hst
 
 theorem system_steps (q : List Column × List Column) :
-    ∀ s, ∀ st ∈ LSys.totalize (fun s => (system g (.of q.1 q.2) s).1) s, ∀ a ∈ st.1, isStep a = true := by
+    ∀ s, ∀ st ∈ LSys.totalize (fun s => (system g (.of g.1 q.1 q.2) s).1) s, ∀ a ∈ st.1, isStep a = true := by
   intro s st hst a ha
   have hst := LSys.mem_totalize.mp hst
   split at hst
@@ -320,8 +322,8 @@ theorem lift_isRun (q : Query) {s slot : Nat → Nat} (h : IsPath g.1 s slot) :
 
 theorem valuation_eq {ρ : Nat → LSys.Edge Atom Nat} {s slot : Nat → Nat}
     (hs : ∀ n, (ρ n).1 < g.1.size ∧ g.1.base (ρ n).1 = s n)
-    (hl : ∀ n, (ρ n).2.1 = (Query.of state step).step.at (g.1.offset (s n) + slot n)) :
-    LSys.valuation (fun s => (system g (.of state step) s).2) ρ = truth g.1 state step s slot := by
+    (hl : ∀ n, (ρ n).2.1 = (Query.of g.1 state step).step.at (g.1.offset (s n) + slot n)) :
+    LSys.valuation (fun s => (system g (.of g.1 state step) s).2) ρ = truth g.1 state step s slot := by
   funext n a
   apply propext
   simp only [LSys.valuation, LSys.mem_letter, hl n, truth]
@@ -333,14 +335,14 @@ theorem valuation_eq {ρ : Nat → LSys.Edge Atom Nat} {s slot : Nat → Nat}
 
 /-- An `.empty` answer covers every path of the exported graph. -/
 theorem empty_sound {fair : List (Formula Atom)} {goal : Formula Atom} {k : Nat}
-    (h : run g (.of state step) fair goal = .empty k) {s slot : Nat → Nat} (hp : IsPath g.1 s slot) :
+    (h : run g (.of g.1 state step) fair goal = .empty k) {s slot : Nat → Nat} (hp : IsPath g.1 s slot) :
     (Formula.assuming fair goal).directSatisfies (truth g.1 state step s slot) := by
   have := modelCheckFairRoutedOfStep_empty_unsat _ _ _ _ (system_finite _) h _ (lift_isRun _ hp)
   rwa [valuation_eq (s := s) (slot := slot) (base_liftPath hp) (fun _ => rfl)] at this
 
 /-- A `.nonEmpty` answer is about some path of the exported graph. -/
 theorem nonEmpty_sound {fair : List (Formula Atom)} {goal : Formula Atom} {stem loop : List (Nat × Nat)}
-    (h : run g (.of state step) fair goal = .nonEmpty stem loop) :
+    (h : run g (.of g.1 state step) fair goal = .nonEmpty stem loop) :
     ∃ s slot, IsPath g.1 s slot ∧ (∀ n, (lassoAt stem loop.tail n).map (g.1.base ·.1) = some (s n)) ∧
       ¬ (Formula.assuming fair goal).directSatisfies (truth g.1 state step s slot) := by
   obtain ⟨ρ, hrun, hviol, hstates⟩ := modelCheckFairRoutedOfStep_nonEmpty_sat _ _ _ _
@@ -440,11 +442,11 @@ theorem assuming_iff (fs : List Fair) (goal : Formula Atom) (w : OmegaWord Atom)
 
 /-- Does every fair path satisfy the property? -/
 def checkProperty (g : Graph) (state step : List Column) (fs : List Fair) (goal : Formula Atom) :=
-  run g (.of state step) (fs.map Fair.formula) goal
+  run g (.of g.1 state step) (fs.map Fair.formula) goal
 
 /-- Is there a fair path? `.nonEmpty` is a yes. -/
 def checkFeasible (g : Graph) (state step : List Column) (fs : List Fair) :=
-  run g (.of state step) (fs.map Fair.formula) .ff
+  run g (.of g.1 state step) (fs.map Fair.formula) .ff
 
 variable {g : Graph} {state step : List Column} {fs : List Fair} {goal : Formula Atom}
 

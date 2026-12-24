@@ -2,8 +2,7 @@
 //!
 //! A [`Session`] hands the explored graph and the values of its predicates to a local worker process, which
 //! decides each query with Lasso alone. Rust turns the answer into a [`Verdict`] and validates every
-//! counterexample before returning it. See `docs/temporal/lasso.md` for use and `integration/lasso/PROTOCOL.md`
-//! for the representation.
+//! counterexample before returning it. `integration/lasso/PROTOCOL.md` specifies the representation.
 use super::*;
 use serde::Serializer;
 use std::{
@@ -23,6 +22,8 @@ use worker::{Ids, Worker};
 pub const LASSO_REVISION: &str = "221eed6f68db435a6336282cb78134ffa5bc0e6b";
 
 /// Which engine decides an LTL query.
+///
+#[doc = include_str!("../../docs/temporal/lasso.md")]
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Backend {
