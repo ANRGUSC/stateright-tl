@@ -12,10 +12,13 @@
 
 /// Vectors indexed by product nodes, product edges or tableau entries stay
 /// below this length.
-const CAP: usize = 4_294_967_293;
+const CAP: usize = 4_000_000_000;
 
 /// Numbers of subformulas and of fairness classes stay below this.
 const TABLE: usize = 1_000_000_000;
+
+/// Least size of a table of buckets.
+const BUCKETS: usize = 65_536;
 
 /// A finite graph in compressed row form. Parallel edges and self-loops are allowed.
 pub struct Graph {
@@ -184,57 +187,155 @@ fn valid_formula(f: &Formula, edges: usize) -> bool {
     valid_atoms(&f.atoms, edges)
 }
 
-// ------------------------------------------------------------------- tableau
-//
-// A requirement set gives some subformulas a wanted truth value. It is a
-// vector with 0 for no requirement, 1 for true and 2 for false. A branch
-// resolves the requirements at one position from the largest subformula down.
-// The result is a list of tests on the current edge, the requirements for the
-// next position and the eventualities put off to it.
+// ------------------------------------------------------------------- numbering
 
-struct Branch {
-    /// Subformulas from here up are resolved.
-    pos: usize,
-    now: Vec<u8>,
-    next: Vec<u8>,
-    /// Temporal-free subformulas that must be true, and false, on the edge.
-    yes: Vec<usize>,
-    no: Vec<usize>,
-    defer: Vec<bool>,
+/// Numbers distinct pairs. Pairs with the same bucket form a list. List
+/// entries are one higher than the pair they stand for and 0 ends a list.
+struct Pairs {
+    left: Vec<usize>,
+    right: Vec<usize>,
+    head: Vec<usize>,
+    link: Vec<usize>,
 }
 
-/// A resolved branch. The next requirement set is given by number.
-struct Leaf {
-    next: usize,
-    yes: Vec<usize>,
-    no: Vec<usize>,
-    defer: Vec<bool>,
-}
-
-fn fork(b: &Branch) -> Branch {
-    Branch {
-        pos: b.pos,
-        now: b.now.clone(),
-        next: b.next.clone(),
-        yes: b.yes.clone(),
-        no: b.no.clone(),
-        defer: b.defer.clone(),
+fn new_pairs(size: usize) -> Pairs {
+    Pairs {
+        left: Vec::new(),
+        right: Vec::new(),
+        head: vec![0; size],
+        link: Vec::new(),
     }
 }
 
-/// Require a truth value. False if the opposite is already required.
-fn want(v: &mut Vec<u8>, i: usize, value: bool) -> bool {
-    let code = if value { 1 } else { 2 };
-    let old = v[i];
-    if old == 0 {
-        v[i] = code;
-        true
+fn bucket(p: &Pairs, a: usize, b: usize) -> usize {
+    a.wrapping_add(b.wrapping_mul(40_503)) % p.head.len()
+}
+
+/// Number of the pair, or the number of pairs if it is new.
+fn find_pair(p: &Pairs, a: usize, b: usize) -> usize {
+    let mut i = p.head[bucket(p, a, b)];
+    while i != 0 {
+        if p.left[i - 1] == a && p.right[i - 1] == b {
+            return i - 1;
+        }
+        i = p.link[i - 1];
+    }
+    p.left.len()
+}
+
+fn add_pair(p: &mut Pairs, a: usize, b: usize) {
+    let h = bucket(p, a, b);
+    let first = p.head[h];
+    p.left.push(a);
+    p.right.push(b);
+    p.link.push(first);
+    p.head[h] = p.left.len();
+}
+
+fn same(a: &Vec<u8>, b: &Vec<u8>) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < a.len() {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Numbers distinct strings over 0, 1 and 2. A tree finds a candidate, which is
+/// then compared. In the tree and in `item`, 0 stands for none.
+struct Pool {
+    items: Vec<Vec<u8>>,
+    zero: Vec<usize>,
+    one: Vec<usize>,
+    two: Vec<usize>,
+    item: Vec<usize>,
+}
+
+fn sprout(p: &mut Pool) {
+    p.zero.push(0);
+    p.one.push(0);
+    p.two.push(0);
+    p.item.push(0);
+}
+
+fn new_pool() -> Pool {
+    let mut p = Pool {
+        items: Vec::new(),
+        zero: Vec::new(),
+        one: Vec::new(),
+        two: Vec::new(),
+        item: Vec::new(),
+    };
+    sprout(&mut p);
+    p
+}
+
+/// The child of tree node `at` for a digit, made if necessary.
+fn child(p: &mut Pool, at: usize, digit: u8) -> usize {
+    let old = if digit == 0 {
+        p.zero[at]
+    } else if digit == 1 {
+        p.one[at]
     } else {
-        old == code
+        p.two[at]
+    };
+    if old != 0 {
+        old
+    } else {
+        let new = p.zero.len();
+        sprout(p);
+        if digit == 0 {
+            p.zero[at] = new;
+        } else if digit == 1 {
+            p.one[at] = new;
+        } else {
+            p.two[at] = new;
+        }
+        new
     }
 }
 
-/// Mark the subformulas without temporal operators.
+/// Number of the string, added if new. None if a limit is reached.
+fn number(p: &mut Pool, key: Vec<u8>) -> Option<usize> {
+    let mut at = 0;
+    let mut i = 0;
+    while i < key.len() {
+        if p.zero.len() >= CAP {
+            return None;
+        }
+        at = child(p, at, key[i]);
+        i += 1;
+    }
+    let found = p.item[at];
+    if found != 0 {
+        if same(&p.items[found - 1], &key) {
+            return Some(found - 1);
+        }
+    }
+    if p.items.len() >= CAP {
+        return None;
+    }
+    p.items.push(key);
+    p.item[at] = p.items.len();
+    Some(p.items.len() - 1)
+}
+
+// ------------------------------------------------------------------- letters
+//
+// Truth values are coded as 1 for true and 2 for false. In a letter, 0 marks a
+// subformula with temporal operators. In a requirement set, 0 marks a
+// subformula without a wanted value.
+
+fn code(value: bool) -> u8 {
+    if value { 1 } else { 2 }
+}
+
+/// Is this subformula free of temporal operators?
 fn plain_node(node: &Node, plain: &Vec<bool>) -> bool {
     match node {
         Node::Const(_) => true,
@@ -252,13 +353,14 @@ fn plain_nodes(nodes: &Vec<Node>) -> Vec<bool> {
     let mut plain = Vec::new();
     let mut i = 0;
     while i < nodes.len() {
-        let p = plain_node(&nodes[i], &plain);
-        plain.push(p);
+        let v = plain_node(&nodes[i], &plain);
+        plain.push(v);
         i += 1;
     }
     plain
 }
 
+/// Until and release subformulas can be put off.
 fn eventual_node(node: &Node) -> bool {
     match node {
         Node::Const(_) => false,
@@ -282,261 +384,28 @@ fn eventual_nodes(nodes: &Vec<Node>) -> Vec<bool> {
     out
 }
 
-/// Require the opposite value of a temporal-free subformula. This keeps
-/// alternatives disjoint. Others are left open.
-fn exclude(plain: &Vec<bool>, b: &mut Branch, i: usize, value: bool) -> bool {
-    if plain[i] {
-        want(&mut b.now, i, !value)
-    } else {
-        true
+/// Value of a temporal-free subformula on edge `e`, given those of its operands.
+fn read_node(f: &Formula, i: usize, e: usize, val: &Vec<u8>) -> bool {
+    match &f.nodes[i] {
+        Node::Const(v) => *v,
+        Node::Atom(a) => f.atoms[*a][e],
+        Node::Not(a) => val[*a] != 1,
+        Node::And(a, b) => val[*a] == 1 && val[*b] == 1,
+        Node::Or(a, b) => val[*a] == 1 || val[*b] == 1,
+        Node::Next(_) => false,
+        Node::Until(_, _) => false,
+        Node::Release(_, _) => false,
     }
 }
 
-/// Both operands take the value.
-fn both(b: &mut Branch, l: usize, r: usize, value: bool) -> bool {
-    if want(&mut b.now, l, value) {
-        want(&mut b.now, r, value)
-    } else {
-        false
-    }
-}
-
-/// At least one operand takes the value. The second alternative goes to `work`.
-fn either(
-    plain: &Vec<bool>,
-    b: &mut Branch,
-    l: usize,
-    r: usize,
-    value: bool,
-    work: &mut Vec<Branch>,
-) -> bool {
-    let mut other = fork(b);
-    if exclude(plain, &mut other, l, value) {
-        if want(&mut other.now, r, value) {
-            work.push(other);
-        }
-    }
-    want(&mut b.now, l, value)
-}
-
-/// `r` takes the value now, or `l` does and node `i` is required again at the
-/// next position.
-fn until(
-    plain: &Vec<bool>,
-    b: &mut Branch,
-    i: usize,
-    l: usize,
-    r: usize,
-    value: bool,
-    work: &mut Vec<Branch>,
-) -> bool {
-    let mut later = fork(b);
-    if exclude(plain, &mut later, r, value) {
-        if want(&mut later.now, l, value) {
-            if want(&mut later.next, i, value) {
-                later.defer[i] = true;
-                work.push(later);
-            }
-        }
-    }
-    want(&mut b.now, r, value)
-}
-
-/// `r` takes the value now, and either `l` does too or node `i` is required
-/// again at the next position. `again` is the value required of node `i`.
-fn release(
-    plain: &Vec<bool>,
-    b: &mut Branch,
-    i: usize,
-    l: usize,
-    r: usize,
-    value: bool,
-    work: &mut Vec<Branch>,
-) -> bool {
-    if want(&mut b.now, r, value) {
-        let mut later = fork(b);
-        if exclude(plain, &mut later, l, value) {
-            if want(&mut later.next, i, value) {
-                work.push(later);
-            }
-        }
-        want(&mut b.now, l, value)
-    } else {
-        false
-    }
-}
-
-/// Resolve one subformula. False if the branch is contradictory.
-fn resolve(nodes: &Vec<Node>, plain: &Vec<bool>, b: &mut Branch, work: &mut Vec<Branch>) -> bool {
-    let i = b.pos - 1;
-    b.pos = i;
-    let code = b.now[i];
-    if code == 0 {
-        return true;
-    }
-    let value = code == 1;
-    if plain[i] {
-        if value {
-            b.yes.push(i);
-        } else {
-            b.no.push(i);
-        }
-        return true;
-    }
-    match &nodes[i] {
-        Node::Const(_) => true,
-        Node::Atom(_) => true,
-        Node::Not(a) => want(&mut b.now, *a, !value),
-        Node::Next(a) => want(&mut b.next, *a, value),
-        Node::And(l, r) => {
-            if value {
-                both(b, *l, *r, true)
-            } else {
-                either(plain, b, *l, *r, false, work)
-            }
-        }
-        Node::Or(l, r) => {
-            if value {
-                either(plain, b, *l, *r, true, work)
-            } else {
-                both(b, *l, *r, false)
-            }
-        }
-        Node::Until(l, r) => {
-            if value {
-                until(plain, b, i, *l, *r, true, work)
-            } else {
-                release(plain, b, i, *l, *r, false, work)
-            }
-        }
-        Node::Release(l, r) => {
-            if value {
-                release(plain, b, i, *l, *r, true, work)
-            } else {
-                until(plain, b, i, *l, *r, false, work)
-            }
-        }
-    }
-}
-
-/// Resolve a branch to the end. False if it is contradictory.
-fn finish(nodes: &Vec<Node>, plain: &Vec<bool>, b: &mut Branch, work: &mut Vec<Branch>) -> bool {
-    while b.pos > 0 {
-        if work.len() >= CAP {
-            return false;
-        }
-        if !resolve(nodes, plain, b, work) {
-            return false;
-        }
-    }
-    true
-}
-
-fn same(a: &Vec<u8>, b: &Vec<u8>) -> bool {
-    if a.len() != b.len() {
-        return false;
-    }
-    let mut i = 0;
-    while i < a.len() {
-        if a[i] != b[i] {
-            return false;
-        }
-        i += 1;
-    }
-    true
-}
-
-/// Number of a requirement set. The result is `sets.len()` if it is new.
-fn find_set(sets: &Vec<Vec<u8>>, set: &Vec<u8>) -> usize {
-    let mut i = 0;
-    while i < sets.len() {
-        if same(&sets[i], set) {
-            return i;
-        }
-        i += 1;
-    }
-    i
-}
-
-/// The requirement sets met so far and the resolved branches of each.
-struct Tableau {
-    /// Per subformula, whether it is temporal-free and whether it is an until
-    /// or a release.
-    plain: Vec<bool>,
-    eventual: Vec<bool>,
-    sets: Vec<Vec<u8>>,
-    ready: Vec<bool>,
-    leaves: Vec<Vec<Leaf>>,
-}
-
-/// Resolve set `q` if that has not been done. False if a limit is reached.
-fn prepare<P: Poll>(nodes: &Vec<Node>, t: &mut Tableau, q: usize, poll: &mut P) -> bool {
-    if t.ready[q] {
-        return true;
-    }
-    let m = nodes.len();
-    let mut work = Vec::new();
-    work.push(Branch {
-        pos: m,
-        now: t.sets[q].clone(),
-        next: vec![0; m],
-        yes: Vec::new(),
-        no: Vec::new(),
-        defer: vec![false; m],
-    });
-    let mut leaves = Vec::new();
-    let mut i = 0;
-    while i < work.len() {
-        if work.len() >= CAP || t.sets.len() >= CAP {
-            return false;
-        }
-        if !poll.poll() {
-            return false;
-        }
-        let mut b = fork(&work[i]);
-        let live = finish(nodes, &t.plain, &mut b, &mut work);
-        if work.len() >= CAP {
-            return false;
-        }
-        if live {
-            let next = find_set(&t.sets, &b.next);
-            if next == t.sets.len() {
-                t.sets.push(b.next);
-                t.ready.push(false);
-                t.leaves.push(Vec::new());
-            }
-            leaves.push(Leaf {
-                next,
-                yes: b.yes,
-                no: b.no,
-                defer: b.defer,
-            });
-        }
-        i += 1;
-    }
-    t.leaves[q] = leaves;
-    t.ready[q] = true;
-    true
-}
-
-/// Evaluate the temporal-free subformulas on an edge.
-fn letter(f: &Formula, plain: &Vec<bool>, e: usize) -> Vec<bool> {
-    let mut val: Vec<bool> = Vec::new();
+fn read_letter(f: &Formula, plain: &Vec<bool>, e: usize) -> Vec<u8> {
+    let mut val = Vec::new();
     let mut i = 0;
     while i < f.nodes.len() {
         let v = if plain[i] {
-            match &f.nodes[i] {
-                Node::Const(v) => *v,
-                Node::Atom(a) => f.atoms[*a][e],
-                Node::Not(a) => !val[*a],
-                Node::And(a, b) => val[*a] && val[*b],
-                Node::Or(a, b) => val[*a] || val[*b],
-                Node::Next(_) => false,
-                Node::Until(_, _) => false,
-                Node::Release(_, _) => false,
-            }
+            code(read_node(f, i, e, &val))
         } else {
-            false
+            0
         };
         val.push(v);
         i += 1;
@@ -544,23 +413,296 @@ fn letter(f: &Formula, plain: &Vec<bool>, e: usize) -> Vec<bool> {
     val
 }
 
-fn all_are(val: &Vec<bool>, list: &Vec<usize>, value: bool) -> bool {
-    let mut i = 0;
-    while i < list.len() {
-        if val[list[i]] != value {
+/// Number the letters of all edges. None if a limit is reached.
+fn read_letters<P: Poll>(
+    f: &Formula,
+    plain: &Vec<bool>,
+    edges: usize,
+    pool: &mut Pool,
+    poll: &mut P,
+) -> Option<Vec<usize>> {
+    let mut out = Vec::new();
+    let mut e = 0;
+    while e < edges {
+        if !poll.poll() {
+            return None;
+        }
+        let val = read_letter(f, plain, e);
+        match number(pool, val) {
+            None => return None,
+            Some(a) => out.push(a),
+        }
+        e += 1;
+    }
+    Some(out)
+}
+
+// ------------------------------------------------------------------- tableau
+//
+// Given the letter of the current edge, a branch resolves a requirement set
+// from the largest subformula down. The result is a requirement set for the
+// next position and the eventualities put off to it.
+
+struct Branch {
+    /// Subformulas from here up are resolved.
+    pos: usize,
+    now: Vec<u8>,
+    next: Vec<u8>,
+    defer: Vec<bool>,
+}
+
+/// A resolved branch. The next requirement set is given by number.
+struct Leaf {
+    next: usize,
+    defer: Vec<bool>,
+}
+
+fn fork(b: &Branch) -> Branch {
+    Branch {
+        pos: b.pos,
+        now: b.now.clone(),
+        next: b.next.clone(),
+        defer: b.defer.clone(),
+    }
+}
+
+/// Require a truth value. False if the opposite is already required.
+fn want(v: &mut Vec<u8>, i: usize, value: bool) -> bool {
+    let new = code(value);
+    let old = v[i];
+    if old == 0 {
+        v[i] = new;
+        true
+    } else {
+        old == new
+    }
+}
+
+/// Require a truth value now. The letter settles temporal-free subformulas.
+fn need(letter: &Vec<u8>, b: &mut Branch, i: usize, value: bool) -> bool {
+    if letter[i] == 0 {
+        want(&mut b.now, i, value)
+    } else {
+        letter[i] == code(value)
+    }
+}
+
+fn both(letter: &Vec<u8>, b: &mut Branch, l: usize, r: usize, value: bool) -> bool {
+    if need(letter, b, l, value) {
+        need(letter, b, r, value)
+    } else {
+        false
+    }
+}
+
+/// At least one operand takes the value. The second alternative goes to `work`
+/// unless the letter already grants the first.
+fn either(
+    letter: &Vec<u8>,
+    b: &mut Branch,
+    l: usize,
+    r: usize,
+    value: bool,
+    work: &mut Vec<Branch>,
+) -> bool {
+    if letter[l] != code(value) {
+        let mut other = fork(b);
+        if need(letter, &mut other, r, value) {
+            work.push(other);
+        }
+    }
+    need(letter, b, l, value)
+}
+
+/// `r` takes the value now, or `l` does and node `i` is required again at the
+/// next position.
+fn until(
+    letter: &Vec<u8>,
+    b: &mut Branch,
+    i: usize,
+    l: usize,
+    r: usize,
+    value: bool,
+    work: &mut Vec<Branch>,
+) -> bool {
+    if letter[r] != code(value) {
+        let mut later = fork(b);
+        if need(letter, &mut later, l, value) {
+            if want(&mut later.next, i, value) {
+                later.defer[i] = true;
+                work.push(later);
+            }
+        }
+    }
+    need(letter, b, r, value)
+}
+
+/// `r` takes the value now, and either `l` does too or node `i` is required
+/// again at the next position.
+fn release(
+    letter: &Vec<u8>,
+    b: &mut Branch,
+    i: usize,
+    l: usize,
+    r: usize,
+    value: bool,
+    work: &mut Vec<Branch>,
+) -> bool {
+    if need(letter, b, r, value) {
+        if letter[l] != code(value) {
+            let mut later = fork(b);
+            if want(&mut later.next, i, value) {
+                work.push(later);
+            }
+        }
+        need(letter, b, l, value)
+    } else {
+        false
+    }
+}
+
+/// Resolve one subformula. False if the branch is contradictory.
+fn resolve(nodes: &Vec<Node>, letter: &Vec<u8>, b: &mut Branch, work: &mut Vec<Branch>) -> bool {
+    let i = b.pos - 1;
+    b.pos = i;
+    let wanted = b.now[i];
+    if wanted == 0 {
+        return true;
+    }
+    if letter[i] != 0 {
+        return letter[i] == wanted;
+    }
+    let value = wanted == 1;
+    match &nodes[i] {
+        Node::Const(_) => false,
+        Node::Atom(_) => false,
+        Node::Not(a) => need(letter, b, *a, !value),
+        Node::Next(a) => want(&mut b.next, *a, value),
+        Node::And(l, r) => {
+            if value {
+                both(letter, b, *l, *r, true)
+            } else {
+                either(letter, b, *l, *r, false, work)
+            }
+        }
+        Node::Or(l, r) => {
+            if value {
+                either(letter, b, *l, *r, true, work)
+            } else {
+                both(letter, b, *l, *r, false)
+            }
+        }
+        Node::Until(l, r) => {
+            if value {
+                until(letter, b, i, *l, *r, true, work)
+            } else {
+                release(letter, b, i, *l, *r, false, work)
+            }
+        }
+        Node::Release(l, r) => {
+            if value {
+                release(letter, b, i, *l, *r, true, work)
+            } else {
+                until(letter, b, i, *l, *r, false, work)
+            }
+        }
+    }
+}
+
+/// Resolve a branch to the end. False if it is contradictory or `work` is full.
+fn finish(nodes: &Vec<Node>, letter: &Vec<u8>, b: &mut Branch, work: &mut Vec<Branch>) -> bool {
+    while b.pos > 0 {
+        if work.len() >= CAP {
             return false;
+        }
+        if !resolve(nodes, letter, b, work) {
+            return false;
+        }
+    }
+    true
+}
+
+/// Letters, requirement sets and the resolved branches for each pair of a set
+/// and a letter met so far. Case `c` has leaves `first[c]..first[c + 1]`.
+struct Tableau {
+    eventual: Vec<bool>,
+    letters: Pool,
+    /// Letter of each graph edge.
+    letter: Vec<usize>,
+    sets: Pool,
+    cases: Pairs,
+    first: Vec<usize>,
+    leaves: Vec<Leaf>,
+}
+
+/// Append the leaves for set `q` and letter `a`. False if a limit is reached.
+fn resolve_all<P: Poll>(
+    nodes: &Vec<Node>,
+    t: &mut Tableau,
+    q: usize,
+    a: usize,
+    poll: &mut P,
+) -> bool {
+    let m = nodes.len();
+    let mut work = Vec::new();
+    work.push(Branch {
+        pos: m,
+        now: t.sets.items[q].clone(),
+        next: vec![0; m],
+        defer: vec![false; m],
+    });
+    let mut i = 0;
+    while i < work.len() {
+        if !poll.poll() {
+            return false;
+        }
+        let mut b = fork(&work[i]);
+        let live = finish(nodes, &t.letters.items[a], &mut b, &mut work);
+        if work.len() >= CAP || t.leaves.len() >= CAP {
+            return false;
+        }
+        if live {
+            match number(&mut t.sets, b.next) {
+                None => return false,
+                Some(next) => t.leaves.push(Leaf {
+                    next,
+                    defer: b.defer,
+                }),
+            }
         }
         i += 1;
     }
     true
 }
 
+/// Number of the case for set `q` and letter `a`, resolved if new. None if a
+/// limit is reached.
+fn case<P: Poll>(
+    nodes: &Vec<Node>,
+    t: &mut Tableau,
+    q: usize,
+    a: usize,
+    poll: &mut P,
+) -> Option<usize> {
+    let c = find_pair(&t.cases, q, a);
+    if c == t.cases.left.len() {
+        if c >= CAP {
+            return None;
+        }
+        if !resolve_all(nodes, t, q, a, poll) {
+            return None;
+        }
+        add_pair(&mut t.cases, q, a);
+        t.first.push(t.leaves.len());
+    }
+    Some(c)
+}
+
 // ------------------------------------------------------------------- product
 
 /// Reachable pairs of a graph state and a requirement set.
 struct Product {
-    state: Vec<usize>,
-    set: Vec<usize>,
+    pairs: Pairs,
     /// The edge that first reached a node and its source, or 0 for an initial
     /// node. Edge numbers are one higher here.
     via: Vec<usize>,
@@ -570,64 +712,52 @@ struct Product {
     /// The graph edge and the leaf behind each product edge.
     edge: Vec<usize>,
     leaf: Vec<usize>,
-    /// Nodes with the same graph state form a list. Numbers are one higher here.
-    head: Vec<usize>,
-    link: Vec<usize>,
 }
 
-/// Number of the pair, or the number of nodes if it is new.
-fn find_node(p: &Product, s: usize, q: usize) -> usize {
-    let mut i = p.head[s];
-    while i != 0 {
-        if p.set[i - 1] == q {
-            return i - 1;
+/// Number of the node, added if new. None if that would exceed `max` nodes.
+fn intern(
+    p: &mut Product,
+    s: usize,
+    q: usize,
+    via: usize,
+    parent: usize,
+    max: usize,
+) -> Option<usize> {
+    let i = find_pair(&p.pairs, s, q);
+    if i == p.pairs.left.len() {
+        if i >= max {
+            return None;
         }
-        i = p.link[i - 1];
-    }
-    p.state.len()
-}
-
-/// Add the pair unless present. The caller has checked the node limit.
-fn intern(p: &mut Product, s: usize, q: usize, via: usize, parent: usize) -> usize {
-    let i = find_node(p, s, q);
-    if i == p.state.len() {
-        p.state.push(s);
-        p.set.push(q);
+        add_pair(&mut p.pairs, s, q);
         p.via.push(via);
         p.parent.push(parent);
-        let h = p.head[s];
-        p.link.push(h);
-        p.head[s] = i + 1;
     }
-    i
+    Some(i)
 }
 
-/// Add a product edge for each leaf of the source's set that accepts graph edge `e`.
+/// Add a product edge from `u` over graph edge `e` for each leaf of case `c`.
 fn join(
     g: &Graph,
     t: &Tableau,
     p: &mut Product,
     u: usize,
     e: usize,
-    val: &Vec<bool>,
+    c: usize,
     lim: &Limits,
 ) -> bool {
-    let q = p.set[u];
-    let mut k = 0;
-    while k < t.leaves[q].len() {
-        if all_are(val, &t.leaves[q][k].yes, true) && all_are(val, &t.leaves[q][k].no, false) {
-            if p.state.len() >= lim.nodes || p.state.len() >= CAP {
-                return false;
+    let mut k = t.first[c];
+    while k < t.first[c + 1] {
+        if p.dst.len() >= lim.edges {
+            return false;
+        }
+        let via = p.dst.len() + 1;
+        match intern(p, g.dst[e], t.leaves[k].next, via, u, lim.nodes) {
+            None => return false,
+            Some(w) => {
+                p.dst.push(w);
+                p.edge.push(e);
+                p.leaf.push(k);
             }
-            if p.dst.len() >= lim.edges || p.dst.len() >= CAP {
-                return false;
-            }
-            let next = t.leaves[q][k].next;
-            let via = p.dst.len() + 1;
-            let w = intern(p, g.dst[e], next, via, u);
-            p.dst.push(w);
-            p.edge.push(e);
-            p.leaf.push(k);
         }
         k += 1;
     }
@@ -638,65 +768,65 @@ fn join(
 fn successors<P: Poll>(
     g: &Graph,
     f: &Formula,
-    t: &Tableau,
+    t: &mut Tableau,
     p: &mut Product,
     u: usize,
     lim: &Limits,
     poll: &mut P,
 ) -> bool {
-    let s = p.state[u];
+    let s = p.pairs.left[u];
+    let q = p.pairs.right[u];
     let mut e = g.row[s];
     while e < g.row[s + 1] {
         if !poll.poll() {
             return false;
         }
-        let val = letter(f, &t.plain, e);
-        if !join(g, t, p, u, e, &val, lim) {
-            return false;
+        let a = t.letter[e];
+        match case(&f.nodes, t, q, a, poll) {
+            None => return false,
+            Some(c) => {
+                if !join(g, t, p, u, e, c, lim) {
+                    return false;
+                }
+            }
         }
         e += 1;
     }
     true
 }
 
-fn start_nodes(g: &Graph, p: &mut Product, lim: &Limits) -> bool {
+fn start_nodes(g: &Graph, p: &mut Product, q: usize, lim: &Limits) -> bool {
     let mut i = 0;
     while i < g.roots.len() {
-        if p.state.len() >= lim.nodes || p.state.len() >= CAP {
-            return false;
+        match intern(p, g.roots[i], q, 0, 0, lim.nodes) {
+            None => return false,
+            Some(_) => {}
         }
-        intern(p, g.roots[i], 0, 0, 0);
         i += 1;
     }
     true
 }
 
-/// Build the reachable product. False if a limit is reached.
+/// Build the reachable product from requirement set `q`. False if a limit is
+/// reached.
 fn explore<P: Poll>(
     g: &Graph,
     f: &Formula,
     t: &mut Tableau,
     p: &mut Product,
+    q: usize,
     lim: &Limits,
     poll: &mut P,
 ) -> bool {
-    if !start_nodes(g, p, lim) {
+    if !start_nodes(g, p, q, lim) {
         return false;
     }
     let mut u = 0;
-    while u < p.state.len() {
-        if u >= CAP {
-            return false;
-        }
-        let q = p.set[u];
-        if !prepare(&f.nodes, t, q, poll) {
-            return false;
-        }
+    while u < p.pairs.left.len() {
         if !successors(g, f, t, p, u, lim, poll) {
             return false;
         }
-        let end = p.dst.len();
-        p.row.push(end);
+        p.row.push(p.dst.len());
         u += 1;
     }
     true
@@ -865,13 +995,10 @@ fn meets(fair: &Vec<Class>, t: &Tableau, p: &Product, goal: &Goal, u: usize, k: 
             } else if fair[*j].strong {
                 false
             } else {
-                !fair[*j].enabled[p.state[u]]
+                !fair[*j].enabled[p.pairs.left[u]]
             }
         }
-        Goal::Until(i) => {
-            let q = p.set[u];
-            !t.leaves[q][p.leaf[k]].defer[*i]
-        }
+        Goal::Until(i) => !t.leaves[p.leaf[k]].defer[*i],
         Goal::Node(v) => p.dst[k] == *v,
     }
 }
@@ -882,7 +1009,7 @@ fn leaves_node(fair: &Vec<Class>, p: &Product, goal: &Goal, u: usize) -> bool {
         Goal::Step => true,
         Goal::Class(j) => {
             if fair[*j].strong {
-                fair[*j].enabled[p.state[u]]
+                fair[*j].enabled[p.pairs.left[u]]
             } else {
                 true
             }
@@ -952,7 +1079,6 @@ fn met<P: Poll>(
 /// Remove the nodes that a goal rules out and mark their components.
 fn discard(
     fair: &Vec<Class>,
-    t: &Tableau,
     p: &Product,
     goal: &Goal,
     active: &Vec<bool>,
@@ -994,7 +1120,7 @@ fn judge<P: Poll>(
         if relevant(t, &g) {
             match met(fair, t, p, &g, active, label, poll) {
                 None => return false,
-                Some(found) => discard(fair, t, p, &g, active, label, &found, keep, fail),
+                Some(found) => discard(fair, p, &g, active, label, &found, keep, fail),
             }
         }
         i += 1;
@@ -1048,7 +1174,7 @@ enum Candidate {
 /// Discard nodes in rounds until a component passes every goal or none is left.
 /// A component can fail strong fairness while a smaller cycle inside is fair.
 fn accepting<P: Poll>(fair: &Vec<Class>, t: &Tableau, p: &Product, poll: &mut P) -> Candidate {
-    let n = p.state.len();
+    let n = p.pairs.left.len();
     let mut active = vec![true; n];
     let mut round = 0;
     while round <= n {
@@ -1264,7 +1390,7 @@ fn project(g: &Graph, p: &Product, path: &Path) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < path.edge.len() {
-        let s = p.state[path.from[i]];
+        let s = p.pairs.left[path.from[i]];
         let e = p.edge[path.edge[i]];
         out.push((s, e - g.row[s]));
         i += 1;
@@ -1300,9 +1426,9 @@ fn witness<P: Poll>(
         None => None,
         Some(cycle) => {
             let start = if prefix.from.len() > 0 {
-                p.state[prefix.from[0]]
+                p.pairs.left[prefix.from[0]]
             } else {
-                p.state[u]
+                p.pairs.left[u]
             };
             Some(Trace {
                 start,
@@ -1563,6 +1689,10 @@ enum Answer {
     Stuck,
 }
 
+fn capped(x: usize) -> usize {
+    if x < CAP { x } else { CAP }
+}
+
 /// Look for a fair run that violates the formula.
 fn search<P: Poll>(
     g: &Graph,
@@ -1571,33 +1701,44 @@ fn search<P: Poll>(
     lim: &Limits,
     poll: &mut P,
 ) -> Answer {
-    let m = f.nodes.len();
-    let mut set = vec![0; m];
+    let plain = plain_nodes(&f.nodes);
+    let mut letters = new_pool();
+    let letter = match read_letters(f, &plain, g.dst.len(), &mut letters, poll) {
+        None => return Answer::Stopped,
+        Some(x) => x,
+    };
+    let mut set = vec![0; f.nodes.len()];
     want(&mut set, f.root, false);
+    let mut sets = new_pool();
+    let q = match number(&mut sets, set) {
+        None => return Answer::Stopped,
+        Some(q) => q,
+    };
     let mut t = Tableau {
-        plain: plain_nodes(&f.nodes),
         eventual: eventual_nodes(&f.nodes),
-        sets: Vec::new(),
-        ready: Vec::new(),
+        letters,
+        letter,
+        sets,
+        cases: new_pairs(BUCKETS),
+        first: Vec::new(),
         leaves: Vec::new(),
     };
-    t.sets.push(set);
-    t.ready.push(false);
-    t.leaves.push(Vec::new());
+    t.first.push(0);
     let mut p = Product {
-        state: Vec::new(),
-        set: Vec::new(),
+        pairs: new_pairs(g.row.len() + BUCKETS),
         via: Vec::new(),
         parent: Vec::new(),
         row: Vec::new(),
         dst: Vec::new(),
         edge: Vec::new(),
         leaf: Vec::new(),
-        head: vec![0; g.row.len() - 1],
-        link: Vec::new(),
     };
     p.row.push(0);
-    if !explore(g, f, &mut t, &mut p, lim, poll) {
+    let max = Limits {
+        nodes: capped(lim.nodes),
+        edges: capped(lim.edges),
+    };
+    if !explore(g, f, &mut t, &mut p, q, &max, poll) {
         return Answer::Stopped;
     }
     match accepting(fair, &t, &p, poll) {

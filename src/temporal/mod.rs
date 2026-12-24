@@ -314,6 +314,21 @@ mod ctl;
 pub use ctl::Ctl;
 
 mod fair;
+// The kernel is written in the subset of Rust that Aeneas translates, so
+// several style lints do not apply.
+#[allow(
+    clippy::collapsible_if,
+    clippy::len_zero,
+    clippy::needless_range_loop,
+    clippy::ptr_arg,
+    clippy::question_mark,
+    clippy::same_item_push,
+    clippy::single_match,
+    clippy::too_many_arguments,
+    clippy::vec_init_then_push
+)]
+mod kernel;
+mod lower;
 mod replay;
 pub use fair::Fairness;
 mod ltl;
