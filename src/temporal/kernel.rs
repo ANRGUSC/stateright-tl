@@ -259,6 +259,29 @@ fn plain_nodes(nodes: &Vec<Node>) -> Vec<bool> {
     plain
 }
 
+fn eventual_node(node: &Node) -> bool {
+    match node {
+        Node::Const(_) => false,
+        Node::Atom(_) => false,
+        Node::Not(_) => false,
+        Node::And(_, _) => false,
+        Node::Or(_, _) => false,
+        Node::Next(_) => false,
+        Node::Until(_, _) => true,
+        Node::Release(_, _) => true,
+    }
+}
+
+fn eventual_nodes(nodes: &Vec<Node>) -> Vec<bool> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < nodes.len() {
+        out.push(eventual_node(&nodes[i]));
+        i += 1;
+    }
+    out
+}
+
 /// Require the opposite value of a temporal-free subformula. This keeps
 /// alternatives disjoint. Others are left open.
 fn exclude(plain: &Vec<bool>, b: &mut Branch, i: usize, value: bool) -> bool {
@@ -437,7 +460,10 @@ fn find_set(sets: &Vec<Vec<u8>>, set: &Vec<u8>) -> usize {
 
 /// The requirement sets met so far and the resolved branches of each.
 struct Tableau {
+    /// Per subformula, whether it is temporal-free and whether it is an until
+    /// or a release.
     plain: Vec<bool>,
+    eventual: Vec<bool>,
     sets: Vec<Vec<u8>>,
     ready: Vec<bool>,
     leaves: Vec<Vec<Leaf>>,
@@ -577,7 +603,15 @@ fn intern(p: &mut Product, s: usize, q: usize, via: usize, parent: usize) -> usi
 }
 
 /// Add a product edge for each leaf of the source's set that accepts graph edge `e`.
-fn join(g: &Graph, t: &Tableau, p: &mut Product, u: usize, e: usize, val: &Vec<bool>, lim: &Limits) -> bool {
+fn join(
+    g: &Graph,
+    t: &Tableau,
+    p: &mut Product,
+    u: usize,
+    e: usize,
+    val: &Vec<bool>,
+    lim: &Limits,
+) -> bool {
     let q = p.set[u];
     let mut k = 0;
     while k < t.leaves[q].len() {
@@ -798,14 +832,6 @@ fn components<P: Poll>(
 
 // ---------------------------------------------------------------- acceptance
 
-/// Everything needed to judge a product edge.
-struct Context<'a> {
-    fair: &'a Vec<Class>,
-    nodes: &'a Vec<Node>,
-    table: &'a Tableau,
-    product: &'a Product,
-}
-
 /// Something a fair violating run does infinitely often.
 enum Goal {
     /// Take any step.
@@ -819,44 +845,44 @@ enum Goal {
 }
 
 /// Goals are numbered. The first is a step, then come classes and subformulas.
-fn goal(cx: &Context, i: usize) -> Goal {
+fn goal(fair: &Vec<Class>, i: usize) -> Goal {
     if i == 0 {
         Goal::Step
-    } else if i - 1 < cx.fair.len() {
+    } else if i - 1 < fair.len() {
         Goal::Class(i - 1)
     } else {
-        Goal::Until(i - 1 - cx.fair.len())
+        Goal::Until(i - 1 - fair.len())
     }
 }
 
 /// Does product edge `k` from `u` meet the goal?
-fn meets(cx: &Context, goal: &Goal, u: usize, k: usize) -> bool {
+fn meets(fair: &Vec<Class>, t: &Tableau, p: &Product, goal: &Goal, u: usize, k: usize) -> bool {
     match goal {
         Goal::Step => true,
         Goal::Class(j) => {
-            if cx.fair[*j].taken[cx.product.edge[k]] {
+            if fair[*j].taken[p.edge[k]] {
                 true
-            } else if cx.fair[*j].strong {
+            } else if fair[*j].strong {
                 false
             } else {
-                !cx.fair[*j].enabled[cx.product.state[u]]
+                !fair[*j].enabled[p.state[u]]
             }
         }
         Goal::Until(i) => {
-            let q = cx.product.set[u];
-            !cx.table.leaves[q][cx.product.leaf[k]].defer[*i]
+            let q = p.set[u];
+            !t.leaves[q][p.leaf[k]].defer[*i]
         }
-        Goal::Node(v) => cx.product.dst[k] == *v,
+        Goal::Node(v) => p.dst[k] == *v,
     }
 }
 
 /// Must a run that never meets the goal again avoid node `u` in the long run?
-fn leaves_node(cx: &Context, goal: &Goal, u: usize) -> bool {
+fn leaves_node(fair: &Vec<Class>, p: &Product, goal: &Goal, u: usize) -> bool {
     match goal {
         Goal::Step => true,
         Goal::Class(j) => {
-            if cx.fair[*j].strong {
-                cx.fair[*j].enabled[cx.product.state[u]]
+            if fair[*j].strong {
+                fair[*j].enabled[p.state[u]]
             } else {
                 true
             }
@@ -867,16 +893,24 @@ fn leaves_node(cx: &Context, goal: &Goal, u: usize) -> bool {
 }
 
 /// Is product edge `k` inside the component of its source `u`?
-fn inside(cx: &Context, active: &Vec<bool>, label: &Vec<usize>, u: usize, k: usize) -> bool {
-    let w = cx.product.dst[k];
+fn inside(p: &Product, active: &Vec<bool>, label: &Vec<usize>, u: usize, k: usize) -> bool {
+    let w = p.dst[k];
     active[w] && label[w] == label[u]
 }
 
-fn meets_from(cx: &Context, goal: &Goal, active: &Vec<bool>, label: &Vec<usize>, u: usize) -> bool {
-    let mut k = cx.product.row[u];
-    while k < cx.product.row[u + 1] {
-        if inside(cx, active, label, u, k) {
-            if meets(cx, goal, u, k) {
+fn meets_from(
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
+    goal: &Goal,
+    active: &Vec<bool>,
+    label: &Vec<usize>,
+    u: usize,
+) -> bool {
+    let mut k = p.row[u];
+    while k < p.row[u + 1] {
+        if inside(p, active, label, u, k) {
+            if meets(fair, t, p, goal, u, k) {
                 return true;
             }
         }
@@ -887,7 +921,9 @@ fn meets_from(cx: &Context, goal: &Goal, active: &Vec<bool>, label: &Vec<usize>,
 
 /// For each component, whether some inner edge meets the goal.
 fn met<P: Poll>(
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     goal: &Goal,
     active: &Vec<bool>,
     label: &Vec<usize>,
@@ -903,7 +939,7 @@ fn met<P: Poll>(
         if active[u] {
             let c = label[u];
             if !found[c] {
-                if meets_from(cx, goal, active, label, u) {
+                if meets_from(fair, t, p, goal, active, label, u) {
                     found[c] = true;
                 }
             }
@@ -915,7 +951,9 @@ fn met<P: Poll>(
 
 /// Remove the nodes that a goal rules out and mark their components.
 fn discard(
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     goal: &Goal,
     active: &Vec<bool>,
     label: &Vec<usize>,
@@ -928,7 +966,7 @@ fn discard(
         if active[u] {
             let c = label[u];
             if !found[c] {
-                if leaves_node(cx, goal, u) {
+                if leaves_node(fair, p, goal, u) {
                     keep[u] = false;
                     fail[c] = true;
                 }
@@ -940,21 +978,23 @@ fn discard(
 
 /// Judge every component by every goal. False if the caller asked to stop.
 fn judge<P: Poll>(
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     active: &Vec<bool>,
     label: &Vec<usize>,
     keep: &mut Vec<bool>,
     fail: &mut Vec<bool>,
     poll: &mut P,
 ) -> bool {
-    let goals = 1 + cx.fair.len() + cx.nodes.len();
+    let goals = 1 + fair.len() + t.eventual.len();
     let mut i = 0;
     while i < goals {
-        let g = goal(cx, i);
-        if relevant(cx, &g) {
-            match met(cx, &g, active, label, poll) {
+        let g = goal(fair, i);
+        if relevant(t, &g) {
+            match met(fair, t, p, &g, active, label, poll) {
                 None => return false,
-                Some(found) => discard(cx, &g, active, label, &found, keep, fail),
+                Some(found) => discard(fair, t, p, &g, active, label, &found, keep, fail),
             }
         }
         i += 1;
@@ -963,20 +1003,11 @@ fn judge<P: Poll>(
 }
 
 /// Only until and release subformulas are ever put off.
-fn relevant(cx: &Context, goal: &Goal) -> bool {
+fn relevant(t: &Tableau, goal: &Goal) -> bool {
     match goal {
         Goal::Step => true,
         Goal::Class(_) => true,
-        Goal::Until(i) => match &cx.nodes[*i] {
-            Node::Const(_) => false,
-            Node::Atom(_) => false,
-            Node::Not(_) => false,
-            Node::And(_, _) => false,
-            Node::Or(_, _) => false,
-            Node::Next(_) => false,
-            Node::Until(_, _) => true,
-            Node::Release(_, _) => true,
-        },
+        Goal::Until(i) => t.eventual[*i],
         Goal::Node(_) => true,
     }
 }
@@ -1016,20 +1047,20 @@ enum Candidate {
 
 /// Discard nodes in rounds until a component passes every goal or none is left.
 /// A component can fail strong fairness while a smaller cycle inside is fair.
-fn accepting<P: Poll>(cx: &Context, poll: &mut P) -> Candidate {
-    let n = cx.product.state.len();
+fn accepting<P: Poll>(fair: &Vec<Class>, t: &Tableau, p: &Product, poll: &mut P) -> Candidate {
+    let n = p.state.len();
     let mut active = vec![true; n];
     let mut round = 0;
     while round <= n {
         if !any(&active) {
             return Candidate::Empty;
         }
-        match components(&cx.product.row, &cx.product.dst, &active, poll) {
+        match components(&p.row, &p.dst, &active, poll) {
             None => return Candidate::Stopped,
             Some(label) => {
                 let mut keep = active.clone();
                 let mut fail = vec![false; n];
-                if !judge(cx, &active, &label, &mut keep, &mut fail, poll) {
+                if !judge(fair, t, p, &active, &label, &mut keep, &mut fail, poll) {
                     return Candidate::Stopped;
                 }
                 let u = passed(&active, &label, &fail);
@@ -1090,7 +1121,9 @@ struct Flood {
 /// Scan the edges of `u`. Returns the number of an edge that meets the goal
 /// plus one, or 0.
 fn scan(
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     goal: &Goal,
     active: &Vec<bool>,
     label: &Vec<usize>,
@@ -1098,13 +1131,13 @@ fn scan(
     u: usize,
     b: &mut Flood,
 ) -> usize {
-    let mut k = cx.product.row[u];
-    while k < cx.product.row[u + 1] {
-        if inside(cx, active, label, u, k) {
-            if meets(cx, goal, u, k) {
+    let mut k = p.row[u];
+    while k < p.row[u + 1] {
+        if inside(p, active, label, u, k) {
+            if meets(fair, t, p, goal, u, k) {
                 return k + 1;
             }
-            let w = cx.product.dst[k];
+            let w = p.dst[k];
             if w != from && b.via[w] == 0 {
                 if b.queue.len() >= b.via.len() {
                     return 0;
@@ -1123,7 +1156,9 @@ fn scan(
 /// edge meets the goal. Returns where the path ends. If there is no such walk
 /// the path is unchanged.
 fn extend<P: Poll>(
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     goal: &Goal,
     active: &Vec<bool>,
     label: &Vec<usize>,
@@ -1144,7 +1179,7 @@ fn extend<P: Poll>(
             return None;
         }
         let u = b.queue[i];
-        let k = scan(cx, goal, active, label, from, u, &mut b);
+        let k = scan(fair, t, p, goal, active, label, from, u, &mut b);
         if k != 0 {
             let mut part = Path {
                 from: Vec::new(),
@@ -1158,17 +1193,17 @@ fn extend<P: Poll>(
             if !append_reversed(path, &part) {
                 return None;
             }
-            return Some(cx.product.dst[k - 1]);
+            return Some(p.dst[k - 1]);
         }
         i += 1;
     }
     Some(from)
 }
 
-fn already(cx: &Context, goal: &Goal, path: &Path) -> bool {
+fn already(fair: &Vec<Class>, t: &Tableau, p: &Product, goal: &Goal, path: &Path) -> bool {
     let mut i = 0;
     while i < path.edge.len() {
-        if meets(cx, goal, path.from[i], path.edge[i]) {
+        if meets(fair, t, p, goal, path.from[i], path.edge[i]) {
             return true;
         }
         i += 1;
@@ -1178,7 +1213,9 @@ fn already(cx: &Context, goal: &Goal, path: &Path) -> bool {
 
 /// A closed walk from `start` that meets every goal its component can meet.
 fn tour<P: Poll>(
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     active: &Vec<bool>,
     label: &Vec<usize>,
     start: usize,
@@ -1189,13 +1226,13 @@ fn tour<P: Poll>(
         edge: Vec::new(),
     };
     let mut at = start;
-    let goals = 1 + cx.fair.len() + cx.nodes.len();
+    let goals = 1 + fair.len() + t.eventual.len();
     let mut i = 0;
     while i < goals {
-        let g = goal(cx, i);
-        if relevant(cx, &g) {
-            if !already(cx, &g, &path) {
-                match extend(cx, &g, active, label, at, &mut path, poll) {
+        let g = goal(fair, i);
+        if relevant(t, &g) {
+            if !already(fair, t, p, &g, &path) {
+                match extend(fair, t, p, &g, active, label, at, &mut path, poll) {
                     None => return None,
                     Some(v) => at = v,
                 }
@@ -1204,7 +1241,17 @@ fn tour<P: Poll>(
         i += 1;
     }
     if at != start {
-        match extend(cx, &Goal::Node(start), active, label, at, &mut path, poll) {
+        match extend(
+            fair,
+            t,
+            p,
+            &Goal::Node(start),
+            active,
+            label,
+            at,
+            &mut path,
+            poll,
+        ) {
             None => return None,
             Some(_) => {}
         }
@@ -1227,7 +1274,9 @@ fn project(g: &Graph, p: &Product, path: &Path) -> Vec<(usize, usize)> {
 
 fn witness<P: Poll>(
     g: &Graph,
-    cx: &Context,
+    fair: &Vec<Class>,
+    t: &Tableau,
+    p: &Product,
     active: &Vec<bool>,
     label: &Vec<usize>,
     u: usize,
@@ -1237,7 +1286,7 @@ fn witness<P: Poll>(
         from: Vec::new(),
         edge: Vec::new(),
     };
-    if !trail(&cx.product.via, &cx.product.parent, u, &mut part) {
+    if !trail(&p.via, &p.parent, u, &mut part) {
         return None;
     }
     let mut prefix = Path {
@@ -1247,18 +1296,18 @@ fn witness<P: Poll>(
     if !append_reversed(&mut prefix, &part) {
         return None;
     }
-    match tour(cx, active, label, u, poll) {
+    match tour(fair, t, p, active, label, u, poll) {
         None => None,
         Some(cycle) => {
             let start = if prefix.from.len() > 0 {
-                cx.product.state[prefix.from[0]]
+                p.state[prefix.from[0]]
             } else {
-                cx.product.state[u]
+                p.state[u]
             };
             Some(Trace {
                 start,
-                prefix: project(g, cx.product, &prefix),
-                cycle: project(g, cx.product, &cycle),
+                prefix: project(g, p, &prefix),
+                cycle: project(g, p, &cycle),
             })
         }
     }
@@ -1282,7 +1331,12 @@ fn member(v: &Vec<usize>, x: usize) -> bool {
 
 /// Follow steps from state `at` and record their edges. Returns the state
 /// reached, or None if a step does not exist or starts elsewhere.
-fn follow(g: &Graph, at: usize, steps: &Vec<(usize, usize)>, word: &mut Vec<usize>) -> Option<usize> {
+fn follow(
+    g: &Graph,
+    at: usize,
+    steps: &Vec<(usize, usize)>,
+    word: &mut Vec<usize>,
+) -> Option<usize> {
     let mut s = at;
     let mut i = 0;
     while i < steps.len() {
@@ -1352,7 +1406,12 @@ fn fair_class(c: &Class, word: &Vec<usize>, from: usize, cycle: &Vec<(usize, usi
     }
 }
 
-fn fair_trace(fair: &Vec<Class>, word: &Vec<usize>, from: usize, cycle: &Vec<(usize, usize)>) -> bool {
+fn fair_trace(
+    fair: &Vec<Class>,
+    word: &Vec<usize>,
+    from: usize,
+    cycle: &Vec<(usize, usize)>,
+) -> bool {
     let mut j = 0;
     while j < fair.len() {
         if !fair_class(&fair[j], word, from, cycle) {
@@ -1419,7 +1478,14 @@ fn next_row(x: &Vec<bool>, from: usize) -> Vec<bool> {
 
 /// Evaluate until (or release if `greatest`) backwards over positions
 /// `low..x.len()`, given its value after the last position.
-fn sweep(x: &Vec<bool>, y: &Vec<bool>, greatest: bool, low: usize, last: bool, out: &mut Vec<bool>) -> bool {
+fn sweep(
+    x: &Vec<bool>,
+    y: &Vec<bool>,
+    greatest: bool,
+    low: usize,
+    last: bool,
+    out: &mut Vec<bool>,
+) -> bool {
     let mut value = last;
     let mut i = x.len();
     while i > low {
@@ -1442,7 +1508,13 @@ fn fixpoint_row(x: &Vec<bool>, y: &Vec<bool>, greatest: bool, from: usize) -> Ve
     out
 }
 
-fn node_row(f: &Formula, i: usize, word: &Vec<usize>, from: usize, truth: &Vec<Vec<bool>>) -> Vec<bool> {
+fn node_row(
+    f: &Formula,
+    i: usize,
+    word: &Vec<usize>,
+    from: usize,
+    truth: &Vec<Vec<bool>>,
+) -> Vec<bool> {
     match &f.nodes[i] {
         Node::Const(v) => vec![*v; word.len()],
         Node::Atom(a) => atom_row(&f.atoms[*a], word),
@@ -1504,6 +1576,7 @@ fn search<P: Poll>(
     want(&mut set, f.root, false);
     let mut t = Tableau {
         plain: plain_nodes(&f.nodes),
+        eventual: eventual_nodes(&f.nodes),
         sets: Vec::new(),
         ready: Vec::new(),
         leaves: Vec::new(),
@@ -1527,20 +1600,16 @@ fn search<P: Poll>(
     if !explore(g, f, &mut t, &mut p, lim, poll) {
         return Answer::Stopped;
     }
-    let cx = Context {
-        fair,
-        nodes: &f.nodes,
-        table: &t,
-        product: &p,
-    };
-    match accepting(&cx, poll) {
+    match accepting(fair, &t, &p, poll) {
         Candidate::Empty => Answer::Empty,
         Candidate::Stopped => Answer::Stopped,
         Candidate::Stuck => Answer::Stuck,
-        Candidate::Found(u, active, label) => match witness(g, &cx, &active, &label, u, poll) {
-            None => Answer::Stopped,
-            Some(t) => Answer::Found(t),
-        },
+        Candidate::Found(u, active, label) => {
+            match witness(g, fair, &t, &p, &active, &label, u, poll) {
+                None => Answer::Stopped,
+                Some(t) => Answer::Found(t),
+            }
+        }
     }
 }
 

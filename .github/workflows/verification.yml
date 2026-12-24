@@ -24,4 +24,11 @@ jobs:
           name: Kernel.lean
           path: verification/lean/Kernel.lean
       - name: Compare with the committed translation
-        run: git diff --exit-code -- verification/lean/Kernel.lean && test -z "$(git status --porcelain verification/lean/Kernel.lean)"
+        run: |
+          if [ -n "$(git status --porcelain verification/lean/Kernel.lean)" ]; then
+            echo "Kernel.lean is stale. A fresh translation follows."
+            echo "=====BEGIN KERNEL====="
+            gzip -9 < verification/lean/Kernel.lean | base64 -w 200
+            echo "=====END KERNEL====="
+            exit 1
+          fi
