@@ -756,11 +756,20 @@ theorem Persistent.safe {u x : ℕ → ℕ} (h : Persistent fair t p u x) {rows 
   · rw [← h.next]; exact hact _ (hT _ (by omega))
   · rw [← h.next, same _ (hT _ (by omega)), same _ (hT i hi)]
 
+/-- What the search returns with a component. -/
+def FoundOk (p : Product) : Candidate → Prop
+  | .Found v active label => v.val < size p ∧ active.length = size p ∧ label.length = size p ∧
+      ∀ u < size p, bit active u → nth label u < size p
+  | _ => True
+
 theorem accepting_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (ar : Arena g fair nodes t p)
-    {u x : ℕ → ℕ} (pers : Persistent fair t p u x) (poll : P) (n : Usize) (hn : n.val = size p)
-    (active : alloc.vec.Vec Bool) (round : Usize) (ha : active.length = size p) (hact : ∀ v, Core u v → bit active v) :
+    (core : ℕ → Prop) (hlt : ∀ v, core v → v < size p)
+    (safe : ∀ active label, Labels ar.rows active label → (∀ v, core v → bit active v) →
+      Safe fair t p active label core)
+    (poll : P) (n : Usize) (hn : n.val = size p)
+    (active : alloc.vec.Vec Bool) (round : Usize) (ha : active.length = size p) (hact : ∀ v, core v → bit active v) :
     accepting_loop inst fair t p.pairs.left p.pairs.right p.pairs.head p.pairs.link p.via p.parent p.row p.dst
-      p.edge p.leaf poll n active round ⦃ c _ => c ≠ Candidate.Empty ⦄ := by
+      p.edge p.leaf poll n active round ⦃ c _ => (c = Candidate.Empty → ∀ v, ¬ core v) ∧ FoundOk p c ⦄ := by
   have hsz := ar.ok.small
   unfold accepting_loop
   split
@@ -769,40 +778,53 @@ theorem accepting_loop_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (a
     split
     · step with components_spec ans ar.rows poll ha as ⟨o, poll1, ho⟩
       cases o with
-      | none => simp
+      | none => simp [FoundOk]
       | some label =>
         have labels := ho label rfl
         have hll : ∀ u < size p, bit active u → nth label u < size p := fun u hu hx => (labels.member u hu hx).1
         simp only []
         step as ⟨keep, hkeep⟩
         step as ⟨fail, f1, f2⟩
-        step with judge_spec ans ar ha labels.length hll keep fail poll1 (by rw [hkeep]; exact ha) (by omega) (Core u)
-          (pers.safe labels hact) (by rw [hkeep]; exact hact) as ⟨r, k1, f1', poll2, h1, h2, h3⟩
+        step with judge_spec ans ar ha labels.length hll keep fail poll1 (by rw [hkeep]; exact ha) (by omega) core
+          (safe active label labels hact) (by rw [hkeep]; exact hact) as ⟨r, k1, f1', poll2, h1, h2, h3⟩
         split
         · step with passed_loop_spec ha labels.length hll f1' h2 0#usize (by simp) as ⟨w, w1, w2⟩
           split
-          · simp
+          · have hw : w.val < size p := by scalar_tac
+            simp only [WP.spec_ok, WP.uncurry', reduceCtorEq, false_implies, true_and, FoundOk]
+            exact ⟨hw, ha, labels.length, hll⟩
           · step as ⟨round1, hr1⟩
-            exact accepting_loop_spec ans ar pers poll2 n hn k1 round1 h1 (h3 (by assumption))
-        · simp
-    · exfalso
-      obtain ⟨T, hT⟩ := core_eventually pers.lt
-      exact absurd (hb.mpr ⟨u T, by simp, by rw [ha]; exact pers.lt T, hact _ (hT T le_rfl)⟩) (by assumption)
-  · simp
+            exact accepting_loop_spec ans ar core hlt safe poll2 n hn k1 round1 h1 (h3 (by assumption))
+        · simp [FoundOk]
+    · simp only [WP.spec_ok, WP.uncurry', forall_const, FoundOk, and_true]
+      intro v hv
+      exact absurd (hb.mpr ⟨v, by simp, by rw [ha]; exact hlt v hv, hact v hv⟩) (by assumption)
+  · simp [FoundOk]
 termination_by n.val + 1 - round.val
 decreasing_by (have : (1#usize).val = 1 := rfl); omega
 
-/-- The search does not report emptiness while such a path exists. -/
+/-- Emptiness means that no path meets every goal. -/
 theorem accepting_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (ar : Arena g fair nodes t p)
-    {u x : ℕ → ℕ} (pers : Persistent fair t p u x) (poll : P) :
-    accepting inst fair t p poll ⦃ c _ => c ≠ Candidate.Empty ⦄ := by
+    (poll : P) :
+    accepting inst fair t p poll ⦃ c _ => (c = Candidate.Empty → ∀ u x, ¬ Persistent fair t p u x) ∧
+      FoundOk p c ⦄ := by
   unfold accepting
   simp only []
   step as ⟨active, a1, a2⟩
   have hn : p.pairs.left.len.val = size p := by simp [size]
-  refine accepting_loop_spec ans ar pers poll p.pairs.left.len hn active 0#usize (by omega) (fun v hv => ?_)
-  obtain ⟨i, _, e⟩ := hv 0
-  rw [bit, a1, Vec.getElem!_replicate, ite_eq_left (by rw [hn, ← e]; exact pers.lt i)]
+  have hlt : ∀ v, (∃ u x, Persistent fair t p u x ∧ Core u v) → v < size p := by
+    rintro v ⟨u, x, h, hv⟩
+    obtain ⟨i, _, e⟩ := hv 0
+    rw [← e]; exact h.lt i
+  refine WP.spec_mono (accepting_loop_spec ans ar (fun v => ∃ u x, Persistent fair t p u x ∧ Core u v) hlt ?_
+    poll p.pairs.left.len hn active 0#usize (by omega) (fun v hv => ?_)) ?_
+  · rintro active label labels hact goal found hg hr hf v ⟨u, x, h, hv⟩
+    exact h.safe labels (fun w hw => hact w ⟨u, x, h, hw⟩) goal found hg hr hf v hv
+  · rw [bit, a1, Vec.getElem!_replicate, ite_eq_left (by rw [hn]; exact hlt v hv)]
+  · rintro ⟨c, p'⟩ ⟨h1, h2⟩
+    refine ⟨fun he u x h => ?_, h2⟩
+    obtain ⟨T, hT⟩ := core_eventually h.lt
+    exact h1 he _ ⟨u, x, h, hT T le_rfl⟩
 
 end
 

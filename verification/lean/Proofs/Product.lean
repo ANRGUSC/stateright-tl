@@ -190,6 +190,7 @@ theorem join_loop_spec {nodes : alloc.vec.Vec Node} (gok : GraphOk g) (tok : Tab
       have hd1 := ok.edge
       have hd2 := ok.leaf
       step as ⟨via, hvia⟩
+      replace hvia : via.val = p.dst.length + 1 := by rw [hvia]; simp
       step as ⟨d, hd⟩
       step as ⟨l, hl⟩
       have hds : d.val < states g := by rw [hd]; exact gok.rows.target _ he
