@@ -290,6 +290,8 @@ fn nested_formulas_match_recurrent_set_oracle() {
         let expected = oracle.eval(&path);
         let f = path.build();
         let actual = g.fair_ctl_star_labels(&f, &fs).unwrap();
+        let kernel = g.kernel_ctl_star_labels(&f, &fs).unwrap();
+        assert_eq!(actual, kernel, "kernel mismatch on case {case}");
         for (i, &s) in g.states().iter().enumerate() {
             let context = || format!("case {case} state {s} {m:?} {mode:?} {classes:?}");
             assert_eq!(actual[i], expected >> s & 1 == 1, "{}", context());
@@ -494,6 +496,14 @@ fn infeasible_assumptions_never_certify() {
         g.check_fair_ctl_star(&f, &fs),
         Verdict::Inconclusive(Reason::NoFairBehavior)
     );
+    assert_eq!(
+        g.check_kernel_ctl_star(&f, &fs),
+        Verdict::Inconclusive(Reason::NoFairBehavior)
+    );
+    assert!(matches!(
+        g.check_kernel_ctl_star(&at(0).eventually().forall(), &fs),
+        Verdict::Violated(t) if t.start == 1
+    ));
     // A genuine failure from the other root is still reported.
     assert!(matches!(
         g.check_fair_ctl_star(&at(0).eventually().forall(), &fs),

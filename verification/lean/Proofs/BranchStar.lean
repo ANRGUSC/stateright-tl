@@ -1,0 +1,217 @@
+import Proofs.Main
+
+/-!
+# Fair CTL* by reduction to singleton-root LTL
+
+The path language includes state observations and quantified subpaths. State
+formulas are the Boolean closure of observations and existential path queries.
+This matches the two evaluation contexts in temporal/ctl_star.rs. Universal
+quantification is the dual of existential quantification.
+
+The bridge below uses the translated Rust refutation kernel. It needs
+correspondence of each actual query's tables, including its single root and
+negated path formula. No completeness assumption on the kernel is needed:
+the result applies only when every query used in the reduction is conclusive.
+The Rust adapter, caching and the separate optimized product search are outside
+this proof.
+-/
+
+namespace BranchStar
+open Spec
+
+def rooted (G : TS) (s : ℕ) : TS := { G with initial := fun t => t = s }
+
+def FairFrom (G : TS) (F : List Fairness) (s : ℕ) (ρ : ℕ → Step) : Prop :=
+  Run (rooted G s) ρ ∧ ∀ c ∈ F, Fair c ρ
+
+def ExistsPath (G : TS) (F : List Fairness) (φ : LTL) (s : ℕ) : Prop :=
+  ∃ ρ, FairFrom G F s ρ ∧ Holds ρ φ 0
+
+section
+open Aeneas Aeneas.Std Result kernel.kernel
+
+/-- A receipt for a single conclusive label. Empty fair languages give
+false via refute, which has no feasibility precondition. -/
+def KernelBit (G : TS) (F : List Fairness) (φ : LTL) (s : ℕ) (b : Bool) : Prop :=
+  ∃ (P : Type) (inst : Poll P) (g : Graph) (fair : alloc.vec.Vec Class)
+      (f : Formula) (lim : Limits) (p p' : P),
+    Answers inst ∧ RepresentsGraph g (rooted G s) ∧ RepresentsFairness g fair F ∧
+    Denotes g f f.root.val (.not φ) ∧
+    ((b = false ∧ refute inst g fair f lim p = Result.ok (Outcome.Verified, p')) ∨
+     (b = true ∧ ∃ t, refute inst g fair f lim p = Result.ok (Outcome.Violated t, p')))
+
+theorem kernel_bit_iff {G : TS} {F : List Fairness} {φ : LTL} {s : ℕ} {b : Bool}
+    (h : KernelBit G F φ s b) : b = true ↔ ExistsPath G F φ s := by
+  obtain ⟨P, inst, g, fair, f, lim, p, p', ans, rg, rf, d, out⟩ := h
+  rcases out with ⟨rfl, ok⟩ | ⟨rfl, t, ok⟩
+  · constructor
+    · intro he
+      cases he
+    · rintro ⟨ρ, ⟨run, hf⟩, hp⟩
+      have hn := refute_verified_sound ans ok rg rf d ρ run hf
+      rw [Holds] at hn
+      exact False.elim (hn hp)
+  · obtain ⟨_, run, hf, hp⟩ := refute_violated_genuine ans ok rg rf d
+    rw [Holds] at hp
+    exact ⟨fun _ => ⟨_, ⟨run, hf⟩, Classical.byContradiction hp⟩, fun _ => rfl⟩
+end
+
+/-- Only require a label for actual vertices of the completed graph. -/
+structure Domain (G : TS) where
+  member : ℕ → Prop
+  roots : ∀ s, G.initial s → member s
+  closed : ∀ s k, member s → k < G.deg s → member (G.target s k)
+
+variable {G : TS} {F : List Fairness}
+
+theorem stays {s : ℕ} {ρ : ℕ → Step} (D : Domain G) (hs : D.member s)
+    (h : FairFrom G F s ρ) : ∀ i, D.member (ρ i).1 := by
+  intro i
+  induction i with
+  | zero =>
+    have he : (ρ 0).1 = s := h.1.1
+    exact he.symm ▸ hs
+  | succ i ih =>
+    have he : (ρ (i+1)).1 = G.target (ρ i).1 (ρ i).2 := (h.1.2 i).2
+    rw [he]
+    exact D.closed _ _ ih (h.1.2 i).1
+
+inductive Path where
+  | atom (p : ℕ → Bool)
+  | neg (a : Path)
+  | conj (a b : Path)
+  | disj (a b : Path)
+  | next (a : Path)
+  | until (a b : Path)
+  | release (a b : Path)
+  | ex (a : Path)
+
+inductive State where
+  | atom (p : ℕ → Bool)
+  | neg (a : State)
+  | conj (a b : State)
+  | disj (a b : State)
+  | ex (a : Path)
+
+/-- A fresh fair run starts at the current source for each nested quantifier.
+Temporal operators retain the *same* run. -/
+def meaning (G : TS) (F : List Fairness) : Path → (ℕ → Step) → ℕ → Prop
+  | .atom p, ρ, i => p (ρ i).1 = true
+  | .neg a, ρ, i => ¬ meaning G F a ρ i
+  | .conj a b, ρ, i => meaning G F a ρ i ∧ meaning G F b ρ i
+  | .disj a b, ρ, i => meaning G F a ρ i ∨ meaning G F b ρ i
+  | .next a, ρ, i => meaning G F a ρ (i + 1)
+  | .until a b, ρ, i =>
+    ∃ j, i ≤ j ∧ meaning G F b ρ j ∧ ∀ k, i ≤ k → k < j → meaning G F a ρ k
+  | .release a b, ρ, i =>
+    ∀ j, i ≤ j → meaning G F b ρ j ∨ ∃ k, i ≤ k ∧ k < j ∧ meaning G F a ρ k
+  | .ex a, ρ, i => ∃ σ, FairFrom G F (ρ i).1 σ ∧ meaning G F a σ 0
+
+def satisfies (G : TS) (F : List Fairness) : State → ℕ → Prop
+  | .atom p, s => p s = true
+  | .neg a, s => ¬ satisfies G F a s
+  | .conj a b, s => satisfies G F a s ∧ satisfies G F b s
+  | .disj a b, s => satisfies G F a s ∨ satisfies G F b s
+  | .ex a, s => ∃ ρ, FairFrom G F s ρ ∧ meaning G F a ρ 0
+
+theorem universal (a : Path) (s : ℕ) :
+    satisfies G F (.neg (.ex (.neg a))) s ↔
+      ∀ ρ, FairFrom G F s ρ → meaning G F a ρ 0 := by
+  simp [satisfies, meaning]
+
+abbrev Oracle := LTL → ℕ → Bool
+
+def flatten (o : Oracle) : Path → LTL
+  | .atom p => .atom (fun x => p x.1 = true)
+  | .neg a => .not (flatten o a)
+  | .conj a b => .and (flatten o a) (flatten o b)
+  | .disj a b => .or (flatten o a) (flatten o b)
+  | .next a => .next (flatten o a)
+  | .until a b => .until (flatten o a) (flatten o b)
+  | .release a b => .release (flatten o a) (flatten o b)
+  | .ex a => .atom (fun x => o (flatten o a) x.1 = true)
+
+def label (o : Oracle) : State → ℕ → Bool
+  | .atom p, s => p s
+  | .neg a, s => !(label o a s)
+  | .conj a b, s => label o a s && label o b s
+  | .disj a b, s => label o a s || label o b s
+  | .ex a, s => o (flatten o a) s
+
+/-- Local obligations for a table. Only the subqueries actually used in
+this formula are required, with a bit for each vertex. -/
+def Table (D : Domain G) (F : List Fairness) (o : Oracle) (φ : LTL) : Prop :=
+  ∀ s, D.member s → KernelBit G F φ s (o φ s)
+
+def Ready (D : Domain G) (F : List Fairness) (o : Oracle) : Path → Prop
+  | .atom _ => True
+  | .neg a | .next a => Ready D F o a
+  | .conj a b | .disj a b | .until a b | .release a b => Ready D F o a ∧ Ready D F o b
+  | .ex a => Ready D F o a ∧ Table D F o (flatten o a)
+
+def Checked (D : Domain G) (F : List Fairness) (o : Oracle) : State → Prop
+  | .atom _ => True
+  | .neg a => Checked D F o a
+  | .conj a b | .disj a b => Checked D F o a ∧ Checked D F o b
+  | .ex a => Ready D F o (.ex a)
+
+variable {D : Domain G} {o : Oracle}
+
+theorem flatten_correct {a : Path} (h : Ready D F o a) :
+    ∀ ρ : ℕ → Step, (∀ j, D.member (ρ j).1) → ∀ i, Holds ρ (flatten o a) i ↔ meaning G F a ρ i := by
+  induction a with
+  | atom p => intros; simp only [flatten, Holds, meaning]
+  | neg a ih | next a ih =>
+    intro ρ hm i
+    simp only [flatten, Holds, meaning, ih h ρ hm]
+  | conj a b ia ib | disj a b ia ib | «until» a b ia ib | release a b ia ib =>
+    intro ρ hm i
+    simp only [flatten, Holds, meaning, ia h.1 ρ hm, ib h.2 ρ hm]
+  | ex a ih =>
+    intro ρ hm i
+    rw [flatten, Holds, meaning, kernel_bit_iff (h.2 _ (hm i))]
+    constructor
+    · rintro ⟨σ, hf, hp⟩
+      exact ⟨σ, hf, (ih h.1 σ (stays D (hm i) hf) 0).mp hp⟩
+    · rintro ⟨σ, hf, hp⟩
+      exact ⟨σ, hf, (ih h.1 σ (stays D (hm i) hf) 0).mpr hp⟩
+
+/-- Pointwise correctness at *every* vertex, including those without fair paths. -/
+theorem label_correct {a : State} (h : Checked D F o a) (s : ℕ) (hs : D.member s) :
+    label o a s = true ↔ satisfies G F a s := by
+  induction a with
+  | atom p => simp only [label, satisfies]
+  | neg a ih =>
+    rw [label, satisfies, ← ih h]
+    cases label o a s <;> simp
+  | conj a b ia ib | disj a b ia ib =>
+    simp [label, satisfies, ia h.1, ib h.2]
+  | ex a =>
+    rw [label, satisfies, kernel_bit_iff (h.2 s hs)]
+    constructor
+    · rintro ⟨ρ, hf, hp⟩
+      exact ⟨ρ, hf, (flatten_correct h.1 ρ (stays D hs hf) 0).mp hp⟩
+    · rintro ⟨ρ, hf, hp⟩
+      exact ⟨ρ, hf, (flatten_correct h.1 ρ (stays D hs hf) 0).mpr hp⟩
+
+/-- All initial states must be feasible to verify. A feasible failing root
+takes priority over a different root without a fair continuation. -/
+theorem initial_results {a : State} (h : Checked D F o a)
+    (feas : Table D F o (.const true)) :
+    ((∀ s, G.initial s → o (.const true) s = true ∧ label o a s = true) ↔
+      ∀ s, G.initial s → (∃ ρ, FairFrom G F s ρ) ∧ satisfies G F a s) ∧
+    ((∃ s, G.initial s ∧ o (.const true) s = true ∧ label o a s ≠ true) ↔
+      ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) := by
+  have hf (s : ℕ) (hs : G.initial s) :
+      o (.const true) s = true ↔ ∃ ρ, FairFrom G F s ρ := by
+    rw [kernel_bit_iff (feas s (D.roots s hs))]
+    simp [ExistsPath, Holds]
+  constructor
+  · constructor <;> intro hall s hs
+    · exact ⟨(hf s hs).mp (hall s hs).1, (label_correct h s (D.roots s hs)).mp (hall s hs).2⟩
+    · exact ⟨(hf s hs).mpr (hall s hs).1, (label_correct h s (D.roots s hs)).mpr (hall s hs).2⟩
+  · constructor <;> rintro ⟨s, hs, good, bad⟩
+    · exact ⟨s, hs, (hf s hs).mp good, fun hp => bad ((label_correct h s (D.roots s hs)).mpr hp)⟩
+    · exact ⟨s, hs, (hf s hs).mpr good, fun hp => bad ((label_correct h s (D.roots s hs)).mp hp)⟩
+
+end BranchStar

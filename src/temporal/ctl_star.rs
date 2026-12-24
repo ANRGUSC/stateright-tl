@@ -123,6 +123,7 @@ type Assumptions = Option<(Live, Vec<Class>)>;
 struct Evaluator<'a, 'm, M: Model> {
     graph: &'a Graph<'m, M>,
     fair: Assumptions,
+    tables: Option<lower::Tables>,
     labels: HashMap<*const Expr<M::State>, Labels>,
     paths: HashMap<*const Expr<M::State>, Letter>,
 }
@@ -130,6 +131,7 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
     fn new(graph: &'a Graph<'m, M>, fs: &[Fairness<M::State, M::Action>]) -> Result<Self, Reason> {
         Ok(Self {
             graph,
+            tables: None,
             fair: if fs.is_empty() {
                 None
             } else {
@@ -200,7 +202,10 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
             }
             Exists(p) => {
                 let path = self.path(p, d + 1)?;
-                self.graph.existential_labels(path, &self.fair)?
+                match &mut self.tables {
+                    Some(t) => self.graph.kernel_exists(t, &path)?,
+                    None => self.graph.existential_labels(path, &self.fair)?,
+                }
             }
             _ => return Err(Reason::Invalid("unquantified CTL* path formula".into())),
         };
@@ -295,6 +300,56 @@ impl<M: Model> Graph<'_, M> {
         let result = ev.state(f, 0)?;
         drop(ev);
         Ok(Rc::unwrap_or_clone(result))
+    }
+
+    /// Recompute each existential subquery through the Lean-verified LTL
+    /// kernel, once per state. Useful for independent checks of the shared
+    /// product on small models. The Rust reduction itself is not verified.
+    /// Like [Self::fair_ctl_star_labels], these are local truth values, even
+    /// at states without fair continuations. Limits apply per kernel call.
+    pub fn kernel_ctl_star_labels(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Vec<bool>, Reason> {
+        let mut ev = Evaluator::new(self, &[])?;
+        ev.tables = Some(self.fair_tables(fs)?);
+        let result = ev.state(f, 0)?;
+        drop(ev);
+        Ok(Rc::unwrap_or_clone(result))
+    }
+
+    /// Check initial states with the per-state LTL kernel backend.
+    /// A violation identifies a failing root only. As in
+    /// [Self::check_fair_ctl_star], a feasible failure takes precedence over
+    /// a different initial state without a fair path.
+    pub fn check_kernel_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        let run = || {
+            let labels = self.kernel_ctl_star_labels(f, fs)?;
+            let mut missing = false;
+            let feasible = if fs.is_empty() {
+                vec![true; self.states.len()]
+            } else {
+                self.kernel_exists(&mut self.fair_tables(fs)?, &Letter::constant(true))?
+            };
+            for &i in self.initial() {
+                if !feasible[i] {
+                    missing = true;
+                } else if !labels[i] {
+                    return Ok(Verdict::Violated(self.path(i)));
+                }
+            }
+            if missing {
+                Err(Reason::NoFairBehavior)
+            } else {
+                Ok(Verdict::Verified)
+            }
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
     }
 
     /// Check all initial states without fairness. A violation identifies a

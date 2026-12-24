@@ -289,3 +289,47 @@ impl<M: Model> Graph<'_, M> {
         Ok(v)
     }
 }
+
+impl<M: Model> Graph<'_, M> {
+    /// E p at s iff the universal query !p from the singleton root s
+    /// has a counterexample. Use refute, not check: no fair continuation
+    /// means false here, not an error. Tables are private to this evaluation.
+    pub(super) fn kernel_exists(
+        &self,
+        tables: &mut Tables,
+        path: &Formula<usize, ()>,
+    ) -> Result<Vec<bool>, Reason> {
+        let mut flat = Flat {
+            nodes: vec![],
+            tests: vec![],
+            ids: HashMap::new(),
+        };
+        let root = flat.add(path, 0)?;
+        flat.nodes.push(kernel::Node::Not(root));
+        let mut atoms = Vec::new();
+        for (test, local) in flat.tests {
+            if !local {
+                return Err(Reason::Internal("non-state CTL* atom".into()));
+            }
+            let mut bits = Vec::with_capacity(self.stats.edges);
+            for (i, row) in self.out.iter().enumerate() {
+                self.limits.poll()?;
+                bits.resize(bits.len() + row.len(), test(&i, None, &i));
+            }
+            atoms.push(bits);
+        }
+        let negated = formula(flat.nodes, atoms);
+        let mut labels = Vec::with_capacity(self.states.len());
+        for i in 0..self.states.len() {
+            tables.graph.roots.clear();
+            tables.graph.roots.push(i);
+            let result = self.refute(tables, &negated, &self.product_limits())?;
+            labels.push(match result {
+                Verdict::Verified => false,
+                Verdict::Violated(t) if t.start == i => true,
+                _ => return Err(Reason::Internal("unexpected CTL* kernel result".into())),
+            });
+        }
+        Ok(labels)
+    }
+}
