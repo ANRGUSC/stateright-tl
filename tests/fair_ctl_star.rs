@@ -634,3 +634,36 @@ fn branching_costs() {
         println!("{n},{shared},{kernel},{generate},{validate},{size}");
     }
 }
+
+#[test]
+fn certificate_limits_do_not_become_negative_labels() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+    let m = Net {
+        init: vec![0],
+        edges: vec![(0, 0, 1), (1, 0, 0)],
+    };
+    let f = at(2).eventually().exists();
+    let cert = graph(&m).ctl_star_certificate(&f, &[]).unwrap();
+    assert_eq!(cert.labels, [false, false]);
+    let cancel = Arc::new(AtomicBool::new(false));
+    let limits = Limits {
+        product_nodes: Some(0),
+        cancel: Some(cancel.clone()),
+        ..Default::default()
+    };
+    let g = Graph::explore(&m, Mode::Terminal, limits).unwrap();
+    assert_eq!(g.ctl_star_certificate(&f, &[]), Err(Reason::Product));
+    assert_eq!(
+        g.validate_ctl_star(&f, &[], cert.clone()),
+        Err(Reason::Product)
+    );
+    cancel.store(true, Ordering::SeqCst);
+    assert_eq!(g.validate_ctl_star(&f, &[], cert), Err(Reason::Cancelled));
+    assert_eq!(
+        g.check_kernel_ctl_star(&f, &[]),
+        Verdict::Inconclusive(Reason::Cancelled)
+    );
+}

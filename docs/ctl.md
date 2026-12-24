@@ -121,3 +121,9 @@ The theorem concerns the printed tables under CTL fixed-point semantics.
 It leaves graph construction, predicate translation, and the Rust
 worklist implementation outside the proof. Lean's bounded iteration may
 require substantially more resources than the local rank checks.
+
+For a second search on a small graph, embed a CTL query using
+`let star = f.as_ctl_star()?;` and compare `g.ctl_labels(&f)?` with
+`g.kernel_ctl_star_labels(&star, &[])?`. The embedding assumes no fairness
+and a completed graph. It preserves DAG sharing. The CTL* depth and product
+limits apply to the second search. See the [proof map](../verification/BRANCHING.md).

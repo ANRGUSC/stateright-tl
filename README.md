@@ -14,9 +14,13 @@ Does every request eventually receive a response if a continuously enabled worke
 * **`Verified`** means every fair execution satisfies the formula. With fairness assumptions, a fair execution also exists.
 * **`Violated(trace)`** gives a fair counterexample. Repeat its cycle forever to obtain an execution that violates the formula.
 
-The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and CTL/CTL* are outside the proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
+The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and the default CTL/CTL* algorithms are outside this kernel proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
 
 [Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
+
+### Branching-time assurance
+
+[Export CTL certificates](docs/ctl.md#checking-a-ctl-result-independently) with ranks and check them against a separate Lean evaluator. For nested [CTL* under fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel), cross-check the shared product using the LTL kernel, replay positive witnesses and check the remaining states together. The [proof map](verification/BRANCHING.md) explains which guarantees apply to each path.
 
 ## Working with this fork
 

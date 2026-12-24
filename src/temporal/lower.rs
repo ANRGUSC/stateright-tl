@@ -325,6 +325,15 @@ impl<M: Model> Graph<'_, M> {
             }
             atoms.push(bits);
         }
+        // Replay consumes the same well-formed, bounded tables as refute.
+        // The builder fixes the row lengths and all child indices.
+        if tables.graph.row.len() > 4_000_000_000
+            || tables.graph.dst.len() > 4_000_000_000
+            || tables.fair.len() > 1_000_000_000
+            || flat.nodes.len() > 1_000_000_000
+        {
+            return Err(Reason::Unsupported("CTL* kernel table limit".into()));
+        }
         let negated = formula(flat.nodes, atoms);
         let mut labels = vec![false; self.states.len()];
         let mut found = Vec::new();

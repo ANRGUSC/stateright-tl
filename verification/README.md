@@ -2,6 +2,8 @@
 
 What is proved, what is not and what must be trusted is in [the guide](../docs/temporal/verified.md). This file is the
 ledger. It lets someone else continue.
+See the [branching-time proof map](BRANCHING.md) for CTL and fair CTL* verification, certificate commands and measurements.
+
 
 | Path | Purpose |
 |---|---|

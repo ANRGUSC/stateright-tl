@@ -53,3 +53,51 @@ The evaluator labels nested state subformulas first and substitutes their truth 
 The in-memory product can grow exponentially with the path formula. Set product node and edge limits per quantifier and a shared deadline or cancellation flag. Budget exhaustion gives `Inconclusive`. Expression recursion and the LTL tableau have depth guards of 256 including derived connectives. Disk-backed graphs and transition predicates in formulas are outside this API. Fairness classes can observe actions.
 
 Run `cargo test --features temporal --test ctl --test ctl_star --test fair_ctl_star` for fixed-point and LTL comparisons, branching examples, multiple initial states, stuttering and resource limits. The fair tests compare 6,000 seeded cases, with nested quantifiers and up to three classes, against an oracle that enumerates every recurrent edge set. Another 4,000 cases compare single quantifiers with `Graph::check` at every root. These are empirical checks on graphs of up to four states, not a proof.
+
+## Checking nested queries through the LTL kernel
+
+Use the shared product above for routine model checking. For small graphs,
+`kernel_ctl_star_labels` and `check_kernel_ctl_star` provide a second search
+using the serial LTL kernel. The label method gives local truth values.
+The verdict method checks the initial states, including feasibility. A
+violation identifies a failing root and need not have a cycle.
+
+```rust
+use stateright::{Model, temporal::{CtlStar, CtlStarCertificate, Fairness, Graph, Reason, Verdict}};
+
+fn audit<M: Model<State = u8>>(
+    graph: &Graph<M>,
+    fs: &[Fairness<u8, M::Action>],
+) -> Result<Verdict, Reason> {
+    let exit = CtlStar::state("exit", |&s| s == 3);
+    let f = exit.eventually().exists().always().forall();
+    let cert = graph.ctl_star_certificate(&f, fs)?;
+    assert_eq!(cert.labels, graph.fair_ctl_star_labels(&f, fs)?);
+    let bytes = serde_json::to_vec(&cert).unwrap();
+    let copy: CtlStarCertificate = serde_json::from_slice(&bytes).unwrap();
+    graph.validate_ctl_star(&f, fs, copy)
+}
+```
+
+For each existential path query, the checker asks whether **all** runs
+from the remaining roots satisfy its negation. A violation gives one fair
+lasso and establishes membership for its starting state. Remove that state
+and repeat. A positive universal verdict settles all remaining roots at
+once. With k positive states this needs at most k + 1 kernel searches.
+Product limits apply to each call. Cancellation, timeout and product
+exhaustion propagate as errors, never negative labels.
+
+An evidence row contains the lassos for one distinct existential query,
+after its nested labels have been established. The last row checks fair
+continuations if assumptions were supplied. Each trace starts at a local
+vertex, which need not be an initial state of the original model. Validation
+uses the recipient's model and formula, replays supplied witnesses and
+runs a fresh negative search on any residual roots. Supply the same state
+and edge order, completion, predicates, fairness and formula DAG sharing.
+Validation checks a claim about those inputs. It cannot establish which
+inputs the sender originally used. Budget separately for deserialization,
+evidence size and replay.
+
+The independent search still shares the Rust formula traversal and predicate
+adapter with the default evaluator. See the [proof map](../verification/BRANCHING.md)
+for the precise correspondence assumptions and costs.

@@ -3,21 +3,35 @@
 set -eu
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+cleanup() {
+    if [ "$?" -ne 0 ]; then
+        for log in audit embed worklist star link bad.log; do
+            if [ -f "$work/$log" ]; then tail -80 "$work/$log"; fi
+        done
+    fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
 cargo run --quiet --features temporal --example ctl_certificate > "$work/Example.lean"
 cd verification
 lean -o "$work/BranchCTL.olean" BranchCTL.lean > "$work/audit"
 cat "$work/audit"
-if grep -E 'sorryAx|ofReduceBool' "$work/audit"; then exit 1; fi
-LEAN_PATH="$work" lean "$work/Example.lean"
+python3 branch_audit.py BranchCTL.lean "$work/audit"
+LEAN_PATH="$work" lean -o "$work/BranchWorklist.olean" BranchWorklist.lean > "$work/worklist"
+cat "$work/worklist"
+python3 branch_audit.py BranchWorklist.lean "$work/worklist"
+(cd "$work" && LEAN_PATH=. lean -o Example.olean Example.lean)
+LEAN_PATH="$work" lean BranchSample.lean
 LEAN_PATH="$work" lean BranchControls.lean
 (cd lean && lake env lean ../BranchAudit.lean) > "$work/star"
 cat "$work/star"
-if grep -E 'sorryAx|ofReduceBool' "$work/star"; then exit 1; fi
-LEAN_PATH="$work" lean -o "$work/BranchEmbedding.olean" BranchEmbedding.lean
-(cd lean && LEAN_PATH="$work" lake env lean ../BranchLink.lean) > "$work/link"
+python3 branch_audit.py BranchAudit.lean "$work/star"
+LEAN_PATH="$work" lean -o "$work/BranchEmbedding.olean" BranchEmbedding.lean > "$work/embed"
+cat "$work/embed"
+python3 branch_audit.py BranchEmbedding.lean "$work/embed"
+(cd lean && lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean ../BranchLink.lean' _ "$work") > "$work/link"
 cat "$work/link"
-if grep -E 'sorryAx|ofReduceBool' "$work/link"; then exit 1; fi
+python3 branch_audit.py BranchLink.lean "$work/link"
 # Break the nonzero discovery rank. Require rejection at the rank obligation.
 sed 's/\[1, 0\] : List Nat/[0, 0] : List Nat/' "$work/Example.lean" > "$work/Bad.lean"
 if LEAN_PATH="$work" lean "$work/Bad.lean" > "$work/bad.log" 2>&1; then
