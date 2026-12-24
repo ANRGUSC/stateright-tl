@@ -2,7 +2,7 @@
 //!
 //!     check size   [key=value ...]             reachable graph of one configuration
 //!     check run    name=ID out=DIR [key=value ...]   every check, one CSV row per check
-//!     check groups [key=value ...]             violations of agreement and termination, grouped
+//!     check groups [max=N] [key=value ...]     violations of agreement and termination, grouped
 //!     check replay FILE                        re-execute an exported trace without the checker
 //!     check audit  [key=value ...]             compare every pair of merged states
 //!
@@ -382,6 +382,15 @@ fn groups(args: &[String]) {
     let start = Instant::now();
     let found = g.sample_violations(&p, &fs, workers, |t| locks(&g.states()[t.cycle[0].0]));
     show(&g, "decision, sampled", &found, start);
+    let start = Instant::now();
+    let rule = Rule::settles(locks);
+    let max = arg(args, "max").map_or(100, |v| v.parse().expect("max"));
+    let found = g.all_violations(&p, &fs, &rule, max, workers);
+    show(&g, "decision, all", &found, start);
+    let start = Instant::now();
+    let assuming = g.assuming(&fs);
+    let found = g.all_violations_with(&p, &fs, &rule, max, |p| assuming.check(p));
+    show(&g, "decision, all one by one", &found, start);
 }
 
 fn replay(path: &str) {
