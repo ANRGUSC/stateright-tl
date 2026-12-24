@@ -61,7 +61,9 @@ fn weak_and_strong_fairness_differ() {
                 assert!(!g.fair(t, &[act(true, 'w')]));
             }
             assert_eq!(g.check_parallel(&p, &fs, 3) == Verdict::Verified, holds);
-            assert_eq!(g.assuming(&fs).check(&p) == Verdict::Verified, holds);
+            let assuming = g.assuming(&fs);
+            assert_eq!(assuming.check(&p) == Verdict::Verified, holds);
+            assert_eq!(assuming.check_parallel(&p, 3) == Verdict::Verified, holds);
         }
         assert!(matches!(g.check(&p, &[]), Verdict::Violated(_)));
     }

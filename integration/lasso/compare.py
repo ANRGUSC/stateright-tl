@@ -39,16 +39,19 @@ def once(name, engine, command, graph):
     with log.open("w") as out:
         status = sp.run(["/usr/bin/time", "-f", "%M", "-o", peak, "timeout", "1500", *command],
                         stdout=out, env=env).returncode
-    rows = {}
+    rows, stages = {}, {}
     for line in log.read_text().splitlines():
         if line.startswith("CASE,"):
             _, n, i, j, v, ns = line.split(",")
             key = int(i), int(j)
             assert key not in rows and v in ("V", "X")
             rows[key] = (n, v, int(ns))
+        elif line.startswith("STAGE,"):
+            _, stage, ms = line.split(",")
+            stages[stage] = float(ms)
     if status or len(rows) != 27:
         bad.append((name, engine, status, len(rows)))
-    return rows, int(peak.read_text().split()[-1])
+    return rows, int(peak.read_text().split()[-1]), stages
 
 
 pairs_file = (results / "pairs.csv").open("w", buffering=1)
@@ -58,6 +61,8 @@ times = csv.writer((results / "times.csv").open("w"))
 times.writerow(["model", "states", "engine", "runs", "verified", "violated",
                 "verified_ms_median", "verified_ms_min", "verified_ms_max",
                 "violated_ms_median", "violated_ms_min", "violated_ms_max", "peak_KiB_median"])
+stages = csv.writer((results / "stages.csv").open("w"))
+stages.writerow(["model", "states", "engine", "runs", "stage", "ms_median", "ms_min", "ms_max"])
 
 
 def compare(name, commands, runs):
@@ -72,7 +77,7 @@ def compare(name, commands, runs):
         seen["lasso"].append(once(name, "lasso", [lean, graphs["kernel"]], graphs["kernel"]))
     count = 0
     for key in [(i, j) for i in range(9) for j in range(3)]:
-        answers = {e: {r.get(key, ("?", "?"))[:2] for r, _ in rows} for e, rows in seen.items()}
+        answers = {e: {r.get(key, ("?", "?"))[:2] for r, _, _ in rows} for e, rows in seen.items()}
         merged = set().union(*answers.values())
         if len(merged) != 1 or ("?", "?") in merged:
             bad.append((name, key, answers))
@@ -85,13 +90,19 @@ def compare(name, commands, runs):
         print("PAIR", *row, flush=True)
     for engine, rows in seen.items():
         line = [name, states, engine, runs]
-        sums = {v: [sum(ns for _, w, ns in r.values() if w == v) / 1e6 for r, _ in rows] for v in "VX"}
+        sums = {v: [sum(ns for _, w, ns in r.values() if w == v) / 1e6 for r, _, _ in rows] for v in "VX"}
         line += [sum(w == v for _, w, _ in rows[0][0].values()) for v in "VX"]
         for v in "VX":
             line += [f"{f(sums[v]):.3f}" for f in (median, min, max)]
-        line.append(median(k for _, k in rows))
+        line.append(median(k for _, k, _ in rows))
         times.writerow(line)
         print("TIME", *line, flush=True)
+        for stage in rows[0][2]:
+            ms = [t[stage] for _, _, t in rows]
+            line = [name, states, engine, runs, stage]
+            line += [f"{f(ms):.3f}" for f in (median, min, max)]
+            stages.writerow(line)
+            print("STAGE", *line, flush=True)
     for g in graphs.values():
         g.unlink(missing_ok=True)
     return count
@@ -115,7 +126,9 @@ fn main() {
     let flag = std::env::args().nth(1).unwrap() == "1";
     let _ = flag;
     let m = """ + main + """;
+    let clock = std::time::Instant::now();
     let g = Graph::explore(&m, Mode::""" + mode + """, Limits::default()).unwrap();
+    println!("STAGE,explore,{:.3}", clock.elapsed().as_secs_f64() * 1e3);
     compare_graph(&g, """ + tags + """);
 }
 """)
@@ -146,7 +159,9 @@ for engine, root in roots.items():
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let m = Arc::new(Tendermint::new(config(&args)));
+    let clock = std::time::Instant::now();
     let g = explore(&m, &args).unwrap();
+    println!("STAGE,explore,{:.3}", clock.elapsed().as_secs_f64() * 1e3);
     let model = m.clone();
     compare_graph(&g, props::some_decided, props::all_decided,
         move |s, a| !model.adversarial(s, a));
@@ -158,10 +173,10 @@ fn main() {
                  env=os.environ | {"PYTHONPATH": str(path.parent)}).stdout
     binary = Path([x for x in out.splitlines() if x.startswith("BINARY ")][-1][7:])
     binaries[engine] = binary if binary.is_absolute() else root / binary
-common = "faulty=0001 sched=turn early=0 nil=0 anyround=0 rcert=0 limit=5000000"
-for name, params, runs in [("small", "rounds=1 adversary=2 relay=0", RUNS),
-                           ("large", "rounds=5 adversary=4 relay=0", LARGE_RUNS)] + (
-                               [("relay", "rounds=5 adversary=4 relay=1", 1)] if os.environ.get("RELAY") else []):
+common = "faulty=0001 sched=turn early=0 nil=0 anyround=0 limit=5000000"
+for name, params, runs in [("small", "rounds=1 adversary=2 relay=0 rcert=0", RUNS),
+                           ("large", "rounds=5 adversary=4 relay=0 rcert=0", LARGE_RUNS)] + (
+                               [("relay", "rounds=5 adversary=4 relay=1 rcert=1", LARGE_RUNS)] if os.environ.get("RELAY") else []):
     args = [*common.split(), *params.split()]
     agreed += compare("malachite-" + name, {e: [binaries[e], *args] for e in binaries}, runs)
 print("AGREED", agreed, flush=True)

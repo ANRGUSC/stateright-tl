@@ -5,6 +5,8 @@ fn compare_graph<M: stateright::Model<State: 'static, Action: 'static>>(
 ) {
     use stateright::temporal::{Fairness, Formula, Verdict};
     use std::io::Write;
+    let ms = |t: std::time::Instant| t.elapsed().as_secs_f64() * 1e3;
+    let clock = std::time::Instant::now();
     let mut out = std::io::BufWriter::new(std::fs::File::create(
         std::env::var_os("GRAPH").unwrap()).unwrap());
     writeln!(out, "{}", g.initial().iter().map(usize::to_string)
@@ -18,6 +20,8 @@ fn compare_graph<M: stateright::Model<State: 'static, Action: 'static>>(
         writeln!(out).unwrap();
     }
     out.flush().unwrap();
+    println!("STAGE,export,{:.3}", ms(clock));
+    let mut replay = 0.0;
     let weak = taken.clone();
     let fs = [
         vec![],
@@ -40,10 +44,18 @@ fn compare_graph<M: stateright::Model<State: 'static, Action: 'static>>(
             let ns = start.elapsed().as_nanos();
             let answer = match verdict {
                 Verdict::Verified => "V",
-                Verdict::Violated(_) => "X",
+                Verdict::Violated(t) => {
+                    // The same check on the original closures that a caller can run.
+                    let clock = std::time::Instant::now();
+                    assert!(g.replay(&t) && g.fair(&t, assumptions)
+                        && g.holds(&t, prop) == Some(false));
+                    replay += ms(clock);
+                    "X"
+                }
                 other => panic!("incomplete: {other:?}"),
             };
             println!("CASE,{},{i},{j},{answer},{ns}", g.states().len());
         }
     }
+    println!("STAGE,replay,{replay:.3}");
 }

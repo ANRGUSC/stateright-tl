@@ -18,7 +18,9 @@ jobs:
         with:
           persist-credentials: false
       - run: bash integration/lasso/run.sh
-      - run: cat results/pairs.csv results/times.csv
+        env:
+          RELAY: 1
+      - run: cat results/pairs.csv results/times.csv results/stages.csv
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()

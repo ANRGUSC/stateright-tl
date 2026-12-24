@@ -26,7 +26,10 @@ def readGraph (path : String) : IO (List Nat × Array Row) := do
   return (init, rows)
 
 def main (args : List String) : IO Unit := do
+  let clock ← IO.monoNanosNow
   let (init, rows) ← readGraph args.head!
+  let read ← IO.monoNanosNow
+  IO.println s!"STAGE,parse,{(read - clock).toFloat / 1e6}"
   let p : Formula String := .atom "p"
   let q : Formula String := .atom "q"
   let enabled : Formula String := .atom "enabled"
