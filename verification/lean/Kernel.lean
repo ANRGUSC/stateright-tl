@@ -1658,7 +1658,8 @@ def kernel.walk
     }, poll1)
 
 /-- [kernel::kernel::components]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 951:4-961:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 951:4-961:1
+    Visibility: public -/
 @[rust_loop]
 def kernel.components_loop
   {P : Type _} (PollInst : kernel.Poll P) (row : alloc.vec.Vec Std.Usize)
@@ -1694,7 +1695,8 @@ def kernel.components_loop
 partial_fixpoint
 
 /-- [kernel::kernel::components]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 931:0-961:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 931:0-961:1
+    Visibility: public -/
 def kernel.components
   {P : Type _} (PollInst : kernel.Poll P) (row : alloc.vec.Vec Std.Usize)
   (dst : alloc.vec.Vec Std.Usize) (active : alloc.vec.Vec Bool) (poll : P) :
@@ -3283,7 +3285,8 @@ def kernel.holds
   alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) v 0#usize
 
 /-- [kernel::kernel::refutes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1671:0-1683:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1671:0-1683:1
+    Visibility: public -/
 def kernel.refutes
   (g : kernel.Graph) (fair : alloc.vec.Vec kernel.Class) (f : kernel.Formula)
   (t : kernel.Trace) :

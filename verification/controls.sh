@@ -28,7 +28,7 @@ P
     if lake build "$module" >log 2>&1; then
         echo "BAD   $name: proofs still pass"; failed=1
     else
-        echo "ok    $name: rejected by $(grep -o 'Proofs/[A-Za-z]*.lean' log | sort -u | head -1)"
+        echo "ok    $name: rejected by $(grep -o 'error: Proofs/[A-Za-z]*.lean' log | head -1 | cut -c8-)"
     fi
 done <"$here/controls.txt"
 exit $failed
