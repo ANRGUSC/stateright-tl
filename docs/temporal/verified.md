@@ -76,7 +76,10 @@ and contains no opaque definition or axiom.
 * `Internal`: the search found a component but its lasso failed replay. It is not proved that this cannot
   happen. It did not happen in the million random cases below.
 
-Closing this needs the converse of the tableau argument (an accepting component yields a run that violates
+**Speed is not proved either.** For instance, the proofs do not need a table to find every entry it holds. A lost entry could only add work, and a test
+checks that none is lost.
+
+Closing the first gap needs the converse of the tableau argument (an accepting component yields a run that violates
 the formula), completeness of the breadth-first tour, and a bound on the length of the trace.
 
 ## From Rust to theorems
@@ -152,7 +155,8 @@ loss, crashes and timing.
 ## What must be trusted
 
 * The definitions in `Spec.lean`, and the statements in `Main.lean`.
-* Lean's kernel and the three axioms above. Mathlib is checked by Lean and need not be trusted.
+* Lean's kernel and the three axioms above. Mathlib and the Aeneas library are checked by Lean when they are compiled. CI builds the Aeneas library but
+  downloads compiled Mathlib files, so there the Mathlib cache is trusted too. Leave out `FETCH_MATHLIB` to build it from source.
 * Charon and Aeneas, including the Aeneas model of `Vec` and of machine integers. The model covers 32-bit and 64-bit `usize`.
   It has no notion of running out of memory or stack.
 * `rustc`, LLVM and the hardware. Charon reads the kernel through its own nightly compiler, not the one that builds the crate.
@@ -178,9 +182,12 @@ CI fails if
 * `Kernel.lean` differs from a fresh translation, which also happens after any change in meaning to `kernel.rs`,
 * a proof fails, or uses `sorry`, `admit`, `native_decide`, a new axiom or an opaque or external definition,
 * `leanchecker` rejects a compiled proof when it replays it with Lean's kernel alone,
-* the printed specification, or the statement or axioms of a listed theorem, differ from `audit.expected`,
-* the crate no longer compiles the translated file or no longer calls it,
+* the printed specification, or the statement or axioms of a listed theorem, differ from `audit.expected`, or a main theorem does not prove its restatement
+  in `Audit.lean`,
+* the crate redirects or replaces the translated module, or no longer calls it (`verification/shipped.py`),
 * a negative control passes.
+
+These checks are meant for mistakes and careless edits. Someone who can change the checks themselves can defeat them, so review changes to `verification/`.
 
 **After changing `kernel.rs`**, run `verification/extract.sh`, repair the proofs and commit `Kernel.lean`. Never edit
 `Kernel.lean`. **After changing `lower.rs`** or exploration no proof fails, so review these by hand against the list above and
@@ -197,8 +204,8 @@ These are evidence for the parts without proofs, and independent of the theorems
 | Every three-vertex graph and active set, against transitive closure | `cargo test --features temporal kernel_tests` | 4,096 agree |
 | Cycle and chain of 100,000 vertices | same | pass |
 | Weak against strong fairness, infeasible and never enabled classes, leader election | `cargo test --features temporal --test verified` | pass |
-| 16 faults in the kernel, the adapter and the older searches | `python3 validation/checker_mutants.py` | 16 caught |
-| Independent brute-force oracle written by a reviewer, random graphs, nested formulas and mixed fairness | not in the repository | 386,000 agree, at `b6d578a` |
+| 17 faults in the kernel, the adapter and the older searches | `python3 validation/checker_mutants.py` | 17 caught |
+| Independent brute-force oracle written by a reviewer, random graphs, nested formulas and mixed fairness | not in the repository | 386,000 agree at `b6d578a`, and 360,000 more at `f40c235` |
 | 11 faults in the translated kernel | `verification/controls.sh` | 11 rejected by the proofs |
 | Kernel, the earlier search and Lasso on real models | [`integration/lasso`](../../integration/lasso/README.md) | 216 answers agree, up to 986,231 states |
 

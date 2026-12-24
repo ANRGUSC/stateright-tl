@@ -89,6 +89,13 @@ faults = [
         "incomplete",
     ),
     (
+        "growing-table-loses-entries",
+        "kernel",
+        "p.head = vec![0; 2 * p.left.len() + 1];\n    let mut i = 0;",
+        "p.head = vec![0; 2 * p.left.len() + 1];\n    let mut i = p.left.len() / 2;",
+        "lib:temporal::kernel_tests::growing_tables_keep_their_entries",
+    ),
+    (
         "kernel-replays-open-loop",
         "kernel",
         "if end == entry {",

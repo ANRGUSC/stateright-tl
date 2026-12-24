@@ -198,3 +198,43 @@ fn replay_rejects_mutated_traces() {
     assert!(refutes(&g, &back(false), &never, &good));
     assert!(!refutes(&g, &back(true), &never, &good));
 }
+
+/// Two states with every edge, and the formula `!G(a -> X^k a)` with `a` true at state 1.
+fn window(k: usize) -> (Graph, Formula) {
+    let g = graph(2, &[0], &[(0, 0), (0, 1), (1, 0), (1, 1)]);
+    let mut nodes = vec![Node::Atom(0)];
+    nodes.extend((0..k).map(Node::Next));
+    nodes.extend([
+        Node::Not(0),
+        Node::Or(k + 1, k),
+        Node::Const(false),
+        Node::Release(k + 3, k + 2),
+        Node::Not(k + 4),
+    ]);
+    let f = Formula {
+        root: nodes.len() - 1,
+        nodes,
+        atoms: vec![vec![false, false, true, true]],
+    };
+    (g, f)
+}
+
+/// The product has a start and one node for each state and set of pending
+/// steps. The bucket tables grow several times to hold them. If growing lost
+/// entries, nodes would be added twice and exceed the exact limit.
+#[test]
+fn growing_tables_keep_their_entries() {
+    for k in [3, 8, 12] {
+        let (g, f) = window(k);
+        let run = |nodes| {
+            let limits = Limits {
+                nodes,
+                edges: usize::MAX,
+            };
+            check(&g, &vec![], &f, &limits, &mut Always)
+        };
+        let size = 1 + (2 << k);
+        assert!(matches!(run(size), Outcome::Violated(_)));
+        assert!(matches!(run(size - 1), Outcome::Stopped));
+    }
+}

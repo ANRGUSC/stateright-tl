@@ -33,14 +33,14 @@ impl<S, A> Formula<S, A> {
     pub fn constant(v: bool) -> Self {
         Self::new(Expr::Const(v))
     }
-    /// A predicate on states. `Graph::check` calls it once on every state of the
+    /// A predicate on states. `Graph::check` calls it on every state of the
     /// graph, needed or not, so it must not panic on any of them. It must always
     /// give the same answer for the same state.
     pub fn state(name: impl Into<String>, p: impl Fn(&S) -> bool + 'static) -> Self {
         Self::new(Expr::Atom(name.into(), Box::new(move |s, _, _| p(s)), true))
     }
     /// A predicate on steps: source, action and target. The action is `None` on a
-    /// silent step. `Graph::check` calls it once on every step of the graph, needed
+    /// silent step. `Graph::check` calls it on every step of the graph, needed
     /// or not. See [`Formula::state`].
     pub fn step(name: impl Into<String>, p: impl Fn(&S, Option<&A>, &S) -> bool + 'static) -> Self {
         Self::new(Expr::Atom(name.into(), Box::new(p), false))

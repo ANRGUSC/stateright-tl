@@ -31,14 +31,15 @@ Revisions are on `verify/lean-rust-ltl`. Later commits that only touch documents
 | `kernel.rs` changed without a new translation | `48ae2e8`, `4034845` | CI rejected both, as it should |
 | `refute` and `feasible` proved separately, statements pinned | `1a1d068` | CI green |
 | Independent review of `b6d578a` | | No soundness defect. Its findings are listed below |
-| Findings fixed | `f40c235` | See the pull request for the CI state of the latest head |
+| First findings fixed | `f40c235` | CI green. Recheck by the same reviewer: again no soundness defect, three ways past `check.sh` |
+| Second findings fixed | the commit that adds this line | See the pull request for the CI state of the latest head |
 
 | Check | Command | Last outcome |
 |---|---|---|
-| Proofs, audit, `leanchecker` | `verification/check.sh --proofs` | pass at `f40c235` |
+| Proofs, audit, `leanchecker` | `verification/check.sh --proofs` | pass at the latest head |
 | Translation | `verification/extract.sh --check` | CI only, see below |
 | Broken kernels | `verification/controls.sh` | 11 of 11 rejected |
-| Broken Rust | `python3 validation/checker_mutants.py` | 16 of 16 caught |
+| Broken Rust | `python3 validation/checker_mutants.py` | 17 of 17 caught |
 | Differential | `KERNEL_CASES=1000000 cargo test --release --features temporal --test verified` | 1,000,000 agree, with the kernel of `f40c235` |
 | Lasso and earlier search | `RELAY=1 integration/lasso/run.sh` | 216 agree, at `4034845` (same kernel) |
 
@@ -49,9 +50,10 @@ Revisions are on `verify/lean-rust-ltl`. Later commits that only touch documents
 | Predicates are evaluated on the whole graph, so partial ones panic | Kept and documented. The proofs need complete tables |
 | Product limits also stopped the search for a fair run | Fixed, with a test |
 | Hash tables did not grow, quadratic time with many obligation sets | Fixed and proved. 1,000 states with 14 nested `next` went from over 60 s to 1.6 s (11.3 s before this work) |
-| CI did not notice a weakened theorem | The audit prints specification and statements. A theorem weakened on purpose is now rejected |
-| `check.sh` accepted a `path` attribute on the kernel module | `shipped.py` rejects it |
-| A proof can bypass Lean's kernel with a debug option | `leanchecker` rejects it |
+| CI did not notice a weakened theorem, or, in the second round, one gutted through a type class instance | The audit prints specification and statements and restates the main theorems. Instances and notation are banned. Both attacks are rejected |
+| `check.sh` accepted a redirected kernel module, in the second round behind `pub(super)` | `shipped.py` rejects any redirect, inline module or commented-out call. Four variants tried |
+| A proof can bypass Lean's kernel with a debug option, in the second round from a subfolder | All Lean files are scanned and rechecked. The word list and `leanchecker` each reject it alone |
+| Nothing tested that a growing table keeps its entries | Test and mutant added |
 | The parallel search could supply the feasibility answer of `Assuming::check` | It no longer can |
 | Missing documents, unpinned downloads in CI | Added and pinned |
 

@@ -31,8 +31,9 @@ git apply ../stateright-tl/integration/upstream/component.patch
 cargo test --lib
 ```
 
-All 162 existing library tests pass, including those that fix the exact counterexample. The patch adds one test. It compares the kernel with
-the previous functions on 300,000 random components of up to six states and three classes, with no disagreement.
+All 162 existing library tests pass, including those that fix the exact counterexample. The patch adds one test. On 300,000 random components of
+up to six states and three classes, the kernel and the previous functions always agreed on whether a fair cycle exists. The test does not check
+the returned actions.
 Speed on large components was not measured.
 
 ## Why this is a proposal
