@@ -3651,16 +3651,16 @@ inductive roots.Answer where
     Visibility: public -/
 @[rust_loop]
 def roots.decide_loop
-  (roots : alloc.vec.Vec Std.Usize) (labels : alloc.vec.Vec Bool)
+  (initial : alloc.vec.Vec Std.Usize) (labels : alloc.vec.Vec Bool)
   (feasible : alloc.vec.Vec Bool) (missing : Bool) (j : Std.Usize) :
   Result roots.Answer
   := do
-  let i := alloc.vec.Vec.len roots
+  let i := alloc.vec.Vec.len initial
   if j < i
   then
     let s ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-        roots j
+        initial j
     let b ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) feasible
         s
@@ -3672,10 +3672,11 @@ def roots.decide_loop
       if b1
       then
         let j1 ← j + 1#usize
-        roots.decide_loop roots labels feasible missing j1
+        roots.decide_loop initial labels feasible missing j1
       else ok (roots.Answer.Fail s)
-    else let j1 ← j + 1#usize
-         roots.decide_loop roots labels feasible true j1
+    else
+      let j1 ← j + 1#usize
+      roots.decide_loop initial labels feasible true j1
   else if missing
        then ok roots.Answer.Missing
        else ok roots.Answer.Pass
@@ -3686,11 +3687,11 @@ partial_fixpoint
     Visibility: public -/
 @[reducible]
 def roots.decide
-  (roots : alloc.vec.Vec Std.Usize) (labels : alloc.vec.Vec Bool)
+  (initial : alloc.vec.Vec Std.Usize) (labels : alloc.vec.Vec Bool)
   (feasible : alloc.vec.Vec Bool) :
   Result roots.Answer
   := do
-  roots.decide_loop roots labels feasible false 0#usize
+  roots.decide_loop initial labels feasible false 0#usize
 
 /-- [kernel::shared_step::agrees]: loop 0:
     Source: 'src/../../../src/temporal/shared_step.rs', lines 8:4-15:1
