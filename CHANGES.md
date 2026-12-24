@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `temporal::Partial`, which finds violations in a model that is explored
+  only in part, and never verifies. See `docs/temporal/partial.md`.
 - Decide `temporal::Graph::check`, `Assuming::check`, `fair_eventually` and fair
   progress properties with a kernel proved correct in Lean. See
   `docs/temporal/verified.md`.

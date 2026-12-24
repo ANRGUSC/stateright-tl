@@ -2,6 +2,7 @@
 //!
 //!     check size   [key=value ...]             reachable graph of one configuration
 //!     check run    name=ID out=DIR [key=value ...]   every check, one CSV row per check
+//!     check partial [key=value ...]            look for violations in the first `limit` states
 //!     check replay FILE                        re-execute an exported trace without the checker
 //!     check audit  [key=value ...]             compare every pair of merged states
 //!
@@ -319,6 +320,52 @@ fn run(args: &[String]) {
 }
 
 /// Re-execute an exported trace on fresh drivers. No graph and no checker are involved.
+/// What the first `limit` states show about a configuration that may be too large.
+fn partial(args: &[String]) {
+    let m = Arc::new(Tendermint::new(config(args)));
+    let limits = Limits {
+        states: arg(args, "limit").map(|v| v.parse().expect("limit")),
+        ..Limits::default()
+    };
+    let start = Instant::now();
+    let g = Partial::explore(&*m, Mode::Tlc, limits).expect("initial state");
+    let open = (0..g.states().len()).filter(|&i| g.open(i)).count();
+    println!(
+        "{} states, {open} of them open, cut off by {:?}, {:.1} s",
+        g.states().len(),
+        g.missing(),
+        start.elapsed().as_secs_f64()
+    );
+    let model = m.clone();
+    let fs = [Fairness::weak(
+        "honest steps",
+        move |s: &State, a: &Action, _: &State| !model.adversarial(s, a),
+    )];
+    let p = Formula::state("some decided", props::some_decided).eventually();
+    for (what, check) in [
+        (
+            "agreement",
+            &(|| g.invariant(props::agreement)) as &dyn Fn() -> Verdict,
+        ),
+        ("decision", &|| g.check(&p, &fs)),
+    ] {
+        let start = Instant::now();
+        let v = check();
+        let steps = match &v {
+            Verdict::Violated(t) => {
+                assert!(g.replay(t));
+                t.prefix.len()
+            }
+            _ => 0,
+        };
+        println!(
+            "{what}: {}, {steps} steps, {:.3} s",
+            brief(&v),
+            start.elapsed().as_secs_f64()
+        );
+    }
+}
+
 fn replay(path: &str) {
     let e: Export = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let m = Tendermint::new(e.config.clone());
@@ -488,6 +535,7 @@ fn main() {
             }
         }
         "run" => run(rest),
+        "partial" => partial(rest),
         "replay" => replay(&rest[0]),
         "audit" => audit(rest),
         other => panic!("unknown command {other}"),

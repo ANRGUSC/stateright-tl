@@ -34,7 +34,7 @@ pub(super) const UNLIMITED: kernel::Limits = kernel::Limits {
 /// A graph and its fairness classes as tables.
 pub(super) struct Tables {
     graph: kernel::Graph,
-    fair: Vec<kernel::Class>,
+    pub(super) fair: Vec<kernel::Class>,
 }
 
 pub(super) fn formula(nodes: Vec<kernel::Node>, atoms: Vec<Vec<bool>>) -> kernel::Formula {

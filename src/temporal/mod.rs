@@ -335,6 +335,8 @@ mod replay;
 pub use fair::Fairness;
 mod ltl;
 pub use ltl::Formula;
+mod partial;
+pub use partial::Partial;
 mod product;
 pub use product::Assuming;
 mod refinement;

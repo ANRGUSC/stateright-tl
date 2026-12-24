@@ -60,6 +60,7 @@ A false send can repeat forever. The final assertion assumes that a continuously
 | Can a bad state occur? | invariant checks all reachable states including initials. |
 | Can an action violate a rule? | step_invariant takes source, real action and target. |
 | Can the system get stuck? | deadlocks accepts a predicate marking permitted terminal states. A self-loop is an enabled step. |
+| What if the graph is too large? | Partial::explore keeps [what fits the limits](partial.md) and finds violations there. It never verifies. |
 | Must P occur at least once? | eventually uses filtered DFS. fair_eventually adds one or more fairness pairs. |
 | Must progress recur, or a leader stabilize? | check takes a Formula and a slice of fairness pairs. |
 | Do the same transitions refine a specification? | simulates checks a supplied mapping. Then pull back the abstract progress properties and fairness_formula and call check under concrete assumptions. See tests/temporal.rs. |

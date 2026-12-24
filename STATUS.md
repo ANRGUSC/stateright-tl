@@ -4,6 +4,10 @@
 
 `Graph::check` now runs a kernel that is translated to Lean by Charon and Aeneas and proved sound and total for every finite graph, LTL formula and list of fairness classes. [The guide](docs/temporal/verified.md) lists theorems, coverage and trust, and [the ledger](verification/README.md) lists revisions, results and open work. Statements below about `tlx-live` apply to serial checks only at the revisions they name. It still serves `check_parallel` with several workers and `product_evidence`.
 
+## Partly explored models
+
+`Partial::explore` keeps what was explored when a limit or the boundary cuts something off, and looks for violations there. It is a separate type whose checks can not return `Verified`. [The guide](docs/temporal/partial.md) says why its findings hold for the whole model, and what it misses. `Graph` and the kernel are unchanged.
+
 ## Upstream sync through 82a0b94
 
 The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.
