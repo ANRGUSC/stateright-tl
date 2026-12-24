@@ -38,6 +38,15 @@ cargo test --features temporal
 cargo run --features temporal --example wireless
 ```
 
+**A second opinion from Lean.** With the feature `temporal-lasso` the same LTL queries can be decided by [Lasso](https://github.com/verse-lab/Lasso), a model checker verified in Lean, by the Rust engine, or by both with a verdict only where they agree. One graph, one formula, one set of fairness assumptions, chosen at run time.
+
+```sh
+integration/lasso/setup.sh   # once, builds the worker from pinned sources
+cargo run --features temporal-lasso --example backends -- --backend both
+```
+
+See the [guide](docs/temporal/lasso.md) for use, costs and [what is proved and what is not](docs/temporal/lasso.md#what-is-proved-and-what-you-still-trust). The Rust engine stays the default and needs none of this.
+
 The default build supports Rust 1.85. For the optional features use Rust 1.90 or stable, as tested in CI. Use `temporal::Graph` for exact state equality, compositional LTL, weak and strong fairness, replay and refinement mappings. Simulation checks sampled paths only.
 
 ## Stateright

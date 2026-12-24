@@ -126,7 +126,7 @@ fn check(group: &[Case], _lasso: bool) {
         }
         #[cfg(feature = "temporal-disk")]
         if std::env::var_os("COMPARE_DISK").is_some() {
-            let d = DiskGraph::explore(&m, g.mode(), Limits::default(), ":memory:", "test", 128)
+            let d = DiskGraph::explore(m, g.mode(), Limits::default(), ":memory:", "test", 128)
                 .unwrap();
             let result = d.check(&f, &fs);
             assert_eq!(

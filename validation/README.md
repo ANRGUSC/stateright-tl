@@ -122,3 +122,17 @@ python3 validation/matched.py > target/matched.csv
 The first command checks the Rust model and runs TLC separately for each combination of timeout (one or two missed slots), connectivity (always connected or eventually connected as a premise) and property (recurrence or stabilization). A slot is a heartbeat, a connected gap or a partition. Adjacent connected gaps are forbidden. The primary stays alive. The backup promotes itself at the threshold and yields on reception. In Rust weak fairness of the whole tick class excludes infinite silent waiting. The TLA+ phase bit changes on every tick so WF also counts repeated heartbeats and repeated partition ticks. Only one-slot stabilization fails in each connectivity regime. The Rust example checks both failing loops by replay and direct formula evaluation. These eight comparisons are separate from the earlier campaigns.
 
 The second command reports six fresh release processes per configuration per size. Compare against [matched.csv](matched.csv). Each starts at zero and uses the same two transitions as temporal_bench. The target is s >= n/2 - 1. Below it both choices strictly increase s without wrapping. Every infinite execution therefore visits the target infinitely often. WF of choice 1 adds a fairness check without changing any verdict. The special row calls fair_eventually (which delegates to eventually without fairness). F and GF use the general product. Times separate graph construction from checking. Peak RSS is the process high-water mark from /proc/self/status, in KiB. Use medians within each configuration. Hardware and system load affect timings.
+
+## The Lasso backend
+
+After `integration/lasso/setup.sh`, build the adapter with the feature and set `COMPARE_LASSO`. Every case is then also decided by [Lasso](../integration/lasso/README.md) in a session of its own graph, and its verdict and counterexample are checked against the serial result. The scripts compare that with the subset oracle as before. An adapter without the feature refuses to run.
+
+```sh
+cargo build --release --features temporal-lasso --example finite
+export FINITE=target/release/examples/finite COMPARE_LASSO=1
+python3 validation/oracle.py                # 6,912 exhaustive and 10,000 seeded cases
+python3 validation/campaign.py 123719 2048
+python3 validation/lasso_mutants.py DIR     # DIR as used with setup.sh --build
+```
+
+On 24 December 2026 all 18,960 cases agreed three ways. The mutation run breaks the bridge in 17 ways, one at a time, and requires the tests in tests/lasso.rs to notice. The first run left two alive. One was a gap: no test had a step predicate that depended on the ends of the step. The other mutant did not do what it claimed. With the test added and the mutant corrected all 17 are killed.

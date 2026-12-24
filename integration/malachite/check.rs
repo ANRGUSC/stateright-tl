@@ -4,7 +4,7 @@
 //!     check run    name=ID out=DIR [key=value ...]   every check, one CSV row per check
 //!     check replay FILE                        re-execute an exported trace without the checker
 //!     check audit  [key=value ...]             compare every pair of merged states
-//!     check compare name=ID [key=value ...]    the same queries by Rust and by Lasso, see ../lasso
+//!     check compare name=ID [termination=1] [key=value ...]   queries by Rust and Lasso, see ../lasso
 //!
 //! Configuration keys: faulty (bit mask, bit i is validator i), rounds (highest round), values,
 //! invalid, app, relay (polka certificates), rcert (round certificates), certs, nil, precommits, anyround, sched (unordered, batch or turn), adversary and
@@ -327,7 +327,11 @@ fn run(args: &[String]) {
 #[cfg(feature = "lasso")]
 fn compare(args: &[String]) {
     let name = arg(args, "name").expect("name");
-    let m = Arc::new(Tendermint::new(config(args)));
+    let (own, model): (Vec<_>, Vec<_>) = args
+        .iter()
+        .cloned()
+        .partition(|a| a.starts_with("termination="));
+    let m = Arc::new(Tendermint::new(config(&model)));
     let start = Instant::now();
     let g = explore(&m, args).unwrap();
     let time = start.elapsed();
@@ -336,7 +340,7 @@ fn compare(args: &[String]) {
         move |s: &State, a: &Action| !m.adversarial(s, a)
     };
     let mut groups = suite::standard(props::some_decided, props::all_decided, honest(&m));
-    if arg(args, "termination") == Some("1") {
+    if arg(&own, "termination") == Some("1") {
         let model = m.clone();
         let timely = Formula::step("timely", move |s: &State, a: Option<&Action>, _: &State| {
             a.is_none_or(|a| !model.premature(s, a, 0))

@@ -100,3 +100,5 @@ The prefix is followed by a nonempty loop for temporal failures. A terminal miss
 ## Larger models and independent checks
 
 See [scaling](scale.md) for disk exploration, restart, guarded processes and parallel queries. The [Lean pilot](../../certification/README.md) shows how to independently check bounded commit safety, progress, a blocking trace and rejection evidence for a supplied product.
+
+To have the same LTL queries decided by a checker that is verified in Lean, alone or next to the Rust engine, see [the Lasso backend](lasso.md).

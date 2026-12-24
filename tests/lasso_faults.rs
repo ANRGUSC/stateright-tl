@@ -224,6 +224,8 @@ mod tests {
         }
     }
     type F = Formula<u8, u8>;
+    type Test = fn(&Mocks);
+    type Recognize = fn(&LassoFailure) -> bool;
     fn goal() -> F {
         F::state("goal", |s| *s == 2).eventually()
     }
@@ -292,7 +294,7 @@ mod tests {
         // Safety: the threads of the last session are at most reading a closed pipe.
         unsafe { std::env::set_var("MOCK_DIGEST", digest) };
 
-        let tests: &[(&str, fn(&Mocks))] = &[
+        let tests: [(&str, Test); 8] = [
             ("faults are never conclusions", faults),
             ("handshake", handshake),
             ("discovery", discovery),
@@ -312,7 +314,7 @@ mod tests {
     fn faults(mocks: &Mocks) {
         use LassoFailure::*;
         let g = explore(Limits::default());
-        let expected: &[(&str, fn(&LassoFailure) -> bool)] = &[
+        let expected: [(&str, Recognize); 26] = [
             ("exit", |f| matches!(f, Exited(_))),
             (
                 "crash",
@@ -349,7 +351,7 @@ mod tests {
                 |f| matches!(f, InvalidTrace(m) if m.contains("fairness")),
             ),
         ];
-        for (scenario, matches) in expected {
+        for (scenario, recognize) in expected {
             // One property that holds and one that fails, so agreement by accident shows.
             for p in [goal(), F::constant(true)] {
                 for backend in [Backend::Lasso, Backend::Both] {
@@ -360,14 +362,14 @@ mod tests {
                     let mut fair = g
                         .assuming(&fs)
                         .with_backend(backend, mocks.options(scenario));
-                    let s = if *scenario == "unfair" {
+                    let s = if scenario == "unfair" {
                         &mut fair
                     } else {
                         &mut s
                     };
                     let r = s.check(&p);
                     let f = inconclusive(&r);
-                    assert!(matches(&f), "{scenario}: {f:?}");
+                    assert!(recognize(&f), "{scenario}: {f:?}");
                     if backend == Backend::Both {
                         assert_eq!(r.consensus, Some(Consensus::Incomplete), "{scenario}");
                         let rust = r.rust.unwrap().verdict;
