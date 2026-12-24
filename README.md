@@ -7,6 +7,19 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
+## Lean-verified LTL and fairness checker
+
+Does every request eventually receive a response if a continuously enabled worker gets a turn? The serial `Graph::check` now answers linear temporal logic (LTL) queries under weak and strong fairness using a [Rust kernel](src/temporal/kernel.rs) translated to Lean with Charon and Aeneas. Crate users need only Rust.
+
+* **`Verified`** means every fair execution satisfies the formula. With fairness assumptions, a fair execution also exists.
+* **`Violated(trace)`** gives a fair counterexample. Repeat its cycle forever to obtain an execution that violates the formula.
+
+The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and CTL/CTL* are outside the proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
+
+[Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
+
+## Working with this fork
+
 **Develop on [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch.** Each push [fast-forwards](.github/workflows/mirror-temporal.yml) [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) to the same commit. Send changes to `temporal`. If the branches diverge, the workflow stops to preserve independent commits.
 
 The fork includes upstream through [`82a0b94`](https://github.com/stateright/stateright/commit/82a0b9433b314999f80e02574ff8bef6229533e8). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). The in-memory temporal graph also supports [nested CTL](docs/ctl.md) and [CTL*](docs/ctl-star.md) over state predicates. CTL* can ask whether one execution visits two checkpoints infinitely often while keeping an escape route available at every step. With [fairness](docs/ctl-star.md#fairness) it can also ask whether the system can always reach a point after which progress is inevitable.
