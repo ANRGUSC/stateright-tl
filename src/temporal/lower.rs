@@ -289,3 +289,105 @@ impl<M: Model> Graph<'_, M> {
         Ok(v)
     }
 }
+
+/// Evidence for the successive existential queries in a fixed formula DAG.
+pub(super) enum Evidence {
+    Ignore,
+    Collect(Vec<Vec<Trace>>),
+    Replay(std::vec::IntoIter<Vec<Trace>>),
+}
+
+impl<M: Model> Graph<'_, M> {
+    /// Refute !path. A lasso proves one positive root. A Verified reply
+    /// excludes all remaining roots at once, even when no fair run exists.
+    pub(super) fn kernel_exists(
+        &self,
+        tables: &mut Tables,
+        path: &Formula<usize, ()>,
+        evidence: &mut Evidence,
+    ) -> Result<Vec<bool>, Reason> {
+        let mut flat = Flat {
+            nodes: vec![],
+            tests: vec![],
+            ids: HashMap::new(),
+        };
+        let root = flat.add(path, 0)?;
+        flat.nodes.push(kernel::Node::Not(root));
+        let mut atoms = Vec::new();
+        for (test, local) in flat.tests {
+            if !local {
+                return Err(Reason::Internal("non-state CTL* atom".into()));
+            }
+            let mut bits = Vec::with_capacity(self.stats.edges);
+            for (i, row) in self.out.iter().enumerate() {
+                self.limits.poll()?;
+                bits.resize(bits.len() + row.len(), test(&i, None, &i));
+            }
+            atoms.push(bits);
+        }
+        // Replay consumes the same well-formed, bounded tables as refute.
+        // The builder fixes the row lengths and all child indices.
+        if tables.graph.row.len() > 4_000_000_000
+            || tables.graph.dst.len() > 4_000_000_000
+            || tables.fair.len() > 1_000_000_000
+            || flat.nodes.len() > 1_000_000_000
+        {
+            return Err(Reason::Unsupported("CTL* kernel table limit".into()));
+        }
+        let negated = formula(flat.nodes, atoms);
+        let mut labels = vec![false; self.states.len()];
+        let mut found = Vec::new();
+        let mut replay = match evidence {
+            Evidence::Replay(rows) => Some(
+                rows.next()
+                    .ok_or_else(|| Reason::Invalid("missing CTL* row".into()))?
+                    .into_iter(),
+            ),
+            _ => None,
+        };
+        tables.graph.roots = (0..labels.len()).collect();
+        while !tables.graph.roots.is_empty() {
+            self.limits.poll()?;
+            let start = if let Some(t) = replay.as_mut().and_then(Iterator::next) {
+                let trace = kernel::Trace {
+                    start: t.start,
+                    prefix: t.prefix,
+                    cycle: t.cycle,
+                };
+                if !kernel::refutes(&tables.graph, &tables.fair, &negated, &trace) {
+                    return Err(Reason::Invalid("bad CTL* witness".into()));
+                }
+                trace.start
+            } else {
+                match self.refute(tables, &negated, &self.product_limits())? {
+                    Verdict::Verified => break,
+                    Verdict::Violated(t) => {
+                        if replay.is_some() {
+                            return Err(Reason::Invalid("missing CTL* witness".into()));
+                        }
+                        let start = t.start;
+                        if matches!(evidence, Evidence::Collect(_)) {
+                            found.push(t);
+                        }
+                        start
+                    }
+                    _ => return Err(Reason::Internal("unexpected CTL* result".into())),
+                }
+            };
+            let roots = &mut tables.graph.roots;
+            let Some(index) = roots.iter().position(|&s| s == start) else {
+                return Err(Reason::Internal("incorrect CTL* root".into()));
+            };
+            labels[start] = true;
+            roots.swap_remove(index);
+        }
+        if replay.is_some_and(|mut row| row.next().is_some()) {
+            return Err(Reason::Invalid("extra CTL* witness".into()));
+        }
+        if let Evidence::Collect(rows) = evidence {
+            rows.push(found);
+        }
+        self.limits.poll()?;
+        Ok(labels)
+    }
+}

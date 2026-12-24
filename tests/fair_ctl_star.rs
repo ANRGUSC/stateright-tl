@@ -290,6 +290,8 @@ fn nested_formulas_match_recurrent_set_oracle() {
         let expected = oracle.eval(&path);
         let f = path.build();
         let actual = g.fair_ctl_star_labels(&f, &fs).unwrap();
+        let kernel = g.kernel_ctl_star_labels(&f, &fs).unwrap();
+        assert_eq!(actual, kernel, "kernel mismatch on case {case}");
         for (i, &s) in g.states().iter().enumerate() {
             let context = || format!("case {case} state {s} {m:?} {mode:?} {classes:?}");
             assert_eq!(actual[i], expected >> s & 1 == 1, "{}", context());
@@ -494,6 +496,14 @@ fn infeasible_assumptions_never_certify() {
         g.check_fair_ctl_star(&f, &fs),
         Verdict::Inconclusive(Reason::NoFairBehavior)
     );
+    assert_eq!(
+        g.check_kernel_ctl_star(&f, &fs),
+        Verdict::Inconclusive(Reason::NoFairBehavior)
+    );
+    assert!(matches!(
+        g.check_kernel_ctl_star(&at(0).eventually().forall(), &fs),
+        Verdict::Violated(t) if t.start == 1
+    ));
     // A genuine failure from the other root is still reported.
     assert!(matches!(
         g.check_fair_ctl_star(&at(0).eventually().forall(), &fs),
@@ -528,4 +538,163 @@ fn budgets_and_cancellation_are_inconclusive() {
             Err(Reason::Product)
         );
     }
+}
+
+#[test]
+fn replay_nested_evidence_and_reject_edits() {
+    let m = Net {
+        init: vec![0],
+        edges: vec![(0, 0, 0), (0, 1, 1), (1, 1, 1)],
+    };
+    let g = graph(&m);
+    let fs = [taking(1, false)];
+    let f = at(1).eventually().exists().always().forall();
+    let cert = g.ctl_star_certificate(&f, &fs).unwrap();
+    let bytes = serde_json::to_vec(&cert).unwrap();
+    let copy = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(g.validate_ctl_star(&f, &fs, copy), Ok(Verdict::Verified));
+    assert_eq!(cert.rows.len(), 3);
+    assert_eq!(cert.rows[0].len(), 2);
+    assert!(cert.rows[1].is_empty());
+    assert_eq!(cert.rows[2].len(), 2);
+    for edit in 0..9 {
+        let mut c = cert.clone();
+        match edit {
+            0 => c.labels[0] = false,
+            1 => c.feasible[0] = false,
+            2 => c.rows[0][0].cycle.clear(),
+            3 => c.rows[0][0].cycle[0].1 = usize::MAX,
+            4 => c.rows[0][0].start = usize::MAX,
+            5 => c.rows[0].clear(),
+            6 => c.rows.push(Vec::new()),
+            7 => c.rows.truncate(1),
+            _ => c.rows[0].push(cert.rows[0][0].clone()),
+        }
+        assert!(matches!(
+            g.validate_ctl_star(&f, &fs, c),
+            Err(Reason::Invalid(_))
+        ));
+    }
+    assert!(g.validate_ctl_star(&f, &[], cert).is_err());
+}
+
+#[test]
+fn compare_branching_certificates_with_shared_search() {
+    let mut r = Rng(103);
+    for _ in 0..512 {
+        let (m, mode, classes) = random_case(&mut r);
+        let g = Graph::explore(&m, mode, Limits::default()).unwrap();
+        let fs = fairness(&classes);
+        let f = Tree::random(&mut r, 3).build();
+        let cert = g.ctl_star_certificate(&f, &fs).unwrap();
+        assert_eq!(cert.labels, g.fair_ctl_star_labels(&f, &fs).unwrap());
+        let checked = g.validate_ctl_star(&f, &fs, cert).unwrap();
+        assert_eq!(checked, g.check_kernel_ctl_star(&f, &fs));
+        match (checked, g.check_fair_ctl_star(&f, &fs)) {
+            (Verdict::Violated(a), Verdict::Violated(b)) => assert_eq!(a.start, b.start),
+            (a, b) => assert_eq!(a, b),
+        }
+    }
+}
+
+/// cargo test --release --features temporal --test fair_ctl_star -- --ignored --nocapture
+#[test]
+#[ignore = "timing experiment"]
+fn branching_costs() {
+    fn median(mut run: impl FnMut()) -> u128 {
+        let mut times = [0; 5];
+        for time in &mut times {
+            let start = std::time::Instant::now();
+            run();
+            *time = start.elapsed().as_nanos();
+        }
+        times.sort();
+        times[2]
+    }
+    println!("states,shared_ns,kernel_ns,generate_ns,validate_ns,bytes");
+    for n in [8u8, 32, 128] {
+        let m = Net {
+            init: vec![0],
+            edges: (0..n)
+                .flat_map(|s| [(s, 0, s), (s, 1, (s + 1) % n)])
+                .collect(),
+        };
+        let g = graph(&m);
+        let fs = [taking(1, false)];
+        let f = at(n - 1).eventually().forall().always().exists();
+        let cert = g.ctl_star_certificate(&f, &fs).unwrap();
+        let size = serde_json::to_vec(&cert).unwrap().len();
+        let shared = median(|| assert_eq!(g.check_fair_ctl_star(&f, &fs), Verdict::Verified));
+        let kernel = median(|| assert_eq!(g.check_kernel_ctl_star(&f, &fs), Verdict::Verified));
+        let generate = median(|| assert_eq!(g.ctl_star_certificate(&f, &fs).unwrap(), cert));
+        let validate = median(|| {
+            let answer = g.validate_ctl_star(&f, &fs, cert.clone()).unwrap();
+            assert_eq!(answer, Verdict::Verified);
+        });
+        println!("{n},{shared},{kernel},{generate},{validate},{size}");
+    }
+}
+
+#[test]
+fn certificate_limits_do_not_become_negative_labels() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+    let m = Net {
+        init: vec![0],
+        edges: vec![(0, 0, 1), (1, 0, 0)],
+    };
+    let f = at(2).eventually().exists();
+    let cert = graph(&m).ctl_star_certificate(&f, &[]).unwrap();
+    assert_eq!(cert.labels, [false, false]);
+    let cancel = Arc::new(AtomicBool::new(false));
+    let limits = Limits {
+        product_nodes: Some(0),
+        cancel: Some(cancel.clone()),
+        ..Default::default()
+    };
+    let g = Graph::explore(&m, Mode::Terminal, limits).unwrap();
+    assert_eq!(g.ctl_star_certificate(&f, &[]), Err(Reason::Product));
+    assert_eq!(
+        g.validate_ctl_star(&f, &[], cert.clone()),
+        Err(Reason::Product)
+    );
+    cancel.store(true, Ordering::SeqCst);
+    assert_eq!(g.validate_ctl_star(&f, &[], cert), Err(Reason::Cancelled));
+    assert_eq!(
+        g.check_kernel_ctl_star(&f, &[]),
+        Verdict::Inconclusive(Reason::Cancelled)
+    );
+}
+
+#[test]
+fn cancellation_during_last_atom_prevents_a_verdict() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+    let m = Net {
+        init: vec![0],
+        edges: vec![],
+    };
+    let flag = Arc::new(AtomicBool::new(false));
+    let limits = Limits {
+        cancel: Some(flag.clone()),
+        ..Default::default()
+    };
+    let g = Graph::explore(&m, Mode::Terminal, limits).unwrap();
+    let cancel = flag.clone();
+    let f = Star::state("last", move |_| {
+        cancel.store(true, Ordering::SeqCst);
+        true
+    });
+    assert_eq!(
+        g.check_kernel_ctl_star(&f, &[]),
+        Verdict::Inconclusive(Reason::Cancelled)
+    );
+    flag.store(false, Ordering::SeqCst);
+    assert_eq!(g.kernel_ctl_star_labels(&f, &[]), Err(Reason::Cancelled));
+    flag.store(false, Ordering::SeqCst);
+    assert_eq!(g.ctl_star_certificate(&f, &[]), Err(Reason::Cancelled));
 }

@@ -309,6 +309,8 @@ pub(super) fn insert<K: Clone + Eq + Hash>(
     keys.push(key);
     Ok(i)
 }
+/// Receives accepting runs of the product.
+type Found<'a> = dyn FnMut(tlx_live::Lasso) -> Result<(), Reason> + 'a;
 /// Where the fairness classes hold on the graph.
 type Valuation = Arc<(Live, Vec<Class>)>;
 /// Fairness assumptions on a graph, for checking several formulas. The first
@@ -448,8 +450,54 @@ impl<'m, M: Model> Graph<'m, M> {
         if workers == 0 {
             return Err(Reason::Invalid("zero workers".into()));
         }
+        let mut first = None;
+        self.accepting(
+            p,
+            fs,
+            || assume(workers),
+            snapshot,
+            |live, classes, found| match fair::acceptance(&self.limits, live, classes, workers)? {
+                Some(l) => found(l),
+                None => Ok(()),
+            },
+            &mut |t| {
+                first = Some(t);
+                Ok(())
+            },
+        )?;
+        Ok(first.map_or(Verdict::Verified, Verdict::Violated))
+    }
+    /// One violation, where there is any, for each component of the product.
+    pub(super) fn each_violation(
+        &self,
+        p: &Formula<M::State, M::Action>,
+        fs: &[Fairness<M::State, M::Action>],
+        workers: usize,
+        found: &mut dyn FnMut(Trace) -> Result<(), Reason>,
+    ) -> Result<(), Reason> {
+        if workers == 0 {
+            return Err(Reason::Invalid("zero workers".into()));
+        }
+        // Whether any run is fair matters only if no violation is found.
+        let assume = || self.valuations(fs).map(Arc::new);
+        let search = |live: &Live, classes: &[Class], found: &mut Found| {
+            fair::each_component(&self.limits, live, classes, workers, found)
+        };
+        self.accepting(p, fs, assume, None, search, found)
+    }
+    /// Build the product with the negated formula and pass on, as traces of the
+    /// graph, the accepting runs that `search` finds. All are checked.
+    fn accepting(
+        &self,
+        p: &Formula<M::State, M::Action>,
+        fs: &[Fairness<M::State, M::Action>],
+        assume: impl FnOnce() -> Result<Valuation, Reason>,
+        snapshot: Option<&mut serde_json::Value>,
+        search: impl FnOnce(&Live, &[Class], &mut Found) -> Result<(), Reason>,
+        found: &mut dyn FnMut(Trace) -> Result<(), Reason>,
+    ) -> Result<(), Reason> {
         let (a, root) = Arena::negated(p)?;
-        let known = assume(workers)?;
+        let known = assume()?;
         let base = &known.0;
         let mut classes = known.1.clone();
         let offset = classes.len();
@@ -545,9 +593,6 @@ impl<'m, M: Model> Graph<'m, M> {
         }
         drop(planner);
         drop(known);
-        let Some(l) = fair::acceptance(&self.limits, &live, &classes, workers)? else {
-            return Ok(Verdict::Verified);
-        };
         let map = |part: Vec<(u32, u32)>| {
             part.into_iter()
                 .map(|(i, k)| {
@@ -558,23 +603,25 @@ impl<'m, M: Model> Graph<'m, M> {
                 })
                 .collect::<Vec<Hop>>()
         };
-        let prefix = map(l.prefix);
-        let cycle = map(l.cycle);
-        let start = prefix
-            .first()
-            .or(cycle.first())
-            .ok_or_else(|| Reason::Internal("empty product lasso".into()))?
-            .0;
-        let t = Trace {
-            start,
-            prefix,
-            cycle,
-        };
-        if !self.fair(&t, fs) || self.holds(&t, p) != Some(false) {
-            return Err(Reason::Internal(
-                "counterexample failed semantic check".into(),
-            ));
-        }
-        Ok(Verdict::Violated(t))
+        search(&live, &classes, &mut |l| {
+            let prefix = map(l.prefix);
+            let cycle = map(l.cycle);
+            let start = prefix
+                .first()
+                .or(cycle.first())
+                .ok_or_else(|| Reason::Internal("empty product lasso".into()))?
+                .0;
+            let t = Trace {
+                start,
+                prefix,
+                cycle,
+            };
+            if !self.fair(&t, fs) || self.holds(&t, p) != Some(false) {
+                return Err(Reason::Internal(
+                    "counterexample failed semantic check".into(),
+                ));
+            }
+            found(t)
+        })
     }
 }

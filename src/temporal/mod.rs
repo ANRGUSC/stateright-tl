@@ -312,6 +312,8 @@ mod basic;
 pub use basic::*;
 mod ctl;
 pub use ctl::Ctl;
+mod ctl_cert;
+pub use ctl_cert::{CtlCertificate, CtlEvidence, CtlProblem};
 
 mod fair;
 // The kernel is written in the subset of Rust that Aeneas translates, so
@@ -339,7 +341,11 @@ mod partial;
 pub use partial::Partial;
 mod product;
 pub use product::Assuming;
+mod exclude;
 mod refinement;
+pub use exclude::Rule;
+mod violations;
+pub use violations::{Coverage, Group, Step, Violations};
 
 /// Scope is a user declaration, never inferred from Rust code.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -399,4 +405,4 @@ pub use inclusion::{Inclusion, TraceLanguage};
 mod symmetry;
 pub use symmetry::Symmetry;
 mod ctl_star;
-pub use ctl_star::{CtlStar, PathWitness};
+pub use ctl_star::{CtlStar, CtlStarCertificate, PathWitness};

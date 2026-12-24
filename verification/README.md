@@ -2,6 +2,8 @@
 
 What is proved, what is not and what must be trusted is in [the guide](../docs/temporal/verified.md). This file is the
 ledger. It lets someone else continue.
+See the [branching-time proof map](BRANCHING.md) for CTL and fair CTL* verification, certificate commands and measurements.
+
 
 | Path | Purpose |
 |---|---|
@@ -39,7 +41,7 @@ Revisions are on `verify/lean-rust-ltl`. Later commits that only touch documents
 | Proofs, audit, `leanchecker` | `verification/check.sh --proofs` | pass at the latest head |
 | Translation | `verification/extract.sh --check` | CI only, see below |
 | Broken kernels | `verification/controls.sh` | 11 of 11 rejected |
-| Broken Rust | `python3 validation/checker_mutants.py` | 22 of 22 caught |
+| Broken Rust | `python3 validation/checker_mutants.py` | 31 of 31 caught |
 | Differential | `KERNEL_CASES=1000000 cargo test --release --features temporal --test verified` | 1,000,000 agree, with the kernel of `f40c235` |
 | Lasso and earlier search | `RELAY=1 integration/lasso/run.sh` | 216 agree, at `4034845` (same kernel) |
 

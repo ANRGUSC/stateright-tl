@@ -4,6 +4,11 @@
 
 - Add `temporal::Partial`, which finds violations in a model that is explored
   only in part, and never verifies. See `docs/temporal/partial.md`.
+- Add `temporal::Graph::invariant_violations`, `step_violations`,
+  `deadlock_violations` and `sample_violations`, which go on after the first
+  violation and group what they find. See `docs/temporal/violations.md`.
+- Add `temporal::Graph::all_violations`, which finds every group of violations of
+  an LTL property and proves the list complete, for rules given as a `Rule`.
 - Decide `temporal::Graph::check`, `Assuming::check`, `fair_eventually` and fair
   progress properties with a kernel proved correct in Lean. See
   `docs/temporal/verified.md`.
