@@ -907,3 +907,42 @@ fn a_worker_can_be_started_early() {
     let r = session.check(&at(0)).lasso.unwrap();
     assert!(r.times.startup.is_zero() && r.worker == Some(info));
 }
+
+/// `Graph::all_violations_with` can ask Lasso. The groups are those that the
+/// default engine finds, and both say that there are no others.
+#[test]
+#[ignore = "needs the Lasso worker"]
+fn all_groups_of_violations() {
+    let mut r = StdRng::seed_from_u64(9);
+    let mut several = 0;
+    for _ in 0..100 {
+        let n = r.random_range(2..8u8);
+        let steps: Vec<_> = (0..r.random_range(3..18))
+            .map(|_| {
+                let end = r.random_range(0..n);
+                (r.random_range(0..n), r.random_range(0..3u8), end)
+            })
+            .collect();
+        let m = net(&[0], &steps);
+        let g = explore(&m, Mode::Tlc);
+        let p = at(r.random_range(1..8u8)).eventually();
+        let fs = [if r.random() { strong(0) } else { weak(0) }];
+        let mut session = g
+            .assuming(&fs)
+            .with_backend(Backend::Lasso, LassoOptions::default());
+        let real = |_: &u8, a: Option<&(u8, u8)>, _: &u8| a.is_some();
+        let label = |_: &u8, a: Option<&(u8, u8)>, _: &u8| a.unwrap().0;
+        for rule in [Rule::settles(|s: &u8| *s), Rule::first_step(real, label)] {
+            let list = |v: Violations<Option<u8>>| {
+                let mut keys: Vec<_> = v.groups.iter().map(|g| g.key).collect();
+                keys.sort();
+                (keys, v.coverage)
+            };
+            let rust = list(g.all_violations(&p, &fs, &rule, 99, 2));
+            let ask = |q: &F| session.check(q).verdict;
+            assert_eq!(rust, list(g.all_violations_with(&p, &fs, &rule, 99, ask)));
+            several += usize::from(rust.0.len() > 1);
+        }
+    }
+    assert!(several > 50, "{several}");
+}

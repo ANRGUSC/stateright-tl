@@ -86,3 +86,7 @@ required-features = ["temporal-lasso"]
 [[test]]
 name = "lasso_faults"
 harness = false
+
+[[example]]
+name = "ctl_certificate"
+required-features = ["temporal"]

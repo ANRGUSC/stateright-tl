@@ -8,6 +8,14 @@
 
 The optional feature `temporal-lasso` lets [Lasso](https://github.com/verse-lab/Lasso), written and verified in Lean, decide the queries of `Graph::check`, alone or together with the verified Rust kernel. The two share no code and no proofs, so its main use is an independent cross-check. See the [guide](docs/temporal/lasso.md), the [design and tests](integration/lasso-worker/README.md) and the [measurements](integration/lasso-worker/results/README.md). Both engines agreed on 217 queries of real models, including all 162 of the first experiment and Malachite with 694,774 states, on the cases that the subset oracle also decided, and on generated queries with nested operators, parallel steps and mixed fairness. Proved in Lean: the answer is right for the graph and predicate values the worker has decoded. Tested only: encoding, decoding and everything before them. Known limits: x86-64 Linux, no counterpart to product and memory limits, quadratic time for violations with very long cycles.
 
+## Partly explored models
+
+`Partial::explore` keeps what was explored when a limit or the boundary cuts something off, and looks for violations there. It is a separate type whose checks can not return `Verified`. [The guide](docs/temporal/partial.md) says why its findings hold for the whole model, and what it misses. `Graph` and the kernel are unchanged.
+
+## Violations in groups
+
+Five functions on `Graph` report more than the first violation, grouped by a rule of the caller. For invariants, steps and deadlocks the list is complete. For LTL `sample_violations` is an overview that can miss groups, and `all_violations` goes on with the verified checker until no violation is outside the groups found. [The guide](docs/temporal/violations.md) has the semantics, costs and tests. `Graph::check` and the kernel are unchanged. The parallel search was split into functions for this, with the same results.
+
 ## Upstream sync through 82a0b94
 
 The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.
