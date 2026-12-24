@@ -58,6 +58,8 @@ theorem push_spec {α : Type _} (v : alloc.vec.Vec α) (x : α) (h : v.val.lengt
 large contexts away from `scalar_tac`. -/
 theorem us_eq {a b : Usize} : a = b ↔ a.val = b.val :=
   ⟨fun h => by rw [h], fun h => UScalar.eq_of_val_eq h⟩
+theorem uv_eq {ty} {a b : UScalar ty} : a = b ↔ a.val = b.val :=
+  ⟨fun h => by rw [h], fun h => UScalar.eq_of_val_eq h⟩
 theorem us_lt {a b : Usize} : a < b ↔ a.val < b.val := UScalar.lt_equiv a b
 theorem us_le {a b : Usize} : a ≤ b ↔ a.val ≤ b.val := UScalar.le_equiv a b
 
