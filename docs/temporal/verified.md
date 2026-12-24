@@ -117,7 +117,9 @@ branch. No code or proof from that branch or from Lasso is used here. Both serve
 | `eventually`, `dense_eventually` and `parallel_eventually` | specialised searches | Not proved |
 | `sample_violations` | `tlx-live` and `components.rs` for violations, `kernel::check` for their absence | Violations: not proved, each replayed. Absence: proved |
 | Invariants, reachability, steps, deadlocks, ranking | `basic.rs` | Not proved |
-| CTL, CTL*, fair CTL*, disk graphs, refinement, inclusion, symmetry | separate modules | Not proved |
+| CTL | independent Lean evaluator and ranked certificates | [Fixed-point semantics and path correspondence](../../verification/BRANCHING.md). Rust worklist outside the proof |
+| CTL* with or without fairness | optional kernel search and replay | [Reduction under explicit hypotheses](../../verification/BRANCHING.md). Default shared product outside the proof |
+| Disk graphs, refinement, inclusion, symmetry | separate modules | Not proved |
 | `spawn_bfs`, `spawn_dfs`, on-demand search, simulation and `checker/liveness.rs` | upstream checkers | Not proved |
 | `Graph::replay`, `fair`, `holds` | `replay.rs`, `fair.rs`, `ltl.rs` | Not proved, used as a second check on counterexamples |
 
