@@ -339,7 +339,9 @@ mod ltl;
 pub use ltl::Formula;
 mod product;
 pub use product::Assuming;
+mod exclude;
 mod refinement;
+pub use exclude::Rule;
 mod violations;
 pub use violations::{Coverage, Group, Step, Violations};
 

@@ -71,7 +71,7 @@ impl<K: Hash + Eq + Clone> Groups<K> {
             follows,
         });
     }
-    fn add_shorter(&mut self, key: K, trace: Trace) {
+    pub(super) fn add_shorter(&mut self, key: K, trace: Trace) {
         let len = |t: &Trace| t.prefix.len() + t.cycle.len();
         if let Some(&i) = self.ids.get(&key) {
             let old = &mut self.list[i].trace;

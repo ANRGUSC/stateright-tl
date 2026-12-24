@@ -6,7 +6,7 @@
 
 ## Violations in groups
 
-Four functions on `Graph` report more than the first violation, grouped by a rule of the caller. For invariants, steps and deadlocks the list is complete. For LTL it is an overview that can miss groups. [The guide](docs/temporal/violations.md) has the semantics, costs and tests. `Graph::check` and the kernel are unchanged. The parallel search was split into functions for this, with the same results.
+Five functions on `Graph` report more than the first violation, grouped by a rule of the caller. For invariants, steps and deadlocks the list is complete. For LTL `sample_violations` is an overview that can miss groups, and `all_violations` goes on with the verified checker until no violation is outside the groups found. [The guide](docs/temporal/violations.md) has the semantics, costs and tests. `Graph::check` and the kernel are unchanged. The parallel search was split into functions for this, with the same results.
 
 ## Upstream sync through 82a0b94
 

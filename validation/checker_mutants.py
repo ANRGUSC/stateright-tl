@@ -152,6 +152,34 @@ faults = [
         "match if fs.len() < 9 { Verdict::Verified } else { self.check(p, fs) } {",
         "violations:interruption_is_never_complete",
     ),
+    (
+        'complete-at-maximum',
+        'exclude',
+        'return Ok(Coverage::AtLeast);\n            }\n            // Otherwise',
+        'return Ok(Coverage::Complete);\n            }\n            // Otherwise',
+        'exclude:faults_in_one_component_are_told_apart',
+    ),
+    (
+        'cover-runs-without-step',
+        'exclude',
+        '                if keys.contains(&None) {\n                    other.weak_until(found)',
+        '                if true {\n                    other.weak_until(found)',
+        'exclude:no_group_is_missing',
+    ),
+    (
+        'cover-runs-that-change',
+        'exclude',
+        '                if keys.contains(&None) {\n                    let changes',
+        '                if !keys.is_empty() {\n                    let changes',
+        'exclude:no_group_is_missing',
+    ),
+    (
+        'settle-on-any-known-kind',
+        'exclude',
+        'known.contains(&k) && k == one(t)',
+        'known.contains(&k) && (k == one(t) || known.contains(&one(t)))',
+        'exclude:no_group_is_missing',
+    ),
 ]
 
 

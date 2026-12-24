@@ -7,7 +7,8 @@
 | state invariant | `invariant` | `invariant_violations` | yes |
 | step invariant | `step_invariant` | `step_violations` | yes |
 | no deadlock | `deadlocks` | `deadlock_violations` | yes |
-| LTL with fairness | `check` | `sample_violations` | not known, unless there are none |
+| LTL with fairness | `check` | `sample_violations`, an overview | not known, unless there are none |
+| | | `all_violations`, with a rule that is also a formula | yes, or it says so |
 
 Nothing about the existing checks changes, and a verdict still comes from them.
 
@@ -92,20 +93,50 @@ The search is the one behind `check_parallel`, which is not verified. This matte
 
 The result does not depend on the number of workers. Interruption gives `Coverage::Stopped` with the groups found so far, and assumptions that no run meets give `Stopped(NoFairBehavior)`.
 
-**Choosing a rule.** The groups are only as good as the rule, and a group is not the same as a bug. Useful rules are the action that broke something, the state in which the run comes to rest, or which processes still take steps in the cycle. Different faults behind the same key stay together.
+### Is that all of them?
+
+`all_violations` answers this. It takes a `Rule`: a name for each counterexample, and the same as a formula, so that the checker can be asked for a violation *outside* the groups found.
+
+```rust,ignore
+// By the action that first breaks the invariant.
+let rule = Rule::first_break(ok, |_, action, _| action.map(kind));
+let all = graph.all_violations(&property, &fairness, &rule, 100, workers);
+if all.coverage == Coverage::Complete { /* no violation has another key */ }
+```
+
+1. Check the property. If it holds, there is nothing.
+2. Otherwise take the groups that the overview sees.
+3. Check "the property holds, or the run is in a group found". A counterexample is a new group. Repeat until this is `Verified`.
+
+The checks are `Graph::check`, so **`Complete` rests on the verified kernel**, and on the rule. The overview only saves time. With `max` groups found and more to come, the answer is `AtLeast`.
+
+| Rule | Key | `None` |
+|---|---|---|
+| `Rule::first_break(ok, kind)` | the step that first breaks an invariant | it never breaks |
+| `Rule::first_step(test, kind)` | the first step that passes a test | no such step |
+| `Rule::settles(kind)` | what stays true of the state from some point on | it changes forever |
+| `Rule::new(name, member)` | your own | |
+
+With your own rule, `member(keys)` must hold on exactly the runs whose key is in `keys`. If it does not cover a run that you gave the key, the result is `Stopped(Invalid)`. If it covers runs with *other* keys, nothing notices, and these groups are missing from a list that calls itself complete. Put the set of keys into the predicates of one formula, as the ready-made rules do. A disjunction with one formula for each key can make the product grow exponentially.
+
+`all_violations_with` does the same with a checker that you pass, without the overview. For instance with `check_parallel`, or an engine outside this crate. Counterexamples are checked, `Verified` is believed.
+
+### Choosing a rule
+
+The groups are only as good as the rule, and a group is not the same as a bug. Useful rules are the action that broke something, the state in which the run comes to rest, or which processes still take steps in the cycle. Different faults behind the same key stay together.
 
 ## What it costs
 
 [Malachite's consensus driver](../../integration/malachite/README.md) on two threads at 2.3 GHz, milliseconds, one run each. The property is that some validator decides, with honest steps weakly fair. Groups are by what the validators have locked when the run comes to rest.
 
-| Configuration | States | `invariant` | `invariant_violations` | `check` | `sample_violations` | Groups |
-|---|---:|---:|---:|---:|---:|---:|
-| no relay, 5 rounds | 694,774 | 46 | 102 | 535 | 1,805 | 20 |
-| two validators faulty, 0 rounds after the first | 1,077,885 | 85 | 140 | 1,309 | 3,412 | 9 |
-| broken: decides the first proposal | 657,054 | 49 | 88 | 571 | 1,651 | 18 |
-| correct, one round | 10,136 | 1 | 1 | 7 | 25 | 0 |
+| Configuration | States | `invariant` | `invariant_violations` | `check` | `sample_violations` | `all_violations` | Groups |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| no relay, 5 rounds | 694,774 | 46 | 102 | 603 | 1,703 | 2,811 | 20 |
+| two validators faulty, 0 rounds after the first | 1,077,885 | 85 | 140 | 1,283 | 3,164 | 7,065 | 9 |
+| broken: decides the first proposal | 657,054 | 49 | 88 | 598 | 1,533 | 2,787 | 18 |
+| correct, one round | 10,136 | 1 | 1 | 5 | 19 | 4 | 0 |
 
-`check` gives one trace on the first of these. The overview shows 20 ways to get stuck. Agreement holds in all four, so there `invariant` had to visit every state as well. If an invariant fails early, `invariant` returns at once and `invariant_violations` still looks at the whole graph.
+`check` gives one trace on the first of these. The overview shows 20 ways to get stuck, and `all_violations` that there are no others. In all three the overview had missed nothing. One check for each group instead, as `all_violations_with` does, took 13.0, 20.9 and 13.6 seconds. Agreement holds in all four, so there `invariant` had to visit every state as well. If an invariant fails early, `invariant` returns at once and `invariant_violations` still looks at the whole graph.
 
 ```sh
 python integration/malachite/run.py ../malachite -- groups \
@@ -114,9 +145,11 @@ python integration/malachite/run.py ../malachite -- groups \
 
 ## Tests
 
-`cargo test --features temporal --test violations`
+`cargo test --features temporal --test violations --test exclude`
 
 * a model with three seeded faults: each of the eight combinations gives exactly the groups of the faults that are present
 * 20,000 random models: keys, counts, `follows` and the length of each trace equal those of a brute-force computation
 * 20,000 random models, formulas and fairness assumptions: `sample_violations` finds something exactly if `check` does, every trace is genuine, and one, two and five workers give the same result
-* `validation/checker_mutants.py` breaks this code in five ways
+* on 300 random models with three rules: `all_violations` lists exactly the keys of all violating lassos with up to three steps before the cycle and three in it, 11 million of them, and the same without the overview. A longer run on 1,300 models and 138 million lassos agreed as well
+* rules that are wrong, checkers that return wrong traces, limits, interruption and assumptions that no run meets: never `Complete`
+* `validation/checker_mutants.py` breaks this code in nine ways
