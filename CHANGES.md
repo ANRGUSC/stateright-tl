@@ -1,5 +1,14 @@
 # Changes
 
+## Unreleased
+
+- Decide `temporal::Graph::check`, `Assuming::check`, `fair_eventually` and fair
+  progress properties with a kernel proved correct in Lean. See
+  `docs/temporal/verified.md`.
+- Evaluate the predicates of a formula on every state and step before the
+  search. A predicate that panics on some reachable state now panics even if the
+  formula would not have needed it there.
+
 ## 0.31.0
 
 Andrew Jeffery <dev@jeffas.io>

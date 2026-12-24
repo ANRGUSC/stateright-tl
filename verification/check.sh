@@ -26,8 +26,11 @@ if grep -nwE 'sorry|admit|native_decide|axiom|opaque|unsafe|implemented_by|exter
 fi
 [ -z "${FETCH_MATHLIB:-}" ] || lake exe cache get
 lake build
-# Check the compiled files once more with Lean's kernel alone.
-lake env leanchecker $(ls Kernel.lean Proofs.lean Proofs/*.lean | grep -v Audit | sed 's/\.lean$//; s,/,.,')
+# Recheck the compiled proofs with Lean's kernel alone. One at a time, since
+# leanchecker 4.36.0 crashes on all of them together.
+for module in Kernel $(ls Proofs/*.lean | grep -v Audit | sed 's/\.lean$//' | tr / .); do
+    lake env leanchecker "$module"
+done
 lake env lean Proofs/Audit.lean >audit.actual
 diff -u audit.expected audit.actual
 rm audit.actual

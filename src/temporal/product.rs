@@ -366,7 +366,8 @@ impl<M: Model> Assuming<'_, '_, M> {
 }
 impl<'m, M: Model> Graph<'m, M> {
     /// Universal LTL over all fair infinite runs. No fair behavior is explicitly inconclusive.
-    /// The verdict comes from the kernel verified in `verification/`.
+    /// The verdict comes from the kernel verified in `verification/`. All
+    /// predicates are evaluated on the whole graph first.
     pub fn check(
         &self,
         p: &Formula<M::State, M::Action>,

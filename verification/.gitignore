@@ -2,3 +2,4 @@
 extract/target/
 extract/Cargo.lock
 lean/.lake/
+lean/audit.actual

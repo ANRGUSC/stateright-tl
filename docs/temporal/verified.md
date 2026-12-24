@@ -51,11 +51,14 @@ without mentioning the kernel.
 | `violated_genuine` | If `check` returns `Violated t`, then `t` starts in an initial state, follows existing edges into a nonempty closed cycle, and the run that repeats the cycle is fair and violates the formula. |
 | `infeasible_sound` | If `check` returns `Infeasible`, no run is fair. |
 | `verified_not_vacuous` | `Verified` under fairness assumptions also means that a fair run exists. |
-| `check_total` | `check` returns on every input, well formed or not. It does not panic, overflow, index out of bounds or loop forever. |
+| `check_total` | `check` returns on every input, well formed or not. It does not panic, overflow, index out of bounds or loop forever. Running out of memory is not modelled. |
 | `invalid_malformed` | `Invalid` is returned only for malformed tables. |
 | `refute_verified_sound`, `refute_violated_genuine`, `feasible_infeasible_sound`, `feasible_witness_sound` | The same for the two functions that `check` consists of, which some callers use separately. |
 | `components_spec` | Two active nodes get equal labels exactly when each reaches the other through active nodes. |
 | `represents_graph`, `represents_fairness`, `denotes_exists` | The hypotheses can always be met: every table describes some system, and every well-formed formula table some formula. |
+
+"Every finite graph" means up to 4·10⁹ states and edges, with at least one initial state. Larger or malformed tables give `Invalid`. Without
+fairness assumptions `Verified` does not promise that a run exists, but exploration leaves no state without a step, so one does.
 
 The hypotheses are that the tables represent the system, the classes and the formula, and that
 the stop signal returns some answer each time it is asked. It may answer anything. Every theorem depends only on `propext`, `Classical.choice`
@@ -174,13 +177,15 @@ CI fails if
 
 * `Kernel.lean` differs from a fresh translation, which also happens after any change in meaning to `kernel.rs`,
 * a proof fails, or uses `sorry`, `admit`, `native_decide`, a new axiom or an opaque or external definition,
-* the printed statement or axioms of a listed theorem differ from `audit.expected`,
+* `leanchecker` rejects a compiled proof when it replays it with Lean's kernel alone,
+* the printed specification, or the statement or axioms of a listed theorem, differ from `audit.expected`,
 * the crate no longer compiles the translated file or no longer calls it,
 * a negative control passes.
 
 **After changing `kernel.rs`**, run `verification/extract.sh`, repair the proofs and commit `Kernel.lean`. Never edit
 `Kernel.lean`. **After changing `lower.rs`** or exploration no proof fails, so review these by hand against the list above and
-run the tests below. **After changing `Spec.lean`**, reread it: the audit pins the statements, not the definitions they use.
+run the tests below. **After changing `Spec.lean`** or a statement, the audit fails until `audit.expected` is
+regenerated with `lake env lean Proofs/Audit.lean`. Read that difference as carefully as a proof.
 
 ## Tests
 
@@ -193,6 +198,7 @@ These are evidence for the parts without proofs, and independent of the theorems
 | Cycle and chain of 100,000 vertices | same | pass |
 | Weak against strong fairness, infeasible and never enabled classes, leader election | `cargo test --features temporal --test verified` | pass |
 | 16 faults in the kernel, the adapter and the older searches | `python3 validation/checker_mutants.py` | 16 caught |
+| Independent brute-force oracle written by a reviewer, random graphs, nested formulas and mixed fairness | not in the repository | 386,000 agree, at `b6d578a` |
 | 11 faults in the translated kernel | `verification/controls.sh` | 11 rejected by the proofs |
 | Kernel, the earlier search and Lasso on real models | [`integration/lasso`](../../integration/lasso/README.md) | 216 answers agree, up to 986,231 states |
 
@@ -201,9 +207,10 @@ These are evidence for the parts without proofs, and independent of the theorems
 The public API is unchanged and there is nothing to enable. Three things can differ.
 
 * **Counterexamples** can be different traces than before. Both kinds replay.
+* **Predicates must be total.** Atoms are evaluated on every state or step of the graph before the search. Earlier, `small or t` skipped `t`
+  on small states. A predicate that panics on some reachable state, such as an index into a short table, now always panics. Put the
+  guard inside the predicate.
 * **`product_nodes` and `product_edges`** count the kernel's product, so a limit can trigger at another point. It
   still gives `Inconclusive`.
-* Closures are evaluated once per state or edge before the search, not on demand. A property that panics on some reachable
-  state now always panics.
 
 `check_parallel` with several workers behaves as before.

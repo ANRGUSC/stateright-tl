@@ -237,7 +237,7 @@ theorem check_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (g : Graph)
   unfold check
   simp only []
   split
-  · step with feasible_spec ans g fair lim poll as ⟨o, poll1, ho⟩
+  · step with feasible_spec ans g fair ⟨CAP, CAP⟩ poll as ⟨o, poll1, ho⟩
     cases o with
     | Verified => exact ho.elim
     | Violated t => exact direct poll1 (fun _ => ⟨runOf t, ho.2.1.run, ho.2.2⟩)

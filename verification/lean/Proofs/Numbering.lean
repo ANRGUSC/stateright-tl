@@ -124,12 +124,74 @@ theorem find_pair_spec (p : Pairs) (a b : Usize) (ok : PairsOk p) :
   step as ⟨i, hi⟩
   exact find_pair_loop_spec _ _ _ a b i ok.right ok.link ok.link_le (by rw [hi]; exact ok.head_le _ hh)
 
+theorem spread_loop_spec (l r d k : alloc.vec.Vec Usize) (i : Usize)
+    (hr : r.length = l.length) (hk : k.length = l.length) (hd : 0 < d.length) (hi : i.val ≤ l.length)
+    (hdl : ∀ h < d.length, nth d h ≤ i.val) (hkl : ∀ j < l.length, nth k j ≤ j) :
+    spread_loop l r d k i ⦃ d' k' => PairsOk ⟨l, r, d', k'⟩ ⦄ := by
+  unfold spread_loop
+  simp only []
+  split
+  · have hlt : i.val < l.length := by scalar_tac
+    step as ⟨x, hx⟩
+    step as ⟨y, hy⟩
+    step with bucket_spec ⟨l, r, d, k⟩ x y
+      ⟨hr, hk, hd, fun h hh => le_trans (hdl h hh) hi, hkl⟩ as ⟨h, hh⟩
+    have hh' : h.val < d.length := hh
+    step as ⟨first, hf⟩
+    step as ⟨_, back, hb⟩
+    step as ⟨n, hn⟩
+    step as ⟨_, back1, hb1⟩
+    subst hb hb1
+    have h0 : nth d h.val ≤ i.val := hdl _ hh'
+    refine spread_loop_spec l r (d.set h n) (k.set i first) n hr (by rw [vset_len]; exact hk)
+      (by rw [vset_len]; exact hd) (by omega) (fun g hg => ?_) (fun j hj => ?_)
+    · rw [vset_len] at hg
+      rw [nth_set' hh']
+      split
+      · exact le_rfl
+      · have := hdl g hg; omega
+    · rw [nth_set' (by omega)]
+      split
+      · nomega
+      · exact hkl j hj
+  · simp only [WP.spec_ok, WP.uncurry']
+    exact ⟨hr, hk, hd, fun h hh => le_trans (hdl h hh) hi, hkl⟩
+termination_by l.length - i.val
+decreasing_by all_goals scalar_tac
+
+theorem spread_spec (p : Pairs) (ok : PairsOk p) (hl : p.left.length < 1000000000) :
+    spread p ⦃ r => PairsOk r ∧ r.left = p.left ∧ r.right = p.right ⦄ := by
+  unfold spread
+  simp only []
+  step as ⟨i1, h1⟩
+  step as ⟨i2, h2⟩
+  step as ⟨v, v1, v2⟩
+  step with spread_loop_spec p.left p.right v p.link 0#usize ok.right ok.link (by omega) (by simp)
+    (fun h _ => by rw [nth, v1, Vec.getElem!_replicate]; split <;> exact Nat.zero_le _) ok.link_le
+    as ⟨d, k, hdk⟩
+  exact hdk
+
 @[step]
 theorem add_pair_spec (p : Pairs) (a b : Usize) (ok : PairsOk p) (hl : p.left.length < 4000000000) :
     add_pair p a b ⦃ r => PairsOk r ∧ r.left.val = p.left.val ++ [a] ∧ r.right.val = p.right.val ++ [b] ⦄ := by
+  have grow : (if p.left.len ≥ p.head.len then
+        (let i2 := p.left.len; if i2 < TABLE then spread p else Result.ok p) else Result.ok p)
+      ⦃ q => PairsOk q ∧ q.left = p.left ∧ q.right = p.right ⦄ := by
+    split
+    · simp only []
+      split
+      · exact spread_spec p ok (by scalar_tac)
+      · simpa using ok
+    · simpa using ok
+  unfold add_pair
+  simp only [] at grow ⊢
+  step with grow as ⟨q, hq, hleft, hright⟩
+  rw [← hleft, ← hright]
+  rw [← hleft] at hl
+  clear grow hleft hright ok
+  have ok := hq
   have e1 := ok.right
   have e2 := ok.link
-  unfold add_pair
   step as ⟨h, hh⟩
   step as ⟨first, hf⟩
   step as ⟨l, l1, l2⟩
