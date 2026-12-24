@@ -38,9 +38,6 @@ theorem output_ok {α β : Type} (view : α → β) (x : α) :
     output view (ok x) = some (view x) := by
   simp only [output, Result.match.ok]
 
-theorem bind_return {α β : Type} (v : α) (f : α → Result β) :
-    (ok v >>= f) = f v := Aeneas.Std.bind_tc_ok v f
-
 def threshold (all : Bool) (degree : Nat) : Option Nat :=
   if h : degree ≤ limit then
     output (fun k => k.val) (kernel.ctl_step.threshold all (word degree h))
@@ -55,7 +52,8 @@ theorem threshold_eq (all : Bool) (degree : Nat) (fit : degree ≤ limit) :
     threshold all degree = some (if all then degree else 1) := by
   unfold threshold
   rw [dite_eq_left fit]
-  cases all <;> simp only [kernel.ctl_step.threshold, Bool.false_eq_true, ↓reduceIte, output_ok, word_val] <;> rfl
+  cases all <;> simp only [kernel.ctl_step.threshold, Bool.false_eq_true, ↓reduceIte, output_ok, word_val]
+  rfl
 
 theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
     (hn : needed ≤ limit) (hd : discovery ≤ limit)
@@ -85,14 +83,14 @@ theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
         ok (kernel.ctl_step.Update.Push j)
       else ok (kernel.ctl_step.Update.Wait k)) =
         some (if needed - 1 = 0 then .push (discovery + 1) else .wait (needed - 1))
-    rw [sub, bind_return]
+    simp only [sub, Aeneas.Std.bind_ok]
     change output decode (if k = 0#usize then (do
         let j ← word discovery hd + 1#usize
         ok (kernel.ctl_step.Update.Push j))
       else ok (kernel.ctl_step.Update.Wait k)) = _
     by_cases hz : k = 0#usize
     · have hzero : needed - 1 = 0 := hk.symm.trans (congrArg UScalar.val hz)
-      rw [ite_eq_left hz, add, bind_return, output_ok, ite_eq_left hzero]
+      simp only [ite_eq_left hz, add, Aeneas.Std.bind_ok, output_ok, ite_eq_left hzero]
       exact congrArg (fun x => some (Change.push x)) hj
     · have hne : needed - 1 ≠ 0 := by
         rw [← hk]

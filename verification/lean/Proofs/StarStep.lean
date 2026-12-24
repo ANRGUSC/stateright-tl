@@ -48,19 +48,19 @@ theorem step_exact (ans : Answers inst) (hg : GraphOk g)
     obtain ⟨b, h, _⟩ := spec_ok_exists (refutes_spec g fair f t hg hc hf)
     refine ⟨if b then Reply.Found t else Reply.BadWitness, p, ?_, b, h, rfl, rfl⟩
     unfold kernel.star_step.step
-    simp only [h, bind_tc_ok]
+    simp only [h, Aeneas.Std.bind_ok, Aeneas.Std.uncurry_apply_pair]
     cases b <;> rfl
   | Search =>
     obtain ⟨⟨o,q⟩, h, _⟩ := spec_ok_exists (refute_spec ans g fair f lim p)
     refine ⟨classify false o, q, ?_, o, h, rfl⟩
     unfold kernel.star_step.step
-    simp only [h, bind_tc_ok]
+    simp only [h, Aeneas.Std.bind_ok, Aeneas.Std.uncurry_apply_pair]
     cases o <;> rfl
   | Residual =>
     obtain ⟨⟨o,q⟩, h, _⟩ := spec_ok_exists (refute_spec ans g fair f lim p)
     refine ⟨classify true o, q, ?_, o, h, rfl⟩
     unfold kernel.star_step.step
-    simp only [h, bind_tc_ok]
+    simp only [h, Aeneas.Std.bind_ok, Aeneas.Std.uncurry_apply_pair]
     cases o <;> rfl
 
 variable {G : TS} {F : List Fairness} {φ : LTL} {R : ℕ → Prop}
@@ -181,13 +181,13 @@ theorem run_loop_driver (a : Adapter ops G F φ) (b : B) (hb : a.valid b)
   rw [a.empty b hb] at h
   by_cases he : a.roots b = []
   · rw [he] at h ⊢
-    simp only [bind_tc_ok] at h
+    simp only [Aeneas.Std.bind_ok, Aeneas.Std.uncurry_apply_pair] at h
     change Result.ok (Reply.Finish,b) = Result.ok (.Finish,z) at h
     cases Result.ok_injective h
     exact .empty _
   have hn : (a.roots b).isEmpty = false := by simp [he]
   obtain ⟨r,c,hq,labels,hc⟩ := a.query b hb he
-  simp only [hn, hq, bind_tc_ok, Bool.false_eq_true, ite_false] at h
+  simp only [hn, hq, Aeneas.Std.bind_ok, Aeneas.Std.uncurry_apply_pair, Bool.false_eq_true, ite_false] at h
   cases r with
   | Finish =>
     cases Result.ok_injective h
@@ -195,7 +195,7 @@ theorem run_loop_driver (a : Adapter ops G F φ) (b : B) (hb : a.valid b)
     exact .finish (hc.resolve_left (by intro e; cases e))
   | Found t =>
     obtain ⟨ok,d,hr,post⟩ := a.record b c t hb he hq
-    simp only [hr, bind_tc_ok] at h
+    simp only [hr, Aeneas.Std.bind_ok, Aeneas.Std.uncurry_apply_pair] at h
     cases ok with
     | false => cases Result.ok_injective h
     | true =>

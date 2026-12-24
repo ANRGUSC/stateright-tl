@@ -225,8 +225,6 @@ private theorem translated_tick {i : Fin n} {rest : List (Fin n)}
   | vis _ _ => simp [CTLStep.output] at he
   | div => simp [CTLStep.output] at he
 
-open CTLStep (bind_return)
-
 theorem rust_scan {row : List (Fin n)} {s : S}
     (spec : StorageSpec ops rev a Stopped Rep) (size : n ≤ CTLStep.limit)
     (h : Inv g all a b x row) (fit : Fits x) (rep : Rep s x row) :
@@ -236,7 +234,7 @@ theorem rust_scan {row : List (Fin n)} {s : S}
     obtain ⟨t, next, rt⟩ := spec.done rep
     refine ⟨t, ?_, rt⟩
     unfold kernel.ctl_step.scan_loop
-    simp only [next, bind_return]
+    simp only [next, bind_ok, uncurry_apply_pair]
   | cons i row ih =>
     obtain ⟨j, t, next, hj, rt⟩ := spec.next rep
     have hd : x.discovery ≤ CTLStep.limit := by
@@ -248,16 +246,16 @@ theorem rust_scan {row : List (Fin n)} {s : S}
     have cont := fun {z} (r : Rep z (updated x i u) row) =>
       ih (tick_ok h).1 (tick_fits x a i fit) (s := z) (eq ▸ r)
     unfold kernel.ctl_step.scan_loop
-    simp only [next, bind_return, read, stepEq, List.foldl_cons]
+    simp only [next, bind_ok, uncurry_apply_pair, read, stepEq, List.foldl_cons]
     cases u with
     | Skip => exact cont rt
     | Wait k =>
       obtain ⟨z, waitEq, rz⟩ := spec.wait i j k rt hj
-      simp only [waitEq, bind_return]
+      simp only [waitEq, bind_ok]
       exact cont rz
     | Push k =>
       obtain ⟨z, pushEq, rz⟩ := spec.push i j k rt hj
-      simp only [pushEq, bind_return]
+      simp only [pushEq, bind_ok]
       exact cont rz
 
 theorem rust_drive {s : S} (spec : StorageSpec ops rev a Stopped Rep)
@@ -273,27 +271,28 @@ theorem rust_drive {s : S} (spec : StorageSpec ops rev a Stopped Rep)
     obtain ⟨t, pop, rt⟩ := spec.empty rep empty
     refine ⟨true, t, ?_, by simp, fun _ => rt⟩
     unfold kernel.ctl_step.drive_loop
-    simp only [pop, bind_return, Bool.false_eq_true, ↓reduceIte]
+    simp only [pop, bind_ok, uncurry_apply_pair, Bool.false_eq_true, ↓reduceIte]
   | succ fuel ih =>
     rw [run]
     unfold kernel.ctl_step.drive_loop
     cases hw : x.work with
     | nil =>
       obtain ⟨t, pop, rt⟩ := spec.empty rep hw
-      exact ⟨true, t, by simp only [pop, bind_return, Bool.false_eq_true, ↓reduceIte], by simp, fun _ => rt⟩
+      refine ⟨true, t, ?_, by simp, fun _ => rt⟩
+      simp only [pop, bind_ok, uncurry_apply_pair, Bool.false_eq_true, ↓reduceIte]
     | cons i tail =>
       obtain ⟨next, lt⟩ := pop_ok hr h hw
       obtain ⟨after, eq⟩ := scan_ok next
       obtain ⟨t, pop, rt⟩ := spec.pop rep hw
       obtain ⟨go, y, poll, stop, ry⟩ := spec.poll rt
-      simp only [pop, bind_return, poll, ↓reduceIte]
+      simp only [pop, bind_ok, uncurry_apply_pair, poll, ↓reduceIte]
       cases go with
       | false => exact ⟨false, y, by simp, stop, by simp⟩
       | true =>
         have fit' : Fits {x with work := tail} := ⟨fit.count, fit.counters⟩
         obtain ⟨z, scan, rz⟩ := rust_scan spec size next fit' (ry rfl)
         have fz := (scan_exact size next fit').2
-        simp only [↓reduceIte, kernel.ctl_step.scan, scan, bind_return]
+        simp only [↓reduceIte, kernel.ctl_step.scan, scan, bind_ok]
         exact ih after fz rz (by omega)
 
 theorem rust_correct {s : S} (spec : StorageSpec ops rev a Stopped Rep)
