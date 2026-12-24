@@ -928,7 +928,7 @@ fn walk<P: Poll>(
 /// Two active nodes get the same label iff each reaches the other through
 /// active nodes. The label is a member of the component. Labels of inactive
 /// nodes are meaningless. None if the caller asked to stop.
-fn components<P: Poll>(
+pub fn components<P: Poll>(
     row: &Vec<usize>,
     dst: &Vec<usize>,
     active: &Vec<bool>,
@@ -1668,7 +1668,7 @@ fn holds(f: &Formula, word: &Vec<usize>, from: usize) -> bool {
 }
 
 /// Is the trace a fair run of the graph that violates the formula?
-fn refutes(g: &Graph, fair: &Vec<Class>, f: &Formula, t: &Trace) -> bool {
+pub fn refutes(g: &Graph, fair: &Vec<Class>, f: &Formula, t: &Trace) -> bool {
     match connected(g, t) {
         None => false,
         Some(word) => {

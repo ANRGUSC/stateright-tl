@@ -1,0 +1,11 @@
+strong fairness drops whole components|Proofs.Accept|    if c.strong\n    then\n      let i ←\n|    if false\n    then\n      let i ←\n
+eventuality marks read backwards|Proofs.Accept|        l.defer i\n    ok (¬ b)|        l.defer i\n    ok b
+returning edges do not merge components|Proofs.Search|kernel.merge { s with cursor := v1 } «at»|ok { s with cursor := v1 }
+until treated as release|Proofs.Tableau|then kernel.until letter { b with pos := i } i l r true work|then kernel.release letter { b with pos := i } i l r true work
+every other graph edge skipped|Proofs.Product|          let e1 ← e + 1#usize\n          kernel.successors_loop|          let e1 ← e + 2#usize\n          kernel.successors_loop
+interrupted search reported as empty|Proofs.Accept|none => ok (kernel.Candidate.Stopped, poll1)|none => ok (kernel.Candidate.Empty, poll1)
+interrupted check reported as verified|Proofs.Main|kernel.Answer.Stopped => ok (kernel.Outcome.Stopped, poll1)|kernel.Answer.Stopped => ok (kernel.Outcome.Verified, poll1)
+replay judges weak fairness as strong|Proofs.Replay|else kernel.enabled_in c cycle false|else kernel.enabled_in c cycle true
+replay accepts an open cycle|Proofs.Replay|if «end» = entry|if true
+replay accepts a slot past the row|Proofs.Replay|if k >= i5|if k > i5
+replay evaluates the wrong subformula|Proofs.Replay|else ok (f.root, truth)|else ok (0#usize, truth)

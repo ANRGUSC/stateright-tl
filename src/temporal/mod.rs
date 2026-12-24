@@ -328,6 +328,8 @@ mod fair;
     clippy::vec_init_then_push
 )]
 mod kernel;
+#[cfg(test)]
+mod kernel_tests;
 mod lower;
 mod replay;
 pub use fair::Fairness;

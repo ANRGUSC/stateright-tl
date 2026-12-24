@@ -1,0 +1,8 @@
+'kernel.kernel.verified_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.violated_genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.infeasible_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.verified_not_vacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.check_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.invalid_malformed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.components_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kernel.kernel.check' depends on axioms: [propext, Classical.choice, Quot.sound]
