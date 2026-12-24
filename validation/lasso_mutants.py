@@ -40,7 +40,7 @@ MUTANTS = [
      ["      if p != first then\n", "if pattern (first + j) columns != pattern (first + k) columns then"],
      ["      if p != first && false then\n", "if false then"]),
     ("a lifted graph is used for another query", MAIN, "if ids == r.stepIds then pure g", "if true then pure g"),
-    ("the closing step is dropped", MAIN, "← hops g (cycle ++ [entry])", "← hops g cycle"),
+    ("the closing step is dropped", MAIN, "← hops g columns (cycle ++ [entry])", "← hops g columns cycle"),
     ("the repeated state stays in the cycle", MAIN, "let cycle := loop.tail.map (·.1)", "let cycle := loop.map (·.1)"),
     ("columns are off by one step", MAIN, "return (isStep == 1, ← column", "return (isStep == 0, ← column"),
 ]
