@@ -22,11 +22,11 @@ The proofs assume that the input tables represent the graph, formula and fairnes
 
 Can a worker always reach success, even if it might retry forever? CTL distinguishes **AG EF success** from **AF success**. A single successful trace cannot establish either claim.
 
-* **[CTL](docs/ctl.md#checking-a-ctl-result-independently)** — Lean proves that a reverse-edge worklist model terminates within one pop per state and agrees with an independent fixed-point evaluator. Export Rust labels and discovery ranks with `ctl_certificate` and generate a Lean theorem for a small instance.
-* **[Nested CTL* with fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel)** — Lean proves the reduction to conclusive LTL kernel queries under explicit table assumptions. Use `check_kernel_ctl_star` to cross-check the default search. Certificate validation replays fair witnesses and searches the remaining roots.
+* **[CTL](docs/ctl.md#checking-a-ctl-result-independently)** — Lean connects the translated Rust EU/AU loop to a fixed-point evaluator under explicit stack, counter and polling contracts. Each state is popped at most once. Export Rust labels and discovery ranks with `ctl_certificate` and generate a Lean theorem for a small instance.
+* **[Nested CTL* with fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel)** — Use `check_audited_ctl_star` to compare every nested existential label with the serial kernel before reuse. Lean covers the translated batch loop, row comparison and initial verdict under explicit adapter contracts. Certificate validation replays fair witnesses and searches the remaining roots.
 * **[Agreement](verification/BranchLink.lean)** — On completed graphs without fairness assumptions, the formal CTL embedding preserves truth at every state.
 
-The [proof map and benchmarks](verification/BRANCHING.md) cover 5,120 CTL comparisons, 6,000 nested fair queries and 512 certificate comparisons. The Rust worklist source, adapters and optimized CTL* product remain outside these proofs.
+The [proof map and benchmarks](verification/BRANCHING.md) cover 5,120 CTL comparisons, 6,000 nested fair queries and 512 certificate comparisons. The host adapters and the default optimized CTL* search remain trusted when used without independent checks.
 
 ## Working with this fork
 

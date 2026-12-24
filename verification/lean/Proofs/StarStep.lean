@@ -48,19 +48,19 @@ theorem step_exact (ans : Answers inst) (hg : GraphOk g)
     obtain ⟨b, h, _⟩ := spec_ok_exists (refutes_spec g fair f t hg hc hf)
     refine ⟨if b then Reply.Found t else Reply.BadWitness, p, ?_, b, h, rfl, rfl⟩
     unfold kernel.star_step.step
-    simp only [h]
+    simp only [h, bind_tc_ok]
     cases b <;> rfl
   | Search =>
     obtain ⟨⟨o,q⟩, h, _⟩ := spec_ok_exists (refute_spec ans g fair f lim p)
     refine ⟨classify false o, q, ?_, o, h, rfl⟩
     unfold kernel.star_step.step
-    simp only [h]
+    simp only [h, bind_tc_ok]
     cases o <;> rfl
   | Residual =>
     obtain ⟨⟨o,q⟩, h, _⟩ := spec_ok_exists (refute_spec ans g fair f lim p)
     refine ⟨classify true o, q, ?_, o, h, rfl⟩
     unfold kernel.star_step.step
-    simp only [h]
+    simp only [h, bind_tc_ok]
     cases o <;> rfl
 
 variable {G : TS} {F : List Fairness} {φ : LTL} {R : ℕ → Prop}
@@ -83,7 +83,7 @@ theorem step_sound (ans : Answers inst) (hg : GraphOk g)
     ReplyMeaning G F φ R req r := by
   obtain ⟨r',q',eq,dec⟩ := step_exact ans hg hc hf lim p req
   rw [h] at eq
-  cases eq
+  cases Result.ok_injective eq
   have neg (he : refute inst g fair f lim p = Result.ok (.Verified, q)) :
       BatchReply G F φ R none :=
     ⟨P, inst, g, fair, f, lim, p, q, ans, rg, rf, d, .inl ⟨rfl, he⟩⟩
@@ -174,9 +174,6 @@ structure Adapter {B : Type} (ops : kernel.star_step.Batch B)
 
 variable {B : Type} {ops : kernel.star_step.Batch B}
 
-private theorem bind_ok {α β : Type} (x : α) (f : α → Result β) :
-    (Result.ok x >>= f) = f x := rfl
-
 theorem run_loop_driver (a : Adapter ops G F φ) (b : B) (hb : a.valid b)
     {z : B} (h : kernel.star_step.run_loop ops b = Result.ok (.Finish,z)) :
     Driver G F φ (a.roots b) (a.labels b) (a.labels z) := by
@@ -184,29 +181,30 @@ theorem run_loop_driver (a : Adapter ops G F φ) (b : B) (hb : a.valid b)
   rw [a.empty b hb] at h
   by_cases he : a.roots b = []
   · rw [he] at h ⊢
+    simp only [bind_tc_ok] at h
     change Result.ok (Reply.Finish,b) = Result.ok (.Finish,z) at h
-    cases h
+    cases Result.ok_injective h
     exact .empty _
   have hn : (a.roots b).isEmpty = false := by simp [he]
   obtain ⟨r,c,hq,labels,hc⟩ := a.query b hb he
-  simp only [hn, hq, bind_ok, Bool.false_eq_true, ite_false] at h
+  simp only [hn, hq, bind_tc_ok, Bool.false_eq_true, ite_false] at h
   cases r with
   | Finish =>
-    cases h
+    cases Result.ok_injective h
     rw [labels]
     exact .finish (hc.resolve_left (by intro e; cases e))
   | Found t =>
     obtain ⟨ok,d,hr,post⟩ := a.record b c t hb he hq
-    simp only [hr, bind_ok] at h
+    simp only [hr, bind_tc_ok] at h
     cases ok with
-    | false => cases h
+    | false => cases Result.ok_injective h
     | true =>
       obtain ⟨hd,drop,mark_eq⟩ := post rfl
       have small := (remove_perm drop).length_eq
       have ih := run_loop_driver a d hd h
       rw [mark_eq] at ih
       exact .found (hc.resolve_left (by intro e; cases e)) drop ih
-  | _ => cases h
+  | _ => cases Result.ok_injective h
 termination_by (a.roots b).length
 decreasing_by simp only [List.length_cons] at small; omega
 

@@ -215,17 +215,17 @@ private theorem translated_tick {i : Fin n} {rest : List (Fin n)}
       updated x i u = tick a x i := by
   have he := edge_exact size h fit
   unfold edge CTLStep.execute at he
-  rw [dif_pos (And.intro hn hd)] at he
+  rw [dite_eq_left (And.intro hn hd)] at he
   generalize kernel.ctl_step.tick _ _ _ _ = r at he ⊢
   cases r with
   | ret u =>
     refine ⟨u, rfl, ?_⟩
+    rw [CTLStep.output_ok] at he
     cases u <;> exact Option.some.inj he
-  | vis _ _ => cases he
-  | div => cases he
+  | vis _ _ => simp [CTLStep.output] at he
+  | div => simp [CTLStep.output] at he
 
-private theorem bind_return {α β : Type} (v : α) (f : α → Result β) :
-    (ok v >>= f) = f v := by rfl
+open CTLStep (bind_return)
 
 theorem rust_scan {row : List (Fin n)} {s : S}
     (spec : StorageSpec ops rev a Stopped Rep) (size : n ≤ CTLStep.limit)
@@ -236,8 +236,7 @@ theorem rust_scan {row : List (Fin n)} {s : S}
     obtain ⟨t, next, rt⟩ := spec.done rep
     refine ⟨t, ?_, rt⟩
     unfold kernel.ctl_step.scan_loop
-    rw [next]
-    rfl
+    simp only [next, bind_return]
   | cons i row ih =>
     obtain ⟨j, t, next, hj, rt⟩ := spec.next rep
     have hd : x.discovery ≤ CTLStep.limit := by
@@ -274,15 +273,14 @@ theorem rust_drive {s : S} (spec : StorageSpec ops rev a Stopped Rep)
     obtain ⟨t, pop, rt⟩ := spec.empty rep empty
     refine ⟨true, t, ?_, by simp, fun _ => rt⟩
     unfold kernel.ctl_step.drive_loop
-    rw [pop]
-    rfl
+    simp only [pop, bind_return, Bool.false_eq_true, ↓reduceIte]
   | succ fuel ih =>
     rw [run]
     unfold kernel.ctl_step.drive_loop
     cases hw : x.work with
     | nil =>
       obtain ⟨t, pop, rt⟩ := spec.empty rep hw
-      exact ⟨true, t, by rw [pop]; rfl, by simp, fun _ => rt⟩
+      exact ⟨true, t, by simp only [pop, bind_return, Bool.false_eq_true, ↓reduceIte], by simp, fun _ => rt⟩
     | cons i tail =>
       obtain ⟨next, lt⟩ := pop_ok hr h hw
       obtain ⟨after, eq⟩ := scan_ok next
@@ -290,7 +288,7 @@ theorem rust_drive {s : S} (spec : StorageSpec ops rev a Stopped Rep)
       obtain ⟨go, y, poll, stop, ry⟩ := spec.poll rt
       simp only [pop, bind_return, poll, ↓reduceIte]
       cases go with
-      | false => exact ⟨false, y, rfl, stop, by simp⟩
+      | false => exact ⟨false, y, by simp, stop, by simp⟩
       | true =>
         have fit' : Fits {x with work := tail} := ⟨fit.count, fit.counters⟩
         obtain ⟨z, scan, rz⟩ := rust_scan spec size next fit' (ry rfl)

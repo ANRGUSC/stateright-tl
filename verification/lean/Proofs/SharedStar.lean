@@ -61,7 +61,7 @@ theorem accepted {a b : alloc.vec.Vec Bool} {n : Usize} (h : agrees a b n = Resu
   have hp := agrees_spec a b n
   rw [h] at hp
   simp only [WP.spec_ok] at hp
-  exact hp rfl
+  exact hp trivial
 
 end kernel.shared_step
 

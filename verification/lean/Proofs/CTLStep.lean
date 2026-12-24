@@ -29,10 +29,17 @@ def decode : kernel.ctl_step.Update → Change
   | .Push k => .push k.val
 
 def output {α β : Type} (view : α → β) (r : Result α) : Option β :=
-  match r with
-  | .ret x => some (view x)
+  match r.match with
+  | .ok x => some (view x)
   | .vis _ _ => none
   | .div => none
+
+theorem output_ok {α β : Type} (view : α → β) (x : α) :
+    output view (ok x) = some (view x) := by
+  simp only [output, Result.match.ok]
+
+theorem bind_return {α β : Type} (v : α) (f : α → Result β) :
+    (ok v >>= f) = f v := Aeneas.Std.bind_tc_ok v f
 
 def threshold (all : Bool) (degree : Nat) : Option Nat :=
   if h : degree ≤ limit then
@@ -47,10 +54,8 @@ def execute (marked allowed : Bool) (needed discovery : Nat) : Option Change :=
 theorem threshold_eq (all : Bool) (degree : Nat) (fit : degree ≤ limit) :
     threshold all degree = some (if all then degree else 1) := by
   unfold threshold
-  rw [dif_pos fit]
-  cases all
-  · rfl
-  · exact congrArg some (word_val degree fit)
+  rw [dite_eq_left fit]
+  cases all <;> simp only [kernel.ctl_step.threshold, Bool.false_eq_true, ↓reduceIte, output_ok, word_val] <;> rfl
 
 theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
     (hn : needed ≤ limit) (hd : discovery ≤ limit)
@@ -59,9 +64,9 @@ theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
       some (if marked || !allowed then .skip else
         if needed - 1 = 0 then .push (discovery + 1) else .wait (needed - 1)) := by
   unfold execute
-  rw [dif_pos (And.intro hn hd)]
+  rw [dite_eq_left (And.intro hn hd)]
   cases marked <;> cases allowed
-  · rfl
+  · exact output_ok decode .Skip
   · obtain ⟨pos, lt⟩ := safe rfl rfl
     have hsub : (1#usize).val ≤ (word needed hn).val := by
       rw [word_val]
@@ -80,21 +85,21 @@ theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
         ok (kernel.ctl_step.Update.Push j)
       else ok (kernel.ctl_step.Update.Wait k)) =
         some (if needed - 1 = 0 then .push (discovery + 1) else .wait (needed - 1))
-    rw [sub]
+    rw [sub, bind_return]
     change output decode (if k = 0#usize then (do
         let j ← word discovery hd + 1#usize
         ok (kernel.ctl_step.Update.Push j))
       else ok (kernel.ctl_step.Update.Wait k)) = _
     by_cases hz : k = 0#usize
     · have hzero : needed - 1 = 0 := hk.symm.trans (congrArg UScalar.val hz)
-      rw [if_pos hz, add, if_pos hzero]
+      rw [ite_eq_left hz, add, bind_return, output_ok, ite_eq_left hzero]
       exact congrArg (fun x => some (Change.push x)) hj
     · have hne : needed - 1 ≠ 0 := by
         rw [← hk]
         exact fun h => hz (UScalar.eq_of_val_eq h)
-      rw [if_neg hz, if_neg hne]
+      rw [ite_eq_right hz, output_ok, ite_eq_right hne]
       exact congrArg (fun x => some (Change.wait x)) hk
-  · rfl
-  · rfl
+  · exact output_ok decode .Skip
+  · exact output_ok decode .Skip
 
 end CTLStep

@@ -101,3 +101,22 @@ evidence size and replay.
 The independent search still shares the Rust formula traversal and predicate
 adapter with the default evaluator. See the [proof map](../verification/BRANCHING.md)
 for the precise correspondence assumptions and costs.
+
+## Auditing the shared search
+
+Use `graph.check_audited_ctl_star(&f, fs)` for an initial verdict or
+`graph.audited_ctl_star_labels(&f, fs)` for truth at every state. Pass
+`&[]` for no fairness. Both methods run the shared product and the serial
+kernel for each distinct existential row before the evaluator caches it.
+For example, a wrong inner answer in **true OR EX p** can leave the outer
+answer true. Checking the inner row catches that error even when a final
+comparison would pass.
+
+The verdict also checks fair continuation at every vertex when fairness
+is supplied. A feasible failing root takes precedence over an infeasible
+one. A disagreement yields `Inconclusive(Reason::Internal(_))` or a label
+error. A violation identifies a failing root. For a path witness use the
+ordinary witness API. Each backend has its own product budget, and both
+must finish. Use pure, total predicates because the searches compute
+fairness separately. They share the graph, state predicates and traversal,
+so agreement alone cannot detect errors common to those inputs.
