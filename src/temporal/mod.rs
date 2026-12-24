@@ -314,6 +314,7 @@ mod ctl;
 pub use ctl::Ctl;
 mod ctl_cert;
 pub use ctl_cert::{CtlCertificate, CtlEvidence, CtlProblem};
+mod ctl_step;
 
 mod fair;
 // The kernel is written in the subset of Rust that Aeneas translates, so
@@ -334,6 +335,12 @@ mod kernel;
 mod kernel_tests;
 mod lower;
 mod replay;
+#[allow(clippy::ptr_arg)]
+mod roots;
+#[allow(clippy::ptr_arg)]
+mod shared_step;
+#[allow(clippy::ptr_arg)]
+mod star_step;
 pub use fair::Fairness;
 mod ltl;
 pub use ltl::Formula;

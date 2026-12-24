@@ -74,4 +74,5 @@ jobs:
       - name: Cross-check branching-time engines and measure nested fairness
         run: |
           cargo test --release --features temporal --test ctl_cert --test fair_ctl_star
+          python3 validation/shared_mutant.py
           cargo test --release --features temporal --test fair_ctl_star branching_costs -- --ignored --nocapture
