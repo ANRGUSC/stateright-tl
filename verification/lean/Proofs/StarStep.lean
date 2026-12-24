@@ -1,4 +1,4 @@
-import Proofs.BranchStar
+import Proofs.SharedStar
 
 /-!
 # Fair CTL* batch decisions in the Rust source
@@ -198,5 +198,69 @@ theorem batch_table {D : Domain G} {o : Oracle}
   have eq : D.member = (fun s => s ∈ roots) := funext fun s => propext (domain s)
   rw [eq]
   exact (batch_receipt h unique (fun _ _ => rfl)).1
+
+variable {D : Domain G} {o : Oracle}
+
+/-- A complete audit of one shared row, starting with every vertex
+unresolved and all labels false in the reference computation. -/
+def Gated (D : Domain G) (F : List Fairness) (o : Oracle) (φ : LTL) : Prop :=
+  ∃ (shared reference : alloc.vec.Vec Bool) (n : Usize),
+    (∀ i, D.member i ↔ i < n.val) ∧
+    (∀ i, D.member i → o φ i = shared.val[i]!) ∧
+    kernel.shared_step.agrees shared reference n = Result.ok true ∧
+    Driver G F φ (List.range n.val) (fun _ => false) (fun i => reference.val[i]!)
+
+theorem driver_row (h : Gated D F o φ) : SharedStar.Row D F o φ := by
+  obtain ⟨shared, reference, n, bounds, read, pass, run⟩ := h
+  refine ⟨shared, reference, n, bounds, read, pass, ?_⟩
+  have dom : D.member = (fun s => s ∈ List.range n.val) :=
+    funext fun s => propext ((bounds s).trans List.mem_range.symm)
+  rw [dom]
+  exact (batch_receipt run List.nodup_range (fun _ _ => rfl)).1
+
+open SharedStar
+
+theorem driver_path {a : BranchStar.Path} (h : PathRowsBy o (Gated D F o) a) :
+    PathRows D F o a := by
+  induction a with
+  | atom => trivial
+  | neg a ih | next a ih => exact ih h
+  | conj a b ia ib | disj a b ia ib | «until» a b ia ib | release a b ia ib =>
+    exact ⟨ia h.1, ib h.2⟩
+  | ex a ih => exact ⟨ih h.1, driver_row h.2⟩
+
+theorem driver_state {a : BranchStar.State}
+    (h : StateRowsBy o (Gated D F o) a) :
+    StateRows D F o a := by
+  induction a with
+  | atom => trivial
+  | neg a ih => exact ih h
+  | conj a b ia ib | disj a b ia ib => exact ⟨ia h.1, ib h.2⟩
+  | ex a => exact driver_path (a := .ex a) h
+
+theorem driver_label_sound {a : BranchStar.State}
+    (h : StateRowsBy o (Gated D F o) a) (s : ℕ) (hs : D.member s) :
+    label o a s = true ↔ satisfies G F a s :=
+  label_sound (driver_state h) s hs
+
+def DriverFeasible (D : Domain G) (F : List Fairness) (o : Oracle) : Prop :=
+  Gated D F o (.const true) ∨
+    (F = [] ∧ (∀ u, D.member u → 0 < G.deg u) ∧ ∀ u, D.member u → o (.const true) u = true)
+
+theorem driver_initial_sound {a : BranchStar.State}
+    (h : StateRowsBy o (Gated D F o) a) (hf : DriverFeasible D F o) :
+    ((∀ s, G.initial s → o (.const true) s = true ∧ label o a s = true) ↔
+      ∀ s, G.initial s → (∃ ρ, FairFrom G F s ρ) ∧ satisfies G F a s) ∧
+    ((∃ s, G.initial s ∧ o (.const true) s = true ∧ label o a s ≠ true) ↔
+      ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) :=
+  initial_sound (driver_state h) (hf.imp_left driver_row)
+
+theorem driver_infeasible_sound {a : BranchStar.State}
+    (h : StateRowsBy o (Gated D F o) a) (hf : DriverFeasible D F o) :
+    ((∃ s, G.initial s ∧ o (.const true) s ≠ true) ∧
+      ¬ ∃ s, G.initial s ∧ o (.const true) s = true ∧ label o a s ≠ true) ↔
+    ((∃ s, G.initial s ∧ ¬ ∃ ρ, FairFrom G F s ρ) ∧
+      ¬ ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) :=
+  infeasible_sound (driver_state h) (hf.imp_left driver_row)
 
 end BranchStar.Rust

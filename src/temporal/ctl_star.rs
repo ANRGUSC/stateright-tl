@@ -482,19 +482,11 @@ impl<M: Model> Graph<'_, M> {
         Ok((labels, feasible, ev.evidence))
     }
 
-    fn kernel_verdict(&self, labels: &[bool], feasible: &[bool]) -> Verdict {
-        let mut missing = false;
-        for &i in self.initial() {
-            if !feasible[i] {
-                missing = true;
-            } else if !labels[i] {
-                return Verdict::Violated(self.path(i));
-            }
-        }
-        if missing {
-            Verdict::Inconclusive(Reason::NoFairBehavior)
-        } else {
-            Verdict::Verified
+    fn kernel_verdict(&self, labels: &Vec<bool>, feasible: &Vec<bool>) -> Verdict {
+        match roots::decide(&self.roots, labels, feasible) {
+            roots::Answer::Pass => Verdict::Verified,
+            roots::Answer::Fail(i) => Verdict::Violated(self.path(i)),
+            roots::Answer::Missing => Verdict::Inconclusive(Reason::NoFairBehavior),
         }
     }
 

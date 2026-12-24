@@ -102,17 +102,23 @@ theorem row_checked {φ : LTL} (h : Row D F o φ) : Table D F o φ := by
 
 /-- Each quantifier requires a separate comparison, even if the outer
 formula is insensitive to its value. -/
-def PathRows (D : Domain G) (F : List Fairness) (o : Oracle) : BranchStar.Path → Prop
+def PathRowsBy (o : Oracle) (row : LTL → Prop) : BranchStar.Path → Prop
   | .atom _ => True
-  | .neg a | .next a => PathRows D F o a
-  | .conj a b | .disj a b | .until a b | .release a b => PathRows D F o a ∧ PathRows D F o b
-  | .ex a => PathRows D F o a ∧ Row D F o (flatten o a)
+  | .neg a | .next a => PathRowsBy o row a
+  | .conj a b | .disj a b | .until a b | .release a b => PathRowsBy o row a ∧ PathRowsBy o row b
+  | .ex a => PathRowsBy o row a ∧ row (flatten o a)
 
-def StateRows (D : Domain G) (F : List Fairness) (o : Oracle) : BranchStar.State → Prop
+def StateRowsBy (o : Oracle) (row : LTL → Prop) : BranchStar.State → Prop
   | .atom _ => True
-  | .neg a => StateRows D F o a
-  | .conj a b | .disj a b => StateRows D F o a ∧ StateRows D F o b
-  | .ex a => PathRows D F o (.ex a)
+  | .neg a => StateRowsBy o row a
+  | .conj a b | .disj a b => StateRowsBy o row a ∧ StateRowsBy o row b
+  | .ex a => PathRowsBy o row (.ex a)
+
+abbrev PathRows (D : Domain G) (F : List Fairness) (o : Oracle) :=
+  PathRowsBy o (Row D F o)
+
+abbrev StateRows (D : Domain G) (F : List Fairness) (o : Oracle) :=
+  StateRowsBy o (Row D F o)
 
 theorem path_checked {a : BranchStar.Path} (h : PathRows D F o a) : Ready D F o a := by
   induction a with

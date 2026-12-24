@@ -336,6 +336,8 @@ mod kernel_tests;
 mod lower;
 mod replay;
 #[allow(clippy::ptr_arg)]
+mod roots;
+#[allow(clippy::ptr_arg)]
 mod shared_step;
 #[allow(clippy::ptr_arg)]
 mod star_step;

@@ -741,3 +741,35 @@ fn audit_rejects_hidden_nested_and_feasibility_disagreements() {
         Verdict::Inconclusive(Reason::Internal(_))
     ));
 }
+
+#[test]
+fn root_verdict_prioritizes_first_feasible_failure_in_every_order() {
+    // Each root has independent feasibility and truth bits. Include false
+    // labels at infeasible roots and multiple simultaneous failures.
+    let fs = [taking(1, false).enabled(|_| true)];
+    for feasible in 0u8..8 {
+        let m = Net {
+            init: vec![2, 0, 1],
+            edges: (0..3).map(|s| (s, (feasible >> s) & 1, s)).collect(),
+        };
+        let g = graph(&m);
+        for labels in 0u8..8 {
+            let f = Star::state("label", move |&s| labels & (1 << s) != 0);
+            let failure = g
+                .initial()
+                .iter()
+                .copied()
+                .find(|&i| feasible & !labels & (1 << g.states()[i]) != 0);
+            for answer in [
+                g.check_kernel_ctl_star(&f, &fs),
+                g.check_audited_ctl_star(&f, &fs),
+            ] {
+                match failure {
+                    Some(i) => assert!(matches!(answer, Verdict::Violated(t) if t.start == i)),
+                    None if feasible == 7 => assert_eq!(answer, Verdict::Verified),
+                    None => assert_eq!(answer, Verdict::Inconclusive(Reason::NoFairBehavior)),
+                }
+            }
+        }
+    }
+}

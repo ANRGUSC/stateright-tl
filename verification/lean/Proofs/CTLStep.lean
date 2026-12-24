@@ -48,7 +48,9 @@ theorem threshold_eq (all : Bool) (degree : Nat) (fit : degree ≤ limit) :
     threshold all degree = some (if all then degree else 1) := by
   unfold threshold
   rw [dif_pos fit]
-  cases all <;> simp [kernel.ctl_step.threshold, output, word_val]
+  cases all
+  · rfl
+  · exact congrArg some (word_val degree fit)
 
 theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
     (hn : needed ≤ limit) (hd : discovery ≤ limit)
@@ -71,13 +73,27 @@ theorem execute_eq (marked allowed : Bool) (needed discovery : Nat)
       exact lt
     obtain ⟨j, add, jval⟩ := kernel.kernel.spec_ok_exists (Usize.add_spec hadd)
     have hj : j.val = discovery + 1 := by simpa [word_val] using jval
+    change output decode (do
+      let k ← word needed hn - 1#usize
+      if k = 0#usize then
+        let j ← word discovery hd + 1#usize
+        ok (kernel.ctl_step.Update.Push j)
+      else ok (kernel.ctl_step.Update.Wait k)) =
+        some (if needed - 1 = 0 then .push (discovery + 1) else .wait (needed - 1))
+    rw [sub]
+    change output decode (if k = 0#usize then (do
+        let j ← word discovery hd + 1#usize
+        ok (kernel.ctl_step.Update.Push j))
+      else ok (kernel.ctl_step.Update.Wait k)) = _
     by_cases hz : k = 0#usize
-    · have hzero : needed - 1 = 0 := by rw [← hk, hz]; rfl
-      simp [kernel.ctl_step.tick, sub, hz, add, hzero, output, decode, hj]
+    · have hzero : needed - 1 = 0 := hk.symm.trans (congrArg UScalar.val hz)
+      rw [if_pos hz, add, if_pos hzero]
+      exact congrArg (fun x => some (Change.push x)) hj
     · have hne : needed - 1 ≠ 0 := by
         rw [← hk]
         exact fun h => hz (UScalar.eq_of_val_eq h)
-      simp [kernel.ctl_step.tick, sub, hz, add, hne, output, decode, hk]
+      rw [if_neg hz, if_neg hne]
+      exact congrArg (fun x => some (Change.wait x)) hk
   · rfl
   · rfl
 
