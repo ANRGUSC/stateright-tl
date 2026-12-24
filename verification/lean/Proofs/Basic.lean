@@ -54,6 +54,13 @@ theorem push_spec {α : Type _} (v : alloc.vec.Vec α) (x : α) (h : v.val.lengt
   intro w hw
   simp_all
 
+/-- Comparisons of machine integers as facts about natural numbers. They keep
+large contexts away from `scalar_tac`. -/
+theorem us_eq {a b : Usize} : a = b ↔ a.val = b.val :=
+  ⟨fun h => by rw [h], fun h => UScalar.eq_of_val_eq h⟩
+theorem us_lt {a b : Usize} : a < b ↔ a.val < b.val := UScalar.lt_equiv a b
+theorem us_le {a b : Usize} : a ≤ b ↔ a.val ≤ b.val := UScalar.le_equiv a b
+
 end Vec
 attribute [-step] alloc.vec.Vec.index_usize_spec alloc.vec.Vec.index_mut_usize_spec
   alloc.vec.Vec.push_spec
