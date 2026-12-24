@@ -4,6 +4,10 @@
 
 `Graph::check` now runs a kernel that is translated to Lean by Charon and Aeneas and proved sound and total for every finite graph, LTL formula and list of fairness classes. [The guide](docs/temporal/verified.md) lists theorems, coverage and trust, and [the ledger](verification/README.md) lists revisions, results and open work. Statements below about `tlx-live` apply to serial checks only at the revisions they name. It still serves `check_parallel` with several workers and `product_evidence`.
 
+## Violations in groups
+
+Four functions on `Graph` report more than the first violation, grouped by a rule of the caller. For invariants, steps and deadlocks the list is complete. For LTL it is an overview that can miss groups. [The guide](docs/temporal/violations.md) has the semantics, costs and tests. `Graph::check` and the kernel are unchanged. The parallel search was split into functions for this, with the same results.
+
 ## Upstream sync through 82a0b94
 
 The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.

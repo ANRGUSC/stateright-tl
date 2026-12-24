@@ -340,6 +340,8 @@ pub use ltl::Formula;
 mod product;
 pub use product::Assuming;
 mod refinement;
+mod violations;
+pub use violations::{Coverage, Group, Step, Violations};
 
 /// Scope is a user declaration, never inferred from Rust code.
 #[derive(Clone, Debug, Serialize, Deserialize)]

@@ -115,6 +115,7 @@ branch. No code or proof from that branch or from Lasso is used here. Both serve
 | `check_parallel` with more workers | `tlx-live` and `components.rs` | Not proved, tested against `check` |
 | `product_evidence` | `tlx-live` | Not proved, kept as an independent cross-check |
 | `eventually`, `dense_eventually` and `parallel_eventually` | specialised searches | Not proved |
+| `sample_violations` | `tlx-live` and `components.rs` for violations, `kernel::check` for their absence | Violations: not proved, each replayed. Absence: proved |
 | Invariants, reachability, steps, deadlocks, ranking | `basic.rs` | Not proved |
 | CTL | independent Lean evaluator and ranked certificates | [Fixed-point semantics and path correspondence](../../verification/BRANCHING.md). Rust worklist outside the proof |
 | CTL* with or without fairness | optional kernel search and replay | [Reduction under explicit hypotheses](../../verification/BRANCHING.md). Default shared product outside the proof |
@@ -206,7 +207,7 @@ These are evidence for the parts without proofs, and independent of the theorems
 | Every three-vertex graph and active set, against transitive closure | `cargo test --features temporal kernel_tests` | 4,096 agree |
 | Cycle and chain of 100,000 vertices | same | pass |
 | Weak against strong fairness, infeasible and never enabled classes, leader election | `cargo test --features temporal --test verified` | pass |
-| 17 faults in the kernel, the adapter and the older searches | `python3 validation/checker_mutants.py` | 17 caught |
+| 22 faults in the kernel, the adapter, the older searches and the grouping of violations | `python3 validation/checker_mutants.py` | 22 caught |
 | Independent brute-force oracle written by a reviewer, random graphs, nested formulas and mixed fairness | not in the repository | 386,000 agree at `b6d578a`, and 360,000 more at `f40c235` |
 | 11 faults in the translated kernel | `verification/controls.sh` | 11 rejected by the proofs |
 | Kernel, the earlier search and Lasso on real models | [`integration/lasso`](../../integration/lasso/README.md) | 216 answers agree, up to 986,231 states |

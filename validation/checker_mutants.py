@@ -117,6 +117,41 @@ faults = [
         "ltl",
     ),
     ("accept-open-loop", "replay", "&& entry != i", "&& false && entry != i", "replay"),
+    (
+        "explore-past-violation",
+        "violations",
+        "                } else if !seen[e.to] {",
+        "                }\n                if !seen[e.to] {",
+        "violations:invariant_groups_match_brute_force",
+    ),
+    (
+        "count-bad-sources",
+        "violations",
+        "if seen[i] || !source(i) {",
+        "if seen[i] || (false && !source(i)) {",
+        "violations:invariant_groups_match_brute_force",
+    ),
+    (
+        "forget-consequences",
+        "violations",
+        "if seen[i] || !source(i) {",
+        "if seen[i] || source(i) {",
+        "violations:invariant_groups_match_brute_force",
+    ),
+    (
+        "sample-first-component-only",
+        "fair",
+        "if let Some(w) = parts.search(l, g, classes, ids, &local)? {",
+        "if i > 0 { continue; }\n            if let Some(w) = parts.search(l, g, classes, ids, &local)? {",
+        "violations:every_component_is_sampled",
+    ),
+    (
+        "absence-from-sampling",
+        "violations",
+        "match self.check(p, fs) {",
+        "match if fs.len() < 9 { Verdict::Verified } else { self.check(p, fs) } {",
+        "violations:interruption_is_never_complete",
+    ),
 ]
 
 
