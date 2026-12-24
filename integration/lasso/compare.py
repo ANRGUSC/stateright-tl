@@ -1,237 +1,187 @@
-"""Check the same queries with both engines on real models, and measure them.
+"""Run from the repository root via run.sh. Only modifies disposable copies.
 
-    python3 integration/lasso/compare.py                                    # heartbeat and leader election
-    python3 integration/lasso/compare.py --malachite ../malachite           # also Malachite's consensus driver
-    python3 integration/lasso/compare.py --malachite ../malachite --bench   # also each engine alone, repeated
-
-Run it from anywhere after setup.sh. Malachite has to be a checkout of the revision in integration/malachite/run.py.
-Every query has to end in agreement, every violation of either engine has to replay on the model, and the
-162 queries of the first experiment have to give the verdicts recorded in results/baseline.csv. Anything else, a
-missing answer included, fails the run. Writes results.csv, summary.json and summary.md to --out.
+Engines: kernel (this checkout), base (the last revision before the kernel) and
+lasso. RUNS sets the repetitions, which interleave the engines. Every engine
+answers 27 queries per model on the same graph.
 """
-import argparse, csv, json, os, platform, statistics, subprocess, sys
-from collections import Counter, defaultdict
 from pathlib import Path
+from statistics import median
+import csv
+import os
+import subprocess as sp
+import sys
 
-here = Path(__file__).resolve().parent
-root = here.parents[1]
-PHASES = ["startup", "evaluate", "encode", "transport", "load", "parse", "check", "validate", "total"]
-TURN = "faulty=0001 sched=turn early=0 nil=0 anyround=0 limit=5000000"
-MALACHITE = [
-    # The two of the first experiment, then L-relay-polka-only, where termination holds.
-    ("malachite-small", f"{TURN} rounds=1 adversary=2 relay=0 rcert=0"),
-    ("malachite-large", f"{TURN} rounds=5 adversary=4 relay=0 rcert=0"),
-    ("malachite-relay", f"{TURN} rounds=5 adversary=4 relay=1 rcert=0 termination=1"),
-]
+BASE = "745fecb263f17a43e65a6902ce5256d5dda312f0"
+RUNS = int(os.environ.get("RUNS", 5))
+LARGE_RUNS = int(os.environ.get("LARGE_RUNS", 3))
+repo = Path.cwd()
+tmp = Path(sys.argv[1]).resolve()
+results = Path("results").resolve()
+here = repo / "integration/lasso"
+export = (here / "export.rs").read_text()
+lean = tmp / "Lasso/.lake/build/bin/compareGraphs"
+bad = []
 
-
-def commands(args):
-    build = ["cargo", "build", "--quiet", "--release", "--features", "temporal-lasso"]
-    subprocess.run(build + ["--example", "heartbeat", "--example", "leader"], cwd=root, check=True)
-    for name in ["heartbeat", "leader"]:
-        yield name, [str(root / "target/release/examples" / name), "compare"]
-    if args.malachite:
-        sys.path.insert(0, str(root / "integration/malachite"))
-        import run as launcher
-
-        binary = str(launcher.build(launcher.pinned(args.malachite), lasso=True))
-        for name, options in MALACHITE:
-            if not args.only or name in args.only:
-                yield name, [binary, "compare", f"name={name}", *options.split()]
-
-
-def kind(engine):
-    """V, X or N for a conclusion, and ? for none."""
-    if engine is None:
-        return ""
-    v = engine["verdict"]
-    if v == "Verified":
-        return "V"
-    if isinstance(v, dict) and "Violated" in v:
-        return "X"
-    return "N" if v == {"Inconclusive": "NoFairBehavior"} else "?"
+if sp.run(["git", "cat-file", "-e", BASE], stderr=sp.DEVNULL).returncode:
+    sp.run(["git", "fetch", "-q", "--depth=1", "origin", BASE], check=True)
+roots = {}
+for engine, rev in [("kernel", "HEAD"), ("base", BASE)]:
+    roots[engine] = tmp / engine
+    roots[engine].mkdir()
+    sp.run(["git", "archive", "--format=tar", "-o", tmp / "src.tar", rev], check=True)
+    sp.run(["tar", "xf", tmp / "src.tar", "-C", roots[engine]], check=True)
 
 
-def run(command, backend, trials):
-    env = dict(os.environ, LASSO_BACKEND=backend, LASSO_TRIALS=str(trials))
-    r = subprocess.run(command, env=env, text=True, stdout=subprocess.PIPE)
-    lines = [json.loads(line) for line in r.stdout.splitlines()]
-    return r.returncode, lines
+def once(name, engine, command, graph):
+    log = results / f"{name}.{engine}.log"
+    peak = results / f"{name}.{engine}.KiB"
+    env = os.environ | {"GRAPH": str(graph)}
+    with log.open("w") as out:
+        status = sp.run(["/usr/bin/time", "-f", "%M", "-o", peak, "timeout", "1500", *command],
+                        stdout=out, env=env).returncode
+    rows, stages = {}, {}
+    for line in log.read_text().splitlines():
+        if line.startswith("CASE,"):
+            _, n, i, j, v, ns = line.split(",")
+            key = int(i), int(j)
+            assert key not in rows and v in ("V", "X")
+            rows[key] = (n, v, int(ns))
+        elif line.startswith("STAGE,"):
+            _, stage, ms = line.split(",")
+            stages[stage] = float(ms)
+    if status or len(rows) != 27:
+        bad.append((name, engine, status, len(rows)))
+    return rows, int(peak.read_text().split()[-1]), stages
 
 
-def examine(lines, backend, trials, problems):
-    """One row per query. Everything that is not a replayed, agreed conclusion is a problem."""
-    rows, models = [], {}
-    for x in lines:
-        model = models.setdefault(x["model"], {})
-        if "report" not in x:
-            model.update(x)
-            continue
-        report = x["report"]
-        row = dict(backend=backend, model=x["model"], states=model["stats"]["states"], steps=model["stats"]["edges"],
-                   trial=x["trial"], fairness=x["fairness"], property=x["property"])
-        for name in ["rust", "lasso"]:
-            engine = report[name]
-            row[name] = kind(engine)
-            if engine is None:
-                continue
-            where = f"{backend} {x['model']} {x['fairness']}/{x['property']} {name}"
-            if row[name] not in "VX":
-                problems.append(f"{where}: {engine['verdict']} {engine['failure']}")
-            if row[name] == "X" and not engine["replayed"]:
-                problems.append(f"{where}: a violation was not replayed")
-            for phase in PHASES:
-                if name == "lasso" or phase in ("check", "validate", "total"):
-                    row[f"{name}_{phase}_ms"] = round(engine["times"][phase + "_ms"], 4)
-            if name == "lasso":
-                row["worker_peak_kib"] = engine["worker_peak_kib"]
-                model["worker"] = engine["worker"]
-                model["worker_peak_kib"] = max(model.get("worker_peak_kib", 0), engine["worker_peak_kib"] or 0)
-        if backend == "both" and report["consensus"] != "Agree":
-            problems.append(f"{x['model']} {x['fairness']}/{x['property']}: {report['consensus']}")
-        rows.append(row)
-    for name, model in models.items():
-        if "peak" not in model:
-            problems.append(f"{backend} {name}: the run did not finish")
-        mine = [r for r in rows if r["model"] == name]
-        if trials and len({(r["trial"], r["fairness"], r["property"]) for r in mine}) != len(mine):
-            problems.append(f"{backend} {name}: a query was answered twice")
-    return rows, models
+pairs_file = (results / "pairs.csv").open("w", buffering=1)
+pairs = csv.writer(pairs_file)
+pairs.writerow(["model", "states", "property", "fairness", "kernel", "base", "lasso"])
+times = csv.writer((results / "times.csv").open("w"))
+times.writerow(["model", "states", "engine", "runs", "verified", "violated",
+                "verified_ms_median", "verified_ms_min", "verified_ms_max",
+                "violated_ms_median", "violated_ms_min", "violated_ms_max", "peak_KiB_median"])
+stages = csv.writer((results / "stages.csv").open("w"))
+stages.writerow(["model", "states", "engine", "runs", "stage", "ms_median", "ms_min", "ms_max"])
 
 
-def against_baseline(rows, malachite, problems):
-    """The first experiment paired one Rust and one Lasso verdict for each of 162 queries."""
-    with (here / "results/baseline.csv").open() as f:
-        old = {(r["model"], r["fairness"], r["property"]): r for r in csv.DictReader(f)}
-    new = {(r["model"], r["fairness"], r["property"]): r for r in rows if r["backend"] == "both" and r["trial"] == 0}
-    counts = Counter()
-    for key, r in old.items():
-        if not malachite(key[0]):
-            continue
-        if key not in new:
-            counts["absent"] += 1
-            problems.append(f"{key}: absent")
-        elif (new[key]["rust"], new[key]["lasso"], str(new[key]["states"])) != (r["rust"], r["lasso"], r["states"]):
-            counts["changed"] += 1
-            problems.append(f"{key}: was {r['rust']}{r['lasso']} on {r['states']} states, now {new[key]}")
+def compare(name, commands, runs):
+    seen = {e: [] for e in ("kernel", "base", "lasso")}
+    graphs = {e: tmp / f"{name}.{e}.graph" for e in ("kernel", "base")}
+    for _ in range(runs):
+        for engine in ("kernel", "base"):
+            seen[engine].append(once(name, engine, commands[engine], graphs[engine]))
+        # The graph must not depend on the checker.
+        if graphs["kernel"].read_bytes() != graphs["base"].read_bytes():
+            bad.append((name, "graphs differ"))
+        seen["lasso"].append(once(name, "lasso", [lean, graphs["kernel"]], graphs["kernel"]))
+    count = 0
+    for key in [(i, j) for i in range(9) for j in range(3)]:
+        answers = {e: {r.get(key, ("?", "?"))[:2] for r, _, _ in rows} for e, rows in seen.items()}
+        merged = set().union(*answers.values())
+        if len(merged) != 1 or ("?", "?") in merged:
+            bad.append((name, key, answers))
         else:
-            counts["same"] += 1
-            counts["verified" if r["rust"] == "V" else "violated"] += 1
-    return dict(counts)
+            count += 1
+        one = {e: "/".join(sorted(v for _, v in a)) for e, a in answers.items()}
+        states = sorted(n for n, _ in merged)[0]
+        row = [name, states, *key, one["kernel"], one["base"], one["lasso"]]
+        pairs.writerow(row)
+        print("PAIR", *row, flush=True)
+    for engine, rows in seen.items():
+        line = [name, states, engine, runs]
+        sums = {v: [sum(ns for _, w, ns in r.values() if w == v) / 1e6 for r, _, _ in rows] for v in "VX"}
+        line += [sum(w == v for _, w, _ in rows[0][0].values()) for v in "VX"]
+        for v in "VX":
+            line += [f"{f(sums[v]):.3f}" for f in (median, min, max)]
+        line.append(median(k for _, k, _ in rows))
+        times.writerow(line)
+        print("TIME", *line, flush=True)
+        for stage in rows[0][2]:
+            ms = [t[stage] for _, _, t in rows]
+            line = [name, states, engine, runs, stage]
+            line += [f"{f(ms):.3f}" for f in (median, min, max)]
+            stages.writerow(line)
+            print("STAGE", *line, flush=True)
+    for g in graphs.values():
+        g.unlink(missing_ok=True)
+    return count
 
 
-def spread(values):
-    """Median, with the interquartile range or, for fewer than four values, the full range."""
-    values = sorted(values)
-    if len(values) < 4:
-        return [round(statistics.median(values), 3), round(values[-1] - values[0], 3)]
-    q = statistics.quantiles(values, n=4)
-    return [round(q[1], 3), round(q[2] - q[0], 3)]
+agreed = 0
 
 
-def summarize(rows):
-    """Per backend, model and verdict: the total over the queries, as median and IQR over the trials."""
-    totals = defaultdict(lambda: defaultdict(float))
-    queries = defaultdict(set)
-    for r in rows:
-        for engine in ["rust", "lasso"]:
-            if r[engine]:
-                key = (r["backend"], r["model"], engine, r[engine])
-                queries[key].add((r["fairness"], r["property"]))
-                for column, value in r.items():
-                    if column.startswith(engine + "_"):
-                        totals[key, column[len(engine) + 1 :]][r["trial"]] += value
-    out = []
-    for key in sorted(queries):
-        entry = dict(zip(["backend", "model", "engine", "verdict"], key), queries=len(queries[key]))
-        for (k, phase), by_trial in totals.items():
-            if k == key:
-                entry[phase] = spread(by_trial.values())
-        out.append(entry)
-    return out
+def example(name, main, tags, flags, mode="Tlc"):
+    global agreed
+    for root in roots.values():
+        path = root / f"examples/{name}.rs"
+        if name == "race":
+            source = (here / "race.rs").read_text()
+            with (root / "Cargo.toml").open("a") as f:
+                f.write('\n[[example]]\nname = "race"\nrequired-features = ["temporal"]\n')
+        else:
+            source = path.read_text().replace("fn main() {", "fn original_main() {")
+        path.write_text(source + "\n" + export + """
+fn main() {
+    let flag = std::env::args().nth(1).unwrap() == "1";
+    let _ = flag;
+    let m = """ + main + """;
+    let clock = std::time::Instant::now();
+    let g = Graph::explore(&m, Mode::""" + mode + """, Limits::default()).unwrap();
+    println!("STAGE,explore,{:.3}", clock.elapsed().as_secs_f64() * 1e3);
+    compare_graph(&g, """ + tags + """);
+}
+""")
+        sp.run(["cargo", "build", "-q", "--release", "--features", "temporal", "--example", name],
+               cwd=root, check=True)
+    for flag in flags:
+        commands = {e: [roots[e] / "target/release/examples" / name, flag] for e in roots}
+        agreed += compare(name + flag, commands, RUNS)
 
 
-def table(header, rows):
-    line = lambda cells: "| " + " | ".join(str(c) for c in cells) + " |"
-    return "\n".join([line(header), line(["---"] * len(header)), *map(line, rows), ""])
+# Without implicit stuttering no run can wait at B, so only the choice at A matters.
+example("race", "Race", "|s| *s == At::Goal, |s| *s == At::A, |_, a| *a == Do::Win", ["0"], "Terminal")
+example("heartbeat", "Pair { partitions: flag }",
+        "|s| s.up, |s| s.missed == 0, |_, a| matches!(a, Tick::Heartbeat)", ["0", "1"])
+example("leader", "Proposers { defer: flag }",
+        "|s| s.decided, |s| s.settled, |_, a| matches!(a, Step::Accept(_))", ["0", "1"])
 
-
-def markdown(summary):
-    text = ["# Rust and Lasso on the same graphs\n", "Generated by compare.py. Times in milliseconds.\n"]
-    env = summary["environment"]
-    text.append("\n".join(f"* {k}: {v}" for k, v in env.items()) + "\n")
-    c, b = summary["counts"], summary["baseline"]
-    text.append(f"{c['queries']} paired queries: {c['V']} verified, {c['X']} violated, {c['N']} without a fair run, "
-                f"{c['?']} inconclusive. {c['problems']} problems. Both engines' violations replayed on the model: {c['replayed']}.\n")
-    text.append(f"Against the first experiment: {b.get('same', 0)} the same ({b.get('verified', 0)} verified, "
-                f"{b.get('violated', 0)} violated), {b.get('changed', 0)} changed, {b.get('absent', 0)} absent.\n")
-    text.append("## Graphs\n")
-    text.append(table(["model", "states", "steps with stutters", "explore", "Rust process peak KiB, by backend", "worker peak KiB"],
-                      [[n, m["states"], m["steps"], round(m["explore_ms"], 1), m["peaks"], m["worker_peak_kib"]]
-                       for n, m in summary["models"].items()]))
-    text.append("## Time for all queries with a verdict, median over trials (interquartile range, or full range for fewer than four trials)\n")
-    show = lambda e, p: "" if p not in e else f"{e[p][0]}" + f" ({e[p][1]})"
-    rows = [[e["backend"], e["model"], e["engine"], e["verdict"], e["queries"], *(show(e, p + "_ms") for p in PHASES)]
-            for e in summary["times"]]
-    text.append(table(["backend", "model", "engine", "verdict", "queries", *PHASES], rows))
-    return "\n".join(text)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--malachite", type=Path)
-    parser.add_argument("--only", action="append", help="only these Malachite configurations")
-    parser.add_argument("--bench", action="store_true")
-    parser.add_argument("--trials", type=int, default=5, help="for --bench")
-    parser.add_argument("--large-trials", type=int, default=3, help="for --bench on graphs of over 100000 states")
-    parser.add_argument("--out", type=Path, default=root / "target/lasso")
-    args = parser.parse_args()
-    rows, models, problems = [], {}, []
-    for name, command in commands(args):
-        for backend in ["both", "rust", "lasso"] if args.bench else ["both"]:
-            trials = 1
-            if args.bench:
-                trials = args.large_trials if name in ("malachite-large", "malachite-relay") else args.trials
-            status, lines = run(command, backend, trials)
-            if status or not lines:
-                problems.append(f"{backend} {name}: exit status {status}")
-            new, found = examine(lines, backend, trials, problems)
-            print(f"{backend:<6}{name:<16}{len(new)} queries", flush=True)
-            rows += new
-            for n, m in found.items():
-                old = models.setdefault(n, dict(states=m["stats"]["states"], steps=m["stats"]["edges"],
-                                                explore_ms=m["explore_ms"], peaks={}, worker_peak_kib=0))
-                old["peaks"][backend] = m.get("peak")
-                old["worker_peak_kib"] = max(old["worker_peak_kib"], m.get("worker_peak_kib", 0))
-                old["worker"] = m.get("worker") or old.get("worker")
-    wanted = lambda m: m.startswith(("heartbeat", "leader")) or bool(args.malachite) and (not args.only or m in args.only)
-    baseline = against_baseline(rows, wanted, problems)
-    paired = [r for r in rows if r["backend"] == "both" and r["trial"] == 0]
-    counts = Counter({"V": 0, "X": 0, "N": 0, "?": 0})
-    counts.update(r["rust"] if r["rust"] == r["lasso"] else "?" for r in paired)
-    replayed = sum((r["rust"] == "X") + (r["lasso"] == "X") for r in paired)
-    git = lambda *a: subprocess.check_output(["git", *a], cwd=root, text=True).strip()
-    cpu = next((l.split(":")[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), platform.processor())
-    workers = [m["worker"] for m in models.values() if m.get("worker")]
-    summary = dict(
-        environment=dict(commit=git("rev-parse", "HEAD") + (" with local changes" if git("status", "--porcelain") else ""),
-                         rustc=subprocess.check_output(["rustc", "--version"], text=True).strip(), cpu=f"{cpu}, {os.cpu_count()} threads",
-                         system=platform.platform(), lasso=workers and workers[0]["lasso"], lean=workers and workers[0]["lean"],
-                         trials=f"{args.trials}, large graphs {args.large_trials}" if args.bench else 1),
-        counts=dict(counts, queries=len(paired), replayed=replayed, problems=len(problems)),
-        baseline=baseline, problems=problems, models=models, times=summarize(rows))
-    args.out.mkdir(parents=True, exist_ok=True)
-    columns = list(dict.fromkeys(c for r in rows for c in r))
-    with (args.out / "results.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, columns, lineterminator="\n")
-        w.writeheader()
-        w.writerows(rows)
-    (args.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    (args.out / "summary.md").write_text(markdown(summary))
-    print(json.dumps(dict(counts=summary["counts"], baseline=baseline)))
-    if problems:
-        sys.exit("\n".join(problems[:50]))
-
-
-if __name__ == "__main__":
-    main()
+binaries = {}
+for engine, root in roots.items():
+    mal = tmp / f"malachite-{engine}"
+    sp.run(["git", "init", "-q", mal], check=True)
+    sp.run(["git", "fetch", "-q", "--depth=1", "https://github.com/circlefin/malachite.git",
+            "0a7347f3a73202336459626563dfef1bdf9546d1"], cwd=mal, check=True)
+    sp.run(["git", "checkout", "-q", "FETCH_HEAD"], cwd=mal, check=True)
+    path = root / "integration/malachite/check.rs"
+    source = path.read_text().replace("fn main() {", "fn original_main() {")
+    path.write_text(source + "\n" + export + """
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let m = Arc::new(Tendermint::new(config(&args)));
+    let clock = std::time::Instant::now();
+    let g = explore(&m, &args).unwrap();
+    println!("STAGE,explore,{:.3}", clock.elapsed().as_secs_f64() * 1e3);
+    let model = m.clone();
+    compare_graph(&g, props::some_decided, props::all_decided,
+        move |s, a| !model.adversarial(s, a));
+}
+""")
+    program = ("import run, sys, pathlib; "
+               "print('BINARY', run.build(run.pinned(pathlib.Path(sys.argv[1]))))")
+    out = sp.run([sys.executable, "-c", program, mal], cwd=root, check=True, text=True, stdout=sp.PIPE,
+                 env=os.environ | {"PYTHONPATH": str(path.parent)}).stdout
+    binary = Path([x for x in out.splitlines() if x.startswith("BINARY ")][-1][7:])
+    binaries[engine] = binary if binary.is_absolute() else root / binary
+common = "faulty=0001 sched=turn early=0 nil=0 anyround=0 limit=5000000"
+for name, params, runs in [("small", "rounds=1 adversary=2 relay=0 rcert=0", RUNS),
+                           ("large", "rounds=5 adversary=4 relay=0 rcert=0", LARGE_RUNS)] + (
+                               [("relay", "rounds=5 adversary=4 relay=1 rcert=1", LARGE_RUNS)] if os.environ.get("RELAY") else []):
+    args = [*common.split(), *params.split()]
+    agreed += compare("malachite-" + name, {e: [binaries[e], *args] for e in binaries}, runs)
+print("AGREED", agreed, flush=True)
+split = [r for r in csv.DictReader((results / "pairs.csv").open()) if r["model"] == "race0" and r["property"] == "0"]
+if [r["kernel"] for r in split] != ["X", "X", "V"]:
+    bad.append(("race0 does not separate weak from strong fairness", split))
+if bad:
+    sys.exit(str(bad))

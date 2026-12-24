@@ -317,18 +317,47 @@ type Valuation = Arc<(Live, Vec<Class>)>;
 pub struct Assuming<'g, 'm, M: Model> {
     pub(super) graph: &'g Graph<'m, M>,
     pub(super) fs: &'g [Fairness<M::State, M::Action>],
-    known: OnceCell<Result<Valuation, Reason>>,
+    tables: OnceCell<Result<lower::Tables, Reason>>,
+    /// Set only by the verified kernel.
+    feasible: OnceCell<Result<(), Reason>>,
+    /// For the parallel search, once some fair run is known.
+    parallel: OnceCell<Result<Valuation, Reason>>,
 }
 impl<M: Model> Assuming<'_, '_, M> {
+    fn tables(&self) -> Result<&lower::Tables, Reason> {
+        self.tables
+            .get_or_init(|| self.graph.fair_tables(self.fs))
+            .as_ref()
+            .map_err(Clone::clone)
+    }
+    /// See [`Graph::check`].
     pub fn check(&self, p: &Formula<M::State, M::Action>) -> Verdict {
-        self.check_parallel(p, 1)
+        let run = || {
+            let f = self.graph.flatten(p)?;
+            let t = self.tables()?;
+            self.feasible
+                .get_or_init(|| self.graph.feasible(t))
+                .clone()?;
+            let v = self.graph.refute(t, &f, &self.graph.product_limits())?;
+            self.graph.confirm(v, p, self.fs)
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
     }
     /// See [`Graph::check_parallel`].
     pub fn check_parallel(&self, p: &Formula<M::State, M::Action>, workers: usize) -> Verdict {
+        if workers == 1 {
+            return self.check(p);
+        }
         let known = |workers| {
-            self.known
-                .get_or_init(|| self.graph.assume(self.fs, workers))
-                .clone()
+            let find = || {
+                let known = self.graph.valuation(self.tables()?);
+                match self.feasible.get() {
+                    Some(answer) => answer.clone()?,
+                    None => self.graph.some_fair_run(&known.0, &known.1, workers)?,
+                }
+                Ok(Arc::new(known))
+            };
+            self.parallel.get_or_init(find).clone()
         };
         self.graph
             .product(p, self.fs, known, None, workers)
@@ -337,21 +366,33 @@ impl<M: Model> Assuming<'_, '_, M> {
 }
 impl<'m, M: Model> Graph<'m, M> {
     /// Universal LTL over all fair infinite runs. No fair behavior is explicitly inconclusive.
+    /// The verdict comes from the kernel verified in `verification/`. All
+    /// predicates are evaluated on the whole graph first.
     pub fn check(
         &self,
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
     ) -> Verdict {
-        self.check_parallel(p, fs, 1)
+        let run = || {
+            let f = self.flatten(p)?;
+            let tables = self.fair_tables(fs)?;
+            let v = self.verify(&tables, &f)?;
+            self.confirm(v, p, fs)
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
     }
     /// Split reachable cyclic components among workers for fairness feasibility
-    /// and negated product acceptance. The serial backend remains the default.
+    /// and negated product acceptance. One worker means [`Graph::check`]. The
+    /// parallel search is not verified.
     pub fn check_parallel(
         &self,
         p: &Formula<M::State, M::Action>,
         fs: &[Fairness<M::State, M::Action>],
         workers: usize,
     ) -> Verdict {
+        if workers == 1 {
+            return self.check(p, fs);
+        }
         self.product(p, fs, |workers| self.assume(fs, workers), None, workers)
             .unwrap_or_else(Verdict::Inconclusive)
     }
@@ -361,7 +402,9 @@ impl<'m, M: Model> Graph<'m, M> {
         Assuming {
             graph: self,
             fs,
-            known: OnceCell::new(),
+            tables: OnceCell::new(),
+            feasible: OnceCell::new(),
+            parallel: OnceCell::new(),
         }
     }
     fn assume(
@@ -370,13 +413,20 @@ impl<'m, M: Model> Graph<'m, M> {
         workers: usize,
     ) -> Result<Valuation, Reason> {
         let (base, classes) = self.valuations(fs)?;
-        if !fs.is_empty() && fair::acceptance(&self.limits, &base, &classes, workers)?.is_none() {
-            return Err(Reason::NoFairBehavior);
-        }
+        self.some_fair_run(&base, &classes, workers)?;
         Ok(Arc::new((base, classes)))
     }
+    fn some_fair_run(&self, base: &Live, classes: &[Class], workers: usize) -> Result<(), Reason> {
+        if !classes.is_empty() && fair::acceptance(&self.limits, base, classes, workers)?.is_none()
+        {
+            return Err(Reason::NoFairBehavior);
+        }
+        Ok(())
+    }
     /// Check and export the reachable negated product, including acceptance
-    /// classes and projection. Opt-in because this retains a second copy.
+    /// classes and projection. Opt-in because this retains a second copy. The
+    /// verdict comes from the unverified search behind `check_parallel`, which
+    /// makes this an independent cross-check of [`Graph::check`].
     pub fn product_evidence(
         &self,
         p: &Formula<M::State, M::Action>,

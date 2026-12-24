@@ -4,7 +4,7 @@
 //!     check run    name=ID out=DIR [key=value ...]   every check, one CSV row per check
 //!     check replay FILE                        re-execute an exported trace without the checker
 //!     check audit  [key=value ...]             compare every pair of merged states
-//!     check compare name=ID [termination=1] [key=value ...]   queries by Rust and Lasso, see ../lasso
+//!     check compare name=ID [termination=1] [key=value ...]   queries by Rust and Lasso, see ../lasso-worker
 //!
 //! Configuration keys: faulty (bit mask, bit i is validator i), rounds (highest round), values,
 //! invalid, app, relay (polka certificates), rcert (round certificates), certs, nil, precommits, anyround, sched (unordered, batch or turn), adversary and
@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 #[cfg(feature = "lasso")]
-#[path = "../lasso/suite.rs"]
+#[path = "../lasso-worker/suite.rs"]
 mod suite;
 
 fn arg<'a>(args: &'a [String], key: &str) -> Option<&'a str> {

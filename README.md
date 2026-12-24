@@ -7,6 +7,19 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
+## Lean-verified LTL and fairness checker
+
+Does every request eventually receive a response if a continuously enabled worker gets a turn? The serial `Graph::check` now answers linear temporal logic (LTL) queries under weak and strong fairness using a [Rust kernel](src/temporal/kernel.rs) translated to Lean with Charon and Aeneas. Crate users need only Rust.
+
+* **`Verified`** means every fair execution satisfies the formula. With fairness assumptions, a fair execution also exists.
+* **`Violated(trace)`** gives a fair counterexample. Repeat its cycle forever to obtain an execution that violates the formula.
+
+The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and CTL/CTL* are outside the proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
+
+[Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
+
+## Working with this fork
+
 **Develop on [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch.** Each push [fast-forwards](.github/workflows/mirror-temporal.yml) [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) to the same commit. Send changes to `temporal`. If the branches diverge, the workflow stops to preserve independent commits.
 
 The fork includes upstream through [`82a0b94`](https://github.com/stateright/stateright/commit/82a0b9433b314999f80e02574ff8bef6229533e8). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). The in-memory temporal graph also supports [nested CTL](docs/ctl.md) and [CTL*](docs/ctl-star.md) over state predicates. CTL* can ask whether one execution visits two checkpoints infinitely often while keeping an escape route available at every step. With [fairness](docs/ctl-star.md#fairness) it can also ask whether the system can always reach a point after which progress is inevitable.
@@ -29,7 +42,9 @@ The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) 
 
 ## Temporal verification
 
-The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The proofs cover a bounded model and supplied finite data.
+The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The certificates cover a bounded model and supplied finite data.
+
+`Graph::check` runs a decision procedure that is [proved correct in Lean](docs/temporal/verified.md) from its Rust source: `Verified` holds on every fair execution, and every counterexample is genuine. The proofs start at the explored graph. Whether the model matches the real system is not covered.
 
 This branch adds an optional exact finite-state checker for existing Rust models. Start with [the migration guide](docs/temporal/guide.md), [results and limits](STATUS.md), [formal semantics](docs/temporal/semantics.md) and [reproduction instructions](validation/README.md).
 
@@ -38,10 +53,10 @@ cargo test --features temporal
 cargo run --features temporal --example wireless
 ```
 
-**A second opinion from Lean.** With the feature `temporal-lasso` the same LTL queries can be decided by [Lasso](https://github.com/verse-lab/Lasso), a model checker verified in Lean, by the Rust engine, or by both with a verdict only where they agree. One graph, one formula, one set of fairness assumptions, chosen at run time.
+**A second opinion.** With the feature `temporal-lasso` the same LTL queries can be decided by [Lasso](https://github.com/verse-lab/Lasso), a separate model checker written and verified in Lean, by the default engine, or by both with a verdict only where they agree. One graph, one formula, one set of fairness assumptions, chosen at run time.
 
 ```sh
-integration/lasso/setup.sh   # once, builds the worker from pinned sources
+integration/lasso-worker/setup.sh   # once, builds the worker from pinned sources
 cargo run --features temporal-lasso --example backends -- --backend both
 ```
 

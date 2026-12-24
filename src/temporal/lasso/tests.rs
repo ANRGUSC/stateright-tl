@@ -155,7 +155,7 @@ fn old_columns_are_dropped() {
 #[test]
 #[cfg(unix)]
 fn the_digest_is_that_of_the_setup_script() {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/integration/lasso");
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/integration/lasso-worker");
     let script = std::fs::read_to_string(format!("{dir}/setup.sh")).unwrap();
     let line = script.lines().find(|l| l.starts_with("digest=")).unwrap();
     let out = std::process::Command::new("sh")

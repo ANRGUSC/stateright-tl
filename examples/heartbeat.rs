@@ -3,7 +3,7 @@
 use stateright::{Model, temporal::*};
 
 #[cfg(feature = "temporal-lasso")]
-#[path = "../integration/lasso/suite.rs"]
+#[path = "../integration/lasso-worker/suite.rs"]
 mod suite;
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
@@ -105,7 +105,7 @@ fn experiment() {
         }
     }
 }
-/// Input for integration/lasso/compare.py
+/// Input for integration/lasso-worker/compare.py
 #[cfg(feature = "temporal-lasso")]
 fn compare() {
     for partitions in [false, true] {

@@ -1,8 +1,12 @@
 # Stateright temporal branch | engineering report
 
+## Verified serial checker
+
+`Graph::check` now runs a kernel that is translated to Lean by Charon and Aeneas and proved sound and total for every finite graph, LTL formula and list of fairness classes. [The guide](docs/temporal/verified.md) lists theorems, coverage and trust, and [the ledger](verification/README.md) lists revisions, results and open work. Statements below about `tlx-live` apply to serial checks only at the revisions they name. It still serves `check_parallel` with several workers and `product_evidence`.
+
 ## A second LTL engine
 
-The optional feature `temporal-lasso` lets [Lasso](https://github.com/verse-lab/Lasso), verified in Lean, decide the queries of `Graph::check`, alone or together with the Rust engine. See the [guide](docs/temporal/lasso.md), the [design and tests](integration/lasso/README.md) and the [measurements](integration/lasso/results/README.md). Both engines agreed on 217 queries of real models, including all 162 of the first experiment and Malachite with 694,774 states, on 18,960 cases that the subset oracle also decided, and on over 50,000 generated queries with nested operators, parallel steps and mixed fairness. Proved in Lean: the answer is right for the graph and predicate values the worker has decoded. Tested only: encoding, decoding and everything before them. Known limits: x86-64 Linux, no counterpart to product and memory limits, quadratic time for violations with very long cycles.
+The optional feature `temporal-lasso` lets [Lasso](https://github.com/verse-lab/Lasso), written and verified in Lean, decide the queries of `Graph::check`, alone or together with the verified Rust kernel. The two share no code and no proofs, so its main use is an independent cross-check. See the [guide](docs/temporal/lasso.md), the [design and tests](integration/lasso-worker/README.md) and the [measurements](integration/lasso-worker/results/README.md). Both engines agreed on 217 queries of real models, including all 162 of the first experiment and Malachite with 694,774 states, on the cases that the subset oracle also decided, and on generated queries with nested operators, parallel steps and mixed fairness. Proved in Lean: the answer is right for the graph and predicate values the worker has decoded. Tested only: encoding, decoding and everything before them. Known limits: x86-64 Linux, no counterpart to product and memory limits, quadratic time for violations with very long cycles.
 
 ## Upstream sync through 82a0b94
 

@@ -124,79 +124,26 @@ impl<M: Model> Graph<'_, M> {
         p: &crate::Property<M>,
         fs: &[crate::Fairness<M>],
     ) -> Result<Verdict, Reason> {
-        if fs.len() >= u32::MAX as usize - 1 {
-            return Err(Reason::Product);
-        }
-        let (mut g, _) = self.valuations(&[])?;
-        let goal = fs.len() as u32;
-        let trigger = goal + 1;
-        let classes: Vec<_> = fs
+        use kernel::Node::*;
+        let classes: Result<_, _> = fs
             .iter()
-            .enumerate()
-            .map(|(j, f)| Class {
-                strong: f.1,
-                enabled: j as u32,
-                taken: j as u32,
-            })
+            .map(|f| self.class(f.1, |_, a, _| (f.0)(self.model, a), None))
             .collect();
-        for (i, s) in self.states.iter().enumerate() {
-            self.limits.poll()?;
-            g.state_bits[i].set(goal, (p.condition)(self.model, s));
-            if let Some(start) = p.trigger {
-                g.state_bits[i].set(trigger, start(self.model, s));
-            }
-            for (edge, (_, bits)) in self.out[i].iter().zip(&mut g.edges[i]) {
-                if let Some(a) = &edge.action {
-                    for (j, f) in fs.iter().enumerate() {
-                        if (f.0)(self.model, a) {
-                            bits.set(j as u32, true);
-                            g.state_bits[i].set(j as u32, true);
-                        }
-                    }
-                }
-            }
+        let tables = self.tables(classes?);
+        let mut atoms = vec![self.state_table(|s| (p.condition)(self.model, s))?];
+        // F condition, or G (trigger implies F condition).
+        let mut nodes = vec![Const(true), Atom(0), Until(0, 1)];
+        if let Some(start) = p.trigger {
+            atoms.push(self.state_table(|s| start(self.model, s))?);
+            nodes.extend([Atom(1), Not(3), Or(4, 2), Const(false), Release(6, 5)]);
         }
-        let eventual = Ltl::Eventually(Box::new(Ltl::State(goal)));
-        let formula = if p.trigger.is_some() {
-            Ltl::Always(Box::new(Ltl::Or(vec![
-                Ltl::Not(Box::new(Ltl::State(trigger))),
-                eventual,
-            ])))
-        } else {
-            eventual
-        };
-        let Some(lasso) = search(&self.limits, &g, &formula, &classes)? else {
-            return Ok(Verdict::Verified);
-        };
-        let mut t = Trace {
-            start: 0,
-            prefix: vec![],
-            cycle: vec![],
-        };
-        for (steps, hops) in [(&lasso.prefix, &mut t.prefix), (&lasso.cycle, &mut t.cycle)] {
-            hops.extend(steps.iter().map(|&(i, k)| (i as usize, k as usize)));
-        }
-        t.start = t
-            .prefix
-            .first()
-            .or(t.cycle.first())
-            .ok_or_else(|| Reason::Internal("empty progress witness".into()))?
-            .0;
-        if !self.connected(&t) || t.cycle.is_empty() {
+        let v = self.refute(&tables, &lower::formula(nodes, atoms), &lower::UNLIMITED)?;
+        if let Verdict::Violated(t) = &v
+            && !self.connected(t)
+        {
             return Err(Reason::Internal("invalid progress witness".into()));
         }
-        let (states, steps): (Vec<_>, Vec<_>) = t
-            .prefix
-            .iter()
-            .chain(&t.cycle)
-            .map(|&(i, k)| (&g.state_bits[i], &g.edges[i][k].1))
-            .unzip();
-        if !tlx_live::eval_fairness(&classes, &states, &steps, t.prefix.len())
-            || tlx_live::eval_lasso(&formula, &states, &steps, t.prefix.len())
-        {
-            return Err(Reason::Internal("invalid progress counterexample".into()));
-        }
-        Ok(Verdict::Violated(t))
+        Ok(v)
     }
     pub fn fair_eventually(
         &self,
@@ -207,48 +154,22 @@ impl<M: Model> Graph<'_, M> {
             return self.eventually(p);
         }
         let run = || {
-            let (mut g, f) = self.valuations(fs)?;
-            if search(&self.limits, &g, &Ltl::False, &f)?.is_none() {
-                return Err(Reason::NoFairBehavior);
-            }
-            let bit = f.len() as u32;
-            for (i, s) in self.states.iter().enumerate() {
-                g.state_bits[i].set(bit, p(s))
-            }
-            let Some(l) = search(
-                &self.limits,
-                &g,
-                &Ltl::Eventually(Box::new(Ltl::State(bit))),
-                &f,
-            )?
-            else {
-                return Ok(Verdict::Verified);
-            };
-            let convert = |a: Vec<(u32, u32)>| {
-                a.into_iter()
-                    .map(|(i, k)| (i as usize, k as usize))
-                    .collect()
-            };
-            let start = l
-                .prefix
-                .first()
-                .or(l.cycle.first())
-                .ok_or_else(|| Reason::Internal("empty witness".into()))?
-                .0 as usize;
-            let t = Trace {
-                start,
-                prefix: convert(l.prefix),
-                cycle: convert(l.cycle),
-            };
-            if !self.fair(&t, fs)
-                || t.prefix
-                    .iter()
-                    .chain(&t.cycle)
-                    .any(|&(s, _)| p(&self.states[s]))
+            use kernel::Node::*;
+            let tables = self.fair_tables(fs)?;
+            self.feasible(&tables)?;
+            let atoms = vec![self.state_table(&p)?];
+            let nodes = vec![Const(true), Atom(0), Until(0, 1)];
+            let v = self.refute(&tables, &lower::formula(nodes, atoms), &lower::UNLIMITED)?;
+            if let Verdict::Violated(t) = &v
+                && (!self.fair(t, fs)
+                    || t.prefix
+                        .iter()
+                        .chain(&t.cycle)
+                        .any(|&(s, _)| p(&self.states[s])))
             {
                 return Err(Reason::Internal("invalid fair witness".into()));
             }
-            Ok(Verdict::Violated(t))
+            Ok(v)
         };
         run().unwrap_or_else(Verdict::Inconclusive)
     }

@@ -89,6 +89,8 @@ Mode::Tlc allows silent stuttering everywhere. Without fairness a request can th
 
 ## Limits and diagnostics
 
+Predicates in a formula must be pure and must not panic on any reachable state, since all are evaluated on the whole graph first.
+
 Limits supports depth in transitions from any initial, distinct states, completed edges, logical graph bytes, product nodes and edges, an absolute Instant deadline and an `Arc<AtomicBool>` cancellation flag. Set a flag once and leave it set. A depth limit is sufficient if every successor beyond it is already known. A tighter cap returns a reason. The byte estimate counts state, row, parent and edge values, excluding dynamic payloads, allocation slack, temporary rows, equality index, search scratch and product. It is not an RSS cap. Use external process limits for untrusted workloads. Deadline/cancellation polling is cooperative and cannot interrupt one long model callback or every internal SCC operation. A killed process, panic or failed allocation is not a verdict. Formula depth over 256 can be rejected. Keep product budgets small initially. Limits apply to the selected algorithms. The explicit product budgets apply to check, not direct graph queries.
 
 A false within_boundary is always an incomplete search. To verify a restricted environment, define a separate model that deliberately omits inadmissible steps and identify the restriction. The actor test exact_ping_pong documents this distinction. A proof over an abstraction additionally requires a soundness argument appropriate to the property and fairness. Random simulation, fingerprint-only exploration and bounded non-discovery do not imply exhaustive verification.

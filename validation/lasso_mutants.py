@@ -2,7 +2,7 @@
 
     python3 validation/lasso_mutants.py BUILD_DIR [PART OF A NAME ...]
 
-BUILD_DIR is a directory that `integration/lasso/setup.sh --build` has used. Works on a temporary copy.
+BUILD_DIR is a directory that `integration/lasso-worker/setup.sh --build` has used. Works on a temporary copy.
 The survivors of a run are listed and fail it. A mutant that does not compile fails it too.
 """
 
@@ -12,7 +12,7 @@ from pathlib import Path
 QUERY = "src/temporal/lasso/query.rs"
 WORKER = "src/temporal/lasso/worker.rs"
 SESSION = "src/temporal/lasso.rs"
-MAIN = "integration/lasso/Main.lean"
+MAIN = "integration/lasso-worker/Main.lean"
 # (what goes wrong, file, text found once, replacement)
 MUTANTS = [
     ("a stutter takes every class", QUERY, ".is_some_and(|a| (f.taken)(s, a, &g.states[e.to]));\n                any",
@@ -65,7 +65,7 @@ def main(build, *only):
             return r
 
         def killed():
-            run("sh", "integration/lasso/setup.sh", "--build", str(tmp / "build"), "--prefix", str(tmp / "bin"))
+            run("sh", "integration/lasso-worker/setup.sh", "--build", str(tmp / "build"), "--prefix", str(tmp / "bin"))
             run("cargo", "test", "-q", "--features", "temporal-lasso", "--test", "lasso", "--no-run")
             r = run("cargo", "test", "-q", "--features", "temporal-lasso", "--test", "lasso", "--", "--include-ignored", check=False)
             return [l.split()[1] for l in r.stdout.splitlines() if l.startswith("---- ")]

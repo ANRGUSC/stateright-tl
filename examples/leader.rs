@@ -7,7 +7,7 @@
 use stateright::{Model, temporal::*};
 
 #[cfg(feature = "temporal-lasso")]
-#[path = "../integration/lasso/suite.rs"]
+#[path = "../integration/lasso-worker/suite.rs"]
 mod suite;
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
@@ -137,7 +137,7 @@ fn experiment() {
     }
 }
 
-/// Input for integration/lasso/compare.py. The standard formulas all fail here, so ask a few that can hold
+/// Input for integration/lasso-worker/compare.py. The standard formulas all fail here, so ask a few that can hold
 /// once every proposer keeps running.
 #[cfg(feature = "temporal-lasso")]
 fn compare() {

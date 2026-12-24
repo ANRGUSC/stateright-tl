@@ -1,4 +1,4 @@
-//! The worker process and its protocol. See `integration/lasso/PROTOCOL.md`.
+//! The worker process and its protocol. See `integration/lasso-worker/PROTOCOL.md`.
 use super::{
     super::*,
     LASSO_REVISION, LassoFailure, WorkerInfo,
@@ -39,11 +39,11 @@ const ERROR: u8 = 255;
 
 /// The sources a worker is built from, in the order `setup.sh` reads them.
 const SOURCES: [&[u8]; 5] = [
-    include_bytes!("../../../integration/lasso/lean-toolchain"),
-    include_bytes!("../../../integration/lasso/lakefile.toml"),
-    include_bytes!("../../../integration/lasso/lake-manifest.json"),
-    include_bytes!("../../../integration/lasso/Bridge.lean"),
-    include_bytes!("../../../integration/lasso/Main.lean"),
+    include_bytes!("../../../integration/lasso-worker/lean-toolchain"),
+    include_bytes!("../../../integration/lasso-worker/lakefile.toml"),
+    include_bytes!("../../../integration/lasso-worker/lake-manifest.json"),
+    include_bytes!("../../../integration/lasso-worker/Bridge.lean"),
+    include_bytes!("../../../integration/lasso-worker/Main.lean"),
 ];
 /// The POSIX `cksum` of the worker sources and their length. This detects stale builds, not tampering.
 pub(super) fn digest() -> String {
@@ -69,7 +69,8 @@ pub(super) fn digest() -> String {
 
 /// Find the worker without searching the PATH or anything that depends on the current directory.
 pub(super) fn locate(given: Option<&Path>) -> Result<PathBuf, LassoFailure> {
-    let hint = "Run integration/lasso/setup.sh from the sources of this version of Stateright";
+    let hint =
+        "Run integration/lasso-worker/setup.sh from the sources of this version of Stateright";
     let named = |path: PathBuf, by: &str| {
         // Otherwise the system would look up a bare name on the PATH.
         let path = std::path::absolute(&path).unwrap_or(path);

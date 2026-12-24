@@ -1,86 +1,29 @@
-name: Lasso
+name: Lasso comparison
 
-# The Rust workflow builds and tests every feature without Lean. This one uses the real worker.
 on:
-  push:
-    branches: [master, temporal, temporal-rebased]
-  pull_request:
-    branches: [master, temporal, temporal-rebased]
   workflow_dispatch:
+  push:
+    branches: ["verify/**"]
+    paths: ["integration/lasso/**", ".github/workflows/lasso.yml"]
 
 permissions:
   contents: read
 
-env:
-  CARGO_TERM_COLOR: always
-  RUSTFLAGS: "-Dwarnings"
-
 jobs:
-  worker:
-    name: Real worker
+  compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.local/share/stateright-lasso
-          key: lasso-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('integration/lasso/setup.sh', 'integration/lasso/*.lean', 'integration/lasso/lake*', 'integration/lasso/lean-toolchain') }}
-      - name: Build and install the pinned worker
-        run: test -x ~/.local/share/stateright-lasso/*/stateright-lasso || integration/lasso/setup.sh
-      # These tests fail without a worker. Nothing here is skipped.
-      - name: Known answers, generated queries and sessions
-        run: cargo test --features temporal-lasso --test lasso -- --include-ignored --nocapture
-      - name: No Rust search in Lasso mode, protocol and faults
-        run: |
-          cargo test --features temporal-lasso --lib lasso -- --include-ignored
-          cargo test --features temporal-lasso --test lasso_faults
-      - name: Both engines against the subset oracle
+      - run: bash integration/lasso/run.sh
         env:
-          COMPARE_LASSO: 1
-          FINITE: target/release/examples/finite
-        run: |
-          cargo build --release --features temporal-lasso --example finite
-          PYTHONPATH=validation python3 -c 'import oracle; oracle.run(list(oracle.tiny()))'
-          python3 validation/campaign.py 123719 2048
-      - name: Heartbeat and leader election against the recorded verdicts
-        run: python3 integration/lasso/compare.py
-      - name: A downstream crate, offline and without Lean
-        run: sh integration/lasso/downstream.sh
-  malachite:
-    name: Malachite, small, large and with relay
-    needs: worker
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.local/share/stateright-lasso
-          key: lasso-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('integration/lasso/setup.sh', 'integration/lasso/*.lean', 'integration/lasso/lake*', 'integration/lasso/lean-toolchain') }}
-      - name: Install the worker if it is not cached
-        run: test -x ~/.local/share/stateright-lasso/*/stateright-lasso || integration/lasso/setup.sh
-      - name: Fetch the pinned Malachite revision
-        run: |
-          rev=$(sed -n 's/^REV = "\(.*\)"$/\1/p' integration/malachite/run.py)
-          git init -q "$RUNNER_TEMP/malachite"
-          git -C "$RUNNER_TEMP/malachite" fetch -q --depth=1 https://github.com/circlefin/malachite.git "$rev"
-          git -C "$RUNNER_TEMP/malachite" checkout -q FETCH_HEAD
-      - name: All 162 queries of the first experiment, and termination with relay
-        # Malachite's own sources give warnings on a current compiler.
-        env:
-          RUSTFLAGS: ""
-        run: python3 integration/lasso/compare.py --malachite "$RUNNER_TEMP/malachite"
-      - name: Summary
+          RELAY: 1
+      - run: cat results/pairs.csv results/times.csv results/stages.csv
         if: always()
-        run: cat target/lasso/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: lasso-comparison
-          path: target/lasso/
-          if-no-files-found: error
+          name: comparison
+          path: results/

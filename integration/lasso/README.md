@@ -1,63 +1,74 @@
-# The Lasso worker
+# Comparison with the earlier search and with Lasso
 
-A small Lean program around [verse-lab/Lasso](https://github.com/verse-lab/Lasso) that decides the LTL queries of `Graph::check` for the Rust library. For use, start with the [guide](../../docs/temporal/lasso.md).
+Three engines answer the same 27 questions (nine formulas, each with no, weak and strong fairness) on the same graphs:
 
-| File | Contents |
-|---|---|
-| [setup.sh](setup.sh) | builds and installs the worker from pinned sources |
-| [PROTOCOL.md](PROTOCOL.md) | messages, the correspondence between Rust and Lean, side conditions, parallel steps |
-| [Bridge.lean](Bridge.lean) | the query and the proofs about its answer |
-| [Main.lean](Main.lean) | decoding, encoding and the request loop |
-| [BuildInfo.lean](BuildInfo.lean) | placeholder that setup.sh replaces |
-| [compare.py](compare.py), [suite.rs](suite.rs) | both engines on real models, with measurements |
-| [downstream.sh](downstream.sh) | use from a new crate, offline and without Lean |
-| [results/](results/README.md) | the verdicts of the first experiment, and current measurements |
-
-## Design
-
-**A process, not a library.** Lean's runtime would otherwise be linked into every program that enables the feature, and a crash or runaway search would take the caller with it. A process can be stopped at any time and needs no Lean on the user's machine once built.
-
-**The graph once, predicates as bits.** Rust sends numbers, never states. The graph is 4 bytes per state and per step. Each predicate is one bit per state or step, sent when a formula first uses it. A session therefore pays for the graph once and then only for new predicates.
-
-**Lasso gets the formula, not Rust's automaton.** It negates, translates and searches by itself. Fairness goes in as an implication, which Lasso recognizes and decides per component instead of translating it.
-
-**Feasibility only when it matters.** A violating run is itself fair, so Lasso looks for a fair run only after it found no violation, and once per session.
-
-**No limits it cannot keep.** Lasso has no counterpart to `product_nodes`, `product_edges` or `bytes`, so graphs with those limits are refused.
-
-## Tests
-
-| What | Where | Needs the worker |
-|---|---|---|
-| known answers, generated queries, sessions, limits | [tests/lasso.rs](../../tests/lasso.rs) | yes, ignored by default |
-| 26 kinds of misbehaving worker, handshake, discovery, the verdict table, records | [tests/lasso_faults.rs](../../tests/lasso_faults.rs) | no |
-| no Rust search in Lasso mode, all pairs of verdicts, lowering, cache | [src/temporal/lasso/tests.rs](../../src/temporal/lasso/tests.rs) | one of them |
-| the subset oracle and its exhaustive family | `COMPARE_LASSO=1` with [validation/campaign.py](../../validation/campaign.py) and [oracle.py](../../validation/oracle.py) | yes |
-| deliberate faults in the bridge | [validation/lasso_mutants.py](../../validation/lasso_mutants.py) | builds its own |
-| heartbeat, leader election, Malachite | [compare.py](compare.py) | yes |
+* **kernel**: `Graph::check` in this checkout, decided by the [verified kernel](../../docs/temporal/verified.md).
+* **base**: `Graph::check` at `745fecb`, the last revision that used `tlx-live`.
+* **lasso**: the [Lasso](https://github.com/verse-lab/Lasso) model checker at `221eed6`, a separate implementation in Lean.
 
 ```sh
-integration/lasso/setup.sh
-cargo test --features temporal-lasso -- --include-ignored
-python3 integration/lasso/compare.py --malachite ../malachite
+RELAY=1 integration/lasso/run.sh    # without RELAY the largest model is left out. RUNS and LARGE_RUNS set the repetitions
 ```
 
-An ignored test fails if the worker is missing. [The workflow](../../.github/workflows/lasso.yml) runs all of the above except the mutants on every pull request. The ordinary Rust workflow builds and tests the feature without Lean.
+It needs Linux, Rust, Python 3, GNU `time` and `elan` or a matching `lake`. The *Lasso comparison* workflow runs it. The script fails if
+an engine disagrees or gives no answer, if the two builds explore different graphs, or if the `race` model no longer separates weak from strong fairness.
 
-To work on the Lean sources, use `setup.sh --build DIR` with a directory outside the repository, which makes later builds quick. Any change to them changes the digest, so run it again before testing.
+## Result
 
-## Provenance and licenses
+[Run 51548521497](https://github.com/ANRGUSC/stateright-tl/actions/runs/51548521497) at `4034845`: **all 216 answers agree.** These are the 162 of the
+original comparison, 27 on `race` and 27 on the relay-enabled model. All 143 counterexamples per Rust engine passed replay on the original closures.
 
-| Component | Revision | License |
-|---|---|---|
-| [verse-lab/Lasso](https://github.com/verse-lab/Lasso) | `221eed6f68db435a6336282cb78134ffa5bc0e6b`, 10 December 2026 | Apache-2.0 |
-| [verse-lab/Lentil](https://github.com/verse-lab/Lentil) | `9659a16e2b4e1c234644e2ac930733b3841d1aec` | Apache-2.0 |
-| [batteries](https://github.com/leanprover-community/batteries) | `b4b25a3886a16daacaf6615c2eea7170a6e8f458`, v4.36.0 | Apache-2.0 |
-| [aesop](https://github.com/leanprover-community/aesop) | `66ff77cf0c4c898799e4b94d14db55f7a02d0c5a`, v4.36.0 | Apache-2.0 |
-| [Lean](https://github.com/leanprover/lean4) | 4.36.0 | Apache-2.0 |
+`race` alternates between two states and can escape from one of them. The goal is reached under strong fairness of the escape but not
+under weak fairness, since the escape is enabled again and again but never continuously. The answers to "eventually the goal" are violated, violated and verified.
 
-This was the tip of Lasso's main branch on 24 December 2026, and the revision of the [first experiment](https://github.com/ANRGUSC/stateright-tl/tree/explore/lasso-scc). [lake-manifest.json](lake-manifest.json) pins all four packages. Nothing of theirs is copied into this repository. The worker you build contains their code, so setup.sh installs their licenses next to it. Pass them on if you distribute the executable. The files here are under the license of this repository.
+### Checking
 
-The toolchain is separate from that of [certification](../../certification/README.md), which uses Lean 4.19.0.
+Time in milliseconds for all questions with that answer, median of five runs (three for the two large models), with the range in brackets.
 
-To move to a newer Lasso, change the revision in `lakefile.toml`, `setup.sh` and `src/temporal/lasso.rs`, the toolchain if needed, run `lake update` in a copy and take over its manifest. The proofs in `Bridge.lean` show whether the theorems still say what is needed. Then run everything above.
+| Model, states | Answers | kernel | base | lasso |
+|---|---|---|---|---|
+| malachite, relay, 986,231 | 14 verified | **10,513** (10,446 to 10,524) | 18,580 (18,054 to 18,772) | 47,278 (47,194 to 47,537) |
+|  | 13 violated | 7,339 (7,326 to 7,384) | 18,409 (17,865 to 19,168) | **2.25** (2.23 to 2.33) |
+| malachite, no relay, 694,774 | 6 verified | **2,592** (2,548 to 2,601) | 3,809 (3,804 to 3,969) | 9,907 (9,567 to 9,908) |
+|  | 21 violated | 8,964 (8,829 to 8,975) | 20,451 (19,606 to 20,491) | **6,576** (6,548 to 6,682) |
+| malachite, small, 10,136 | 14 verified | **62.3** (60.9 to 74.5) | 98.9 (96.8 to 106.9) | 359.3 (356.4 to 364.7) |
+|  | 13 violated | 43.7 (42.3 to 49.0) | 94.7 (90.7 to 97.4) | **1.73** (1.68 to 1.83) |
+| leader, 16 | 27 violated | 0.627 (0.579 to 0.645) | **0.600** (0.582 to 0.611) | 2.13 (1.86 to 2.42) |
+| leader with deferral, 16 | 27 violated | 0.566 (0.543 to 0.608) | **0.552** (0.540 to 0.571) | 1.88 (1.68 to 2.45) |
+| heartbeat with partitions, 5 | 14 verified | 0.145 (0.142 to 0.150) | **0.106** (0.104 to 0.107) | 0.558 (0.550 to 0.645) |
+|  | 13 violated | **0.154** (0.152 to 0.156) | 0.156 (0.155 to 0.158) | 1.07 (0.948 to 1.12) |
+| heartbeat, 2 | 20 verified | 0.139 (0.139 to 0.140) | **0.112** (0.111 to 0.115) | 0.721 (0.699 to 0.846) |
+|  | 7 violated | 0.055 (0.055 to 0.056) | **0.051** (0.050 to 0.052) | 0.396 (0.394 to 0.429) |
+| race, 3 | 5 verified | 0.038 (0.038 to 0.039) | **0.030** (0.029 to 0.030) | 0.217 (0.199 to 0.278) |
+|  | 22 violated | 0.197 (0.191 to 0.223) | **0.167** (0.163 to 0.171) | 0.972 (0.940 to 1.37) |
+
+* Against the search it replaced, the kernel takes 32 to 43 percent less time on verified and 54 to 60 percent less on violated answers for the three
+  malachite models. On the models of up to 16 states it can take longer, by up to 37 percent or 0.04 ms for all questions of that kind together.
+* **Lasso is much faster on many violations**, by a factor of about 3,300 on the relay model. It stops at the first counterexample, while the kernel builds the
+  reachable product before it judges it. Stopping early is the clearest improvement left.
+
+### Other stages
+
+Milliseconds, median. Explore and export are Rust. Export writes the graph that Lasso parses. Replay checks all counterexamples of one run on the original closures.
+Checking already includes one replay in the kernel and one on the closures.
+
+| Model | Explore | Export | Parse (Lasso) | Replay, kernel | Replay, base |
+|---|---|---|---|---|---|
+| malachite, relay | 3,910 | 380.4 | 859.7 | 0.005 | 0.289 |
+| malachite, no relay | 2,843 | 270.4 | 601.0 | 0.036 | 0.950 |
+| malachite, small | 32.3 | 2.12 | 7.45 | 0.005 | 0.030 |
+
+The other models take less than 0.3 ms at every stage.
+
+### Memory
+
+Median peak resident memory of the whole process in MiB. The Rust processes hold the model's states. The Lasso process holds only the numbered graph, so its figure
+is not comparable.
+
+| Model | kernel | base | lasso |
+|---|---|---|---|
+| malachite, relay | 1,509 | 1,793 | 623.5 |
+| malachite, no relay | 1,093 | 1,269 | 363.6 |
+| malachite, small | 18.4 | 20.8 | 77.5 |
+
+All of this is one run on one shared GitHub runner. An [earlier run](https://github.com/ANRGUSC/stateright-tl/actions/runs/51541773302) with fixed-size hash tables was on a machine about 1.4 times faster and gave the same answers and similar ratios. The ratios between engines are more reliable than the absolute numbers.

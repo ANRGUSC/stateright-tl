@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the Lasso worker from pinned sources and install it for the current user.
 #
-#     integration/lasso/setup.sh [--build DIR] [--prefix DIR]
+#     integration/lasso-worker/setup.sh [--build DIR] [--prefix DIR]
 #
 # Needs git, and either elan or, on x86-64 Linux, curl, tar and zstd to fetch the pinned Lean toolchain. Only this
 # script uses the network. The installed worker needs neither Lean nor a network.

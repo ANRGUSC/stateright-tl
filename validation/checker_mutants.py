@@ -20,18 +20,87 @@ faults = [
     ),
     (
         "collapse-histories",
-        "product",
-        "if let Some(&i) = ids.get(&key)",
-        "let key=if let Some(k)=keys.iter().find(|k| k.0==key.0){k.clone()}else{key}; if let Some(&i) = ids.get(&key)",
+        "kernel",
+        "intern(p, g.dst[e], t.leaves[k].next, via, u, lim.nodes)",
+        "intern(p, g.dst[e], t.leaves[k].next * 0, via, u, lim.nodes)",
         "ltl",
     ),
-    ("strong-as-weak", "fair", "strong: f.strong,", "strong: false,", "fairness"),
+    (
+        "strong-as-weak",
+        "lower",
+        "strong: c.strong,",
+        "strong: false,",
+        "verified:weak_and_strong_fairness_differ",
+    ),
+    (
+        "strong-as-weak-kernel",
+        "lower",
+        "            strong,\n            enabled,",
+        "            strong: strong && false,\n            enabled,",
+        "fairness",
+    ),
     (
         "miss-subcycle",
-        "fair",
-        "if !self.fair(&t, fs)",
-        "if fs.iter().any(|f| f.strong && !t.cycle.iter().any(|&(s,k)|self.out[s][k].action.as_ref().is_some_and(|a|(f.taken)(&self.states[s],a,&self.states[self.out[s][k].to])))) { return Ok(Verdict::Verified); } if !self.fair(&t, fs)",
+        "kernel",
+        "                fair[*j].enabled[p.pairs.left[u]]\n            } else {",
+        "                true\n            } else {",
+        "verified:fairness_controls",
+    ),
+    (
+        "prune-too-little",
+        "kernel",
+        "                    keep[u] = false;",
+        "                    keep[u] = keep[u];",
         "fairness",
+    ),
+    (
+        "enabled-when-any-edge",
+        "lower",
+        "own.contains(&true)",
+        "!own.is_empty()",
+        "verified:agrees_with_the_unverified_search",
+    ),
+    (
+        "wrong-operator",
+        "lower",
+        "kernel::Node::Until(sub(a)?, sub(b)?)",
+        "kernel::Node::Release(sub(a)?, sub(b)?)",
+        "ltl",
+    ),
+    (
+        "swapped-operands",
+        "lower",
+        "Expr::Release(a, b) => kernel::Node::Release(sub(a)?, sub(b)?)",
+        "Expr::Release(a, b) => kernel::Node::Release(sub(b)?, sub(a)?)",
+        "verified:agrees_with_the_unverified_search",
+    ),
+    (
+        "wrong-destination",
+        "lower",
+        "dst.extend(edges.iter().map(|e| e.to));",
+        "dst.extend(edges.iter().map(|_| edges[0].to));",
+        "verified:agrees_with_the_unverified_search",
+    ),
+    (
+        "stopped-as-verified",
+        "lower",
+        "kernel::Outcome::Stopped => Err(watch.reason.unwrap_or(Reason::Product)),",
+        "kernel::Outcome::Stopped => Ok(Verdict::Verified),",
+        "incomplete",
+    ),
+    (
+        "growing-table-loses-entries",
+        "kernel",
+        "p.head = vec![0; 2 * p.left.len() + 1];\n    let mut i = 0;",
+        "p.head = vec![0; 2 * p.left.len() + 1];\n    let mut i = p.left.len() / 2;",
+        "lib:temporal::kernel_tests::growing_tables_keep_their_entries",
+    ),
+    (
+        "kernel-replays-open-loop",
+        "kernel",
+        "if end == entry {",
+        "if end == entry || end != entry {",
+        "lib:temporal::kernel_tests::replay_rejects_mutated_traces",
     ),
     (
         "cutoff-pass",
@@ -42,7 +111,7 @@ faults = [
     ),
     (
         "ignore-until-acceptance",
-        "product",
+        "kernel",
         "later.defer[i] = true;",
         "later.defer[i] = false;",
         "ltl",
@@ -52,6 +121,10 @@ faults = [
 
 
 def run(cwd, name):
+    # Tests are in tests/temporal.rs unless a prefix names another place.
+    suite, name = (
+        name.split(":", 1) if ":" in name.replace("::", "") else ("temporal", name)
+    )
     r = subprocess.run(
         [
             "cargo",
@@ -59,8 +132,7 @@ def run(cwd, name):
             "--offline",
             "--features",
             "temporal",
-            "--test",
-            "temporal",
+            *(["--lib"] if suite == "lib" else ["--test", suite]),
             "--",
             name,
             "--exact",

@@ -1,7 +1,7 @@
 //! The Lasso backend with its real worker, through the public API.
 //!
 //! These tests are ignored by default because the worker takes a Lean toolchain to build. They never pass
-//! without it: every one fails if the worker is missing. After `integration/lasso/setup.sh`, run
+//! without it: every one fails if the worker is missing. After `integration/lasso-worker/setup.sh`, run
 //! `cargo test --features temporal-lasso -- --include-ignored`.
 #![cfg(feature = "temporal-lasso")]
 use rand::{RngExt, SeedableRng, rngs::StdRng};

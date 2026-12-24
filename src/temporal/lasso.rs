@@ -2,7 +2,7 @@
 //!
 //! A [`Session`] hands the explored graph and the values of its predicates to a local worker process, which
 //! decides each query with Lasso alone. Rust turns the answer into a [`Verdict`] and validates every
-//! counterexample before returning it. `integration/lasso/PROTOCOL.md` specifies the representation.
+//! counterexample before returning it. `integration/lasso-worker/PROTOCOL.md` specifies the representation.
 use super::*;
 use serde::Serializer;
 use std::{
@@ -54,7 +54,7 @@ impl FromStr for Backend {
     }
 }
 
-/// How to find and run the Lasso worker. The default suits an installation made by `integration/lasso/setup.sh`.
+/// How to find and run the Lasso worker. The default suits an installation made by `integration/lasso-worker/setup.sh`.
 #[derive(Clone, Debug, Default)]
 pub struct LassoOptions {
     executable: Option<PathBuf>,

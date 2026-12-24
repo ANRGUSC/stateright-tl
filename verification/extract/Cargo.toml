@@ -1,0 +1,9 @@
+# Compiles the kernel on its own so that Charon can translate it. The source is
+# included by path from the stateright crate, not copied.
+[package]
+name = "kernel"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
