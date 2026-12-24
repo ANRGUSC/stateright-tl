@@ -22,14 +22,18 @@ namespace kernel
 
 /-- [kernel::kernel::CAP]
     Source: 'src/../../../src/temporal/kernel.rs', lines 15:0-15:33 -/
-@[global_simps, irreducible] def kernel.CAP : Std.Usize := 4294967293#usize
+@[global_simps, irreducible] def kernel.CAP : Std.Usize := 4000000000#usize
 
 /-- [kernel::kernel::TABLE]
     Source: 'src/../../../src/temporal/kernel.rs', lines 18:0-18:35 -/
 @[global_simps, irreducible] def kernel.TABLE : Std.Usize := 1000000000#usize
 
+/-- [kernel::kernel::BUCKETS]
+    Source: 'src/../../../src/temporal/kernel.rs', lines 21:0-21:30 -/
+@[global_simps, irreducible] def kernel.BUCKETS : Std.Usize := 65536#usize
+
 /-- [kernel::kernel::Graph]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 21:0-25:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 24:0-28:1
     Visibility: public -/
 structure kernel.Graph where
   roots : alloc.vec.Vec Std.Usize
@@ -37,7 +41,7 @@ structure kernel.Graph where
   dst : alloc.vec.Vec Std.Usize
 
 /-- [kernel::kernel::Class]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 28:0-32:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 31:0-35:1
     Visibility: public -/
 structure kernel.Class where
   strong : Bool
@@ -45,7 +49,7 @@ structure kernel.Class where
   taken : alloc.vec.Vec Bool
 
 /-- [kernel::kernel::Node]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 35:0-44:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 38:0-47:1
     Visibility: public -/
 @[discriminant isize]
 inductive kernel.Node where
@@ -59,7 +63,7 @@ inductive kernel.Node where
 | Release : Std.Usize → Std.Usize → kernel.Node
 
 /-- [kernel::kernel::Formula]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 47:0-51:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 50:0-54:1
     Visibility: public -/
 structure kernel.Formula where
   nodes : alloc.vec.Vec kernel.Node
@@ -67,7 +71,7 @@ structure kernel.Formula where
   atoms : alloc.vec.Vec (alloc.vec.Vec Bool)
 
 /-- [kernel::kernel::Trace]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 55:0-59:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 58:0-62:1
     Visibility: public -/
 structure kernel.Trace where
   start : Std.Usize
@@ -75,7 +79,7 @@ structure kernel.Trace where
   cycle : alloc.vec.Vec (Std.Usize × Std.Usize)
 
 /-- [kernel::kernel::Outcome]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 61:0-74:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 64:0-77:1
     Visibility: public -/
 @[discriminant isize]
 inductive kernel.Outcome where
@@ -87,20 +91,20 @@ inductive kernel.Outcome where
 | Internal : kernel.Outcome
 
 /-- [kernel::kernel::Limits]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 77:0-80:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 80:0-83:1
     Visibility: public -/
 structure kernel.Limits where
   nodes : Std.Usize
   edges : Std.Usize
 
 /-- Trait declaration: [kernel::kernel::Poll]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 83:0-85:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 86:0-88:1
     Visibility: public -/
 structure kernel.Poll (Self : Type _) where
   poll : Self → Result (Bool × Self)
 
 /-- [kernel::kernel::all_below]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 91:4-98:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 94:4-101:1 -/
 @[rust_loop]
 def kernel.all_below_loop
   (v : alloc.vec.Vec Std.Usize) (n : Std.Usize) (i : Std.Usize) :
@@ -119,14 +123,14 @@ def kernel.all_below_loop
 partial_fixpoint
 
 /-- [kernel::kernel::all_below]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 89:0-98:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 92:0-101:1 -/
 @[reducible]
 def kernel.all_below
   (v : alloc.vec.Vec Std.Usize) (n : Std.Usize) : Result Bool := do
   kernel.all_below_loop v n 0#usize
 
 /-- [kernel::kernel::ascending]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 102:4-109:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 105:4-112:1 -/
 @[rust_loop]
 def kernel.ascending_loop
   (row : alloc.vec.Vec Std.Usize) (i : Std.Usize) : Result Bool := do
@@ -148,13 +152,13 @@ def kernel.ascending_loop
 partial_fixpoint
 
 /-- [kernel::kernel::ascending]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 100:0-109:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 103:0-112:1 -/
 @[reducible]
 def kernel.ascending (row : alloc.vec.Vec Std.Usize) : Result Bool := do
   kernel.ascending_loop row 1#usize
 
 /-- [kernel::kernel::valid_graph]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 111:0-126:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 114:0-129:1 -/
 def kernel.valid_graph (g : kernel.Graph) : Result Bool := do
   let i := alloc.vec.Vec.len g.row
   if i = 0#usize
@@ -197,7 +201,7 @@ def kernel.valid_graph (g : kernel.Graph) : Result Bool := do
               else ok false
 
 /-- [kernel::kernel::valid_classes]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 133:4-140:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 136:4-143:1 -/
 @[rust_loop]
 def kernel.valid_classes_loop
   (fair : alloc.vec.Vec kernel.Class) (states : Std.Usize) (edges : Std.Usize)
@@ -224,7 +228,7 @@ def kernel.valid_classes_loop
 partial_fixpoint
 
 /-- [kernel::kernel::valid_classes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 128:0-140:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 131:0-143:1 -/
 def kernel.valid_classes
   (fair : alloc.vec.Vec kernel.Class) (states : Std.Usize) (edges : Std.Usize)
   :
@@ -236,7 +240,7 @@ def kernel.valid_classes
   else kernel.valid_classes_loop fair states edges 0#usize
 
 /-- [kernel::kernel::valid_node]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 142:0-153:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 145:0-156:1 -/
 def kernel.valid_node
   (node : kernel.Node) (i : Std.Usize) (atoms : Std.Usize) : Result Bool := do
   match node with
@@ -258,7 +262,7 @@ def kernel.valid_node
                                else ok false
 
 /-- [kernel::kernel::valid_nodes]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 157:4-164:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 160:4-167:1 -/
 @[rust_loop]
 def kernel.valid_nodes_loop
   (nodes : alloc.vec.Vec kernel.Node) (atoms : Std.Usize) (i : Std.Usize) :
@@ -279,14 +283,14 @@ def kernel.valid_nodes_loop
 partial_fixpoint
 
 /-- [kernel::kernel::valid_nodes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 155:0-164:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 158:0-167:1 -/
 @[reducible]
 def kernel.valid_nodes
   (nodes : alloc.vec.Vec kernel.Node) (atoms : Std.Usize) : Result Bool := do
   kernel.valid_nodes_loop nodes atoms 0#usize
 
 /-- [kernel::kernel::valid_atoms]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 168:4-175:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 171:4-178:1 -/
 @[rust_loop]
 def kernel.valid_atoms_loop
   (atoms : alloc.vec.Vec (alloc.vec.Vec Bool)) (edges : Std.Usize)
@@ -308,7 +312,7 @@ def kernel.valid_atoms_loop
 partial_fixpoint
 
 /-- [kernel::kernel::valid_atoms]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 166:0-175:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 169:0-178:1 -/
 @[reducible]
 def kernel.valid_atoms
   (atoms : alloc.vec.Vec (alloc.vec.Vec Bool)) (edges : Std.Usize) :
@@ -317,7 +321,7 @@ def kernel.valid_atoms
   kernel.valid_atoms_loop atoms edges 0#usize
 
 /-- [kernel::kernel::valid_formula]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 177:0-185:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 180:0-188:1 -/
 def kernel.valid_formula
   (f : kernel.Formula) (edges : Std.Usize) : Result Bool := do
   let i := alloc.vec.Vec.len f.nodes
@@ -334,56 +338,299 @@ def kernel.valid_formula
       then kernel.valid_atoms f.atoms edges
       else ok false
 
-/-- [kernel::kernel::Branch]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 195:0-204:1 -/
-structure kernel.Branch where
-  pos : Std.Usize
-  now : alloc.vec.Vec Std.U8
-  next : alloc.vec.Vec Std.U8
-  yes : alloc.vec.Vec Std.Usize
-  no : alloc.vec.Vec Std.Usize
-  defer : alloc.vec.Vec Bool
+/-- [kernel::kernel::Pairs]
+    Source: 'src/../../../src/temporal/kernel.rs', lines 194:0-199:1 -/
+structure kernel.Pairs where
+  left : alloc.vec.Vec Std.Usize
+  right : alloc.vec.Vec Std.Usize
+  head : alloc.vec.Vec Std.Usize
+  link : alloc.vec.Vec Std.Usize
 
-/-- [kernel::kernel::Leaf]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 207:0-212:1 -/
-structure kernel.Leaf where
-  next : Std.Usize
-  yes : alloc.vec.Vec Std.Usize
-  no : alloc.vec.Vec Std.Usize
-  defer : alloc.vec.Vec Bool
+/-- [kernel::kernel::new_pairs]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 201:0-208:1 -/
+def kernel.new_pairs (size : Std.Usize) : Result kernel.Pairs := do
+  let v ← alloc.vec.from_elem_global core.clone.CloneUsize 0#usize size
+  ok
+    {
+      left := (alloc.vec.Vec.new Std.Usize),
+      right := (alloc.vec.Vec.new Std.Usize),
+      head := v,
+      link := (alloc.vec.Vec.new Std.Usize)
+    }
 
-/-- [kernel::kernel::fork]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 214:0-223:1 -/
-def kernel.fork (b : kernel.Branch) : Result kernel.Branch := do
-  let v ← alloc.vec.CloneVec.clone core.clone.CloneU8 b.now
-  let v1 ← alloc.vec.CloneVec.clone core.clone.CloneU8 b.next
-  let v2 ← alloc.vec.CloneVec.clone core.clone.CloneUsize b.yes
-  let v3 ← alloc.vec.CloneVec.clone core.clone.CloneUsize b.no
-  let v4 ← alloc.vec.CloneVec.clone core.clone.CloneBool b.defer
-  ok { b with now := v, next := v1, yes := v2, no := v3, defer := v4 }
+/-- [kernel::kernel::bucket]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 210:0-212:1 -/
+def kernel.bucket
+  (p : kernel.Pairs) (a : Std.Usize) (b : Std.Usize) : Result Std.Usize := do
+  let i ← lift (core.num.Usize.wrapping_mul b 40503#usize)
+  let i1 ← lift (core.num.Usize.wrapping_add a i)
+  let i2 := alloc.vec.Vec.len p.head
+  i1 % i2
 
-/-- [kernel::kernel::want]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 226:0-235:1 -/
-def kernel.want
-  (v : alloc.vec.Vec Std.U8) (i : Std.Usize) (value : Bool) :
-  Result (Bool × (alloc.vec.Vec Std.U8))
+/-- [kernel::kernel::find_pair]: loop 0:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 217:4-224:1 -/
+@[rust_loop]
+def kernel.find_pair_loop
+  (v : alloc.vec.Vec Std.Usize) (v1 : alloc.vec.Vec Std.Usize)
+  (v2 : alloc.vec.Vec Std.Usize) (a : Std.Usize) (b : Std.Usize)
+  (i : Std.Usize) :
+  Result Std.Usize
   := do
-  let code ← if value
-               then ok 1#u8
-               else ok 2#u8
-  let old ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) v i
-  if old = 0#u8
+  if i != 0#usize
   then
-    let (_, index_mut_back) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U8) v
-        i
-    let v1 := index_mut_back code
-    ok (true, v1)
-  else ok (old = code, v)
+    let i1 ← i - 1#usize
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v
+        i1
+    if i2 = a
+    then
+      let i3 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          v1 i1
+      if i3 = b
+      then ok i1
+      else
+        let i4 ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            v2 i1
+        kernel.find_pair_loop v v1 v2 a b i4
+    else
+      let i3 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          v2 i1
+      kernel.find_pair_loop v v1 v2 a b i3
+  else ok (alloc.vec.Vec.len v)
+partial_fixpoint
+
+/-- [kernel::kernel::find_pair]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 215:0-224:1 -/
+def kernel.find_pair
+  (p : kernel.Pairs) (a : Std.Usize) (b : Std.Usize) : Result Std.Usize := do
+  let i ← kernel.bucket p a b
+  let i1 ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+      p.head i
+  kernel.find_pair_loop p.left p.right p.link a b i1
+
+/-- [kernel::kernel::add_pair]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 226:0-233:1 -/
+def kernel.add_pair
+  (p : kernel.Pairs) (a : Std.Usize) (b : Std.Usize) :
+  Result kernel.Pairs
+  := do
+  let h ← kernel.bucket p a b
+  let first ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+      p.head h
+  let v ← alloc.vec.Vec.push p.left a
+  let v1 ← alloc.vec.Vec.push p.right b
+  let v2 ← alloc.vec.Vec.push p.link first
+  let i := alloc.vec.Vec.len v
+  let (_, index_mut_back) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+      p.head h
+  let v3 := index_mut_back i
+  ok { left := v, right := v1, head := v3, link := v2 }
+
+/-- [kernel::kernel::same]: loop 0:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 240:4-247:1 -/
+@[rust_loop]
+def kernel.same_loop
+  (a : alloc.vec.Vec Std.U8) (b : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result Bool
+  := do
+  let i1 := alloc.vec.Vec.len a
+  if i < i1
+  then
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) a i
+    let i3 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) b i
+    if i2 != i3
+    then ok false
+    else let i4 ← i + 1#usize
+         kernel.same_loop a b i4
+  else ok true
+partial_fixpoint
+
+/-- [kernel::kernel::same]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 235:0-247:1 -/
+def kernel.same
+  (a : alloc.vec.Vec Std.U8) (b : alloc.vec.Vec Std.U8) : Result Bool := do
+  let i := alloc.vec.Vec.len a
+  let i1 := alloc.vec.Vec.len b
+  if i != i1
+  then ok false
+  else kernel.same_loop a b 0#usize
+
+/-- [kernel::kernel::Pool]
+    Source: 'src/../../../src/temporal/kernel.rs', lines 251:0-257:1 -/
+structure kernel.Pool where
+  items : alloc.vec.Vec (alloc.vec.Vec Std.U8)
+  zero : alloc.vec.Vec Std.Usize
+  one : alloc.vec.Vec Std.Usize
+  two : alloc.vec.Vec Std.Usize
+  item : alloc.vec.Vec Std.Usize
+
+/-- [kernel::kernel::sprout]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 259:0-264:1 -/
+def kernel.sprout (p : kernel.Pool) : Result kernel.Pool := do
+  let v ← alloc.vec.Vec.push p.zero 0#usize
+  let v1 ← alloc.vec.Vec.push p.one 0#usize
+  let v2 ← alloc.vec.Vec.push p.two 0#usize
+  let v3 ← alloc.vec.Vec.push p.item 0#usize
+  ok { p with zero := v, one := v1, two := v2, item := v3 }
+
+/-- [kernel::kernel::new_pool]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 266:0-276:1 -/
+def kernel.new_pool : Result kernel.Pool := do
+  kernel.sprout
+    {
+      items := (alloc.vec.Vec.new (alloc.vec.Vec Std.U8)),
+      zero := (alloc.vec.Vec.new Std.Usize),
+      one := (alloc.vec.Vec.new Std.Usize),
+      two := (alloc.vec.Vec.new Std.Usize),
+      item := (alloc.vec.Vec.new Std.Usize)
+    }
+
+/-- [kernel::kernel::child]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 279:0-301:1 -/
+def kernel.child
+  (p : kernel.Pool) («at» : Std.Usize) (digit : Std.U8) :
+  Result (Std.Usize × kernel.Pool)
+  := do
+  let (v, v1, v2, v3, v4, old) ←
+    if digit = 0#u8
+    then
+      do
+      let old1 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          p.zero «at»
+      ok (p.items, p.zero, p.one, p.two, p.item, old1)
+    else
+      do
+      let i ←
+        if digit = 1#u8
+        then
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            p.one «at»
+        else
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            p.two «at»
+      ok (p.items, p.zero, p.one, p.two, p.item, i)
+  if old != 0#usize
+  then ok (old, { items := v, zero := v1, one := v2, two := v3, item := v4 })
+  else
+    let new := alloc.vec.Vec.len v1
+    let p1 ←
+      kernel.sprout
+        { items := v, zero := v1, one := v2, two := v3, item := v4 }
+    if digit = 0#u8
+    then
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+          Std.Usize) p1.zero «at»
+      let v5 := index_mut_back new
+      ok (new, { p1 with zero := v5 })
+    else
+      if digit = 1#u8
+      then
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            Std.Usize) p1.one «at»
+        let v5 := index_mut_back new
+        ok (new, { p1 with one := v5 })
+      else
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            Std.Usize) p1.two «at»
+        let v5 := index_mut_back new
+        ok (new, { p1 with two := v5 })
+
+/-- [kernel::kernel::number]: loop 0:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 307:4-326:1 -/
+@[rust_loop]
+def kernel.number_loop
+  (p : kernel.Pool) (key : alloc.vec.Vec Std.U8) («at» : Std.Usize)
+  (i : Std.Usize) :
+  Result ((Option Std.Usize) × (alloc.vec.Vec (alloc.vec.Vec Std.U8)) ×
+    (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec
+    Std.Usize) × (alloc.vec.Vec Std.Usize))
+  := do
+  let i1 := alloc.vec.Vec.len key
+  if i < i1
+  then
+    let i2 := alloc.vec.Vec.len p.zero
+    if i2 >= kernel.CAP
+    then ok (none, p.items, p.zero, p.one, p.two, p.item)
+    else
+      let i3 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) key
+          i
+      let (at1, p1) ← kernel.child p «at» i3
+      let i4 ← i + 1#usize
+      kernel.number_loop p1 key at1 i4
+  else
+    let found ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        p.item «at»
+    if found != 0#usize
+    then
+      let i2 ← found - 1#usize
+      let v ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+          (alloc.vec.Vec Std.U8)) p.items i2
+      let b ← kernel.same v key
+      if b
+      then ok (some i2, p.items, p.zero, p.one, p.two, p.item)
+      else
+        let i3 := alloc.vec.Vec.len p.items
+        if i3 >= kernel.CAP
+        then ok (none, p.items, p.zero, p.one, p.two, p.item)
+        else
+          let v1 ← alloc.vec.Vec.push p.items key
+          let i4 := alloc.vec.Vec.len v1
+          let (_, index_mut_back) ←
+            alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+              Std.Usize) p.item «at»
+          let i5 := alloc.vec.Vec.len v1
+          let i6 ← i5 - 1#usize
+          let v2 := index_mut_back i4
+          ok (some i6, v1, p.zero, p.one, p.two, v2)
+    else
+      let i2 := alloc.vec.Vec.len p.items
+      if i2 >= kernel.CAP
+      then ok (none, p.items, p.zero, p.one, p.two, p.item)
+      else
+        let v ← alloc.vec.Vec.push p.items key
+        let i3 := alloc.vec.Vec.len v
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            Std.Usize) p.item «at»
+        let i4 := alloc.vec.Vec.len v
+        let i5 ← i4 - 1#usize
+        let v1 := index_mut_back i3
+        ok (some i5, v, p.zero, p.one, p.two, v1)
+partial_fixpoint
+
+/-- [kernel::kernel::number]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 304:0-326:1 -/
+def kernel.number
+  (p : kernel.Pool) (key : alloc.vec.Vec Std.U8) :
+  Result ((Option Std.Usize) × kernel.Pool)
+  := do
+  let (o, v, v1, v2, v3, v4) ← kernel.number_loop p key 0#usize 0#usize
+  ok (o, { items := v, zero := v1, one := v2, two := v3, item := v4 })
+
+/-- [kernel::kernel::code]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 334:0-336:1 -/
+def kernel.code (value : Bool) : Result Std.U8 := do
+  if value
+  then ok 1#u8
+  else ok 2#u8
 
 /-- [kernel::kernel::plain_node]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 238:0-249:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 339:0-350:1 -/
 def kernel.plain_node
   (node : kernel.Node) (plain : alloc.vec.Vec Bool) : Result Bool := do
   match node with
@@ -410,7 +657,7 @@ def kernel.plain_node
   | kernel.Node.Release _ _ => ok false
 
 /-- [kernel::kernel::plain_nodes]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 254:4-258:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 355:4-359:5 -/
 @[rust_loop]
 def kernel.plain_nodes_loop
   (nodes : alloc.vec.Vec kernel.Node) (plain : alloc.vec.Vec Bool)
@@ -423,22 +670,22 @@ def kernel.plain_nodes_loop
     let n ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Node)
         nodes i
-    let p ← kernel.plain_node n plain
-    let plain1 ← alloc.vec.Vec.push plain p
+    let v ← kernel.plain_node n plain
+    let plain1 ← alloc.vec.Vec.push plain v
     let i2 ← i + 1#usize
     kernel.plain_nodes_loop nodes plain1 i2
   else ok plain
 partial_fixpoint
 
 /-- [kernel::kernel::plain_nodes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 251:0-260:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 352:0-361:1 -/
 @[reducible]
 def kernel.plain_nodes
   (nodes : alloc.vec.Vec kernel.Node) : Result (alloc.vec.Vec Bool) := do
   kernel.plain_nodes_loop nodes (alloc.vec.Vec.new Bool) 0#usize
 
 /-- [kernel::kernel::eventual_node]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 262:0-273:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 364:0-375:1 -/
 def kernel.eventual_node (node : kernel.Node) : Result Bool := do
   match node with
   | kernel.Node.Const _ => ok false
@@ -451,7 +698,7 @@ def kernel.eventual_node (node : kernel.Node) : Result Bool := do
   | kernel.Node.Release _ _ => ok true
 
 /-- [kernel::kernel::eventual_nodes]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 278:4-281:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 380:4-383:5 -/
 @[rust_loop]
 def kernel.eventual_nodes_loop
   (nodes : alloc.vec.Vec kernel.Node) (out : alloc.vec.Vec Bool)
@@ -472,181 +719,339 @@ def kernel.eventual_nodes_loop
 partial_fixpoint
 
 /-- [kernel::kernel::eventual_nodes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 275:0-283:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 377:0-385:1 -/
 @[reducible]
 def kernel.eventual_nodes
   (nodes : alloc.vec.Vec kernel.Node) : Result (alloc.vec.Vec Bool) := do
   kernel.eventual_nodes_loop nodes (alloc.vec.Vec.new Bool) 0#usize
 
-/-- [kernel::kernel::exclude]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 287:0-293:1 -/
-def kernel.exclude
-  (plain : alloc.vec.Vec Bool) (b : kernel.Branch) (i : Std.Usize)
+/-- [kernel::kernel::read_node]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 388:0-399:1 -/
+def kernel.read_node
+  (f : kernel.Formula) (i : Std.Usize) (e : Std.Usize)
+  (val : alloc.vec.Vec Std.U8) :
+  Result Bool
+  := do
+  let n ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Node)
+      f.nodes i
+  match n with
+  | kernel.Node.Const v => ok v
+  | kernel.Node.Atom a =>
+    let v ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
+        Bool)) f.atoms a
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) v e
+  | kernel.Node.Not a =>
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) val a
+    ok (i1 != 1#u8)
+  | kernel.Node.And a b =>
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) val a
+    if i1 = 1#u8
+    then
+      let i2 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) val
+          b
+      ok (i2 = 1#u8)
+    else ok false
+  | kernel.Node.Or a b =>
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) val a
+    if i1 = 1#u8
+    then ok true
+    else
+      let i2 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) val
+          b
+      ok (i2 = 1#u8)
+  | kernel.Node.Next _ => ok false
+  | kernel.Node.Until _ _ => ok false
+  | kernel.Node.Release _ _ => ok false
+
+/-- [kernel::kernel::read_letter]: loop 0:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 404:4-412:5 -/
+@[rust_loop]
+def kernel.read_letter_loop
+  (f : kernel.Formula) (plain : alloc.vec.Vec Bool) (e : Std.Usize)
+  (val : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  let i1 := alloc.vec.Vec.len f.nodes
+  if i < i1
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) plain i
+    let v ←
+      if b
+      then do
+           let b1 ← kernel.read_node f i e val
+           kernel.code b1
+      else ok 0#u8
+    let val1 ← alloc.vec.Vec.push val v
+    let i2 ← i + 1#usize
+    kernel.read_letter_loop f plain e val1 i2
+  else ok val
+partial_fixpoint
+
+/-- [kernel::kernel::read_letter]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 401:0-414:1 -/
+@[reducible]
+def kernel.read_letter
+  (f : kernel.Formula) (plain : alloc.vec.Vec Bool) (e : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  kernel.read_letter_loop f plain e (alloc.vec.Vec.new Std.U8) 0#usize
+
+/-- [kernel::kernel::read_letters]: loop 0:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 426:4-438:1 -/
+@[rust_loop]
+def kernel.read_letters_loop
+  {P : Type _} (PollInst : kernel.Poll P) (f : kernel.Formula)
+  (plain : alloc.vec.Vec Bool) (edges : Std.Usize) (pool : kernel.Pool)
+  (poll : P) (out : alloc.vec.Vec Std.Usize) (e : Std.Usize) :
+  Result ((Option (alloc.vec.Vec Std.Usize)) × kernel.Pool × P)
+  := do
+  if e < edges
+  then
+    let (b, poll1) ← PollInst.poll poll
+    if b
+    then
+      let val ← kernel.read_letter f plain e
+      let (o, pool1) ← kernel.number pool val
+      match o with
+      | none => ok (none, pool1, poll1)
+      | some a =>
+        let out1 ← alloc.vec.Vec.push out a
+        let e1 ← e + 1#usize
+        kernel.read_letters_loop PollInst f plain edges pool1 poll1 out1 e1
+    else ok (none, pool, poll1)
+  else ok (some out, pool, poll)
+partial_fixpoint
+
+/-- [kernel::kernel::read_letters]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 417:0-438:1 -/
+@[reducible]
+def kernel.read_letters
+  {P : Type _} (PollInst : kernel.Poll P) (f : kernel.Formula)
+  (plain : alloc.vec.Vec Bool) (edges : Std.Usize) (pool : kernel.Pool)
+  (poll : P) :
+  Result ((Option (alloc.vec.Vec Std.Usize)) × kernel.Pool × P)
+  := do
+  kernel.read_letters_loop PollInst f plain edges pool poll (alloc.vec.Vec.new
+    Std.Usize) 0#usize
+
+/-- [kernel::kernel::Branch]
+    Source: 'src/../../../src/temporal/kernel.rs', lines 446:0-452:1 -/
+structure kernel.Branch where
+  pos : Std.Usize
+  now : alloc.vec.Vec Std.U8
+  next : alloc.vec.Vec Std.U8
+  defer : alloc.vec.Vec Bool
+
+/-- [kernel::kernel::Leaf]
+    Source: 'src/../../../src/temporal/kernel.rs', lines 455:0-458:1 -/
+structure kernel.Leaf where
+  next : Std.Usize
+  defer : alloc.vec.Vec Bool
+
+/-- [kernel::kernel::fork]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 460:0-467:1 -/
+def kernel.fork (b : kernel.Branch) : Result kernel.Branch := do
+  let v ← alloc.vec.CloneVec.clone core.clone.CloneU8 b.now
+  let v1 ← alloc.vec.CloneVec.clone core.clone.CloneU8 b.next
+  let v2 ← alloc.vec.CloneVec.clone core.clone.CloneBool b.defer
+  ok { b with now := v, next := v1, defer := v2 }
+
+/-- [kernel::kernel::want]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 470:0-479:1 -/
+def kernel.want
+  (v : alloc.vec.Vec Std.U8) (i : Std.Usize) (value : Bool) :
+  Result (Bool × (alloc.vec.Vec Std.U8))
+  := do
+  let new ← kernel.code value
+  let old ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) v i
+  if old = 0#u8
+  then
+    let (_, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U8) v
+        i
+    let v1 := index_mut_back new
+    ok (true, v1)
+  else ok (old = new, v)
+
+/-- [kernel::kernel::need]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 482:0-488:1 -/
+def kernel.need
+  (letter : alloc.vec.Vec Std.U8) (b : kernel.Branch) (i : Std.Usize)
   (value : Bool) :
   Result (Bool × kernel.Branch)
   := do
-  let b1 ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) plain i
-  if b1
-  then
-    let (b2, v) ← kernel.want b.now i (¬ value)
-    ok (b2, { b with now := v })
-  else ok (true, b)
+  let i1 ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) letter i
+  if i1 = 0#u8
+  then let (b1, v) ← kernel.want b.now i value
+       ok (b1, { b with now := v })
+  else let i2 ← kernel.code value
+       ok (i1 = i2, b)
 
 /-- [kernel::kernel::both]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 296:0-302:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 490:0-496:1 -/
 def kernel.both
-  (b : kernel.Branch) (l : Std.Usize) (r : Std.Usize) (value : Bool) :
+  (letter : alloc.vec.Vec Std.U8) (b : kernel.Branch) (l : Std.Usize)
+  (r : Std.Usize) (value : Bool) :
   Result (Bool × kernel.Branch)
   := do
-  let (b1, v) ← kernel.want b.now l value
+  let (b1, b2) ← kernel.need letter b l value
   if b1
-  then let (b2, v1) ← kernel.want v r value
-       ok (b2, { b with now := v1 })
-  else ok (false, { b with now := v })
+  then kernel.need letter b2 r value
+  else ok (false, b2)
 
 /-- [kernel::kernel::either]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 305:0-320:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 500:0-515:1 -/
 def kernel.either
-  (plain : alloc.vec.Vec Bool) (b : kernel.Branch) (l : Std.Usize)
+  (letter : alloc.vec.Vec Std.U8) (b : kernel.Branch) (l : Std.Usize)
   (r : Std.Usize) (value : Bool) (work : alloc.vec.Vec kernel.Branch) :
   Result (Bool × kernel.Branch × (alloc.vec.Vec kernel.Branch))
   := do
-  let other ← kernel.fork b
-  let (b1, other1) ← kernel.exclude plain other l value
+  let i ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) letter l
+  let i1 ← kernel.code value
   let work1 ←
-    if b1
+    if i != i1
     then
       do
-      let (b2, v) ← kernel.want other1.now r value
-      if b2
-      then alloc.vec.Vec.push work { other1 with now := v }
+      let other ← kernel.fork b
+      let (b1, other1) ← kernel.need letter other r value
+      if b1
+      then alloc.vec.Vec.push work other1
       else ok work
     else ok work
-  let (b2, v) ← kernel.want b.now l value
-  ok (b2, { b with now := v }, work1)
+  let (b1, b2) ← kernel.need letter b l value
+  ok (b1, b2, work1)
 
 /-- [kernel::kernel::until]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 324:0-343:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 519:0-538:1 -/
 def kernel.until
-  (plain : alloc.vec.Vec Bool) (b : kernel.Branch) (i : Std.Usize)
+  (letter : alloc.vec.Vec Std.U8) (b : kernel.Branch) (i : Std.Usize)
   (l : Std.Usize) (r : Std.Usize) (value : Bool)
   (work : alloc.vec.Vec kernel.Branch) :
   Result (Bool × kernel.Branch × (alloc.vec.Vec kernel.Branch))
   := do
-  let later ← kernel.fork b
-  let (b1, later1) ← kernel.exclude plain later r value
+  let i1 ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) letter r
+  let i2 ← kernel.code value
   let work1 ←
-    if b1
+    if i1 != i2
     then
       do
-      let (b2, v) ← kernel.want later1.now l value
-      if b2
+      let later ← kernel.fork b
+      let (b1, later1) ← kernel.need letter later l value
+      if b1
       then
-        let (b3, v1) ← kernel.want later1.next i value
-        if b3
+        let (b2, v) ← kernel.want later1.next i value
+        if b2
         then
           let (_, index_mut_back) ←
             alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
               Bool) later1.defer i
-          let v2 := index_mut_back true
-          alloc.vec.Vec.push work
-            { later1 with now := v, next := v1, defer := v2 }
+          let v1 := index_mut_back true
+          alloc.vec.Vec.push work { later1 with next := v, defer := v1 }
         else ok work
       else ok work
     else ok work
-  let (b2, v) ← kernel.want b.now r value
-  ok (b2, { b with now := v }, work1)
+  let (b1, b2) ← kernel.need letter b r value
+  ok (b1, b2, work1)
 
 /-- [kernel::kernel::release]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 347:0-367:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 542:0-562:1 -/
 def kernel.release
-  (plain : alloc.vec.Vec Bool) (b : kernel.Branch) (i : Std.Usize)
+  (letter : alloc.vec.Vec Std.U8) (b : kernel.Branch) (i : Std.Usize)
   (l : Std.Usize) (r : Std.Usize) (value : Bool)
   (work : alloc.vec.Vec kernel.Branch) :
   Result (Bool × kernel.Branch × (alloc.vec.Vec kernel.Branch))
   := do
-  let (b1, v) ← kernel.want b.now r value
+  let (b1, b2) ← kernel.need letter b r value
   if b1
   then
-    let later ← kernel.fork { b with now := v }
-    let (b2, later1) ← kernel.exclude plain later l value
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) letter
+        l
+    let i2 ← kernel.code value
     let work1 ←
-      if b2
+      if i1 != i2
       then
         do
-        let (b3, v1) ← kernel.want later1.next i value
+        let later ← kernel.fork b2
+        let (b3, v) ← kernel.want later.next i value
         if b3
-        then alloc.vec.Vec.push work { later1 with next := v1 }
+        then alloc.vec.Vec.push work { later with next := v }
         else ok work
       else ok work
-    let (b3, v1) ← kernel.want v l value
-    ok (b3, { b with now := v1 }, work1)
-  else ok (false, { b with now := v }, work)
+    let (b3, b4) ← kernel.need letter b2 l value
+    ok (b3, b4, work1)
+  else ok (false, b2, work)
 
 /-- [kernel::kernel::resolve]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 370:0-420:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 565:0-610:1 -/
 def kernel.resolve
-  (nodes : alloc.vec.Vec kernel.Node) (plain : alloc.vec.Vec Bool)
+  (nodes : alloc.vec.Vec kernel.Node) (letter : alloc.vec.Vec Std.U8)
   (b : kernel.Branch) (work : alloc.vec.Vec kernel.Branch) :
   Result (Bool × kernel.Branch × (alloc.vec.Vec kernel.Branch))
   := do
   let i ← b.pos - 1#usize
-  let code ←
+  let wanted ←
     alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) b.now i
-  if code = 0#u8
+  if wanted = 0#u8
   then ok (true, { b with pos := i }, work)
   else
-    let b1 ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) plain i
-    if b1
-    then
-      if code = 1#u8
-      then
-        let v ← alloc.vec.Vec.push b.yes i
-        ok (true, { b with pos := i, yes := v }, work)
-      else
-        let v ← alloc.vec.Vec.push b.no i
-        ok (true, { b with pos := i, no := v }, work)
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) letter
+        i
+    if i1 != 0#u8
+    then ok (i1 = wanted, { b with pos := i }, work)
     else
       let n ←
         alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Node)
           nodes i
       match n with
-      | kernel.Node.Const _ => ok (true, { b with pos := i }, work)
-      | kernel.Node.Atom _ => ok (true, { b with pos := i }, work)
+      | kernel.Node.Const _ => ok (false, { b with pos := i }, work)
+      | kernel.Node.Atom _ => ok (false, { b with pos := i }, work)
       | kernel.Node.Not a =>
-        let (b2, v) ← kernel.want b.now a (¬ (code = 1#u8))
-        ok (b2, { b with pos := i, now := v }, work)
+        let (b1, b2) ←
+          kernel.need letter { b with pos := i } a (¬ (wanted = 1#u8))
+        ok (b1, b2, work)
       | kernel.Node.And l r =>
-        if code = 1#u8
+        if wanted = 1#u8
         then
-          let (b2, b3) ← kernel.both { b with pos := i } l r true
-          ok (b2, b3, work)
-        else kernel.either plain { b with pos := i } l r false work
+          let (b1, b2) ← kernel.both letter { b with pos := i } l r true
+          ok (b1, b2, work)
+        else kernel.either letter { b with pos := i } l r false work
       | kernel.Node.Or l r =>
-        if code = 1#u8
-        then kernel.either plain { b with pos := i } l r true work
+        if wanted = 1#u8
+        then kernel.either letter { b with pos := i } l r true work
         else
-          let (b2, b3) ← kernel.both { b with pos := i } l r false
-          ok (b2, b3, work)
+          let (b1, b2) ← kernel.both letter { b with pos := i } l r false
+          ok (b1, b2, work)
       | kernel.Node.Next a =>
-        let (b2, v) ← kernel.want b.next a (code = 1#u8)
-        ok (b2, { b with pos := i, next := v }, work)
+        let (b1, v) ← kernel.want b.next a (wanted = 1#u8)
+        ok (b1, { b with pos := i, next := v }, work)
       | kernel.Node.Until l r =>
-        if code = 1#u8
-        then kernel.until plain { b with pos := i } i l r true work
-        else kernel.release plain { b with pos := i } i l r false work
+        if wanted = 1#u8
+        then kernel.until letter { b with pos := i } i l r true work
+        else kernel.release letter { b with pos := i } i l r false work
       | kernel.Node.Release l r =>
-        if code = 1#u8
-        then kernel.release plain { b with pos := i } i l r true work
-        else kernel.until plain { b with pos := i } i l r false work
+        if wanted = 1#u8
+        then kernel.release letter { b with pos := i } i l r true work
+        else kernel.until letter { b with pos := i } i l r false work
 
 /-- [kernel::kernel::finish]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 424:4-433:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 614:4-623:1 -/
 @[rust_loop]
 def kernel.finish_loop
-  (nodes : alloc.vec.Vec kernel.Node) (plain : alloc.vec.Vec Bool)
+  (nodes : alloc.vec.Vec kernel.Node) (letter : alloc.vec.Vec Std.U8)
   (b : kernel.Branch) (work : alloc.vec.Vec kernel.Branch) :
   Result (Bool × kernel.Branch × (alloc.vec.Vec kernel.Branch))
   := do
@@ -656,511 +1061,223 @@ def kernel.finish_loop
     if i >= kernel.CAP
     then ok (false, b, work)
     else
-      let (b1, b2, work1) ← kernel.resolve nodes plain b work
+      let (b1, b2, work1) ← kernel.resolve nodes letter b work
       if b1
-      then kernel.finish_loop nodes plain b2 work1
+      then kernel.finish_loop nodes letter b2 work1
       else ok (false, b2, work1)
   else ok (true, b, work)
 partial_fixpoint
 
 /-- [kernel::kernel::finish]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 423:0-433:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 613:0-623:1 -/
 @[reducible]
 def kernel.finish
-  (nodes : alloc.vec.Vec kernel.Node) (plain : alloc.vec.Vec Bool)
+  (nodes : alloc.vec.Vec kernel.Node) (letter : alloc.vec.Vec Std.U8)
   (b : kernel.Branch) (work : alloc.vec.Vec kernel.Branch) :
   Result (Bool × kernel.Branch × (alloc.vec.Vec kernel.Branch))
   := do
-  kernel.finish_loop nodes plain b work
-
-/-- [kernel::kernel::same]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 440:4-447:1 -/
-@[rust_loop]
-def kernel.same_loop
-  (a : alloc.vec.Vec Std.U8) (b : alloc.vec.Vec Std.U8) (i : Std.Usize) :
-  Result Bool
-  := do
-  let i1 := alloc.vec.Vec.len a
-  if i < i1
-  then
-    let i2 ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) a i
-    let i3 ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U8) b i
-    if i2 != i3
-    then ok false
-    else let i4 ← i + 1#usize
-         kernel.same_loop a b i4
-  else ok true
-partial_fixpoint
-
-/-- [kernel::kernel::same]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 435:0-447:1 -/
-def kernel.same
-  (a : alloc.vec.Vec Std.U8) (b : alloc.vec.Vec Std.U8) : Result Bool := do
-  let i := alloc.vec.Vec.len a
-  let i1 := alloc.vec.Vec.len b
-  if i != i1
-  then ok false
-  else kernel.same_loop a b 0#usize
-
-/-- [kernel::kernel::find_set]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 452:4-459:1 -/
-@[rust_loop]
-def kernel.find_set_loop
-  (sets : alloc.vec.Vec (alloc.vec.Vec Std.U8)) (set : alloc.vec.Vec Std.U8)
-  (i : Std.Usize) :
-  Result Std.Usize
-  := do
-  let i1 := alloc.vec.Vec.len sets
-  if i < i1
-  then
-    let v ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
-        Std.U8)) sets i
-    let b ← kernel.same v set
-    if b
-    then ok i
-    else let i2 ← i + 1#usize
-         kernel.find_set_loop sets set i2
-  else ok i
-partial_fixpoint
-
-/-- [kernel::kernel::find_set]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 450:0-459:1 -/
-@[reducible]
-def kernel.find_set
-  (sets : alloc.vec.Vec (alloc.vec.Vec Std.U8)) (set : alloc.vec.Vec Std.U8) :
-  Result Std.Usize
-  := do
-  kernel.find_set_loop sets set 0#usize
+  kernel.finish_loop nodes letter b work
 
 /-- [kernel::kernel::Tableau]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 462:0-470:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 627:0-636:1 -/
 structure kernel.Tableau where
-  plain : alloc.vec.Vec Bool
   eventual : alloc.vec.Vec Bool
-  sets : alloc.vec.Vec (alloc.vec.Vec Std.U8)
-  ready : alloc.vec.Vec Bool
-  leaves : alloc.vec.Vec (alloc.vec.Vec kernel.Leaf)
+  letters : kernel.Pool
+  letter : alloc.vec.Vec Std.Usize
+  sets : kernel.Pool
+  cases : kernel.Pairs
+  first : alloc.vec.Vec Std.Usize
+  leaves : alloc.vec.Vec kernel.Leaf
 
-/-- [kernel::kernel::prepare]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 489:4-520:1 -/
+/-- [kernel::kernel::resolve_all]: loop 0:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 655:4-676:1 -/
 @[rust_loop]
-def kernel.prepare_loop
+def kernel.resolve_all_loop
   {P : Type _} (PollInst : kernel.Poll P) (nodes : alloc.vec.Vec kernel.Node)
-  (v : alloc.vec.Vec Bool) (v1 : alloc.vec.Vec (alloc.vec.Vec Std.U8))
-  (v2 : alloc.vec.Vec Bool) (v3 : alloc.vec.Vec (alloc.vec.Vec kernel.Leaf))
-  (q : Std.Usize) (poll : P) (work : alloc.vec.Vec kernel.Branch)
-  (leaves : alloc.vec.Vec kernel.Leaf) (i : Std.Usize) :
-  Result (Bool × (alloc.vec.Vec (alloc.vec.Vec Std.U8)) × (alloc.vec.Vec
-    Bool) × (alloc.vec.Vec (alloc.vec.Vec kernel.Leaf)) × P)
+  (p : kernel.Pool) (p1 : kernel.Pool) (v : alloc.vec.Vec kernel.Leaf)
+  (a : Std.Usize) (poll : P) (work : alloc.vec.Vec kernel.Branch)
+  (i : Std.Usize) :
+  Result (Bool × kernel.Pool × kernel.Pool × (alloc.vec.Vec kernel.Leaf) ×
+    P)
   := do
   let i1 := alloc.vec.Vec.len work
   if i < i1
   then
-    let i2 := alloc.vec.Vec.len work
-    if i2 >= kernel.CAP
-    then ok (false, v1, v2, v3, poll)
-    else
-      let i3 := alloc.vec.Vec.len v1
-      if i3 >= kernel.CAP
-      then ok (false, v1, v2, v3, poll)
+    let (b, poll1) ← PollInst.poll poll
+    if b
+    then
+      let b1 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+          kernel.Branch) work i
+      let b2 ← kernel.fork b1
+      let v1 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+          (alloc.vec.Vec Std.U8)) p.items a
+      let (live, b3, work1) ← kernel.finish nodes v1 b2 work
+      let i2 := alloc.vec.Vec.len work1
+      if i2 >= kernel.CAP
+      then ok (false, p, p1, v, poll1)
       else
-        let (b, poll1) ← PollInst.poll poll
-        if b
-        then
-          let b1 ←
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-              kernel.Branch) work i
-          let b2 ← kernel.fork b1
-          let (live, b3, work1) ← kernel.finish nodes v b2 work
-          let i4 := alloc.vec.Vec.len work1
-          if i4 >= kernel.CAP
-          then ok (false, v1, v2, v3, poll1)
+        let i3 := alloc.vec.Vec.len v
+        if i3 >= kernel.CAP
+        then ok (false, p, p1, v, poll1)
+        else
+          if live
+          then
+            let (o, p2) ← kernel.number p1 b3.next
+            match o with
+            | none => ok (false, p, p2, v, poll1)
+            | some next =>
+              let v2 ←
+                alloc.vec.Vec.push v ({ next, defer := b3.defer } :
+                  kernel.Leaf)
+              let i4 ← i + 1#usize
+              kernel.resolve_all_loop PollInst nodes p p2 v2 a poll1 work1 i4
           else
-            let (v4, v5, v6, poll2, leaves1) ←
-              if live
-              then
-                do
-                let next ← kernel.find_set v1 b3.next
-                let i5 := alloc.vec.Vec.len v1
-                let (v7, v8, v9) ←
-                  if next = i5
-                  then
-                    do
-                    let v10 ← alloc.vec.Vec.push v1 b3.next
-                    let v11 ← alloc.vec.Vec.push v2 false
-                    let v12 ←
-                      alloc.vec.Vec.push v3 (alloc.vec.Vec.new kernel.Leaf)
-                    ok (v10, v11, v12)
-                  else ok (v1, v2, v3)
-                let leaves2 ←
-                  alloc.vec.Vec.push leaves
-                    ({ next, yes := b3.yes, no := b3.no, defer := b3.defer } :
-                    kernel.Leaf)
-                ok (v7, v8, v9, poll1, leaves2)
-              else ok (v1, v2, v3, poll1, leaves)
-            let i5 ← i + 1#usize
-            kernel.prepare_loop PollInst nodes v v4 v5 v6 q poll2 work1 leaves1
-              i5
-        else ok (false, v1, v2, v3, poll1)
-  else
-    let (_, index_mut_back) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
-        (alloc.vec.Vec kernel.Leaf)) v3 q
-    let (_, index_mut_back1) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool) v2 q
-    let v4 := index_mut_back1 true
-    let v5 := index_mut_back leaves
-    ok (true, v1, v4, v5, poll)
+            let i4 ← i + 1#usize
+            kernel.resolve_all_loop PollInst nodes p p1 v a poll1 work1 i4
+    else ok (false, p, p1, v, poll1)
+  else ok (true, p, p1, v, poll)
 partial_fixpoint
 
-/-- [kernel::kernel::prepare]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 473:0-520:1 -/
-def kernel.prepare
+/-- [kernel::kernel::resolve_all]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 639:0-676:1 -/
+def kernel.resolve_all
   {P : Type _} (PollInst : kernel.Poll P) (nodes : alloc.vec.Vec kernel.Node)
-  (t : kernel.Tableau) (q : Std.Usize) (poll : P) :
+  (t : kernel.Tableau) (q : Std.Usize) (a : Std.Usize) (poll : P) :
   Result (Bool × kernel.Tableau × P)
   := do
-  let b ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) t.ready q
-  if b
-  then ok (true, t, poll)
-  else
-    let m := alloc.vec.Vec.len nodes
-    let v ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
-        Std.U8)) t.sets q
-    let v1 ← alloc.vec.CloneVec.clone core.clone.CloneU8 v
-    let v2 ← alloc.vec.from_elem_global core.clone.CloneU8 0#u8 m
-    let v3 ← alloc.vec.from_elem_global core.clone.CloneBool false m
-    let work ←
-      alloc.vec.Vec.push (alloc.vec.Vec.new kernel.Branch)
-        ({
-           pos := m,
-           now := v1,
-           next := v2,
-           yes := (alloc.vec.Vec.new Std.Usize),
-           no := (alloc.vec.Vec.new Std.Usize),
-           defer := v3
-         } : kernel.Branch)
-    let (b1, v4, v5, v6, poll1) ←
-      kernel.prepare_loop PollInst nodes t.plain t.sets t.ready t.leaves q poll
-        work (alloc.vec.Vec.new kernel.Leaf) 0#usize
-    ok (b1, { t with sets := v4, ready := v5, leaves := v6 }, poll1)
+  let m := alloc.vec.Vec.len nodes
+  let v ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
+      Std.U8)) t.sets.items q
+  let v1 ← alloc.vec.CloneVec.clone core.clone.CloneU8 v
+  let v2 ← alloc.vec.from_elem_global core.clone.CloneU8 0#u8 m
+  let v3 ← alloc.vec.from_elem_global core.clone.CloneBool false m
+  let work ←
+    alloc.vec.Vec.push (alloc.vec.Vec.new kernel.Branch)
+      ({ pos := m, now := v1, next := v2, defer := v3 } : kernel.Branch)
+  let (b, p, p1, v4, poll1) ←
+    kernel.resolve_all_loop PollInst nodes t.letters t.sets t.leaves a poll
+      work 0#usize
+  ok (b, { t with letters := p, sets := p1, leaves := v4 }, poll1)
 
-/-- [kernel::kernel::letter]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 526:4-543:5 -/
-@[rust_loop]
-def kernel.letter_loop
-  (f : kernel.Formula) (plain : alloc.vec.Vec Bool) (e : Std.Usize)
-  (val : alloc.vec.Vec Bool) (i : Std.Usize) :
-  Result (alloc.vec.Vec Bool)
+/-- [kernel::kernel::case]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 680:0-699:1 -/
+def kernel.case
+  {P : Type _} (PollInst : kernel.Poll P) (nodes : alloc.vec.Vec kernel.Node)
+  (t : kernel.Tableau) (q : Std.Usize) (a : Std.Usize) (poll : P) :
+  Result ((Option Std.Usize) × kernel.Tableau × P)
   := do
-  let i1 := alloc.vec.Vec.len f.nodes
-  if i < i1
+  let c ← kernel.find_pair t.cases q a
+  let i := alloc.vec.Vec.len t.cases.left
+  if c = i
   then
-    let b ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) plain i
-    let v ←
+    if c >= kernel.CAP
+    then ok (none, t, poll)
+    else
+      let (b, t1, poll1) ← kernel.resolve_all PollInst nodes t q a poll
       if b
       then
-        do
-        let n ←
-          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-            kernel.Node) f.nodes i
-        match n with
-        | kernel.Node.Const v1 => ok v1
-        | kernel.Node.Atom a =>
-          let v1 ←
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-              (alloc.vec.Vec Bool)) f.atoms a
-          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) v1 e
-        | kernel.Node.Not a =>
-          let b1 ←
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
-              val a
-          ok (¬ b1)
-        | kernel.Node.And a b1 =>
-          let b2 ←
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
-              val a
-          if b2
-          then
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
-              val b1
-          else ok false
-        | kernel.Node.Or a b1 =>
-          let b2 ←
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
-              val a
-          if b2
-          then ok true
-          else
-            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
-              val b1
-        | kernel.Node.Next _ => ok false
-        | kernel.Node.Until _ _ => ok false
-        | kernel.Node.Release _ _ => ok false
-      else ok false
-    let val1 ← alloc.vec.Vec.push val v
-    let i2 ← i + 1#usize
-    kernel.letter_loop f plain e val1 i2
-  else ok val
-partial_fixpoint
-
-/-- [kernel::kernel::letter]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 523:0-545:1 -/
-@[reducible]
-def kernel.letter
-  (f : kernel.Formula) (plain : alloc.vec.Vec Bool) (e : Std.Usize) :
-  Result (alloc.vec.Vec Bool)
-  := do
-  kernel.letter_loop f plain e (alloc.vec.Vec.new Bool) 0#usize
-
-/-- [kernel::kernel::all_are]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 549:4-556:1 -/
-@[rust_loop]
-def kernel.all_are_loop
-  (val : alloc.vec.Vec Bool) (list : alloc.vec.Vec Std.Usize) (value : Bool)
-  (i : Std.Usize) :
-  Result Bool
-  := do
-  let i1 := alloc.vec.Vec.len list
-  if i < i1
-  then
-    let i2 ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-        list i
-    let b ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) val i2
-    if b != value
-    then ok false
-    else let i3 ← i + 1#usize
-         kernel.all_are_loop val list value i3
-  else ok true
-partial_fixpoint
-
-/-- [kernel::kernel::all_are]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 547:0-556:1 -/
-@[reducible]
-def kernel.all_are
-  (val : alloc.vec.Vec Bool) (list : alloc.vec.Vec Std.Usize) (value : Bool) :
-  Result Bool
-  := do
-  kernel.all_are_loop val list value 0#usize
+        let p ← kernel.add_pair t1.cases q a
+        let i1 := alloc.vec.Vec.len t1.leaves
+        let v ← alloc.vec.Vec.push t1.first i1
+        ok (some c, { t1 with cases := p, first := v }, poll1)
+      else ok (none, t1, poll1)
+  else ok (some c, t, poll)
 
 /-- [kernel::kernel::Product]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 561:0-576:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 704:0-715:1 -/
 structure kernel.Product where
-  state : alloc.vec.Vec Std.Usize
-  set : alloc.vec.Vec Std.Usize
+  pairs : kernel.Pairs
   via : alloc.vec.Vec Std.Usize
   parent : alloc.vec.Vec Std.Usize
   row : alloc.vec.Vec Std.Usize
   dst : alloc.vec.Vec Std.Usize
   edge : alloc.vec.Vec Std.Usize
   leaf : alloc.vec.Vec Std.Usize
-  head : alloc.vec.Vec Std.Usize
-  link : alloc.vec.Vec Std.Usize
-
-/-- [kernel::kernel::find_node]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 581:4-588:1 -/
-@[rust_loop]
-def kernel.find_node_loop
-  (v : alloc.vec.Vec Std.Usize) (v1 : alloc.vec.Vec Std.Usize)
-  (v2 : alloc.vec.Vec Std.Usize) (q : Std.Usize) (i : Std.Usize) :
-  Result Std.Usize
-  := do
-  if i != 0#usize
-  then
-    let i1 ← i - 1#usize
-    let i2 ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v1
-        i1
-    if i2 = q
-    then ok i1
-    else
-      let i3 ←
-        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-          v2 i1
-      kernel.find_node_loop v v1 v2 q i3
-  else ok (alloc.vec.Vec.len v)
-partial_fixpoint
-
-/-- [kernel::kernel::find_node]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 579:0-588:1 -/
-def kernel.find_node
-  (p : kernel.Product) (s : Std.Usize) (q : Std.Usize) : Result Std.Usize := do
-  let i ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-      p.head s
-  kernel.find_node_loop p.state p.set p.link q i
 
 /-- [kernel::kernel::intern]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 591:0-603:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 718:0-736:1 -/
 def kernel.intern
   (p : kernel.Product) (s : Std.Usize) (q : Std.Usize) (via : Std.Usize)
-  (parent : Std.Usize) :
-  Result (Std.Usize × kernel.Product)
+  (parent : Std.Usize) (max : Std.Usize) :
+  Result ((Option Std.Usize) × kernel.Product)
   := do
-  let i ← kernel.find_node p s q
-  let i1 := alloc.vec.Vec.len p.state
+  let i ← kernel.find_pair p.pairs s q
+  let i1 := alloc.vec.Vec.len p.pairs.left
   if i = i1
   then
-    let v ← alloc.vec.Vec.push p.state s
-    let v1 ← alloc.vec.Vec.push p.set q
-    let v2 ← alloc.vec.Vec.push p.via via
-    let v3 ← alloc.vec.Vec.push p.parent parent
-    let h ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-        p.head s
-    let v4 ← alloc.vec.Vec.push p.link h
-    let i2 ← i + 1#usize
-    let (_, index_mut_back) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-        p.head s
-    let v5 := index_mut_back i2
-    ok (i,
-      {
-        p
-          with
-          state := v,
-          set := v1,
-          via := v2,
-          parent := v3,
-          head := v5,
-          link := v4
-      })
-  else ok (i, p)
+    if i >= max
+    then ok (none, p)
+    else
+      let p1 ← kernel.add_pair p.pairs s q
+      let v ← alloc.vec.Vec.push p.via via
+      let v1 ← alloc.vec.Vec.push p.parent parent
+      ok (some i, { p with pairs := p1, via := v, parent := v1 })
+  else ok (some i, p)
 
 /-- [kernel::kernel::join]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 617:4-635:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 749:4-765:1 -/
 @[rust_loop]
 def kernel.join_loop
-  (g : kernel.Graph) (t : kernel.Tableau) (v : alloc.vec.Vec Std.Usize)
-  (v1 : alloc.vec.Vec Std.Usize) (v2 : alloc.vec.Vec Std.Usize)
-  (v3 : alloc.vec.Vec Std.Usize) (v4 : alloc.vec.Vec Std.Usize)
-  (v5 : alloc.vec.Vec Std.Usize) (v6 : alloc.vec.Vec Std.Usize)
-  (v7 : alloc.vec.Vec Std.Usize) (v8 : alloc.vec.Vec Std.Usize)
-  (v9 : alloc.vec.Vec Std.Usize) (u : Std.Usize) (e : Std.Usize)
-  (val : alloc.vec.Vec Bool) (lim : kernel.Limits) (q : Std.Usize)
-  (k : Std.Usize) :
-  Result (Bool × (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec Std.Usize) ×
-    (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec
-    Std.Usize) × (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec Std.Usize) ×
-    (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec Std.Usize) × (alloc.vec.Vec
-    Std.Usize))
+  (g : kernel.Graph) (v : alloc.vec.Vec Std.Usize)
+  (v1 : alloc.vec.Vec kernel.Leaf) (p : kernel.Product) (u : Std.Usize)
+  (e : Std.Usize) (c : Std.Usize) (lim : kernel.Limits) (k : Std.Usize) :
+  Result (Bool × kernel.Product)
   := do
-  let v10 ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
-      kernel.Leaf)) t.leaves q
-  let i := alloc.vec.Vec.len v10
-  if k < i
+  let i ← c + 1#usize
+  let i1 ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v i
+  if k < i1
   then
-    let l ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Leaf)
-        v10 k
-    let b ← kernel.all_are val l.yes true
-    if b
-    then
-      let l1 ←
-        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Leaf)
-          v10 k
-      let b1 ← kernel.all_are val l1.no false
-      if b1
-      then
-        let i1 := alloc.vec.Vec.len v
-        if i1 >= lim.nodes
-        then ok (false, v, v1, v2, v3, v4, v5, v6, v7, v8, v9)
-        else
-          let i2 := alloc.vec.Vec.len v
-          if i2 >= kernel.CAP
-          then ok (false, v, v1, v2, v3, v4, v5, v6, v7, v8, v9)
-          else
-            let i3 := alloc.vec.Vec.len v5
-            if i3 >= lim.edges
-            then ok (false, v, v1, v2, v3, v4, v5, v6, v7, v8, v9)
-            else
-              let i4 := alloc.vec.Vec.len v5
-              if i4 >= kernel.CAP
-              then ok (false, v, v1, v2, v3, v4, v5, v6, v7, v8, v9)
-              else
-                let l2 ←
-                  alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-                    kernel.Leaf) v10 k
-                let i5 := alloc.vec.Vec.len v5
-                let via ← i5 + 1#usize
-                let i6 ←
-                  alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-                    Std.Usize) g.dst e
-                let (w, p) ←
-                  kernel.intern
-                    {
-                      state := v,
-                      set := v1,
-                      via := v2,
-                      parent := v3,
-                      row := v4,
-                      dst := v5,
-                      edge := v6,
-                      leaf := v7,
-                      head := v8,
-                      link := v9
-                    } i6 l2.next via u
-                let v11 ← alloc.vec.Vec.push p.dst w
-                let v12 ← alloc.vec.Vec.push p.edge e
-                let v13 ← alloc.vec.Vec.push p.leaf k
-                let k1 ← k + 1#usize
-                kernel.join_loop g t p.state p.set p.via p.parent p.row v11 v12
-                  v13 p.head p.link u e val lim q k1
-      else
-        let k1 ← k + 1#usize
-        kernel.join_loop g t v v1 v2 v3 v4 v5 v6 v7 v8 v9 u e val lim q k1
+    let i2 := alloc.vec.Vec.len p.dst
+    if i2 >= lim.edges
+    then ok (false, p)
     else
-      let k1 ← k + 1#usize
-      kernel.join_loop g t v v1 v2 v3 v4 v5 v6 v7 v8 v9 u e val lim q k1
-  else ok (true, v, v1, v2, v3, v4, v5, v6, v7, v8, v9)
+      let i3 := alloc.vec.Vec.len p.dst
+      let via ← i3 + 1#usize
+      let i4 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          g.dst e
+      let l ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Leaf)
+          v1 k
+      let (o, p1) ← kernel.intern p i4 l.next via u lim.nodes
+      match o with
+      | none => ok (false, p1)
+      | some w =>
+        let v2 ← alloc.vec.Vec.push p1.dst w
+        let v3 ← alloc.vec.Vec.push p1.edge e
+        let v4 ← alloc.vec.Vec.push p1.leaf k
+        let k1 ← k + 1#usize
+        kernel.join_loop g v v1 { p1 with dst := v2, edge := v3, leaf := v4 } u
+          e c lim k1
+  else ok (true, p)
 partial_fixpoint
 
 /-- [kernel::kernel::join]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 606:0-635:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 739:0-765:1 -/
 def kernel.join
   (g : kernel.Graph) (t : kernel.Tableau) (p : kernel.Product) (u : Std.Usize)
-  (e : Std.Usize) (val : alloc.vec.Vec Bool) (lim : kernel.Limits) :
+  (e : Std.Usize) (c : Std.Usize) (lim : kernel.Limits) :
   Result (Bool × kernel.Product)
   := do
-  let q ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) 
-      p.set u
-  let (b, v, v1, v2, v3, v4, v5, v6, v7, v8, v9) ←
-    kernel.join_loop g t p.state p.set p.via p.parent p.row p.dst p.edge 
-      p.leaf p.head p.link u e val lim q 0#usize
-  ok (b,
-    {
-      state := v,
-      set := v1,
-      via := v2,
-      parent := v3,
-      row := v4,
-      dst := v5,
-      edge := v6,
-      leaf := v7,
-      head := v8,
-      link := v9
-    })
+  let k ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+      t.first c
+  kernel.join_loop g t.first t.leaves p u e c lim k
 
 /-- [kernel::kernel::successors]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 649:4-660:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 780:4-796:1 -/
 @[rust_loop]
 def kernel.successors_loop
   {P : Type _} (PollInst : kernel.Poll P) (v : alloc.vec.Vec Std.Usize)
   (v1 : alloc.vec.Vec Std.Usize) (v2 : alloc.vec.Vec Std.Usize)
   (f : kernel.Formula) (t : kernel.Tableau) (p : kernel.Product)
   (u : Std.Usize) (lim : kernel.Limits) (poll : P) (s : Std.Usize)
-  (e : Std.Usize) :
-  Result (Bool × kernel.Product × P)
+  (q : Std.Usize) (e : Std.Usize) :
+  Result (Bool × kernel.Tableau × kernel.Product × P)
   := do
   let i ← s + 1#usize
   let i1 ←
@@ -1170,73 +1287,77 @@ def kernel.successors_loop
     let (b, poll1) ← PollInst.poll poll
     if b
     then
-      let val ← kernel.letter f t.plain e
-      let (b1, p1) ←
-        kernel.join { roots := v, row := v1, dst := v2 } t p u e val lim
-      if b1
-      then
-        let e1 ← e + 1#usize
-        kernel.successors_loop PollInst v v1 v2 f t p1 u lim poll1 s e1
-      else ok (false, p1, poll1)
-    else ok (false, p, poll1)
-  else ok (true, p, poll)
+      let a ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          t.letter e
+      let (o, t1, poll2) ← kernel.case PollInst f.nodes t q a poll1
+      match o with
+      | none => ok (false, t1, p, poll2)
+      | some c =>
+        let (b1, p1) ←
+          kernel.join { roots := v, row := v1, dst := v2 } t1 p u e c lim
+        if b1
+        then
+          let e1 ← e + 1#usize
+          kernel.successors_loop PollInst v v1 v2 f t1 p1 u lim poll2 s q e1
+        else ok (false, t1, p1, poll2)
+    else ok (false, t, p, poll1)
+  else ok (true, t, p, poll)
 partial_fixpoint
 
 /-- [kernel::kernel::successors]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 638:0-660:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 768:0-796:1 -/
 def kernel.successors
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
   (f : kernel.Formula) (t : kernel.Tableau) (p : kernel.Product)
   (u : Std.Usize) (lim : kernel.Limits) (poll : P) :
-  Result (Bool × kernel.Product × P)
+  Result (Bool × kernel.Tableau × kernel.Product × P)
   := do
   let s ←
     alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-      p.state u
+      p.pairs.left u
+  let q ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+      p.pairs.right u
   let e ←
     alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) 
       g.row s
-  kernel.successors_loop PollInst g.roots g.row g.dst f t p u lim poll s e
+  kernel.successors_loop PollInst g.roots g.row g.dst f t p u lim poll s q e
 
 /-- [kernel::kernel::start_nodes]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 664:4-672:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 800:4-808:1 -/
 @[rust_loop]
 def kernel.start_nodes_loop
-  (g : kernel.Graph) (p : kernel.Product) (lim : kernel.Limits) (i : Std.Usize)
-  :
+  (g : kernel.Graph) (p : kernel.Product) (q : Std.Usize) (lim : kernel.Limits)
+  (i : Std.Usize) :
   Result (Bool × kernel.Product)
   := do
   let i1 := alloc.vec.Vec.len g.roots
   if i < i1
   then
-    let i2 := alloc.vec.Vec.len p.state
-    if i2 >= lim.nodes
-    then ok (false, p)
-    else
-      let i3 := alloc.vec.Vec.len p.state
-      if i3 >= kernel.CAP
-      then ok (false, p)
-      else
-        let i4 ←
-          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-            g.roots i
-        let (_, p1) ← kernel.intern p i4 0#usize 0#usize 0#usize
-        let i5 ← i + 1#usize
-        kernel.start_nodes_loop g p1 lim i5
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        g.roots i
+    let (o, p1) ← kernel.intern p i2 q 0#usize 0#usize lim.nodes
+    match o with
+    | none => ok (false, p1)
+    | some _ => let i3 ← i + 1#usize
+                kernel.start_nodes_loop g p1 q lim i3
   else ok (true, p)
 partial_fixpoint
 
 /-- [kernel::kernel::start_nodes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 662:0-672:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 798:0-808:1 -/
 @[reducible]
 def kernel.start_nodes
-  (g : kernel.Graph) (p : kernel.Product) (lim : kernel.Limits) :
+  (g : kernel.Graph) (p : kernel.Product) (q : Std.Usize) (lim : kernel.Limits)
+  :
   Result (Bool × kernel.Product)
   := do
-  kernel.start_nodes_loop g p lim 0#usize
+  kernel.start_nodes_loop g p q lim 0#usize
 
 /-- [kernel::kernel::explore]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 687:4-703:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 825:4-833:1 -/
 @[rust_loop]
 def kernel.explore_loop
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
@@ -1244,45 +1365,35 @@ def kernel.explore_loop
   (lim : kernel.Limits) (poll : P) (u : Std.Usize) :
   Result (Bool × kernel.Tableau × kernel.Product × P)
   := do
-  let i := alloc.vec.Vec.len p.state
+  let i := alloc.vec.Vec.len p.pairs.left
   if u < i
   then
-    if u >= kernel.CAP
-    then ok (false, t, p, poll)
-    else
-      let q ←
-        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-          p.set u
-      let (b, t1, poll1) ← kernel.prepare PollInst f.nodes t q poll
-      if b
-      then
-        let (b1, p1, poll2) ← kernel.successors PollInst g f t1 p u lim poll1
-        if b1
-        then
-          let «end» := alloc.vec.Vec.len p1.dst
-          let v ← alloc.vec.Vec.push p1.row «end»
-          let u1 ← u + 1#usize
-          kernel.explore_loop PollInst g f t1 { p1 with row := v } lim poll2 u1
-        else ok (false, t1, p1, poll2)
-      else ok (false, t1, p, poll1)
+    let (b, t1, p1, poll1) ← kernel.successors PollInst g f t p u lim poll
+    if b
+    then
+      let i1 := alloc.vec.Vec.len p1.dst
+      let v ← alloc.vec.Vec.push p1.row i1
+      let u1 ← u + 1#usize
+      kernel.explore_loop PollInst g f t1 { p1 with row := v } lim poll1 u1
+    else ok (false, t1, p1, poll1)
   else ok (true, t, p, poll)
 partial_fixpoint
 
 /-- [kernel::kernel::explore]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 675:0-703:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 812:0-833:1 -/
 def kernel.explore
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
   (f : kernel.Formula) (t : kernel.Tableau) (p : kernel.Product)
-  (lim : kernel.Limits) (poll : P) :
+  (q : Std.Usize) (lim : kernel.Limits) (poll : P) :
   Result (Bool × kernel.Tableau × kernel.Product × P)
   := do
-  let (b, p1) ← kernel.start_nodes g p lim
+  let (b, p1) ← kernel.start_nodes g p q lim
   if b
   then kernel.explore_loop PollInst g f t p1 lim poll 0#usize
   else ok (false, t, p1, poll)
 
 /-- [kernel::kernel::Search]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 711:0-723:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 841:0-853:1 -/
 structure kernel.Search where
   pos : alloc.vec.Vec Std.Usize
   done : alloc.vec.Vec Bool
@@ -1296,7 +1407,7 @@ structure kernel.Search where
   nc : Std.Usize
 
 /-- [kernel::kernel::enter]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 725:0-737:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 855:0-867:1 -/
 def kernel.enter
   (row : alloc.vec.Vec Std.Usize) (s : kernel.Search) (v : Std.Usize) :
   Result kernel.Search
@@ -1341,7 +1452,7 @@ def kernel.enter
     }
 
 /-- [kernel::kernel::merge]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 741:4-743:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 871:4-873:5 -/
 @[rust_loop]
 def kernel.merge_loop
   (s : kernel.Search) («at» : Std.Usize) :
@@ -1362,7 +1473,7 @@ def kernel.merge_loop
 partial_fixpoint
 
 /-- [kernel::kernel::merge]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 740:0-744:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 870:0-874:1 -/
 def kernel.merge
   (s : kernel.Search) («at» : Std.Usize) : Result kernel.Search := do
   let (v, v1, v2, v3, v4, i, v5, i1, v6, i2) ← kernel.merge_loop s «at»
@@ -1381,7 +1492,7 @@ def kernel.merge
     }
 
 /-- [kernel::kernel::close]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 749:4-754:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 879:4-884:5 -/
 @[rust_loop]
 def kernel.close_loop
   (s : kernel.Search) (v : Std.Usize) (i : Std.Usize) :
@@ -1410,7 +1521,7 @@ def kernel.close_loop
 partial_fixpoint
 
 /-- [kernel::kernel::close]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 747:0-757:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 877:0-887:1 -/
 def kernel.close
   (s : kernel.Search) (b : Std.Usize) (v : Std.Usize) :
   Result kernel.Search
@@ -1432,7 +1543,7 @@ def kernel.close
     }
 
 /-- [kernel::kernel::advance]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 759:0-780:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 889:0-910:1 -/
 def kernel.advance
   (row : alloc.vec.Vec Std.Usize) (dst : alloc.vec.Vec Std.Usize)
   (active : alloc.vec.Vec Bool) (s : kernel.Search) :
@@ -1496,7 +1607,7 @@ def kernel.advance
     else ok { s with nc := i }
 
 /-- [kernel::kernel::walk]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 789:4-796:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 919:4-926:1 -/
 @[rust_loop]
 def kernel.walk_loop
   {P : Type _} (PollInst : kernel.Poll P) (row : alloc.vec.Vec Std.Usize)
@@ -1523,7 +1634,7 @@ def kernel.walk_loop
 partial_fixpoint
 
 /-- [kernel::kernel::walk]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 782:0-796:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 912:0-926:1 -/
 def kernel.walk
   {P : Type _} (PollInst : kernel.Poll P) (row : alloc.vec.Vec Std.Usize)
   (dst : alloc.vec.Vec Std.Usize) (active : alloc.vec.Vec Bool)
@@ -1547,7 +1658,7 @@ def kernel.walk
     }, poll1)
 
 /-- [kernel::kernel::components]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 821:4-831:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 951:4-961:1 -/
 @[rust_loop]
 def kernel.components_loop
   {P : Type _} (PollInst : kernel.Poll P) (row : alloc.vec.Vec Std.Usize)
@@ -1583,7 +1694,7 @@ def kernel.components_loop
 partial_fixpoint
 
 /-- [kernel::kernel::components]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 801:0-831:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 931:0-961:1 -/
 def kernel.components
   {P : Type _} (PollInst : kernel.Poll P) (row : alloc.vec.Vec Std.Usize)
   (dst : alloc.vec.Vec Std.Usize) (active : alloc.vec.Vec Bool) (poll : P) :
@@ -1607,7 +1718,7 @@ def kernel.components
     } 0#usize
 
 /-- [kernel::kernel::Goal]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 836:0-845:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 966:0-975:1 -/
 @[discriminant isize]
 inductive kernel.Goal where
 | Step : kernel.Goal
@@ -1616,7 +1727,7 @@ inductive kernel.Goal where
 | Node : Std.Usize → kernel.Goal
 
 /-- [kernel::kernel::goal]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 848:0-856:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 978:0-986:1 -/
 def kernel.goal
   (fair : alloc.vec.Vec kernel.Class) (i : Std.Usize) :
   Result kernel.Goal
@@ -1634,7 +1745,7 @@ def kernel.goal
       ok (kernel.Goal.Until i4)
 
 /-- [kernel::kernel::meets]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 859:0-877:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 989:0-1004:1 -/
 def kernel.meets
   (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
   (goal : kernel.Goal) (u : Std.Usize) (k : Std.Usize) :
@@ -1660,24 +1771,18 @@ def kernel.meets
       else
         let i1 ←
           alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-            p.state u
+            p.pairs.left u
         let b1 ←
           alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
             c.enabled i1
         ok (¬ b1)
   | kernel.Goal.Until i =>
-    let q ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-        p.set u
-    let v ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
-        kernel.Leaf)) t.leaves q
     let i1 ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
         p.leaf k
     let l ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Leaf) v
-        i1
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice kernel.Leaf)
+        t.leaves i1
     let b ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) 
         l.defer i
@@ -1689,7 +1794,7 @@ def kernel.meets
     ok (i = v)
 
 /-- [kernel::kernel::leaves_node]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 880:0-893:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1007:0-1020:1 -/
 def kernel.leaves_node
   (fair : alloc.vec.Vec kernel.Class) (p : kernel.Product) (goal : kernel.Goal)
   (u : Std.Usize) :
@@ -1705,7 +1810,7 @@ def kernel.leaves_node
     then
       let i ←
         alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-          p.state u
+          p.pairs.left u
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
         c.enabled i
     else ok true
@@ -1713,7 +1818,7 @@ def kernel.leaves_node
   | kernel.Goal.Node _ => ok true
 
 /-- [kernel::kernel::inside]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 896:0-899:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1023:0-1026:1 -/
 def kernel.inside
   (p : kernel.Product) (active : alloc.vec.Vec Bool)
   (label : alloc.vec.Vec Std.Usize) (u : Std.Usize) (k : Std.Usize) :
@@ -1736,69 +1841,59 @@ def kernel.inside
   else ok false
 
 /-- [kernel::kernel::meets_from]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 911:4-920:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1038:4-1047:1 -/
 @[rust_loop]
 def kernel.meets_from_loop
-  (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau)
+  (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Pairs)
   (v : alloc.vec.Vec Std.Usize) (v1 : alloc.vec.Vec Std.Usize)
   (v2 : alloc.vec.Vec Std.Usize) (v3 : alloc.vec.Vec Std.Usize)
   (v4 : alloc.vec.Vec Std.Usize) (v5 : alloc.vec.Vec Std.Usize)
-  (v6 : alloc.vec.Vec Std.Usize) (v7 : alloc.vec.Vec Std.Usize)
-  (v8 : alloc.vec.Vec Std.Usize) (v9 : alloc.vec.Vec Std.Usize)
   (goal : kernel.Goal) (active : alloc.vec.Vec Bool)
   (label : alloc.vec.Vec Std.Usize) (u : Std.Usize) (k : Std.Usize) :
   Result Bool
   := do
   let i ← u + 1#usize
   let i1 ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v4 i
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v2 i
   if k < i1
   then
     let b ←
       kernel.inside
         {
-          state := v,
-          set := v1,
-          via := v2,
-          parent := v3,
-          row := v4,
-          dst := v5,
-          edge := v6,
-          leaf := v7,
-          head := v8,
-          link := v9
+          pairs := p,
+          via := v,
+          parent := v1,
+          row := v2,
+          dst := v3,
+          edge := v4,
+          leaf := v5
         } active label u k
     if b
     then
       let b1 ←
         kernel.meets fair t
           {
-            state := v,
-            set := v1,
-            via := v2,
-            parent := v3,
-            row := v4,
-            dst := v5,
-            edge := v6,
-            leaf := v7,
-            head := v8,
-            link := v9
+            pairs := p,
+            via := v,
+            parent := v1,
+            row := v2,
+            dst := v3,
+            edge := v4,
+            leaf := v5
           } goal u k
       if b1
       then ok true
       else
         let k1 ← k + 1#usize
-        kernel.meets_from_loop fair t v v1 v2 v3 v4 v5 v6 v7 v8 v9 goal active
-          label u k1
+        kernel.meets_from_loop fair t p v v1 v2 v3 v4 v5 goal active label u k1
     else
       let k1 ← k + 1#usize
-      kernel.meets_from_loop fair t v v1 v2 v3 v4 v5 v6 v7 v8 v9 goal active
-        label u k1
+      kernel.meets_from_loop fair t p v v1 v2 v3 v4 v5 goal active label u k1
   else ok false
 partial_fixpoint
 
 /-- [kernel::kernel::meets_from]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 901:0-920:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1028:0-1047:1 -/
 def kernel.meets_from
   (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
   (goal : kernel.Goal) (active : alloc.vec.Vec Bool)
@@ -1808,11 +1903,11 @@ def kernel.meets_from
   let k ←
     alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) 
       p.row u
-  kernel.meets_from_loop fair t p.state p.set p.via p.parent p.row p.dst 
-    p.edge p.leaf p.head p.link goal active label u k
+  kernel.meets_from_loop fair t p.pairs p.via p.parent p.row p.dst p.edge
+    p.leaf goal active label u k
 
 /-- [kernel::kernel::met]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 935:4-950:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1062:4-1077:1 -/
 @[rust_loop]
 def kernel.met_loop
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
@@ -1861,7 +1956,7 @@ def kernel.met_loop
 partial_fixpoint
 
 /-- [kernel::kernel::met]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 923:0-950:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1050:0-1077:1 -/
 def kernel.met
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
   (t : kernel.Tableau) (p : kernel.Product) (goal : kernel.Goal)
@@ -1873,7 +1968,7 @@ def kernel.met
   kernel.met_loop PollInst fair t p goal active label poll n found 0#usize
 
 /-- [kernel::kernel::discard]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 965:4-976:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1091:4-1102:5 -/
 @[rust_loop]
 def kernel.discard_loop
   (fair : alloc.vec.Vec kernel.Class) (p : kernel.Product) (goal : kernel.Goal)
@@ -1920,19 +2015,19 @@ def kernel.discard_loop
 partial_fixpoint
 
 /-- [kernel::kernel::discard]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 953:0-977:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1080:0-1103:1 -/
 @[reducible]
 def kernel.discard
-  (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
-  (goal : kernel.Goal) (active : alloc.vec.Vec Bool)
-  (label : alloc.vec.Vec Std.Usize) (found : alloc.vec.Vec Bool)
-  (keep : alloc.vec.Vec Bool) (fail1 : alloc.vec.Vec Bool) :
+  (fair : alloc.vec.Vec kernel.Class) (p : kernel.Product) (goal : kernel.Goal)
+  (active : alloc.vec.Vec Bool) (label : alloc.vec.Vec Std.Usize)
+  (found : alloc.vec.Vec Bool) (keep : alloc.vec.Vec Bool)
+  (fail1 : alloc.vec.Vec Bool) :
   Result ((alloc.vec.Vec Bool) × (alloc.vec.Vec Bool))
   := do
   kernel.discard_loop fair p goal active label found keep fail1 0#usize
 
 /-- [kernel::kernel::relevant]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1006:0-1013:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1132:0-1139:1 -/
 def kernel.relevant
   (t : kernel.Tableau) (goal : kernel.Goal) : Result Bool := do
   match goal with
@@ -1944,13 +2039,13 @@ def kernel.relevant
   | kernel.Goal.Node _ => ok true
 
 /-- [kernel::kernel::judge]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 992:4-1003:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1118:4-1129:1 -/
 @[rust_loop]
 def kernel.judge_loop
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
-  (v : alloc.vec.Vec Bool) (v1 : alloc.vec.Vec Bool)
-  (v2 : alloc.vec.Vec (alloc.vec.Vec Std.U8)) (v3 : alloc.vec.Vec Bool)
-  (v4 : alloc.vec.Vec (alloc.vec.Vec kernel.Leaf)) (p : kernel.Product)
+  (v : alloc.vec.Vec Bool) (p : kernel.Pool) (v1 : alloc.vec.Vec Std.Usize)
+  (p1 : kernel.Pool) (p2 : kernel.Pairs) (v2 : alloc.vec.Vec Std.Usize)
+  (v3 : alloc.vec.Vec kernel.Leaf) (p3 : kernel.Product)
   (active : alloc.vec.Vec Bool) (label : alloc.vec.Vec Std.Usize)
   (keep : alloc.vec.Vec Bool) (fail1 : alloc.vec.Vec Bool) (poll : P)
   (goals : Std.Usize) (i : Std.Usize) :
@@ -1961,32 +2056,45 @@ def kernel.judge_loop
     let g ← kernel.goal fair i
     let b ←
       kernel.relevant
-        { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4 } g
+        {
+          eventual := v,
+          letters := p,
+          letter := v1,
+          sets := p1,
+          cases := p2,
+          first := v2,
+          leaves := v3
+        } g
     if b
     then
       let (o, poll1) ←
         kernel.met PollInst fair
-          { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4 }
-          p g active label poll
+          {
+            eventual := v,
+            letters := p,
+            letter := v1,
+            sets := p1,
+            cases := p2,
+            first := v2,
+            leaves := v3
+          } p3 g active label poll
       match o with
       | none => ok (false, keep, fail1, poll1)
       | some found =>
         let (keep1, fail2) ←
-          kernel.discard fair
-            { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4
-            } p g active label found keep fail1
+          kernel.discard fair p3 g active label found keep fail1
         let i1 ← i + 1#usize
-        kernel.judge_loop PollInst fair v v1 v2 v3 v4 p active label keep1
-          fail2 poll1 goals i1
+        kernel.judge_loop PollInst fair v p v1 p1 p2 v2 v3 p3 active label
+          keep1 fail2 poll1 goals i1
     else
       let i1 ← i + 1#usize
-      kernel.judge_loop PollInst fair v v1 v2 v3 v4 p active label keep fail1
-        poll goals i1
+      kernel.judge_loop PollInst fair v p v1 p1 p2 v2 v3 p3 active label keep
+        fail1 poll goals i1
   else ok (true, keep, fail1, poll)
 partial_fixpoint
 
 /-- [kernel::kernel::judge]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 980:0-1003:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1106:0-1129:1 -/
 def kernel.judge
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
   (t : kernel.Tableau) (p : kernel.Product) (active : alloc.vec.Vec Bool)
@@ -1998,11 +2106,11 @@ def kernel.judge
   let i1 ← 1#usize + i
   let i2 := alloc.vec.Vec.len t.eventual
   let goals ← i1 + i2
-  kernel.judge_loop PollInst fair t.plain t.eventual t.sets t.ready t.leaves p
-    active label keep fail1 poll goals 0#usize
+  kernel.judge_loop PollInst fair t.eventual t.letters t.letter t.sets 
+    t.cases t.first t.leaves p active label keep fail1 poll goals 0#usize
 
 /-- [kernel::kernel::passed]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1018:4-1027:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1144:4-1153:1 -/
 @[rust_loop]
 def kernel.passed_loop
   (active : alloc.vec.Vec Bool) (label : alloc.vec.Vec Std.Usize)
@@ -2032,7 +2140,7 @@ def kernel.passed_loop
 partial_fixpoint
 
 /-- [kernel::kernel::passed]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1016:0-1027:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1142:0-1153:1 -/
 @[reducible]
 def kernel.passed
   (active : alloc.vec.Vec Bool) (label : alloc.vec.Vec Std.Usize)
@@ -2042,7 +2150,7 @@ def kernel.passed
   kernel.passed_loop active label fail1 0#usize
 
 /-- [kernel::kernel::any]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1031:4-1038:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1157:4-1164:1 -/
 @[rust_loop]
 def kernel.any_loop
   (v : alloc.vec.Vec Bool) (i : Std.Usize) : Result Bool := do
@@ -2059,13 +2167,13 @@ def kernel.any_loop
 partial_fixpoint
 
 /-- [kernel::kernel::any]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1029:0-1038:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1155:0-1164:1 -/
 @[reducible]
 def kernel.any (v : alloc.vec.Vec Bool) : Result Bool := do
   kernel.any_loop v 0#usize
 
 /-- [kernel::kernel::Candidate]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1041:0-1046:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1167:0-1172:1 -/
 @[discriminant isize]
 inductive kernel.Candidate where
 | Empty : kernel.Candidate
@@ -2078,7 +2186,7 @@ inductive kernel.Candidate where
 | Stuck : kernel.Candidate
 
 /-- [kernel::kernel::accepting]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1054:4-1076:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1180:4-1202:1 -/
 @[rust_loop]
 def kernel.accepting_loop
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
@@ -2096,7 +2204,7 @@ def kernel.accepting_loop
     let b ← kernel.any active
     if b
     then
-      let (o, poll1) ← kernel.components PollInst v4 v5 active poll
+      let (o, poll1) ← kernel.components PollInst v6 v7 active poll
       match o with
       | none => ok (kernel.Candidate.Stopped, poll1)
       | some label =>
@@ -2105,16 +2213,13 @@ def kernel.accepting_loop
         let (b1, keep1, fail2, poll2) ←
           kernel.judge PollInst fair t
             {
-              state := v,
-              set := v1,
-              via := v2,
-              parent := v3,
-              row := v4,
-              dst := v5,
-              edge := v6,
-              leaf := v7,
-              head := v8,
-              link := v9
+              pairs := { left := v, right := v1, head := v2, link := v3 },
+              via := v4,
+              parent := v5,
+              row := v6,
+              dst := v7,
+              edge := v8,
+              leaf := v9
             } active label keep fail1 poll1
         if b1
         then
@@ -2131,25 +2236,25 @@ def kernel.accepting_loop
 partial_fixpoint
 
 /-- [kernel::kernel::accepting]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1050:0-1076:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1176:0-1202:1 -/
 def kernel.accepting
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
   (t : kernel.Tableau) (p : kernel.Product) (poll : P) :
   Result (kernel.Candidate × P)
   := do
-  let n := alloc.vec.Vec.len p.state
+  let n := alloc.vec.Vec.len p.pairs.left
   let active ← alloc.vec.from_elem_global core.clone.CloneBool true n
-  kernel.accepting_loop PollInst fair t p.state p.set p.via p.parent 
-    p.row p.dst p.edge p.leaf p.head p.link poll n active 0#usize
+  kernel.accepting_loop PollInst fair t p.pairs.left p.pairs.right p.pairs.head
+    p.pairs.link p.via p.parent p.row p.dst p.edge p.leaf poll n active 0#usize
 
 /-- [kernel::kernel::Path]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1081:0-1084:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1207:0-1210:1 -/
 structure kernel.Path where
   «from» : alloc.vec.Vec Std.Usize
   edge : alloc.vec.Vec Std.Usize
 
 /-- [kernel::kernel::append_reversed]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1088:4-1097:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1214:4-1223:1 -/
 @[rust_loop]
 def kernel.append_reversed_loop
   (path : kernel.Path) (v : alloc.vec.Vec Std.Usize)
@@ -2176,7 +2281,7 @@ def kernel.append_reversed_loop
 partial_fixpoint
 
 /-- [kernel::kernel::append_reversed]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1086:0-1097:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1212:0-1223:1 -/
 def kernel.append_reversed
   (path : kernel.Path) (part : kernel.Path) :
   Result (Bool × kernel.Path)
@@ -2185,7 +2290,7 @@ def kernel.append_reversed
   kernel.append_reversed_loop path part.from part.edge i
 
 /-- [kernel::kernel::trail]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1103:4-1112:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1229:4-1238:1 -/
 @[rust_loop]
 def kernel.trail_loop
   (via : alloc.vec.Vec Std.Usize) (parent : alloc.vec.Vec Std.Usize)
@@ -2212,7 +2317,7 @@ def kernel.trail_loop
 partial_fixpoint
 
 /-- [kernel::kernel::trail]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1101:0-1112:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1227:0-1238:1 -/
 @[reducible]
 def kernel.trail
   (via : alloc.vec.Vec Std.Usize) (parent : alloc.vec.Vec Std.Usize)
@@ -2222,22 +2327,20 @@ def kernel.trail
   kernel.trail_loop via parent part u
 
 /-- [kernel::kernel::Flood]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1115:0-1119:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1241:0-1245:1 -/
 structure kernel.Flood where
   via : alloc.vec.Vec Std.Usize
   parent : alloc.vec.Vec Std.Usize
   queue : alloc.vec.Vec Std.Usize
 
 /-- [kernel::kernel::scan]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1135:4-1153:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1261:4-1279:1 -/
 @[rust_loop]
 def kernel.scan_loop
-  (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau)
+  (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Pairs)
   (v : alloc.vec.Vec Std.Usize) (v1 : alloc.vec.Vec Std.Usize)
   (v2 : alloc.vec.Vec Std.Usize) (v3 : alloc.vec.Vec Std.Usize)
   (v4 : alloc.vec.Vec Std.Usize) (v5 : alloc.vec.Vec Std.Usize)
-  (v6 : alloc.vec.Vec Std.Usize) (v7 : alloc.vec.Vec Std.Usize)
-  (v8 : alloc.vec.Vec Std.Usize) (v9 : alloc.vec.Vec Std.Usize)
   (goal : kernel.Goal) (active : alloc.vec.Vec Bool)
   (label : alloc.vec.Vec Std.Usize) («from» : Std.Usize) (u : Std.Usize)
   (b : kernel.Flood) (k : Std.Usize) :
@@ -2245,38 +2348,32 @@ def kernel.scan_loop
   := do
   let i ← u + 1#usize
   let i1 ←
-    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v4 i
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) v2 i
   if k < i1
   then
     let b1 ←
       kernel.inside
         {
-          state := v,
-          set := v1,
-          via := v2,
-          parent := v3,
-          row := v4,
-          dst := v5,
-          edge := v6,
-          leaf := v7,
-          head := v8,
-          link := v9
+          pairs := p,
+          via := v,
+          parent := v1,
+          row := v2,
+          dst := v3,
+          edge := v4,
+          leaf := v5
         } active label u k
     if b1
     then
       let b2 ←
         kernel.meets fair t
           {
-            state := v,
-            set := v1,
-            via := v2,
-            parent := v3,
-            row := v4,
-            dst := v5,
-            edge := v6,
-            leaf := v7,
-            head := v8,
-            link := v9
+            pairs := p,
+            via := v,
+            parent := v1,
+            row := v2,
+            dst := v3,
+            edge := v4,
+            leaf := v5
           } goal u k
       if b2
       then let i2 ← k + 1#usize
@@ -2284,7 +2381,7 @@ def kernel.scan_loop
       else
         let w ←
           alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-            v5 k
+            v3 k
         if w != «from»
         then
           let i2 ←
@@ -2304,28 +2401,28 @@ def kernel.scan_loop
               let (_, index_mut_back1) ←
                 alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
                   Std.Usize) b.parent w
-              let v10 ← alloc.vec.Vec.push b.queue w
-              let v11 := index_mut_back1 u
-              let v12 := index_mut_back i5
-              kernel.scan_loop fair t v v1 v2 v3 v4 v5 v6 v7 v8 v9 goal active
-                label «from» u { via := v12, parent := v11, queue := v10 } i5
+              let v6 ← alloc.vec.Vec.push b.queue w
+              let v7 := index_mut_back1 u
+              let v8 := index_mut_back i5
+              kernel.scan_loop fair t p v v1 v2 v3 v4 v5 goal active label
+                «from» u { via := v8, parent := v7, queue := v6 } i5
           else
             let k1 ← k + 1#usize
-            kernel.scan_loop fair t v v1 v2 v3 v4 v5 v6 v7 v8 v9 goal active
-              label «from» u b k1
+            kernel.scan_loop fair t p v v1 v2 v3 v4 v5 goal active label
+              «from» u b k1
         else
           let k1 ← k + 1#usize
-          kernel.scan_loop fair t v v1 v2 v3 v4 v5 v6 v7 v8 v9 goal active
-            label «from» u b k1
+          kernel.scan_loop fair t p v v1 v2 v3 v4 v5 goal active label «from»
+            u b k1
     else
       let k1 ← k + 1#usize
-      kernel.scan_loop fair t v v1 v2 v3 v4 v5 v6 v7 v8 v9 goal active label
-        «from» u b k1
+      kernel.scan_loop fair t p v v1 v2 v3 v4 v5 goal active label «from» u b
+        k1
   else ok (0#usize, b)
 partial_fixpoint
 
 /-- [kernel::kernel::scan]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1123:0-1153:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1249:0-1279:1 -/
 def kernel.scan
   (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
   (goal : kernel.Goal) (active : alloc.vec.Vec Bool)
@@ -2336,11 +2433,11 @@ def kernel.scan
   let k ←
     alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) 
       p.row u
-  kernel.scan_loop fair t p.state p.set p.via p.parent p.row p.dst p.edge
-    p.leaf p.head p.link goal active label «from» u b k
+  kernel.scan_loop fair t p.pairs p.via p.parent p.row p.dst p.edge p.leaf goal
+    active label «from» u b k
 
 /-- [kernel::kernel::extend]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1177:4-1201:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1303:4-1327:1 -/
 @[rust_loop]
 def kernel.extend_loop
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
@@ -2387,7 +2484,7 @@ def kernel.extend_loop
 partial_fixpoint
 
 /-- [kernel::kernel::extend]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1158:0-1201:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1284:0-1327:1 -/
 def kernel.extend
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
   (t : kernel.Tableau) (p : kernel.Product) (goal : kernel.Goal)
@@ -2402,7 +2499,7 @@ def kernel.extend
     { via := v, parent := v, queue := v1 } 0#usize
 
 /-- [kernel::kernel::already]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1205:4-1212:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1331:4-1338:1 -/
 @[rust_loop]
 def kernel.already_loop
   (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
@@ -2427,7 +2524,7 @@ def kernel.already_loop
 partial_fixpoint
 
 /-- [kernel::kernel::already]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1203:0-1212:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1329:0-1338:1 -/
 @[reducible]
 def kernel.already
   (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
@@ -2437,13 +2534,13 @@ def kernel.already
   kernel.already_loop fair t p goal path 0#usize
 
 /-- [kernel::kernel::tour]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1231:4-1260:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1357:4-1386:1 -/
 @[rust_loop]
 def kernel.tour_loop
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
-  (v : alloc.vec.Vec Bool) (v1 : alloc.vec.Vec Bool)
-  (v2 : alloc.vec.Vec (alloc.vec.Vec Std.U8)) (v3 : alloc.vec.Vec Bool)
-  (v4 : alloc.vec.Vec (alloc.vec.Vec kernel.Leaf)) (p : kernel.Product)
+  (v : alloc.vec.Vec Bool) (p : kernel.Pool) (v1 : alloc.vec.Vec Std.Usize)
+  (p1 : kernel.Pool) (p2 : kernel.Pairs) (v2 : alloc.vec.Vec Std.Usize)
+  (v3 : alloc.vec.Vec kernel.Leaf) (p3 : kernel.Product)
   (active : alloc.vec.Vec Bool) (label : alloc.vec.Vec Std.Usize)
   (start : Std.Usize) (poll : P) (path : kernel.Path) («at» : Std.Usize)
   (goals : Std.Usize) (i : Std.Usize) :
@@ -2454,40 +2551,69 @@ def kernel.tour_loop
     let g ← kernel.goal fair i
     let b ←
       kernel.relevant
-        { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4 } g
+        {
+          eventual := v,
+          letters := p,
+          letter := v1,
+          sets := p1,
+          cases := p2,
+          first := v2,
+          leaves := v3
+        } g
     if b
     then
       let b1 ←
         kernel.already fair
-          { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4 }
-          p g path
+          {
+            eventual := v,
+            letters := p,
+            letter := v1,
+            sets := p1,
+            cases := p2,
+            first := v2,
+            leaves := v3
+          } p3 g path
       if b1
       then
         let i1 ← i + 1#usize
-        kernel.tour_loop PollInst fair v v1 v2 v3 v4 p active label start poll
-          path «at» goals i1
+        kernel.tour_loop PollInst fair v p v1 p1 p2 v2 v3 p3 active label start
+          poll path «at» goals i1
       else
         let (o, path1, poll1) ←
           kernel.extend PollInst fair
-            { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4
-            } p g active label «at» path poll
+            {
+              eventual := v,
+              letters := p,
+              letter := v1,
+              sets := p1,
+              cases := p2,
+              first := v2,
+              leaves := v3
+            } p3 g active label «at» path poll
         match o with
         | none => ok (none, poll1)
-        | some v5 =>
+        | some v4 =>
           let i1 ← i + 1#usize
-          kernel.tour_loop PollInst fair v v1 v2 v3 v4 p active label start
-            poll1 path1 v5 goals i1
+          kernel.tour_loop PollInst fair v p v1 p1 p2 v2 v3 p3 active label
+            start poll1 path1 v4 goals i1
     else
       let i1 ← i + 1#usize
-      kernel.tour_loop PollInst fair v v1 v2 v3 v4 p active label start poll
-        path «at» goals i1
+      kernel.tour_loop PollInst fair v p v1 p1 p2 v2 v3 p3 active label start
+        poll path «at» goals i1
   else
     if «at» != start
     then
       let (o, path1, poll1) ←
         kernel.extend PollInst fair
-          { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4 }
-          p (kernel.Goal.Node start) active label «at» path poll
+          {
+            eventual := v,
+            letters := p,
+            letter := v1,
+            sets := p1,
+            cases := p2,
+            first := v2,
+            leaves := v3
+          } p3 (kernel.Goal.Node start) active label «at» path poll
       match o with
       | none => ok (none, poll1)
       | some _ => ok (some path1, poll1)
@@ -2495,7 +2621,7 @@ def kernel.tour_loop
 partial_fixpoint
 
 /-- [kernel::kernel::tour]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1215:0-1260:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1341:0-1386:1 -/
 def kernel.tour
   {P : Type _} (PollInst : kernel.Poll P) (fair : alloc.vec.Vec kernel.Class)
   (t : kernel.Tableau) (p : kernel.Product) (active : alloc.vec.Vec Bool)
@@ -2506,15 +2632,15 @@ def kernel.tour
   let i1 ← 1#usize + i
   let i2 := alloc.vec.Vec.len t.eventual
   let goals ← i1 + i2
-  kernel.tour_loop PollInst fair t.plain t.eventual t.sets t.ready t.leaves p
-    active label start poll
+  kernel.tour_loop PollInst fair t.eventual t.letters t.letter t.sets 
+    t.cases t.first t.leaves p active label start poll
     {
       «from» := (alloc.vec.Vec.new Std.Usize),
       edge := (alloc.vec.Vec.new Std.Usize)
     } start goals 0#usize
 
 /-- [kernel::kernel::project]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1266:4-1271:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1392:4-1397:5 -/
 @[rust_loop]
 def kernel.project_loop
   (g : kernel.Graph) (p : kernel.Product) (path : kernel.Path)
@@ -2529,7 +2655,7 @@ def kernel.project_loop
         path.from i
     let s ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
-        p.state i2
+        p.pairs.left i2
     let i3 ←
       alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
         path.edge i
@@ -2547,7 +2673,7 @@ def kernel.project_loop
 partial_fixpoint
 
 /-- [kernel::kernel::project]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1263:0-1273:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1389:0-1399:1 -/
 @[reducible]
 def kernel.project
   (g : kernel.Graph) (p : kernel.Product) (path : kernel.Path) :
@@ -2557,7 +2683,7 @@ def kernel.project
     0#usize
 
 /-- [kernel::kernel::witness]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1275:0-1314:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1401:0-1440:1 -/
 def kernel.witness
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
   (fair : alloc.vec.Vec kernel.Class) (t : kernel.Tableau) (p : kernel.Product)
@@ -2594,10 +2720,10 @@ def kernel.witness
               alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
                 Std.Usize) «prefix».from 0#usize
             alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-              Std.Usize) p.state i1
+              Std.Usize) p.pairs.left i1
           else
             alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-              Std.Usize) p.state u
+              Std.Usize) p.pairs.left u
         let v ← kernel.project g p «prefix»
         let v1 ← kernel.project g p cycle
         ok (some { start, «prefix» := v, cycle := v1 }, poll1)
@@ -2605,7 +2731,7 @@ def kernel.witness
   else ok (none, poll)
 
 /-- [kernel::kernel::member]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1323:4-1330:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1449:4-1456:1 -/
 @[rust_loop]
 def kernel.member_loop
   (v : alloc.vec.Vec Std.Usize) (x : Std.Usize) (i : Std.Usize) :
@@ -2624,14 +2750,14 @@ def kernel.member_loop
 partial_fixpoint
 
 /-- [kernel::kernel::member]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1321:0-1330:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1447:0-1456:1 -/
 @[reducible]
 def kernel.member
   (v : alloc.vec.Vec Std.Usize) (x : Std.Usize) : Result Bool := do
   kernel.member_loop v x 0#usize
 
 /-- [kernel::kernel::follow]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1342:4-1353:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1468:4-1479:1 -/
 @[rust_loop]
 def kernel.follow_loop
   (g : kernel.Graph) (steps : alloc.vec.Vec (Std.Usize × Std.Usize))
@@ -2673,7 +2799,7 @@ def kernel.follow_loop
 partial_fixpoint
 
 /-- [kernel::kernel::follow]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1334:0-1353:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1460:0-1479:1 -/
 @[reducible]
 def kernel.follow
   (g : kernel.Graph) («at» : Std.Usize)
@@ -2684,7 +2810,7 @@ def kernel.follow
   kernel.follow_loop g steps word «at» 0#usize
 
 /-- [kernel::kernel::connected]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1356:0-1374:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1482:0-1500:1 -/
 def kernel.connected
   (g : kernel.Graph) (t : kernel.Trace) :
   Result (Option (alloc.vec.Vec Std.Usize))
@@ -2710,7 +2836,7 @@ def kernel.connected
     else ok none
 
 /-- [kernel::kernel::taken_in]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1378:4-1385:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1504:4-1511:1 -/
 @[rust_loop]
 def kernel.taken_in_loop
   (c : kernel.Class) (word : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
@@ -2733,7 +2859,7 @@ def kernel.taken_in_loop
 partial_fixpoint
 
 /-- [kernel::kernel::taken_in]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1376:0-1385:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1502:0-1511:1 -/
 @[reducible]
 def kernel.taken_in
   (c : kernel.Class) (word : alloc.vec.Vec Std.Usize) («from» : Std.Usize) :
@@ -2742,7 +2868,7 @@ def kernel.taken_in
   kernel.taken_in_loop c word «from»
 
 /-- [kernel::kernel::enabled_in]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1390:4-1397:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1516:4-1523:1 -/
 @[rust_loop]
 def kernel.enabled_in_loop
   (c : kernel.Class) (cycle : alloc.vec.Vec (Std.Usize × Std.Usize))
@@ -2766,7 +2892,7 @@ def kernel.enabled_in_loop
 partial_fixpoint
 
 /-- [kernel::kernel::enabled_in]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1388:0-1397:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1514:0-1523:1 -/
 @[reducible]
 def kernel.enabled_in
   (c : kernel.Class) (cycle : alloc.vec.Vec (Std.Usize × Std.Usize))
@@ -2776,7 +2902,7 @@ def kernel.enabled_in
   kernel.enabled_in_loop c cycle value 0#usize
 
 /-- [kernel::kernel::fair_class]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1399:0-1407:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1525:0-1533:1 -/
 def kernel.fair_class
   (c : kernel.Class) (word : alloc.vec.Vec Std.Usize) («from» : Std.Usize)
   (cycle : alloc.vec.Vec (Std.Usize × Std.Usize)) :
@@ -2792,7 +2918,7 @@ def kernel.fair_class
     else kernel.enabled_in c cycle false
 
 /-- [kernel::kernel::fair_trace]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1416:4-1423:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1542:4-1549:1 -/
 @[rust_loop]
 def kernel.fair_trace_loop
   (fair : alloc.vec.Vec kernel.Class) (word : alloc.vec.Vec Std.Usize)
@@ -2816,7 +2942,7 @@ def kernel.fair_trace_loop
 partial_fixpoint
 
 /-- [kernel::kernel::fair_trace]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1409:0-1423:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1535:0-1549:1 -/
 @[reducible]
 def kernel.fair_trace
   (fair : alloc.vec.Vec kernel.Class) (word : alloc.vec.Vec Std.Usize)
@@ -2826,7 +2952,7 @@ def kernel.fair_trace
   kernel.fair_trace_loop fair word «from» cycle 0#usize
 
 /-- [kernel::kernel::atom_row]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1428:4-1431:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1554:4-1557:5 -/
 @[rust_loop]
 def kernel.atom_row_loop
   (table : alloc.vec.Vec Bool) (word : alloc.vec.Vec Std.Usize)
@@ -2848,7 +2974,7 @@ def kernel.atom_row_loop
 partial_fixpoint
 
 /-- [kernel::kernel::atom_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1425:0-1433:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1551:0-1559:1 -/
 @[reducible]
 def kernel.atom_row
   (table : alloc.vec.Vec Bool) (word : alloc.vec.Vec Std.Usize) :
@@ -2857,7 +2983,7 @@ def kernel.atom_row
   kernel.atom_row_loop table word (alloc.vec.Vec.new Bool) 0#usize
 
 /-- [kernel::kernel::not_row]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1438:4-1441:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1564:4-1567:5 -/
 @[rust_loop]
 def kernel.not_row_loop
   (x : alloc.vec.Vec Bool) (out : alloc.vec.Vec Bool) (i : Std.Usize) :
@@ -2875,13 +3001,13 @@ def kernel.not_row_loop
 partial_fixpoint
 
 /-- [kernel::kernel::not_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1435:0-1443:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1561:0-1569:1 -/
 @[reducible]
 def kernel.not_row (x : alloc.vec.Vec Bool) : Result (alloc.vec.Vec Bool) := do
   kernel.not_row_loop x (alloc.vec.Vec.new Bool) 0#usize
 
 /-- [kernel::kernel::and_row]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1448:4-1451:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1574:4-1577:5 -/
 @[rust_loop]
 def kernel.and_row_loop
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) (out : alloc.vec.Vec Bool)
@@ -2908,7 +3034,7 @@ def kernel.and_row_loop
 partial_fixpoint
 
 /-- [kernel::kernel::and_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1445:0-1453:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1571:0-1579:1 -/
 @[reducible]
 def kernel.and_row
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) :
@@ -2917,7 +3043,7 @@ def kernel.and_row
   kernel.and_row_loop x y (alloc.vec.Vec.new Bool) 0#usize
 
 /-- [kernel::kernel::or_row]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1458:4-1461:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1584:4-1587:5 -/
 @[rust_loop]
 def kernel.or_row_loop
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) (out : alloc.vec.Vec Bool)
@@ -2944,7 +3070,7 @@ def kernel.or_row_loop
 partial_fixpoint
 
 /-- [kernel::kernel::or_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1455:0-1463:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1581:0-1589:1 -/
 @[reducible]
 def kernel.or_row
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) :
@@ -2953,7 +3079,7 @@ def kernel.or_row
   kernel.or_row_loop x y (alloc.vec.Vec.new Bool) 0#usize
 
 /-- [kernel::kernel::next_row]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1468:4-1475:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1594:4-1601:5 -/
 @[rust_loop]
 def kernel.next_row_loop
   (x : alloc.vec.Vec Bool) («from» : Std.Usize) (out : alloc.vec.Vec Bool)
@@ -2983,7 +3109,7 @@ def kernel.next_row_loop
 partial_fixpoint
 
 /-- [kernel::kernel::next_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1465:0-1477:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1591:0-1603:1 -/
 @[reducible]
 def kernel.next_row
   (x : alloc.vec.Vec Bool) («from» : Std.Usize) :
@@ -2992,7 +3118,7 @@ def kernel.next_row
   kernel.next_row_loop x «from» (alloc.vec.Vec.new Bool) 0#usize
 
 /-- [kernel::kernel::sweep]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1491:4-1499:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1617:4-1625:5 -/
 @[rust_loop]
 def kernel.sweep_loop
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) (greatest : Bool)
@@ -3039,7 +3165,7 @@ def kernel.sweep_loop
 partial_fixpoint
 
 /-- [kernel::kernel::sweep]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1481:0-1501:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1607:0-1627:1 -/
 def kernel.sweep
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) (greatest : Bool)
   (low : Std.Usize) (last : Bool) (out : alloc.vec.Vec Bool) :
@@ -3049,7 +3175,7 @@ def kernel.sweep
   kernel.sweep_loop x y greatest low out last i
 
 /-- [kernel::kernel::fixpoint_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1504:0-1509:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1630:0-1635:1 -/
 def kernel.fixpoint_row
   (x : alloc.vec.Vec Bool) (y : alloc.vec.Vec Bool) (greatest : Bool)
   («from» : Std.Usize) :
@@ -3062,7 +3188,7 @@ def kernel.fixpoint_row
   ok out2
 
 /-- [kernel::kernel::node_row]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1511:0-1528:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1637:0-1654:1 -/
 def kernel.node_row
   (f : kernel.Formula) (i : Std.Usize) (word : alloc.vec.Vec Std.Usize)
   («from» : Std.Usize) (truth : alloc.vec.Vec (alloc.vec.Vec Bool)) :
@@ -3124,7 +3250,7 @@ def kernel.node_row
     kernel.fixpoint_row v v1 true «from»
 
 /-- [kernel::kernel::holds]: loop 0:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1534:4-1538:5 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1660:4-1664:5 -/
 @[rust_loop]
 def kernel.holds_loop
   (f : kernel.Formula) (word : alloc.vec.Vec Std.Usize) («from» : Std.Usize)
@@ -3142,7 +3268,7 @@ def kernel.holds_loop
 partial_fixpoint
 
 /-- [kernel::kernel::holds]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1531:0-1540:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1657:0-1666:1 -/
 def kernel.holds
   (f : kernel.Formula) (word : alloc.vec.Vec Std.Usize) («from» : Std.Usize)
   :
@@ -3157,7 +3283,7 @@ def kernel.holds
   alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) v 0#usize
 
 /-- [kernel::kernel::refutes]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1543:0-1555:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1669:0-1681:1 -/
 def kernel.refutes
   (g : kernel.Graph) (fair : alloc.vec.Vec kernel.Class) (f : kernel.Formula)
   (t : kernel.Trace) :
@@ -3175,7 +3301,7 @@ def kernel.refutes
     else ok false
 
 /-- [kernel::kernel::Answer]
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1559:0-1564:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1685:0-1690:1 -/
 @[discriminant isize]
 inductive kernel.Answer where
 | Empty : kernel.Answer
@@ -3183,60 +3309,81 @@ inductive kernel.Answer where
 | Stopped : kernel.Answer
 | Stuck : kernel.Answer
 
+/-- [kernel::kernel::capped]:
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1692:0-1694:1 -/
+def kernel.capped (x : Std.Usize) : Result Std.Usize := do
+  if x < kernel.CAP
+  then ok x
+  else ok kernel.CAP
+
 /-- [kernel::kernel::search]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1567:0-1614:1 -/
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1697:0-1755:1 -/
 def kernel.search
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
   (fair : alloc.vec.Vec kernel.Class) (f : kernel.Formula)
   (lim : kernel.Limits) (poll : P) :
   Result (kernel.Answer × P)
   := do
-  let m := alloc.vec.Vec.len f.nodes
-  let set ← alloc.vec.from_elem_global core.clone.CloneU8 0#u8 m
-  let (_, set1) ← kernel.want set f.root false
-  let v ← kernel.plain_nodes f.nodes
-  let v1 ← kernel.eventual_nodes f.nodes
-  let v2 ← alloc.vec.Vec.push (alloc.vec.Vec.new (alloc.vec.Vec Std.U8)) set1
-  let v3 ← alloc.vec.Vec.push (alloc.vec.Vec.new Bool) false
-  let v4 ←
-    alloc.vec.Vec.push (alloc.vec.Vec.new (alloc.vec.Vec kernel.Leaf))
-      (alloc.vec.Vec.new kernel.Leaf)
-  let i := alloc.vec.Vec.len g.row
-  let i1 ← i - 1#usize
-  let v5 ← alloc.vec.from_elem_global core.clone.CloneUsize 0#usize i1
-  let v6 ← alloc.vec.Vec.push (alloc.vec.Vec.new Std.Usize) 0#usize
-  let (b, t, p, poll1) ←
-    kernel.explore PollInst g f
-      { plain := v, eventual := v1, sets := v2, ready := v3, leaves := v4 }
-      {
-        state := (alloc.vec.Vec.new Std.Usize),
-        set := (alloc.vec.Vec.new Std.Usize),
-        via := (alloc.vec.Vec.new Std.Usize),
-        parent := (alloc.vec.Vec.new Std.Usize),
-        row := v6,
-        dst := (alloc.vec.Vec.new Std.Usize),
-        edge := (alloc.vec.Vec.new Std.Usize),
-        leaf := (alloc.vec.Vec.new Std.Usize),
-        head := v5,
-        link := (alloc.vec.Vec.new Std.Usize)
-      } lim poll
-  if b
-  then
-    let (c, poll2) ← kernel.accepting PollInst fair t p poll1
-    match c with
-    | kernel.Candidate.Empty => ok (kernel.Answer.Empty, poll2)
-    | kernel.Candidate.Found u active label =>
-      let (o, poll3) ←
-        kernel.witness PollInst g fair t p active label u poll2
-      match o with
-      | none => ok (kernel.Answer.Stopped, poll3)
-      | some t1 => ok (kernel.Answer.Found t1, poll3)
-    | kernel.Candidate.Stopped => ok (kernel.Answer.Stopped, poll2)
-    | kernel.Candidate.Stuck => ok (kernel.Answer.Stuck, poll2)
-  else ok (kernel.Answer.Stopped, poll1)
+  let plain ← kernel.plain_nodes f.nodes
+  let letters ← kernel.new_pool
+  let i := alloc.vec.Vec.len g.dst
+  let (o, letters1, poll1) ←
+    kernel.read_letters PollInst f plain i letters poll
+  match o with
+  | none => ok (kernel.Answer.Stopped, poll1)
+  | some x =>
+    let i1 := alloc.vec.Vec.len f.nodes
+    let set ← alloc.vec.from_elem_global core.clone.CloneU8 0#u8 i1
+    let (_, set1) ← kernel.want set f.root false
+    let (o1, sets) ← kernel.number letters set1
+    match o1 with
+    | none => ok (kernel.Answer.Stopped, poll1)
+    | some q =>
+      let v ← kernel.eventual_nodes f.nodes
+      let p ← kernel.new_pairs kernel.BUCKETS
+      let v1 ← alloc.vec.Vec.push (alloc.vec.Vec.new Std.Usize) 0#usize
+      let i2 := alloc.vec.Vec.len g.row
+      let i3 ← i2 + kernel.BUCKETS
+      let p1 ← kernel.new_pairs i3
+      let i4 ← kernel.capped lim.nodes
+      let i5 ← kernel.capped lim.edges
+      let (b, t, p2, poll2) ←
+        kernel.explore PollInst g f
+          {
+            eventual := v,
+            letters := letters1,
+            letter := x,
+            sets,
+            cases := p,
+            first := v1,
+            leaves := (alloc.vec.Vec.new kernel.Leaf)
+          }
+          {
+            pairs := p1,
+            via := (alloc.vec.Vec.new Std.Usize),
+            parent := (alloc.vec.Vec.new Std.Usize),
+            row := v1,
+            dst := (alloc.vec.Vec.new Std.Usize),
+            edge := (alloc.vec.Vec.new Std.Usize),
+            leaf := (alloc.vec.Vec.new Std.Usize)
+          } q { nodes := i4, edges := i5 } poll1
+      if b
+      then
+        let (c, poll3) ← kernel.accepting PollInst fair t p2 poll2
+        match c with
+        | kernel.Candidate.Empty => ok (kernel.Answer.Empty, poll3)
+        | kernel.Candidate.Found u active label =>
+          let (o2, poll4) ←
+            kernel.witness PollInst g fair t p2 active label u poll3
+          match o2 with
+          | none => ok (kernel.Answer.Stopped, poll4)
+          | some t1 => ok (kernel.Answer.Found t1, poll4)
+        | kernel.Candidate.Stopped => ok (kernel.Answer.Stopped, poll3)
+        | kernel.Candidate.Stuck => ok (kernel.Answer.Stuck, poll3)
+      else ok (kernel.Answer.Stopped, poll2)
 
 /-- [kernel::kernel::refute]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1618:0-1643:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1759:0-1784:1
     Visibility: public -/
 def kernel.refute
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
@@ -3272,7 +3419,7 @@ def kernel.refute
   else ok (kernel.Outcome.Invalid, poll)
 
 /-- [kernel::kernel::feasible]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1646:0-1658:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1787:0-1799:1
     Visibility: public -/
 def kernel.feasible
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
@@ -3298,7 +3445,7 @@ def kernel.feasible
   | kernel.Outcome.Internal => ok (kernel.Outcome.Internal, poll1)
 
 /-- [kernel::kernel::check]:
-    Source: 'src/../../../src/temporal/kernel.rs', lines 1661:0-1676:1
+    Source: 'src/../../../src/temporal/kernel.rs', lines 1802:0-1817:1
     Visibility: public -/
 def kernel.check
   {P : Type _} (PollInst : kernel.Poll P) (g : kernel.Graph)
