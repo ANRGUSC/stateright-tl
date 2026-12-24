@@ -373,7 +373,7 @@ def readAhead (input : IO.FS.Stream) : IO (Task (Except IO.Error (Header × Byte
 
 partial def serve (input output : IO.FS.Stream) (st : State) (next : Header × ByteArray) : IO Unit := do
   let (h, payload) := next
-  if h.kind == 6 then return
+  if h.kind == 6 && payload.isEmpty then return
   let following ← readAhead input
   let st ← try handle output st h payload catch e =>
     reply output h 255 (putString .empty (toString e))

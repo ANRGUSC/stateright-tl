@@ -135,19 +135,19 @@ To uninstall, delete `~/.local/share/stateright-lasso`, or the directory below `
 Every `Formula` and every combination of `Fairness` classes, with and without `enabled`, on an in-memory `Graph` in either mode, except as follows.
 
 * Refused before anything runs: a formula of depth over 256, a formula with more than 16,384 nodes once shared subformulas are written out, and a graph with a limit on `bytes`, `product_nodes` or `product_edges`. Lasso has no equivalent of these limits. Explore without them, and bound the worker with a time limit and the memory limits of your system.
-* A deadline, timeout or cancellation stops the worker within about 10 ms. It also stops the evaluation of predicates and the validation of counterexamples, though not one long call of a predicate. There is no default time limit, as with the Rust engine.
+* A deadline, timeout or cancellation stops the worker within about 10 ms. It also stops the evaluation of predicates and the validation of counterexamples, though not a single call of a predicate, nor the fairness check and the replay of a counterexample, which take time proportional to its length. There is no default time limit, as with the Rust engine.
 * `check_parallel`, CTL, CTL\*, `DiskGraph`, `properties` and the specialized searches use the Rust engine only.
 * Predicates must be pure. The session evaluates each once per state or step and reuses the values, looking again only along counterexamples. So clone a `Formula` to reuse its atoms rather than building it again.
 * Tested on x86-64 Linux with glibc. On other systems with elan `setup.sh` is expected to work but has not been tried. Windows is not supported.
 
 ## What it costs
 
-A session starts its worker in 35 ms or more, then a small query takes well under a millisecond longer than Lasso's own time. For a single query on a small model the Rust engine is hundreds of times faster. On the large graphs [measured here](../../integration/lasso/results/README.md) the two are within a small factor of each other. Lasso explores the product on demand, so it is often much faster to find a violation, and it is slower to verify.
+A session starts its worker in 35 ms or more, then a small query takes well under a millisecond longer than Lasso's own time. For a single query on a small model the Rust engine is hundreds of times faster. On the large graphs [measured here](../../integration/lasso/results/README.md) Lasso took 2.2 to 2.6 times as long as Rust to verify. It explores the product on demand, so it often finds a violation much faster.
 
 Three things can make Lasso slow, so set a timeout for unattended runs.
 
 * **Long cycles.** Time to extract a counterexample grows with the square of the length of its cycle. On a ring of 32,000 states, where the only cycle visits them all, it takes about 9 seconds, and minutes to hours on a ring of a million. This is in Lasso itself.
-* **Parallel steps that the query separates.** Each distinct pattern of step predicates among steps with the same two ends costs a copy of the target state. Steps the query does not tell apart cost nothing.
+* **Parallel steps that the query separates.** Each distinct pattern of step predicates among steps with the same two ends costs a copy of the target state and its row, so a thousand patterns on one state took 0.8 seconds and four thousand 22 seconds. Steps the query does not tell apart cost nothing.
 * **The formula.** See below.
 
 Both engines translate the formula to an automaton first, which can take exponential time. Among 1,000 random formulas with up to 16 distinct predicates, on graphs of at most six states, four took Lasso over a second and one took it 22 seconds, against 3.5 seconds for an unoptimized Rust engine. Set a timeout if you generate formulas.

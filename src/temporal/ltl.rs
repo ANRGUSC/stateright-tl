@@ -142,14 +142,8 @@ impl<M: Model> Graph<'_, M> {
             let e = &self.out[s][k];
             test(&self.states[s], e.action.as_ref(), &self.states[e.to])
         };
-        let mut word = Word {
-            n: steps.len(),
-            loop_at: t.prefix.len(),
-            atom: &atom,
-            limits,
-            shared: HashMap::new(),
-        };
-        Ok(Some(word.values(p)?[0]))
+        let w = word_within(steps.len(), t.prefix.len(), p, &atom, limits)?;
+        Ok(Some(w[0]))
     }
 }
 /// Truth at each of n positions of a word that returns from the last to
@@ -160,36 +154,75 @@ pub(super) fn word<S, A>(
     p: &Formula<S, A>,
     atom: &dyn Fn(&Test<S, A>, usize) -> bool,
 ) -> Vec<bool> {
+    let w = word_within(n, loop_at, p, atom, &Limits::default());
+    w.expect("nothing limits this evaluation").to_vec()
+}
+fn word_within<S, A>(
+    n: usize,
+    loop_at: usize,
+    p: &Formula<S, A>,
+    atom: &dyn Fn(&Test<S, A>, usize) -> bool,
+    limits: &Limits,
+) -> Result<Rc<[bool]>, Reason> {
+    let mut uses = HashMap::new();
+    count(p, &mut uses);
     let mut word = Word {
         n,
         loop_at,
         atom,
-        limits: &Limits::default(),
+        limits,
+        uses,
         shared: HashMap::new(),
     };
-    let values = word.values(p).expect("nothing limits this evaluation");
-    values.to_vec()
+    word.values(p)
+}
+/// How often each subformula occurs as an operand, looking into each once.
+fn count<S, A>(p: &Formula<S, A>, uses: &mut HashMap<usize, usize>) {
+    use Expr::*;
+    let n = uses.entry(Arc::as_ptr(&p.0) as usize).or_insert(0);
+    *n += 1;
+    if *n > 1 {
+        return;
+    }
+    match p.0.as_ref() {
+        Const(_) | Atom(..) => (),
+        Not(a) | Next(a) => count(a, uses),
+        And(a, b) | Or(a, b) | Until(a, b) | Release(a, b) => {
+            count(a, uses);
+            count(b, uses);
+        }
+    }
 }
 struct Word<'a, S, A> {
     n: usize,
     loop_at: usize,
     atom: &'a dyn Fn(&Test<S, A>, usize) -> bool,
     limits: &'a Limits,
-    /// Values of subformulas that may occur again. Without this, sharing costs exponential time.
+    /// Occurrences still to come.
+    uses: HashMap<usize, usize>,
+    /// Values of subformulas that will occur again. Without this, sharing costs exponential time.
     shared: HashMap<usize, Rc<[bool]>>,
 }
 impl<S, A> Word<'_, S, A> {
     fn values(&mut self, p: &Formula<S, A>) -> Result<Rc<[bool]>, Reason> {
         use Expr::*;
         let key = Arc::as_ptr(&p.0) as usize;
-        if let Some(w) = self.shared.get(&key) {
-            return Ok(w.clone());
+        let left = self.uses.get_mut(&key).expect("counted");
+        *left -= 1;
+        let again = *left > 0;
+        if let Some(w) = self.shared.get(&key).cloned() {
+            if !again {
+                self.shared.remove(&key);
+            }
+            return Ok(w);
         }
         self.limits.poll()?;
         let (n, loop_at) = (self.n, self.loop_at);
         let w: Rc<[bool]> = match p.0.as_ref() {
             Const(v) => (0..n).map(|_| *v).collect(),
-            Atom(_, test, _) => (0..n).map(|i| (self.atom)(&**test, i)).collect(),
+            Atom(_, test, _) => (0..n)
+                .map(|i| self.limits.poll().map(|_| (self.atom)(&**test, i)))
+                .collect::<Result<_, _>>()?,
             Not(a) => self.values(a)?.iter().map(|x| !x).collect(),
             And(a, b) => {
                 let (x, y) = (self.values(a)?, self.values(b)?);
@@ -221,7 +254,7 @@ impl<S, A> Word<'_, S, A> {
                 w.into()
             }
         };
-        if Arc::strong_count(&p.0) > 1 {
+        if again {
             self.shared.insert(key, w.clone());
         }
         Ok(w)

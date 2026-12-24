@@ -1,6 +1,6 @@
 # Measurements
 
-24 December 2026, commit `202e8a31`, two threads of an Intel Xeon at 2.3 GHz, 7 GB of memory, Linux 6.18, rustc 1.97.0 in release mode, Lean 4.36.0 compiled to native code. Five trials, three for the two large graphs. Reproduce with `compare.py --malachite CHECKOUT --bench`, which took 16 minutes.
+24 December 2026, commit `202e8a31` (later commits change only details outside the search), two threads of an Intel Xeon at 2.3 GHz, 7 GB of memory, Linux 6.18, rustc 1.97.0 in release mode, Lean 4.36.0 compiled to native code. Five trials, three for the two large graphs. Reproduce with `compare.py --malachite CHECKOUT --bench`, which took 16 minutes.
 
 * [summary.md](summary.md), [summary.json](summary.json): every phase, by backend, model and verdict, with spreads
 * [results.csv](results.csv): every query of every trial
@@ -56,7 +56,7 @@ Peak resident memory. Both columns for the Rust process include exploration. The
 
 ## The default path
 
-The Rust engine is unchanged except that `Graph::holds` now evaluates shared subformulas once. To check that nothing got slower, the driver was built from the base branch and from this one, and all checks of `L-relay-none` were timed 17 times each in random order. The means were 10.7 and 10.8 seconds with a standard deviation of about 1.1. An earlier series of 13 runs each in alternating order had this branch 5 to 7% behind. The randomized series did not confirm it, so any difference is below what this machine can show.
+The Rust engine is unchanged except that `Graph::holds` now evaluates shared subformulas once, keeping their values until their last use. To check that nothing got slower, the driver was built from the base branch and from this one, and all checks of `L-relay-none` were timed 17 times each in random order. The means were 10.7 and 10.8 seconds with a standard deviation of about 1.1. An earlier series of 13 runs each in alternating order had this branch 5 to 7% behind. The randomized series did not confirm it, so any difference is below what this machine can show.
 
 ## Limits seen elsewhere
 

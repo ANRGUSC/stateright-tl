@@ -37,7 +37,7 @@ An answer repeats the three numbers of its request. Rust accepts an answer only 
 
 Columns are numbered from 0 in the order they are sent. Bit i is bit i mod 8 of byte i div 8, and unused bits are zero. Operators are 0 false, 1 true, 2 atom (a is a column), 3 not, 4 and, 5 or, 6 next, 7 until, 8 release. Operands refer to earlier nodes and the last node is the formula, so a shared subformula is sent once.
 
-A change to any of this needs a new protocol number here, in `worker.rs` and in `Main.lean`. The digest in the ready message covers the five files `setup.sh` builds from. The library refuses a worker whose digest, Lasso revision or protocol differs from its own.
+From its first release on, a change to any of this needs a new protocol number here, in `worker.rs` and in `Main.lean`. The digest in the ready message covers the five files `setup.sh` builds from. The library refuses a worker whose digest, Lasso revision or protocol differs from its own.
 
 ## What each Rust concept becomes
 
@@ -88,6 +88,6 @@ So the worker tells such steps apart by their bits in the step columns of the qu
 
 Steps with the same ends and the same bits are interchangeable for this query: replacing one by another changes no atom and no fairness class at any position. A counterexample names the first of them, and Rust checks that very slot against the original predicates like any other. If the action matters to you, some predicate of the query has to depend on it.
 
-The cost is one extra state for each target and surplus pattern in a row, so nothing at all for a query whose step predicates do not separate parallel steps. In `Mode::Tlc` every real self-loop is parallel to the stutter, and a fairness class that takes it separates them. The lifted graph is kept for the next query with the same step columns. In rows of more than eight steps the bridge also lists interchangeable steps only once (`row`, `mem_row`), because Lasso takes quadratic time in equal ones.
+The cost is one extra state for each target and surplus pattern in a row, each with its own copy of the target's row, so k patterns of self-loops on one state cost about k². It is nothing at all for a query whose step predicates do not separate parallel steps. In `Mode::Tlc` every real self-loop is parallel to the stutter, and a fairness class that takes it separates them. The lifted graph is kept for the next query with the same step columns. In rows of more than eight steps the bridge also lists interchangeable steps only once (`row`, `mem_row`), because Lasso takes quadratic time in equal ones.
 
 Lasso's `loop` begins with the state where the cycle starts and then lists the cycle, whose last state steps back to its first. The prefix is therefore the steps along `stem`, and the cycle is the steps along `loop.tail` and back to its head. The automaton component is dropped. That can repeat system states but never drops a step.
