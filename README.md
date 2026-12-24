@@ -14,9 +14,19 @@ Does every request eventually receive a response if a continuously enabled worke
 * **`Verified`** means every fair execution satisfies the formula. With fairness assumptions, a fair execution also exists.
 * **`Violated(trace)`** gives a fair counterexample. Repeat its cycle forever to obtain an execution that violates the formula.
 
-The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and CTL/CTL* are outside the proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
+The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and the default CTL/CTL* algorithms are outside this kernel proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
 
 [Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
+
+## Lean verification for CTL and CTL*
+
+Can a worker always reach success, even if it might retry forever? CTL distinguishes **AG EF success** from **AF success**. A single successful trace cannot establish either claim.
+
+* **[CTL](docs/ctl.md#checking-a-ctl-result-independently)** — Lean proves that a reverse-edge worklist model terminates within one pop per state and agrees with an independent fixed-point evaluator. Export Rust labels and discovery ranks with `ctl_certificate` and generate a Lean theorem for a small instance.
+* **[Nested CTL* with fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel)** — Lean proves the reduction to conclusive LTL kernel queries under explicit table assumptions. Use `check_kernel_ctl_star` to cross-check the default search. Certificate validation replays fair witnesses and searches the remaining roots.
+* **[Agreement](verification/BranchLink.lean)** — On completed graphs without fairness assumptions, the formal CTL embedding preserves truth at every state.
+
+The [proof map and benchmarks](verification/BRANCHING.md) cover 5,120 CTL comparisons, 6,000 nested fair queries and 512 certificate comparisons. The Rust worklist source, adapters and optimized CTL* product remain outside these proofs.
 
 ## Working with this fork
 
