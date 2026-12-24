@@ -1,5 +1,8 @@
 import Proofs.Main
 import Proofs.BranchStar
+import Proofs.CTLStep
+import Proofs.StarStep
+import Proofs.SharedStar
 /-!
 # The hypotheses of the main theorems can be met
 

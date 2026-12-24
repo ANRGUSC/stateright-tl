@@ -387,7 +387,9 @@ impl<M: Model> Graph<'_, M> {
                     start
                 }
                 Reply::BadWitness => return Err(Reason::Invalid("bad CTL* witness".into())),
-                Reply::MissingWitness => return Err(Reason::Invalid("missing CTL* witness".into())),
+                Reply::MissingWitness => {
+                    return Err(Reason::Invalid("missing CTL* witness".into()));
+                }
                 Reply::Stopped => return Err(watch.reason.unwrap_or(Reason::Product)),
                 Reply::Internal => return Err(Reason::Internal("CTL* kernel error".into())),
             };

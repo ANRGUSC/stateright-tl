@@ -20,6 +20,44 @@ set_option maxRecDepth 2048
 
 namespace kernel
 
+/-- [kernel::ctl_step::Update]
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 5:0-9:1
+    Visibility: public -/
+@[discriminant isize]
+inductive ctl_step.Update where
+| Skip : ctl_step.Update
+| Wait : Std.Usize → ctl_step.Update
+| Push : Std.Usize → ctl_step.Update
+
+/-- [kernel::ctl_step::threshold]:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 11:0-13:1
+    Visibility: public -/
+def ctl_step.threshold
+  (all : Bool) (degree : Std.Usize) : Result Std.Usize := do
+  if all
+  then ok degree
+  else ok 1#usize
+
+/-- [kernel::ctl_step::tick]:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 15:0-25:1
+    Visibility: public -/
+def ctl_step.tick
+  (marked : Bool) (allowed : Bool) (needed : Std.Usize) (discovery : Std.Usize)
+  :
+  Result ctl_step.Update
+  := do
+  if marked
+  then ok ctl_step.Update.Skip
+  else
+    if allowed
+    then
+      let remaining ← needed - 1#usize
+      if remaining = 0#usize
+      then let i ← discovery + 1#usize
+           ok (ctl_step.Update.Push i)
+      else ok (ctl_step.Update.Wait remaining)
+    else ok ctl_step.Update.Skip
+
 /-- [kernel::kernel::CAP]
     Source: 'src/../../../src/temporal/kernel.rs', lines 15:0-15:33 -/
 @[global_simps, irreducible] def kernel.CAP : Std.Usize := 4000000000#usize
@@ -3525,5 +3563,101 @@ def kernel.check
     | kernel.Outcome.Stopped => ok (kernel.Outcome.Stopped, poll1)
     | kernel.Outcome.Internal => ok (kernel.Outcome.Internal, poll1)
   else kernel.refute PollInst g fair f lim poll
+
+/-- [kernel::shared_step::agrees]: loop 0:
+    Source: 'src/../../../src/temporal/shared_step.rs', lines 8:4-15:1
+    Visibility: public -/
+@[rust_loop]
+def shared_step.agrees_loop
+  (shared : alloc.vec.Vec Bool) (reference : alloc.vec.Vec Bool)
+  (i : Std.Usize) :
+  Result Bool
+  := do
+  let i1 := alloc.vec.Vec.len shared
+  if i < i1
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) shared i
+    let b1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
+        reference i
+    if b != b1
+    then ok false
+    else let i2 ← i + 1#usize
+         shared_step.agrees_loop shared reference i2
+  else ok true
+partial_fixpoint
+
+/-- [kernel::shared_step::agrees]:
+    Source: 'src/../../../src/temporal/shared_step.rs', lines 3:0-15:1
+    Visibility: public -/
+def shared_step.agrees
+  (shared : alloc.vec.Vec Bool) (reference : alloc.vec.Vec Bool)
+  (states : Std.Usize) :
+  Result Bool
+  := do
+  let i := alloc.vec.Vec.len shared
+  if i != states
+  then ok false
+  else
+    let i1 := alloc.vec.Vec.len reference
+    if i1 != states
+    then ok false
+    else shared_step.agrees_loop shared reference 0#usize
+
+/-- [kernel::star_step::Request]
+    Source: 'src/../../../src/temporal/star_step.rs', lines 6:0-10:1
+    Visibility: public -/
+@[discriminant isize]
+inductive star_step.Request where
+| Search : star_step.Request
+| Residual : star_step.Request
+| Replay : kernel.Trace → star_step.Request
+
+/-- [kernel::star_step::Reply]
+    Source: 'src/../../../src/temporal/star_step.rs', lines 12:0-19:1
+    Visibility: public -/
+@[discriminant isize]
+inductive star_step.Reply where
+| Finish : star_step.Reply
+| Found : kernel.Trace → star_step.Reply
+| BadWitness : star_step.Reply
+| MissingWitness : star_step.Reply
+| Stopped : star_step.Reply
+| Internal : star_step.Reply
+
+/-- [kernel::star_step::step]:
+    Source: 'src/../../../src/temporal/star_step.rs', lines 23:0-52:1
+    Visibility: public -/
+def star_step.step
+  {P : Type _} (kernelPollInst : kernel.Poll P) (g : kernel.Graph)
+  (fair : alloc.vec.Vec kernel.Class) (negated : kernel.Formula)
+  (lim : kernel.Limits) (poll : P) (request : star_step.Request) :
+  Result (star_step.Reply × P)
+  := do
+  match request with
+  | star_step.Request.Search =>
+    let (o, poll1) ← kernel.refute kernelPollInst g fair negated lim poll
+    match o with
+    | kernel.Outcome.Verified => ok (star_step.Reply.Finish, poll1)
+    | kernel.Outcome.Violated t => ok (star_step.Reply.Found t, poll1)
+    | kernel.Outcome.Infeasible => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Invalid => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Stopped => ok (star_step.Reply.Stopped, poll1)
+    | kernel.Outcome.Internal => ok (star_step.Reply.Internal, poll1)
+  | star_step.Request.Residual =>
+    let (o, poll1) ← kernel.refute kernelPollInst g fair negated lim poll
+    match o with
+    | kernel.Outcome.Verified => ok (star_step.Reply.Finish, poll1)
+    | kernel.Outcome.Violated _ => ok (star_step.Reply.MissingWitness, poll1)
+    | kernel.Outcome.Infeasible => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Invalid => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Stopped => ok (star_step.Reply.Stopped, poll1)
+    | kernel.Outcome.Internal => ok (star_step.Reply.Internal, poll1)
+  | star_step.Request.Replay t =>
+    let b ← kernel.refutes g fair negated t
+    if b
+    then ok (star_step.Reply.Found t, poll)
+    else ok (star_step.Reply.BadWitness, poll)
 
 end kernel

@@ -180,7 +180,9 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
                 let row = g.existential_labels(path.clone(), &self.fair)?;
                 let reference = g.kernel_exists(t, &path, &mut self.evidence)?;
                 if !shared_step::agrees(&row, &reference, g.states.len()) {
-                    return Err(Reason::Internal("CTL* shared/kernel row disagreement".into()));
+                    return Err(Reason::Internal(
+                        "CTL* shared/kernel row disagreement".into(),
+                    ));
                 }
                 g.limits.poll()?;
                 Ok(row)
