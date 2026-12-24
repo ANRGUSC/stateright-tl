@@ -4,6 +4,14 @@
 
 `Graph::check` now runs a kernel that is translated to Lean by Charon and Aeneas and proved sound and total for every finite graph, LTL formula and list of fairness classes. [The guide](docs/temporal/verified.md) lists theorems, coverage and trust, and [the ledger](verification/README.md) lists revisions, results and open work. Statements below about `tlx-live` apply to serial checks only at the revisions they name. It still serves `check_parallel` with several workers and `product_evidence`.
 
+## Upstream sync through 5cea78f
+
+Upstream moved properties and fairness from `Model` into `Specification`, and checks now borrow the model. `Graph::properties` takes the same `Specification`. The verified kernel, its adapter and its proofs are unchanged. The baselines in `integration/ring` and `integration/malachite` keep the old interface, since they build against pinned earlier revisions.
+
+* All 28,672 three-state cases again agree with the independent fixed point in BFS, DFS and the exact graph API.
+* `tests/upstream.rs` compares `always_reachable`, `eventually` and `leads_to` in BFS, DFS and the exact graph on 5,000 random models, with weak and strong fairness. They agree.
+* The handler and ring integrations pass against their pinned protocol sources.
+
 ## Upstream sync through 82a0b94
 
 The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.

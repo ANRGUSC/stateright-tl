@@ -1,6 +1,6 @@
 #![cfg(feature = "temporal")]
 mod common;
-use common::Net;
+use common::{HIT, Net};
 use stateright::temporal::*;
 #[test]
 fn graph() {
@@ -66,13 +66,13 @@ fn eventually() {
     ] {
         let m = Net(init, edges, None);
         let g = Graph::explore(&m, Mode::Terminal, Limits::default()).unwrap();
-        assert_eq!(matches!(g.properties()[0].1, Verdict::Verified), ok);
+        assert_eq!(matches!(g.properties(&HIT)[0].1, Verdict::Verified), ok);
     }
     let m = Net(vec![0], vec![(0, 1)], None);
     assert!(matches!(
         Graph::explore(&m, Mode::Tlc, Limits::default())
             .unwrap()
-            .properties()[0]
+            .properties(&HIT)[0]
             .1,
         Verdict::Violated(_)
     ));

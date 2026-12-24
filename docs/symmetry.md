@@ -37,8 +37,8 @@ The adapter normalizes initial states and real targets before interning.
 It keeps action slots and parallel edges. Replaying a path re-executes the
 **quotient** model, where replica numbers can change meaning on each step.
 For concrete diagnostics, reproduce failures on the original model. Query
-the returned graph explicitly. The adapter does not forward model-level
-`properties()` and `fairness()` declarations.
+the returned graph explicitly. A `Specification` for the original model does
+not fit the adapter, whose states and actions have other types.
 
 ## Checking the reduction
 

@@ -18,12 +18,12 @@ The example uses one outstanding request, a lossy channel, a retry opportunity, 
 
 ## Migrate an existing Model
 
-Keep init_states, actions, next_state, properties and the actor implementation. A candidate returning None is absent. Return Some(equal_state) for an executed no-op. Supply Clone + Eq + Hash for states and Clone for actions. Stable initial and action order plus PartialEq on actions enable replay. Do not use hidden random choices, I/O, real time, mutable global counters or equality that discards relevant history.
+Keep init_states, actions, next_state and the actor implementation. Properties and their fairness assumptions go in a `Specification`. A candidate returning None is absent. Return Some(equal_state) for an executed no-op. Supply Clone + Eq + Hash for states and Clone for actions. Stable initial and action order plus PartialEq on actions enable replay. Do not use hidden random choices, I/O, real time, mutable global counters or equality that discards relevant history.
 
-On the default branch `temporal`, BFS and DFS check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. `Graph::properties` applies `Model::fairness` to `Property::eventually` and `Property::leads_to`. The `always_reachable` check asks whether each reachable state has some route to the goal (CTL `AG EF`), independently of fairness. For general state-based branching formulas use `Graph::check_ctl` or `Graph::check_ctl_star` on the in-memory graph. Neither applies fairness. Use `Graph::check_fair_ctl_star` to restrict every path quantifier to fair paths. For arbitrary LTL formulas pass the desired fairness constraints explicitly to `Graph::check`. To check several formulas under the same constraints, use `Graph::assuming`, which evaluates them once. The following complete example shows why the distinction matters.
+On the default branch `temporal`, BFS and DFS check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. `Graph::properties` takes the same `Specification` as `Model::check` and applies its fairness assumptions to `Property::eventually` and `Property::leads_to`. The `always_reachable` check asks whether each reachable state has some route to the goal (CTL `AG EF`), independently of fairness. For general state-based branching formulas use `Graph::check_ctl` or `Graph::check_ctl_star` on the in-memory graph. Neither applies fairness. Use `Graph::check_fair_ctl_star` to restrict every path quantifier to fair paths. For arbitrary LTL formulas pass the desired fairness constraints explicitly to `Graph::check`. To check several formulas under the same constraints, use `Graph::assuming`, which evaluates them once. The following complete example shows why the distinction matters.
 
 ```rust
-use stateright::{Model, Property, temporal::*};
+use stateright::{Model, Property, Specification, temporal::*};
 struct Retry;
 impl Model for Retry {
     type State = bool;
@@ -35,13 +35,12 @@ impl Model for Retry {
     fn next_state(&self, _: &bool, delivered: bool) -> Option<bool> {
         Some(delivered)
     }
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::<Self>::eventually("delivered", |_, s| *s)]
-    }
 }
 let model = Retry;
 let g = Graph::explore(&model, Mode::Terminal, Limits::default()).unwrap();
-let Verdict::Violated(t) = &g.properties()[0].1 else { panic!() };
+let delivered = [Property::eventually("delivered", &|s: &bool| *s)];
+let results = g.properties(&Specification::new(&delivered));
+let Verdict::Violated(t) = &results[0].1 else { panic!() };
 assert!(g.replay(t));
 println!("{}", g.display(t).unwrap());
 

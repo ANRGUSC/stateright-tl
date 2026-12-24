@@ -11,14 +11,15 @@
 //! and unlike many model checkers, Stateright is also able to [spawn] these
 //! actors on a real network.
 //!
-//! Models of a system are supplemented with [`always`] and [`sometimes`] properties.
+//! A [`Specification`] describes what to check about a model. For example, you
+//! can check [`always`] and [`sometimes`] properties together.
 //! An `always` [`Property`] (also known as a [safety property] or [invariant]) indicates that a
 //! specific problematic outcome is not possible, such as data inconsistency. A
 //! `sometimes` property on the other hand is used to ensure a particular outcome
 //! is reachable, such as the ability for a distributed system to process a write
 //! request.
 //!
-//! A [`Checker`] will attempt to [discover] a counterexample
+//! A checker will attempt to [discover] a counterexample
 //! for every `always` property and an example for every `sometimes` property,
 //! and these examples/counterexamples are indicated by sequences of system steps
 //! known as [`Path`]s (also known as traces or behaviors). The presence of an
@@ -28,10 +29,8 @@
 //! # Example
 //!
 //! A toy example that solves a [sliding puzzle](https://en.wikipedia.org/wiki/Sliding_puzzle)
-//! follows. This simple example leverages only a `sometimes` property,
-//! but in most cases for a real system you would have an `always` property at
-//! a minimum. The imagined use case is one in which we must ensure that a particular
-//! configuration of the puzzle has a solution.
+//! follows. In one search we check that every board has exactly one empty
+//! square and find a sequence of moves that solves the puzzle.
 //!
 //! **TIP**: see the [`actor`] module documentation for an actor system example.
 //! More sophisticated examples
@@ -76,22 +75,19 @@
 //!             next_state
 //!         })
 //!     }
-//!
-//!     fn properties(&self) -> Vec<Property<Self>> {
-//!         vec![Property::<Self>::sometimes("solved", |_, state| {
-//!             let solved = [0, 1, 2,
-//!                           3, 4, 5,
-//!                           6, 7, 8];
-//!             state == &solved
-//!         })]
-//!     }
 //! }
-//! let checker = Puzzle([1, 4, 2,
-//!                       3, 5, 8,
-//!                       6, 7, 0])
-//!     .checker().spawn_bfs().join();
-//! checker.assert_properties();
-//! checker.assert_discovery("solved", vec![
+//! let model = Puzzle([1, 4, 2,
+//!                     3, 5, 8,
+//!                     6, 7, 0]);
+//! let properties = [
+//!     Property::always("one empty square", &|state: &[u8; 9]| {
+//!         state.iter().filter(|&&tile| tile == 0).count() == 1
+//!     }),
+//!     Property::sometimes("solved", &|state| state == &[0, 1, 2, 3, 4, 5, 6, 7, 8]),
+//! ];
+//! let report = model.check(&Specification::new(&properties));
+//! report.assert_properties();
+//! report.assert_discovery("solved", vec![
 //!         Slide::Down,
 //!         // ... results in:
 //!         //       [1, 4, 2,
@@ -115,6 +111,11 @@
 //!     ]);
 //! ```
 //!
+//! By default, [`Model::check`] uses breadth-first search with a single search
+//! worker. For larger models, [`BfsChecker`] and [`DfsChecker`] support parallel
+//! search, and depth-first search can substantially reduce memory usage.
+//! See also the [`explorer`] module for interactive exploration and visualization.
+//!
 //! # What to Read Next
 //!
 //! The [`actor`] and [`semantics`] submodules will be of particular interest to
@@ -124,7 +125,7 @@
 //! in the Stateright repository.
 //!
 //! [`always`]: Property::always
-//! [discover]: Checker::discoveries
+//! [discover]: Report::discoveries
 //! [invariant]: https://en.wikipedia.org/wiki/Invariant_(computer_science)
 //! [`Model`]: Model
 //! [safety property]: https://en.wikipedia.org/wiki/Safety_property
@@ -134,6 +135,7 @@
 #[warn(anonymous_parameters)]
 #[warn(missing_docs)]
 mod checker;
+pub mod explorer;
 mod has_discoveries;
 mod job_market;
 pub mod report;
@@ -155,7 +157,7 @@ pub mod util;
 /// then you do not need to implement this interface and can instead leverage
 /// [`actor::Actor`] and [`actor::ActorModel`].
 ///
-/// You can instantiate a model [`CheckerBuilder`] by calling [`Model::checker`].
+/// Use [`Model::explore`] to browse paths or [`Model::check`] to verify properties.
 pub trait Model: Sized {
     /// The type of state upon which this model operates.
     type State;
@@ -230,60 +232,134 @@ pub trait Model: Sized {
             .collect()
     }
 
-    /// Generates the expected properties for this model.
-    fn properties(&self) -> Vec<Property<Self>> {
-        Vec::new()
-    }
-
-    /// Looks up a property by name. Panics if the property does not exist.
-    fn property(&self, name: &'static str) -> Property<Self> {
-        if let Some(p) = self.properties().into_iter().find(|p| p.name == name) {
-            p
-        } else {
-            let available: Vec<_> = self.properties().iter().map(|p| p.name).collect();
-            panic!("Unknown property. requested={name}, available={available:?}");
-        }
-    }
-
-    /// Returns the weak and strong fairness assumptions used when checking
-    /// [`Property::eventually`] and [`Property::leads_to`] properties.
-    fn fairness(&self) -> Vec<Fairness<Self>> {
-        Vec::new()
-    }
-
     /// Indicates whether a state is within the state space that should be model checked.
     fn within_boundary(&self, _state: &Self::State) -> bool {
         true
     }
 
-    /// Instantiates a [`CheckerBuilder`] for this model.
-    fn checker(self) -> CheckerBuilder<Self>
+    /// Checks this model using the default breadth-first search.
+    /// For parallel search, see [`BfsChecker::parallel`]. For depth-first search
+    /// or simulation, see [`DfsChecker`] and [`Simulator`].
+    ///
+    /// # Panics
+    ///
+    /// See [`BfsChecker::check`].
+    fn check<'m>(&'m self, spec: &SpecificationFor<'_, 'm, Self>) -> Report<'m, Self>
     where
-        Self: Send + Sync + 'static,
-        Self::State: Hash + Send + Sync,
+        Self: Send + Sync,
+        Self::State: Hash + Send + Sync + Clone + PartialEq,
+        Self::Action: Clone + PartialEq,
     {
-        CheckerBuilder::new(self)
+        BfsChecker::default().check(self, spec)
+    }
+
+    /// Serves Explorer on the calling thread to browse paths
+    /// without checking properties.
+    /// See the [`explorer`] module for ways to customize how actions, outcomes,
+    /// and paths appear in the browser.
+    ///
+    /// ```no_run
+    /// # use stateright::Model;
+    /// # let model = ();
+    /// model.explore("localhost:3000")?;
+    /// # Ok::<(), std::io::Error>(())
+    /// ```
+    fn explore(&self, address: impl std::net::ToSocketAddrs) -> std::io::Result<()>
+    where
+        Self::Action: Debug + Clone + PartialEq,
+        Self::State: Debug + Clone + PartialEq,
+    {
+        explorer::serve(address, self)
     }
 }
+
+/// A predicate over a state or action.
+///
+/// The same input must give the same result throughout the check and when
+/// the report replays a discovery. A predicate can capture a configuration
+/// value such as a client ID. Reading the clock or a changing counter can
+/// make a discovery impossible to reproduce.
+pub type Predicate<'p, T> = &'p (dyn Fn(&T) -> bool + Sync);
+
+/// A collection of properties and their fairness assumptions.
+///
+/// Can a client wait forever for a lock? The answer may depend on whether
+/// the current holder eventually releases it. To check both cases, use the
+/// same properties with different fairness assumptions.
+///
+/// ```
+/// use stateright::{Fairness, Property, Specification};
+///
+/// struct State {
+///     waiting: Vec<usize>,
+///     owner: Option<usize>,
+/// }
+/// enum Action { Acquire(usize), Release(usize) }
+///
+/// let client = 3;
+/// let waiting = |s: &State| s.waiting.contains(&client);
+/// let acquired = |s: &State| s.owner == Some(client);
+/// let properties = [Property::leads_to("progress", &waiting, &acquired)];
+///
+/// let unrestricted = Specification::<_, Action>::new(&properties);
+/// let fair = Specification {
+///     properties: &properties,
+///     assuming: &[Fairness::weak(&|a| matches!(a, Action::Release(_)))],
+/// };
+/// ```
+///
+/// A [`Report`] copies the properties and fairness assumptions, so their
+/// slices only need to live until the check returns. The report borrows
+/// the predicates and may evaluate them again when replaying discoveries.
+///
+/// Checkers require unique property names. BFS and DFS support all properties.
+/// [`Simulator`] rejects [`Property::always_reachable`] before simulation starts.
+///
+/// With an empty property slice, BFS and DFS explore the state space without
+/// stopping for discoveries.
+pub struct Specification<'s, 'p, S, A> {
+    /// State properties to check in one search.
+    pub properties: &'s [Property<'p, S>],
+    /// Action classes assumed fair when checking liveness.
+    pub assuming: &'s [Fairness<'p, A>],
+}
+
+impl<'s, 'p, S, A> Specification<'s, 'p, S, A> {
+    /// Check these properties without additional fairness assumptions.
+    pub const fn new(properties: &'s [Property<'p, S>]) -> Self {
+        Self {
+            properties,
+            assuming: &[],
+        }
+    }
+}
+
+/// A [`Specification`] for the state and action types of model `M`.
+///
+/// Use this alias for type annotations such as `SpecificationFor<PaxosModel>`
+/// and construct the value with [`Specification::new`] or a struct literal.
+/// Any model with the same state and action types can share the specification.
+pub type SpecificationFor<'s, 'p, M> =
+    Specification<'s, 'p, <M as Model>::State, <M as Model>::Action>;
 
 /// A named predicate, such as "an epoch *sometimes* has no leader" (for which the model
 /// checker would find an example) or "an epoch *always* has at most one leader" (for which the
 /// model checker would find a counterexample) or "a proposal is *eventually* accepted" (for
 /// which the model checker would find a counterexample path leading from the initial state
 /// through to a terminal state or a cycle).
-pub struct Property<M: Model> {
+pub struct Property<'p, S> {
     pub expectation: Expectation,
     pub name: &'static str,
-    pub condition: fn(&M, &M::State) -> bool,
+    pub condition: Predicate<'p, S>,
     /// For an `eventually` property, the states from which its condition must eventually hold,
     /// or the init states if `None`.
-    pub trigger: Option<fn(&M, &M::State) -> bool>,
+    pub trigger: Option<Predicate<'p, S>>,
 }
-impl<M: Model> Property<M> {
+impl<'p, S> Property<'p, S> {
     /// An invariant that defines a [safety
     /// property](https://en.wikipedia.org/wiki/Safety_property). The model checker will try to
     /// discover a counterexample.
-    pub fn always(name: &'static str, condition: fn(&M, &M::State) -> bool) -> Property<M> {
+    pub const fn always(name: &'static str, condition: Predicate<'p, S>) -> Property<'p, S> {
         Property {
             expectation: Expectation::Always,
             name,
@@ -296,12 +372,12 @@ impl<M: Model> Property<M> {
     /// to eventually hold. The model checker looks for a path from an initial state to a
     /// terminal state or a cycle along which `condition` never holds.
     ///
-    /// A cycle is only a counterexample if it is fair to each class of [`Model::fairness`]. The
+    /// A cycle is only a counterexample if it is fair to each class of [`Specification::assuming`]. The
     /// BFS and DFS checkers search for these paths on an additional thread, while the simulation
     /// checker only checks the paths that it simulates.
     /// With the optional temporal feature, use `temporal::Graph::properties`
-    /// to check the same declarations with exact state equality.
-    pub fn eventually(name: &'static str, condition: fn(&M, &M::State) -> bool) -> Property<M> {
+    /// to check the same specification with exact state equality.
+    pub const fn eventually(name: &'static str, condition: Predicate<'p, S>) -> Property<'p, S> {
         Property {
             expectation: Expectation::Eventually,
             name,
@@ -315,11 +391,11 @@ impl<M: Model> Property<M> {
     /// holds at once if both hold in the same state. The model checker will try to discover a
     /// counterexample path through a state satisfying `trigger`, after which `condition` never holds,
     /// to a terminal state or a cycle, as for [`Property::eventually`].
-    pub fn leads_to(
+    pub const fn leads_to(
         name: &'static str,
-        trigger: fn(&M, &M::State) -> bool,
-        condition: fn(&M, &M::State) -> bool,
-    ) -> Property<M> {
+        trigger: Predicate<'p, S>,
+        condition: Predicate<'p, S>,
+    ) -> Property<'p, S> {
         Property {
             expectation: Expectation::Eventually,
             name,
@@ -331,12 +407,15 @@ impl<M: Model> Property<M> {
     /// Something that stays possible: from every reachable state some path leads to a state
     /// satisfying `condition`, i.e. CTL's `AG EF condition`, such as a system that can always be
     /// reset. The model checker will try to discover a path to a state from which no path does.
-    /// BFS and DFS run this check on an additional thread. The optional
-    /// `temporal::Graph::properties` checks it on the complete reachable graph.
-    pub fn always_reachable(
+    ///
+    /// The optional `temporal::Graph::properties` checks it on the complete reachable graph.
+    /// [`BfsChecker`] and [`DfsChecker`] search for these paths on a separate thread.
+    /// [`Simulator`] rejects this property before starting because a sampled path
+    /// cannot establish that no other path reaches the condition.
+    pub const fn always_reachable(
         name: &'static str,
-        condition: fn(&M, &M::State) -> bool,
-    ) -> Property<M> {
+        condition: Predicate<'p, S>,
+    ) -> Property<'p, S> {
         Property {
             expectation: Expectation::Reachable,
             name,
@@ -347,7 +426,7 @@ impl<M: Model> Property<M> {
 
     /// Something that should be possible in the model. The model checker will try to discover an
     /// example.
-    pub fn sometimes(name: &'static str, condition: fn(&M, &M::State) -> bool) -> Property<M> {
+    pub const fn sometimes(name: &'static str, condition: Predicate<'p, S>) -> Property<'p, S> {
         Property {
             expectation: Expectation::Sometimes,
             name,
@@ -356,7 +435,7 @@ impl<M: Model> Property<M> {
         }
     }
 }
-impl<M: Model> Clone for Property<M> {
+impl<S> Clone for Property<'_, S> {
     fn clone(&self) -> Self {
         Property {
             expectation: self.expectation.clone(),
@@ -377,17 +456,23 @@ impl<M: Model> Clone for Property<M> {
 ///   to eventually be taken if the class remains continuously enabled.
 /// - [Strong fairness](Self::strong) (TLA+'s `SF`) requires actions in the class
 ///   to be taken infinitely often if the class is enabled infinitely often.
-pub struct Fairness<M: Model>(fn(&M, &M::Action) -> bool, bool);
+pub struct Fairness<'p, A>(Predicate<'p, A>, bool);
 
-impl<M: Model> Fairness<M> {
+impl<'p, A> Fairness<'p, A> {
     /// Weak fairness for the actions that satisfy `condition`.
-    pub fn weak(condition: fn(&M, &M::Action) -> bool) -> Self {
+    pub const fn weak(condition: Predicate<'p, A>) -> Self {
         Fairness(condition, false)
     }
 
     /// Strong fairness for the actions that satisfy `condition`.
-    pub fn strong(condition: fn(&M, &M::Action) -> bool) -> Self {
+    pub const fn strong(condition: Predicate<'p, A>) -> Self {
         Fairness(condition, true)
+    }
+}
+
+impl<A> Clone for Fairness<'_, A> {
+    fn clone(&self) -> Self {
+        Self(self.0, self.1)
     }
 }
 

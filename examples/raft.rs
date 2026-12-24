@@ -1,8 +1,6 @@
-use stateright::Checker;
-use stateright::actor::model_timeout;
-use stateright::actor::{Actor, ActorModel, Id, Network, Out};
+use stateright::actor::{Actor, ActorModel, Id, Network, Out, model_timeout};
 use stateright::report::WriteReporter;
-use stateright::{Expectation, Model};
+use stateright::{BfsChecker, DfsChecker, Model, Property, Specification, explorer};
 use std::borrow::Cow;
 use std::cmp::min;
 use std::collections::{BTreeSet, HashSet};
@@ -429,8 +427,10 @@ pub struct RaftModelCfg {
     pub network: Network<<RaftActor as Actor>::Msg>,
 }
 
+type RaftModel = ActorModel<RaftActor, RaftModelCfg>;
+
 impl RaftModelCfg {
-    pub fn into_model(self) -> ActorModel<RaftActor, Self> {
+    pub fn into_model(self) -> RaftModel {
         let peers: Vec<usize> = (0..self.server_count).collect();
         ActorModel::new(self.clone(), ())
             .max_crashes((self.server_count - 1) / 2)
@@ -438,83 +438,90 @@ impl RaftModelCfg {
                 peer_ids: peers.clone(),
             }))
             .init_network(self.network)
-            .property(Expectation::Sometimes, "Election Liveness", |_, state| {
-                state
-                    .actor_states
-                    .iter()
-                    .any(|s| s.current_role == Role::Leader)
-            })
-            .property(Expectation::Sometimes, "Log Liveness", |_, state| {
-                state.actor_states.iter().any(|s| s.commit_length > 0)
-            })
-            .property(Expectation::Always, "Election Safety", |_, state| {
-                // at most one leader can be elected in a given term
-
-                let mut leaders_term = HashSet::new();
-                for s in &state.actor_states {
-                    if s.current_role == Role::Leader && !leaders_term.insert(s.current_term) {
-                        return false;
-                    }
-                }
-                true
-            })
-            .property(Expectation::Always, "State Machine Safety", |_, state| {
-                // if a server has applied a log entry at a given index to its state machine, no other server will
-                // ever apply a different log entry for the same index.
-
-                let mut max_commit_length = 0;
-                let mut max_commit_length_actor_id = 0;
-                for (i, s) in state.actor_states.iter().enumerate() {
-                    if s.delivered_messages.len() > max_commit_length {
-                        max_commit_length = s.delivered_messages.len();
-                        max_commit_length_actor_id = i;
-                    }
-                }
-                if max_commit_length == 0 {
-                    return true;
-                }
-
-                for i in 0..max_commit_length {
-                    let ref_log = state.actor_states[max_commit_length_actor_id]
-                        .delivered_messages
-                        .get(i)
-                        .unwrap();
-                    for s in &state.actor_states {
-                        if let Some(log) = s.delivered_messages.get(i) {
-                            if log != ref_log {
-                                return false;
-                            }
-                        }
-                    }
-                }
-                true
-            })
     }
 }
 
-fn main() -> Result<(), pico_args::Error> {
+fn properties() -> [Property<'static, <RaftModel as Model>::State>; 4] {
+    [
+        Property::sometimes("Election Liveness", &|state| {
+            state
+                .actor_states
+                .iter()
+                .any(|s| s.current_role == Role::Leader)
+        }),
+        Property::sometimes("Log Liveness", &|state| {
+            state.actor_states.iter().any(|s| s.commit_length > 0)
+        }),
+        Property::always("Election Safety", &|state| {
+            // at most one leader can be elected in a given term
+
+            let mut leaders_term = HashSet::new();
+            for s in &state.actor_states {
+                if s.current_role == Role::Leader && !leaders_term.insert(s.current_term) {
+                    return false;
+                }
+            }
+            true
+        }),
+        Property::always("State Machine Safety", &|state| {
+            // if a server has applied a log entry at a given index to its state machine, no other server will
+            // ever apply a different log entry for the same index.
+
+            let mut max_commit_length = 0;
+            let mut max_commit_length_actor_id = 0;
+            for (i, s) in state.actor_states.iter().enumerate() {
+                if s.delivered_messages.len() > max_commit_length {
+                    max_commit_length = s.delivered_messages.len();
+                    max_commit_length_actor_id = i;
+                }
+            }
+            if max_commit_length == 0 {
+                return true;
+            }
+
+            for i in 0..max_commit_length {
+                let ref_log = state.actor_states[max_commit_length_actor_id]
+                    .delivered_messages
+                    .get(i)
+                    .unwrap();
+                for s in &state.actor_states {
+                    if let Some(log) = s.delivered_messages.get(i) {
+                        if log != ref_log {
+                            return false;
+                        }
+                    }
+                }
+            }
+            true
+        }),
+    ]
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init_from_env(env_logger::Env::default().default_filter_or("info")); // `RUST_LOG=${LEVEL}` env variable to override
 
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    const DEFAULT_DEPTH: usize = 12;
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
             let server_count = args.opt_free_from_str()?.unwrap_or(3);
-            let depth = args.opt_free_from_str()?.unwrap_or(12);
+            let depth = args.opt_free_from_str()?.unwrap_or(DEFAULT_DEPTH);
             let network = args
                 .opt_free_from_str()?
                 .unwrap_or(Network::new_unordered_nonduplicating([]));
             println!("Model checking Raft with {server_count} servers.");
-            RaftModelCfg {
+            let model = RaftModelCfg {
                 server_count,
                 network,
             }
-            .into_model()
-            .checker()
-            .target_max_depth(depth)
-            .threads(threads)
-            .spawn_bfs()
-            .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            .into_model();
+            BfsChecker::parallel()
+                .target_max_depth(depth)
+                .check_with_reporter(
+                    &model,
+                    &Specification::new(&properties()),
+                    WriteReporter::stdout(),
+                );
         }
         Some("explore") => {
             let server_count = args.opt_free_from_str()?.unwrap_or(3);
@@ -525,14 +532,16 @@ fn main() -> Result<(), pico_args::Error> {
                 .opt_free_from_str()?
                 .unwrap_or(Network::new_unordered_nonduplicating([]));
             println!("Exploring state space for Raft with {server_count} servers on {address}.");
-            RaftModelCfg {
+            let model = RaftModelCfg {
                 server_count,
                 network,
             }
-            .into_model()
-            .checker()
-            .threads(threads)
-            .serve(address);
+            .into_model();
+            explorer::serve_with_check(address, |reporter| {
+                DfsChecker::default()
+                    .target_max_depth(DEFAULT_DEPTH)
+                    .check_with_reporter(&model, &Specification::new(&properties()), reporter)
+            })?;
         }
         _ => {
             println!("USAGE:");
@@ -550,15 +559,14 @@ fn main() -> Result<(), pico_args::Error> {
 #[cfg(test)]
 #[test]
 fn visits_expected_number_of_unique_states() {
-    let checker = RaftModelCfg {
+    let model = RaftModelCfg {
         server_count: 2,
         network: Network::new_unordered_duplicating([]),
     }
-    .into_model()
-    .checker()
-    .target_max_depth(7)
-    .spawn_bfs()
-    .join();
+    .into_model();
+    let report = BfsChecker::default()
+        .target_max_depth(7)
+        .check(&model, &Specification::new(&properties()));
 
-    assert_eq!(checker.unique_state_count(), 1_360);
+    assert_eq!(report.unique_state_count(), 1_360);
 }

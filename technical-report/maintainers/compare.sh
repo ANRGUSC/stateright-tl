@@ -23,7 +23,13 @@ print(files[0])
 PY
 )
 set --
-if [ "$engine" = graph ] || [ "$engine" = stable ]; then set -- --cfg exact; fi
+if grep -q 'pub struct Specification' "$checkout/src/lib.rs"; then
+    case "$engine" in
+      patterns|stack) echo "$engine needs a checkout where models declare properties, see README.md" >&2; exit 2 ;;
+    esac
+    set -- --cfg spec
+fi
+if [ "$engine" = graph ] || [ "$engine" = stable ]; then set -- "$@" --cfg exact; fi
 source_file=probe.rs
 if [ "$engine" = patterns ] || [ "$engine" = stable ]; then source_file=agreement.rs; fi
 if [ "$engine" = link ]; then source_file=link.rs; fi

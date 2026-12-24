@@ -1,4 +1,4 @@
-use stateright::{Model, Property};
+use stateright::{Model, Property, Specification};
 #[derive(Clone)]
 pub struct Net(pub Vec<u8>, pub Vec<(u8, u8)>, pub Option<u8>);
 impl Model for Net {
@@ -16,7 +16,7 @@ impl Model for Net {
     fn within_boundary(&self, s: &u8) -> bool {
         self.2 != Some(*s)
     }
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::eventually("hit", |_, s| *s == 1)]
-    }
 }
+#[allow(dead_code)]
+pub const HIT: Specification<'static, 'static, u8, u8> =
+    Specification::new(&[Property::eventually("hit", &|s| *s == 1)]);

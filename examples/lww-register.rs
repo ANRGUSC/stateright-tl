@@ -2,10 +2,10 @@ use std::net::{Ipv4Addr, SocketAddrV4};
 
 use serde::{Deserialize, Serialize};
 use stateright::{
-    CheckerBuilder, Model,
-    actor::{Actor, ActorModel, Id, spawn},
+    DfsChecker, Model, Property, Specification,
+    actor::{Actor, ActorModel, Id, Network, spawn},
+    explorer,
     report::WriteReporter,
-    util::HashableHashMap,
 };
 
 /// A Last Write Wins (LWW) register, implemented as a state-based CRDT.
@@ -150,52 +150,49 @@ impl Actor for LwwActor {
     }
 }
 
-fn build_checker(num_actors: usize) -> CheckerBuilder<ActorModel<LwwActor>> {
+type LwwModel = ActorModel<LwwActor>;
+
+fn build_model(num_actors: usize) -> LwwModel {
     let nodes: Vec<_> = (0..num_actors).map(Id::from).collect();
-    let mut checker_builder = ActorModel::new((), ());
-    for _ in 0..num_actors {
-        checker_builder = checker_builder.actor(LwwActor {
+    ActorModel::new((), ())
+        .init_network(Network::new_unordered_nonduplicating([]))
+        .actors((0..num_actors).map(|_| LwwActor {
             peers: nodes.clone(),
-        });
-    }
-    checker_builder
-        .init_network(stateright::actor::Network::UnorderedNonDuplicating(
-            HashableHashMap::new(),
-        ))
-        .property(
-            stateright::Expectation::Always,
-            "eventually consistent",
-            |_, state| {
-                // CRDT's "eventual consistency" means the states should be consistent if there are
-                // no more messages on the network. Unlike `Expectation::Eventually`, it doesn't
-                // count if the condition was transiently satisfied before reaching the terminal
-                // state.
-                if state.network.len() == 0 {
-                    let mut peekable_iter = state.actor_states.iter().peekable();
-                    while let (Some(s1), Some(s2)) = (peekable_iter.next(), peekable_iter.peek()) {
-                        if s1.register != s2.register {
-                            return false;
-                        }
-                    }
-                }
-                true
-            },
-        )
-        .checker()
+        }))
 }
 
-pub fn main() -> Result<(), pico_args::Error> {
-    use stateright::Checker;
+fn properties() -> [Property<'static, <LwwModel as Model>::State>; 1] {
+    [Property::always("eventually consistent", &|state| {
+        // Once the network is empty, all replicas must agree.
+        // An `eventually` property would also accept transient agreement
+        // followed by divergence.
+        if state.network.len() == 0 {
+            let mut peekable_iter = state.actor_states.iter().peekable();
+            while let (Some(s1), Some(s2)) = (peekable_iter.next(), peekable_iter.peek()) {
+                if s1.register != s2.register {
+                    return false;
+                }
+            }
+        }
+        true
+    })]
+}
 
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
+    const DEFAULT_DEPTH: usize = 8;
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
             let client_count = args.opt_free_from_str()?.unwrap_or(2);
-            let depth = args.opt_free_from_str()?.unwrap_or(8);
-            build_checker(client_count)
+            let depth = args.opt_free_from_str()?.unwrap_or(DEFAULT_DEPTH);
+            let model = build_model(client_count);
+            DfsChecker::default()
                 .target_max_depth(depth)
-                .spawn_dfs()
-                .join_and_report(&mut WriteReporter::new(&mut std::io::stdout()));
+                .check_with_reporter(
+                    &model,
+                    &Specification::new(&properties()),
+                    WriteReporter::stdout(),
+                );
         }
         Some("explore") => {
             let client_count = args.opt_free_from_str()?.unwrap_or(2);
@@ -205,7 +202,12 @@ pub fn main() -> Result<(), pico_args::Error> {
             println!(
                 "Exploring state space for last-writer-wins register with {client_count} clients on {address}."
             );
-            build_checker(client_count).serve(address);
+            let model = build_model(client_count);
+            explorer::serve_with_check(address, |reporter| {
+                DfsChecker::default()
+                    .target_max_depth(DEFAULT_DEPTH)
+                    .check_with_reporter(&model, &Specification::new(&properties()), reporter)
+            })?;
         }
         Some("spawn") => {
             let port = 3000;

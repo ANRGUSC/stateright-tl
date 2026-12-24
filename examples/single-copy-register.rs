@@ -6,7 +6,7 @@ use stateright::actor::{Actor, ActorModel, Id, Network, Out};
 use stateright::report::WriteReporter;
 use stateright::semantics::LinearizabilityTester;
 use stateright::semantics::register::Register;
-use stateright::{Checker, Expectation, Model};
+use stateright::{DfsChecker, Model, Property, Specification, explorer};
 use std::borrow::Cow;
 
 type RequestId = u64;
@@ -58,11 +58,14 @@ struct SingleCopyModelCfg {
     network: Network<<SingleCopyActor as Actor>::Msg>,
 }
 
+type SingleCopyModel = ActorModel<
+    RegisterActor<SingleCopyActor>,
+    SingleCopyModelCfg,
+    LinearizabilityTester<Id, Register<Value>>,
+>;
+
 impl SingleCopyModelCfg {
-    fn into_model(
-        self,
-    ) -> ActorModel<RegisterActor<SingleCopyActor>, Self, LinearizabilityTester<Id, Register<Value>>>
-    {
+    fn into_model(self) -> SingleCopyModel {
         ActorModel::new(
             self.clone(),
             LinearizabilityTester::new(Register(Value::default())),
@@ -73,10 +76,17 @@ impl SingleCopyModelCfg {
             server_count: self.server_count,
         }))
         .init_network(self.network)
-        .property(Expectation::Always, "linearizable", |_, state| {
+        .record_msg_in(RegisterMsg::record_returns)
+        .record_msg_out(RegisterMsg::record_invocations)
+    }
+}
+
+fn properties() -> [Property<'static, <SingleCopyModel as Model>::State>; 2] {
+    [
+        Property::always("linearizable", &|state| {
             state.history.serialized_history().is_some()
-        })
-        .property(Expectation::Sometimes, "value chosen", |_, state| {
+        }),
+        Property::sometimes("value chosen", &|state| {
             for env in state.network.iter_deliverable() {
                 if let RegisterMsg::GetOk(_req_id, value) = env.msg {
                     if *value != Value::default() {
@@ -85,10 +95,8 @@ impl SingleCopyModelCfg {
                 }
             }
             false
-        })
-        .record_msg_in(RegisterMsg::record_returns)
-        .record_msg_out(RegisterMsg::record_invocations)
-    }
+        }),
+    ]
 }
 
 #[cfg(test)]
@@ -97,58 +105,53 @@ fn can_model_single_copy_register() {
     use stateright::actor::ActorModelAction::Deliver;
 
     // Linearizable if only one server. DFS for this one.
-    let checker = SingleCopyModelCfg {
+    let model = SingleCopyModelCfg {
         client_count: 2,
         server_count: 1,
         network: Network::new_unordered_nonduplicating([]),
     }
-    .into_model()
-    .checker()
-    .spawn_dfs()
-    .join();
-    checker.assert_properties();
+    .into_model();
+    let report = DfsChecker::default().check(&model, &Specification::new(&properties()));
+    report.assert_properties();
     #[rustfmt::skip]
-    checker.assert_discovery("value chosen", vec![
+    report.assert_discovery("value chosen", vec![
         Deliver { src: Id::from(2), dst: Id::from(0), msg: Put(2, 'B') },
         Deliver { src: Id::from(0), dst: Id::from(2), msg: PutOk(2) },
         Deliver { src: Id::from(2), dst: Id::from(0), msg: Get(4) },
     ]);
-    assert_eq!(checker.unique_state_count(), 93);
+    assert_eq!(report.unique_state_count(), 93);
 
     // Otherwise (if more than one server) then not linearizabile. BFS this time.
-    let checker = SingleCopyModelCfg {
+    let model = SingleCopyModelCfg {
         client_count: 2,
         server_count: 2,
         network: Network::new_unordered_nonduplicating([]),
     }
-    .into_model()
-    .checker()
-    .spawn_bfs()
-    .join();
+    .into_model();
+    let report = model.check(&Specification::new(&properties()));
     #[rustfmt::skip]
-    checker.assert_discovery("linearizable", vec![
+    report.assert_discovery("linearizable", vec![
         Deliver { src: Id::from(3), dst: Id::from(1), msg: Put(3, 'B') },
         Deliver { src: Id::from(1), dst: Id::from(3), msg: PutOk(3) },
         Deliver { src: Id::from(3), dst: Id::from(0), msg: Get(6) },
         Deliver { src: Id::from(0), dst: Id::from(3), msg: GetOk(6, '\u{0}') },
     ]);
     #[rustfmt::skip]
-    checker.assert_discovery("value chosen", vec![
+    report.assert_discovery("value chosen", vec![
         Deliver { src: Id::from(3), dst: Id::from(1), msg: Put(3, 'B') },
         Deliver { src: Id::from(1), dst: Id::from(3), msg: PutOk(3) },
         Deliver { src: Id::from(2), dst: Id::from(0), msg: Put(2, 'A') },
         Deliver { src: Id::from(3), dst: Id::from(0), msg: Get(6) },
     ]);
-    assert_eq!(checker.unique_state_count(), 54);
+    assert_eq!(report.unique_state_count(), 54);
 }
 
-fn main() -> Result<(), pico_args::Error> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     use stateright::actor::spawn;
     use std::net::{Ipv4Addr, SocketAddrV4};
 
     env_logger::init_from_env(env_logger::Env::default().default_filter_or("info")); // `RUST_LOG=${LEVEL}` env variable to override
 
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
@@ -157,16 +160,17 @@ fn main() -> Result<(), pico_args::Error> {
                 .opt_free_from_str()?
                 .unwrap_or(Network::new_unordered_nonduplicating([]));
             println!("Model checking a single-copy register with {client_count} clients.");
-            SingleCopyModelCfg {
+            let model = SingleCopyModelCfg {
                 client_count,
                 server_count: 1,
                 network,
             }
-            .into_model()
-            .checker()
-            .threads(threads)
-            .spawn_dfs()
-            .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            .into_model();
+            DfsChecker::parallel().check_with_reporter(
+                &model,
+                &Specification::new(&properties()),
+                WriteReporter::stdout(),
+            );
         }
         Some("explore") => {
             let client_count = args.opt_free_from_str()?.unwrap_or(2);
@@ -179,15 +183,19 @@ fn main() -> Result<(), pico_args::Error> {
             println!(
                 "Exploring state space for single-copy register with {client_count} clients on {address}."
             );
-            SingleCopyModelCfg {
+            let model = SingleCopyModelCfg {
                 client_count,
                 server_count: 1,
                 network,
             }
-            .into_model()
-            .checker()
-            .threads(threads)
-            .serve(address);
+            .into_model();
+            explorer::serve_with_check(address, |reporter| {
+                DfsChecker::default().check_with_reporter(
+                    &model,
+                    &Specification::new(&properties()),
+                    reporter,
+                )
+            })?;
         }
         Some("spawn") => {
             let port = 3000;
