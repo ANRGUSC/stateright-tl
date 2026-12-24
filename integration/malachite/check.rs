@@ -2,6 +2,7 @@
 //!
 //!     check size   [key=value ...]             reachable graph of one configuration
 //!     check run    name=ID out=DIR [key=value ...]   every check, one CSV row per check
+//!     check groups [key=value ...]             violations of agreement and termination, grouped
 //!     check replay FILE                        re-execute an exported trace without the checker
 //!     check audit  [key=value ...]             compare every pair of merged states
 //!
@@ -319,6 +320,70 @@ fn run(args: &[String]) {
 }
 
 /// Re-execute an exported trace on fresh drivers. No graph and no checker are involved.
+/// The value and round each validator has locked, if any.
+type Locks = Vec<Option<(u8, u8)>>;
+fn locks(s: &State) -> Locks {
+    s.nodes.iter().map(|n| n.snap.locked).collect()
+}
+fn show<K: std::fmt::Debug>(g: &G, what: &str, found: &Violations<K>, start: Instant) {
+    println!(
+        "{what}: {} groups, {:?}, {:.3} s",
+        found.groups.len(),
+        found.coverage,
+        start.elapsed().as_secs_f64()
+    );
+    for x in &found.groups {
+        assert!(g.replay(&x.trace));
+        let steps = x.trace.prefix.len();
+        println!(
+            "  {:?}: seen {}, {steps} steps{}",
+            x.key,
+            x.seen,
+            if x.follows { ", after another" } else { "" }
+        );
+    }
+}
+/// Violations of agreement by the kind of step that caused them. Missed decisions, with honest
+/// steps weakly fair, by what is locked when the run comes to rest.
+fn groups(args: &[String]) {
+    let m = Arc::new(Tendermint::new(config(args)));
+    let g = explore(&m, args).expect("graph");
+    println!("{} states", g.stats().states);
+    let start = Instant::now();
+    println!(
+        "agreement, first only: {}, {:.3} s",
+        brief(&g.invariant(props::agreement)),
+        start.elapsed().as_secs_f64()
+    );
+    let start = Instant::now();
+    let found = g.invariant_violations(props::agreement, |_, a, _| match a {
+        Some(Action::Deliver { .. }) => "deliver",
+        Some(Action::Drain { .. }) => "drain",
+        Some(Action::Timeout { .. }) => "timeout",
+        Some(Action::Value { .. }) => "value",
+        Some(Action::Pass { .. }) => "pass",
+        None => "initially",
+    });
+    show(&g, "agreement", &found, start);
+
+    let model = m.clone();
+    let fs = [Fairness::weak(
+        "honest steps",
+        move |s: &State, a: &Action, _: &State| !model.adversarial(s, a),
+    )];
+    let p = Formula::state("some decided", props::some_decided).eventually();
+    let start = Instant::now();
+    println!(
+        "decision, first only: {}, {:.3} s",
+        brief(&g.check(&p, &fs)),
+        start.elapsed().as_secs_f64()
+    );
+    let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let start = Instant::now();
+    let found = g.sample_violations(&p, &fs, workers, |t| locks(&g.states()[t.cycle[0].0]));
+    show(&g, "decision, sampled", &found, start);
+}
+
 fn replay(path: &str) {
     let e: Export = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let m = Tendermint::new(e.config.clone());
@@ -488,6 +553,7 @@ fn main() {
             }
         }
         "run" => run(rest),
+        "groups" => groups(rest),
         "replay" => replay(&rest[0]),
         "audit" => audit(rest),
         other => panic!("unknown command {other}"),

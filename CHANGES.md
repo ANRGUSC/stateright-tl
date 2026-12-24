@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `temporal::Graph::invariant_violations`, `step_violations`,
+  `deadlock_violations` and `sample_violations`, which go on after the first
+  violation and group what they find. See `docs/temporal/violations.md`.
 - Decide `temporal::Graph::check`, `Assuming::check`, `fair_eventually` and fair
   progress properties with a kernel proved correct in Lean. See
   `docs/temporal/verified.md`.
