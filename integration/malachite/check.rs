@@ -319,7 +319,6 @@ fn run(args: &[String]) {
     }
 }
 
-/// Re-execute an exported trace on fresh drivers. No graph and no checker are involved.
 /// The value and round each validator has locked, if any.
 type Locks = Vec<Option<(u8, u8)>>;
 fn locks(s: &State) -> Locks {
@@ -393,6 +392,7 @@ fn groups(args: &[String]) {
     show(&g, "decision, all one by one", &found, start);
 }
 
+/// Re-execute an exported trace on fresh drivers. No graph and no checker are involved.
 fn replay(path: &str) {
     let e: Export = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     let m = Tendermint::new(e.config.clone());
