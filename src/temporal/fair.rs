@@ -184,8 +184,6 @@ pub(super) fn acceptance(
     classes: &[Class],
     workers: usize,
 ) -> Result<Option<Lasso>, Reason> {
-    #[cfg(test)]
-    SEARCHES.set(SEARCHES.get() + 1);
     if workers == 1 {
         return search(l, g, &Ltl::False, classes);
     }
