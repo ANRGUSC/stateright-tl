@@ -338,7 +338,7 @@ impl<M: Model> Assuming<'_, '_, M> {
             self.feasible
                 .get_or_init(|| self.graph.feasible(t))
                 .clone()?;
-            let v = self.graph.refute(t, &f)?;
+            let v = self.graph.refute(t, &f, &self.graph.product_limits())?;
             self.graph.confirm(v, p, self.fs)
         };
         run().unwrap_or_else(Verdict::Inconclusive)

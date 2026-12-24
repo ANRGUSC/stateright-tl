@@ -1,9 +1,36 @@
 import Proofs
-/-! Prints each main theorem and the axioms it depends on. `../check.sh` compares
-the output with `audit.expected`. A new axiom, `sorry`, compiler evaluation or
-changed statement fails the check. The definitions in `Proofs/Spec.lean` still
-need reading. -/
-open kernel.kernel
+/-! Prints the specification, and each main theorem with the axioms it depends
+on. `../check.sh` compares the output with `audit.expected`. A new axiom, `sorry`,
+compiler evaluation, or a change to a statement or a definition behind it fails
+the check. -/
+open kernel.kernel Spec
+
+#print Step
+#print TS
+#print Run
+#print LTL
+#print InfOften
+#print Eventually
+#print Spec.Fairness
+#print Fair
+#print ValidLasso
+#print unroll
+#print steps
+#print nth
+#print bit
+#print states
+#print IsStep
+#print edgeOf
+#print RepresentsGraph
+#print RepresentsClass
+#print Denotes
+#print RepresentsFairness
+#print Answers
+#print RowsOk
+#print GraphOk
+#print ClassesOk
+#print NodeOk
+#print FormulaOk
 
 #check @verified_sound
 #print axioms verified_sound
@@ -31,6 +58,10 @@ open kernel.kernel
 #print axioms represents_fairness
 #check @denotes_exists
 #print axioms denotes_exists
+#check @holds_equations
+#print axioms holds_equations
+#check @leads_equations
+#print axioms leads_equations
 #check @components_spec
 #print axioms components_spec
 #print axioms check

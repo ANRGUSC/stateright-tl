@@ -144,6 +144,49 @@ fn parallel_edges_and_self_loops_are_distinct() {
     assert_eq!(g.check(&often('a'), &[act(false, 'a')]), Verdict::Verified);
 }
 
+/// Limits on the product must not cut the search for a fair run, which has none.
+#[test]
+fn product_limits_do_not_apply_to_feasibility() {
+    let m = race();
+    let limits = Limits {
+        product_nodes: Some(1),
+        product_edges: Some(1),
+        ..Limits::default()
+    };
+    let g = Graph::explore(&m, Mode::Tlc, limits).unwrap();
+    let fs = [act(false, 's')];
+    let p = P::constant(true);
+    assert_eq!(g.check(&p, &fs), Verdict::Verified);
+    assert_eq!(g.assuming(&fs).check(&p), Verdict::Verified);
+    assert!(matches!(
+        g.fair_eventually(|s| *s == GOAL, &fs),
+        Verdict::Violated(_)
+    ));
+    let p = at(GOAL).eventually();
+    assert_eq!(g.check(&p, &fs), Verdict::Inconclusive(Reason::Product));
+}
+
+/// A window of 12 steps gives thousands of obligation sets on three states.
+#[test]
+fn many_obligation_sets() {
+    let m = race();
+    let g = Graph::explore(&m, Mode::Tlc, Limits::default()).unwrap();
+    let mut x = at(GOAL);
+    for _ in 0..12 {
+        x = x.next();
+    }
+    // The goal is never left.
+    assert_eq!(
+        g.check(&at(GOAL).implies(x.clone()).always(), &[]),
+        Verdict::Verified
+    );
+    let p = !at(B).implies(!x).always();
+    let Verdict::Violated(t) = g.check(&p, &[]) else {
+        panic!()
+    };
+    assert!(g.fair(&t, &[]) && g.holds(&t, &p) == Some(false));
+}
+
 fn formula(r: &mut StdRng, d: u8) -> P {
     if d == 0 {
         let mask = r.random::<u8>();

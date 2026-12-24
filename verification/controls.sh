@@ -27,8 +27,10 @@ P
     lake build Kernel >/dev/null 2>&1 || { echo "BAD   $name: mutant does not compile"; failed=1; continue; }
     if lake build "$module" >log 2>&1; then
         echo "BAD   $name: proofs still pass"; failed=1
+    elif file=$(grep -o 'error: Proofs/[A-Za-z]*.lean' log | head -1 | cut -c8-) && [ -n "$file" ]; then
+        echo "ok    $name: rejected by $file"
     else
-        echo "ok    $name: rejected by $(grep -o 'error: Proofs/[A-Za-z]*.lean' log | head -1 | cut -c8-)"
+        echo "BAD   $name: the build failed for another reason"; failed=1
     fi
 done <"$here/controls.txt"
 exit $failed

@@ -8,7 +8,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export PATH="$HOME/.elan/bin:$PATH"
 if ! command -v lake >/dev/null; then
-  curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+  curl -fsSL https://raw.githubusercontent.com/leanprover/elan/36ddaff586712bd1b667caf5ee2a55137eb5a89a/elan-init.sh | sh -s -- -y --default-toolchain none
 fi
 git init -q "$tmp/Lasso"
 git -C "$tmp/Lasso" fetch -q --depth=1 https://github.com/verse-lab/Lasso.git 221eed6f68db435a6336282cb78134ffa5bc0e6b

@@ -54,6 +54,24 @@ theorem denotes_exists (g : Graph) {f : Formula} {edges : ℕ} (ok : FormulaOk f
     | Release a b =>
       obtain ⟨φ, h⟩ := sub _ hn.1; obtain ⟨ψ, h'⟩ := sub _ hn.2; exact ⟨_, .release he h h'⟩
 
+/-- The defining equations of `Holds`, for the audit. -/
+theorem holds_equations (ρ : ℕ → Step) (b : Bool) (p : Step → Prop) (φ ψ : LTL) (i : ℕ) :
+    (Holds ρ (.const b) i ↔ b = true) ∧
+    (Holds ρ (.atom p) i ↔ p (ρ i)) ∧
+    (Holds ρ (.not φ) i ↔ ¬ Holds ρ φ i) ∧
+    (Holds ρ (.and φ ψ) i ↔ Holds ρ φ i ∧ Holds ρ ψ i) ∧
+    (Holds ρ (.or φ ψ) i ↔ Holds ρ φ i ∨ Holds ρ ψ i) ∧
+    (Holds ρ (.next φ) i ↔ Holds ρ φ (i + 1)) ∧
+    (Holds ρ (.until φ ψ) i ↔ ∃ j, i ≤ j ∧ Holds ρ ψ j ∧ ∀ k, i ≤ k → k < j → Holds ρ φ k) ∧
+    (Holds ρ (.release φ ψ) i ↔ ∀ j, i ≤ j → Holds ρ ψ j ∨ ∃ k, i ≤ k ∧ k < j ∧ Holds ρ φ k) :=
+  ⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩
+
+/-- The defining equations of `Leads`, for the audit. -/
+theorem leads_equations (G : TS) (s t : ℕ) (x : Step) (rest : List Step) :
+    (Leads G s [] t ↔ s = t) ∧
+    (Leads G s (x :: rest) t ↔ x.1 = s ∧ x.2 < G.deg s ∧ Leads G (G.target s x.2) rest t) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
 /-- Strong fairness implies weak fairness for the same class. -/
 theorem fair_weaken {e : ℕ → Prop} {t : Step → Prop} {ρ : ℕ → Step}
     (h : Fair ⟨true, e, t⟩ ρ) : Fair ⟨false, e, t⟩ ρ := by

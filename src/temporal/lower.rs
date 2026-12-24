@@ -25,6 +25,12 @@ impl kernel::Poll for Watch<'_> {
     }
 }
 
+/// For questions that are about the graph itself, not a product with a formula.
+pub(super) const UNLIMITED: kernel::Limits = kernel::Limits {
+    nodes: usize::MAX,
+    edges: usize::MAX,
+};
+
 /// A graph and its fairness classes as tables.
 pub(super) struct Tables {
     graph: kernel::Graph,
@@ -215,21 +221,20 @@ impl<M: Model> Graph<'_, M> {
             .collect();
         Ok(formula(flat.nodes, atoms?))
     }
-    fn ask(
-        &self,
-        run: impl FnOnce(&kernel::Limits, &mut Watch) -> kernel::Outcome,
-    ) -> Result<Verdict, Reason> {
+    pub(super) fn product_limits(&self) -> kernel::Limits {
+        kernel::Limits {
+            nodes: self.limits.product_nodes.unwrap_or(usize::MAX),
+            edges: self.limits.product_edges.unwrap_or(usize::MAX),
+        }
+    }
+    fn ask(&self, run: impl FnOnce(&mut Watch) -> kernel::Outcome) -> Result<Verdict, Reason> {
         self.limits.poll()?;
         let mut watch = Watch {
             limits: &self.limits,
             reason: None,
             calls: 0,
         };
-        let limits = kernel::Limits {
-            nodes: self.limits.product_nodes.unwrap_or(usize::MAX),
-            edges: self.limits.product_edges.unwrap_or(usize::MAX),
-        };
-        match run(&limits, &mut watch) {
+        match run(&mut watch) {
             kernel::Outcome::Verified => Ok(Verdict::Verified),
             kernel::Outcome::Violated(t) => Ok(Verdict::Violated(Trace {
                 start: t.start,
@@ -246,19 +251,24 @@ impl<M: Model> Graph<'_, M> {
     }
     /// Does every fair run satisfy the formula, and is there one?
     pub(super) fn verify(&self, t: &Tables, f: &kernel::Formula) -> Result<Verdict, Reason> {
-        self.ask(|l, w| kernel::check(&t.graph, &t.fair, f, l, w))
+        self.ask(|w| kernel::check(&t.graph, &t.fair, f, &self.product_limits(), w))
     }
     /// Is any run fair? Without assumptions every graph has one.
     pub(super) fn feasible(&self, t: &Tables) -> Result<(), Reason> {
         if t.fair.is_empty() {
             return Ok(());
         }
-        self.ask(|l, w| kernel::feasible(&t.graph, &t.fair, l, w))
+        self.ask(|w| kernel::feasible(&t.graph, &t.fair, &UNLIMITED, w))
             .map(|_| ())
     }
     /// Does every fair run satisfy the formula? Silent if there is none.
-    pub(super) fn refute(&self, t: &Tables, f: &kernel::Formula) -> Result<Verdict, Reason> {
-        self.ask(|l, w| kernel::refute(&t.graph, &t.fair, f, l, w))
+    pub(super) fn refute(
+        &self,
+        t: &Tables,
+        f: &kernel::Formula,
+        limits: &kernel::Limits,
+    ) -> Result<Verdict, Reason> {
+        self.ask(|w| kernel::refute(&t.graph, &t.fair, f, limits, w))
     }
     /// Replay a counterexample on the original closures. The kernel has replayed
     /// it on the tables, so a failure here points at this file or at a closure

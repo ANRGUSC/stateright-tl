@@ -130,7 +130,7 @@ impl<M: Model> Graph<'_, M> {
             atoms.push(self.state_table(|s| start(self.model, s))?);
             nodes.extend([Atom(1), Not(3), Or(4, 2), Const(false), Release(6, 5)]);
         }
-        let v = self.refute(&tables, &lower::formula(nodes, atoms))?;
+        let v = self.refute(&tables, &lower::formula(nodes, atoms), &lower::UNLIMITED)?;
         if let Verdict::Violated(t) = &v
             && !self.connected(t)
         {
@@ -152,7 +152,7 @@ impl<M: Model> Graph<'_, M> {
             self.feasible(&tables)?;
             let atoms = vec![self.state_table(&p)?];
             let nodes = vec![Const(true), Atom(0), Until(0, 1)];
-            let v = self.refute(&tables, &lower::formula(nodes, atoms))?;
+            let v = self.refute(&tables, &lower::formula(nodes, atoms), &lower::UNLIMITED)?;
             if let Verdict::Violated(t) = &v
                 && (!self.fair(t, fs)
                     || t.prefix

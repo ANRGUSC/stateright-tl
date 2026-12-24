@@ -17,7 +17,7 @@ const CAP: usize = 4_000_000_000;
 /// Numbers of subformulas and of fairness classes stay below this.
 const TABLE: usize = 1_000_000_000;
 
-/// Least size of a table of buckets.
+/// Least initial size of a table of buckets.
 const BUCKETS: usize = 1_024;
 
 /// A finite graph in compressed row form. Parallel edges and self-loops are allowed.
@@ -208,7 +208,7 @@ fn new_pairs(size: usize) -> Pairs {
 }
 
 fn bucket(p: &Pairs, a: usize, b: usize) -> usize {
-    a.wrapping_add(b.wrapping_mul(40_503)) % p.head.len()
+    a.wrapping_add(b.wrapping_mul(2_654_435_761)) % p.head.len()
 }
 
 /// Number of the pair, or the number of pairs if it is new.
@@ -223,7 +223,22 @@ fn find_pair(p: &Pairs, a: usize, b: usize) -> usize {
     p.left.len()
 }
 
+/// More buckets, so that the lists stay short.
+fn spread(p: &mut Pairs) {
+    p.head = vec![0; 2 * p.left.len() + 1];
+    let mut i = 0;
+    while i < p.left.len() {
+        let h = bucket(p, p.left[i], p.right[i]);
+        p.link[i] = p.head[h];
+        p.head[h] = i + 1;
+        i += 1;
+    }
+}
+
 fn add_pair(p: &mut Pairs, a: usize, b: usize) {
+    if p.left.len() >= p.head.len() && p.left.len() < TABLE {
+        spread(p);
+    }
     let h = bucket(p, a, b);
     let first = p.head[h];
     p.left.push(a);
@@ -1800,7 +1815,8 @@ pub fn feasible<P: Poll>(g: &Graph, fair: &Vec<Class>, lim: &Limits, poll: &mut 
     }
 }
 
-/// Check a formula on all fair runs. Reports `Infeasible` if there are none.
+/// Check a formula on all fair runs. Reports `Infeasible` if there are none. The
+/// limits do not apply to that question, since it needs no product.
 pub fn check<P: Poll>(
     g: &Graph,
     fair: &Vec<Class>,
@@ -1809,7 +1825,11 @@ pub fn check<P: Poll>(
     poll: &mut P,
 ) -> Outcome {
     if fair.len() > 0 {
-        match feasible(g, fair, lim, poll) {
+        let all = Limits {
+            nodes: CAP,
+            edges: CAP,
+        };
+        match feasible(g, fair, &all, poll) {
             Outcome::Violated(_) => refute(g, fair, f, lim, poll),
             other => other,
         }
