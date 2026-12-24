@@ -31,6 +31,7 @@ const GRAPH: u8 = 2;
 const COLUMN: u8 = 3;
 const KEEP: u8 = 4;
 const CHECK: u8 = 5;
+const FINISH: u8 = 6;
 const READY: u8 = 129;
 const LOADED: u8 = 130;
 const ANSWER: u8 = 133;
@@ -70,6 +71,8 @@ pub(super) fn digest() -> String {
 pub(super) fn locate(given: Option<&Path>) -> Result<PathBuf, LassoFailure> {
     let hint = "Run integration/lasso/setup.sh from the sources of this version of Stateright";
     let named = |path: PathBuf, by: &str| {
+        // Otherwise the system would look up a bare name on the PATH.
+        let path = std::path::absolute(&path).unwrap_or(path);
         if path.is_file() {
             Ok(path)
         } else {
@@ -90,8 +93,9 @@ pub(super) fn locate(given: Option<&Path>) -> Result<PathBuf, LassoFailure> {
             .filter(|p| !p.is_empty())
             .map(PathBuf::from)
     };
-    let Some(data) = var("XDG_DATA_HOME").or_else(|| Some(var("HOME")?.join(".local/share")))
-    else {
+    // The XDG specification says to ignore a relative path.
+    let xdg = var("XDG_DATA_HOME").filter(|p| p.is_absolute());
+    let Some(data) = xdg.or_else(|| Some(var("HOME")?.join(".local/share"))) else {
         return Err(LassoFailure::Missing(format!(
             "neither STATERIGHT_LASSO nor HOME is set. {hint}"
         )));
@@ -188,6 +192,10 @@ pub(super) fn keep_frame(ids: Ids, columns: u32) -> Vec<u8> {
     f.u32(columns);
     f.done()
 }
+/// Without this at its end, a recorded request would stop the worker when the file ends.
+pub(super) fn finish_frame(ids: Ids) -> Vec<u8> {
+    Frame::new(FINISH, ids, 0).done()
+}
 /// Without nodes this asks for a fair run.
 pub(super) fn check_frame<S, A>(
     ids: Ids,
@@ -253,7 +261,7 @@ pub(super) struct Answer {
     pub parse: Duration,
     pub check: Duration,
 }
-fn answer(payload: &[u8]) -> Result<Answer, LassoFailure> {
+pub(super) fn answer(payload: &[u8]) -> Result<Answer, LassoFailure> {
     let invalid = |m: &str| LassoFailure::Protocol(m.into());
     let mut p = Payload(payload);
     let parse = Duration::from_nanos(p.u64()?);
@@ -295,9 +303,9 @@ fn answer(payload: &[u8]) -> Result<Answer, LassoFailure> {
     })
 }
 
-type Received = Result<(u8, Ids, Vec<u8>), LassoFailure>;
+pub(super) type Received = Result<(u8, Ids, Vec<u8>), LassoFailure>;
 /// Read one frame. A false length costs no more memory than the bytes that actually arrive.
-fn read_frame(input: &mut impl Read) -> Received {
+pub(super) fn read_frame(input: &mut impl Read) -> Received {
     let gone = |e: std::io::Error| {
         LassoFailure::Exited(match e.kind() {
             std::io::ErrorKind::UnexpectedEof => "its output ended".into(),
@@ -487,7 +495,6 @@ impl Worker {
         let payload = self.request(vec![frame], ids, LOADED, until)?;
         let mut p = Payload(&payload);
         let (states, edges) = (p.u64()?, p.u64()?);
-        let _lifted = p.u64()?;
         let time = Duration::from_nanos(p.u64()?);
         p.end()?;
         if (states, edges) != (g.states.len() as u64, g.stats.edges as u64) {
@@ -573,6 +580,10 @@ impl Worker {
             let _ = write!(message, ". It wrote: {}", text.trim());
         }
         LassoFailure::Exited(message)
+    }
+    /// Is the process still there?
+    pub fn alive(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
     }
     pub fn peak_kib(&self) -> Option<u64> {
         let status = std::fs::read_to_string(format!("/proc/{}/status", self.child.id())).ok()?;

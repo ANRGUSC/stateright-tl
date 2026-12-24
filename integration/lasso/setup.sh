@@ -33,11 +33,18 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd -- "$here"
 # The Rust side computes the same digest and refuses a worker built from anything else.
 digest=$(cat lean-toolchain lakefile.toml lake-manifest.json Bridge.lean Main.lean | cksum | awk '{print $1 "-" $2}')
-[ -n "$prefix" ] || prefix=${XDG_DATA_HOME:-${HOME:?set HOME or use --prefix}/.local/share}/stateright-lasso/$digest
+if [ -z "$prefix" ]; then
+  # As the Rust side does, ignore a relative path, which the XDG specification calls invalid.
+  case ${XDG_DATA_HOME:-} in
+    /*) data=$XDG_DATA_HOME ;;
+    *) data=${HOME:?set HOME or use --prefix}/.local/share ;;
+  esac
+  prefix=$data/stateright-lasso/$digest
+fi
 
 need git "Lake fetches the pinned dependencies with it."
-tmp=
-trap '[ -z "$tmp" ] || rm -rf -- "$tmp"' EXIT
+tmp= new=
+trap '[ -z "$tmp" ] || rm -rf -- "$tmp"; [ -z "$new" ] || rm -f -- "$new"' EXIT
 trap 'exit 1' HUP INT TERM
 if [ -z "$build" ]; then
   tmp=$(mktemp -d)
@@ -75,7 +82,14 @@ fi
 
 echo "Building the worker and checking its proofs, about 5 minutes on two cores"
 lake build
+# A build directory that is used again may hold other or modified sources.
+for p in Lasso lentil batteries aesop; do
+  rev=$(git -C ".lake/packages/$p" rev-parse HEAD)
+  grep -q "\"rev\": \"$rev\"" lake-manifest.json || fail "$p is at $rev, which lake-manifest.json does not name"
+  [ -z "$(git -C ".lake/packages/$p" status --porcelain)" ] || fail "the sources of $p in $build have been modified"
+done
 [ "$(git -C .lake/packages/Lasso rev-parse HEAD)" = "$lasso" ] || fail "Lake fetched another revision of Lasso"
+cmp -s "$here/lake-manifest.json" lake-manifest.json || fail "Lake changed the manifest"
 
 mkdir -p "$prefix/licenses"
 # Install under another name first, so a worker that is running now stays intact.
@@ -85,7 +99,8 @@ strip "$new" 2>/dev/null || true
 chmod 755 "$new"
 "$new" --version
 mv -f "$new" "$prefix/stateright-lasso"
+new=
 for p in Lasso lentil batteries aesop; do
-  cp ".lake/packages/$p/LICENSE" "$prefix/licenses/$p" 2>/dev/null || true
+  cp ".lake/packages/$p/LICENSE" "$prefix/licenses/$p"
 done
 echo "Installed $prefix/stateright-lasso"

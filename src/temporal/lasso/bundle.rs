@@ -35,6 +35,7 @@ pub(super) fn save<M: Model>(
     if !fs.is_empty() {
         request.push(worker::check_frame(ids, fs, None));
     }
+    request.push(worker::finish_frame(ids));
     let atoms: Vec<_> = nodes
         .iter()
         .filter(|n| n.0 == super::query::ATOM)

@@ -202,31 +202,45 @@ impl<S, A> Columns<S, A> {
         sent.columns = self.all.len();
         frames
     }
-    /// Evaluate the predicates again along a trace. Name one that no longer gives the exported value.
+    /// Evaluate the fairness classes and the atoms of a query again along a trace. Name one that no longer gives
+    /// the exported value.
     pub fn impure<M: Model<State = S, Action = A>>(
         &self,
         g: &Graph<M>,
         fs: &[Fairness<S, A>],
+        nodes: &[Node],
         t: &Trace,
-    ) -> Option<String> {
+        limits: &Limits,
+    ) -> Result<Option<String>, Reason> {
         if !g.connected(t) {
-            return None;
+            return Ok(None);
         }
         let mut first = vec![0];
         for row in &g.out {
             first.push(first.last().unwrap() + row.len());
         }
+        let used: std::collections::HashSet<_> = nodes
+            .iter()
+            .filter(|n| n.0 == ATOM)
+            .map(|n| n.1 as usize)
+            .collect();
+        let atoms: Vec<_> = self
+            .atoms
+            .values()
+            .filter(|a| used.contains(&a.1))
+            .collect();
         for &(s, k) in t.prefix.iter().chain(&t.cycle) {
+            limits.poll()?;
             let e = &g.out[s][k];
             let (from, to) = (&g.states[s], &g.states[e.to]);
-            for (f, i) in self.atoms.values() {
+            for (f, i) in &atoms {
                 let Expr::Atom(name, test, _) = f.0.as_ref() else {
                     continue;
                 };
                 let c = &self.all[*i];
                 let at = if c.steps { first[s] + k } else { s };
                 if test(from, e.action.as_ref(), to) != bit(&c.bits, at) {
-                    return Some(name.clone());
+                    return Ok(Some(name.clone()));
                 }
             }
             for (j, f) in fs.iter().enumerate() {
@@ -235,11 +249,11 @@ impl<S, A> Columns<S, A> {
                 if taken != bit(&self.all[2 * j + 1].bits, first[s] + k)
                     || enabled.is_some_and(|v| v != bit(&self.all[2 * j].bits, s))
                 {
-                    return Some(f.name.clone());
+                    return Ok(Some(f.name.clone()));
                 }
             }
         }
-        None
+        Ok(None)
     }
 }
 

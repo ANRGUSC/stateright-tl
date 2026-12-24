@@ -519,7 +519,7 @@ fn random_models_formulas_and_fairness() {
     for case in 0..models {
         let n = r.random_range(1..=5u8);
         let count = r.random_range(0..=2 * n as usize + 2);
-        let steps: Vec<_> = (0..count)
+        let mut steps: Vec<_> = (0..count)
             .map(|_| {
                 (
                     r.random_range(0..n),
@@ -528,6 +528,11 @@ fn random_models_formulas_and_fairness() {
                 )
             })
             .collect();
+        // Now and then a row with many parallel steps, some of which no formula tells apart.
+        if r.random_range(0..4) == 0 {
+            let ends = (r.random_range(0..n), r.random_range(0..n));
+            steps.extend((0..12).map(|_| (ends.0, r.random_range(0..4), ends.1)));
+        }
         let init: Vec<_> = (0..r.random_range(1..=2))
             .map(|_| r.random_range(0..n))
             .collect();
@@ -737,21 +742,8 @@ fn limits_are_kept_or_refused() {
 #[test]
 #[ignore = "needs the Lasso worker"]
 fn a_running_search_can_be_stopped() {
-    let m = net(
-        &[0],
-        &(0..8)
-            .map(|i| (0, 0, i))
-            .chain((1..8).map(|i| (i, 0, 0)))
-            .collect::<Vec<_>>(),
-    );
+    let (m, hard) = searching();
     let g = explore(&m, Mode::Tlc);
-    let hard = !F::all((0..8).flat_map(|i| {
-        (0..3).map(move |j| {
-            at(i)
-                .until(at((i + j) % 8).next().until(at((i + 3) % 8)))
-                .eventually()
-        })
-    }));
     let mut session = g.assuming(&[]).with_backend(
         Backend::Lasso,
         LassoOptions::default().timeout(Duration::from_millis(500)),
@@ -761,6 +753,129 @@ fn a_running_search_can_be_stopped() {
     assert_eq!(r.verdict, Verdict::Inconclusive(Reason::Timeout), "{r}");
     assert!(start.elapsed() < Duration::from_secs(5));
     assert!(session.check(&at(0)).is_verified());
+}
+
+/// Eight states in a clique around 0, and a formula whose automaton is huge.
+fn searching() -> (Net, F) {
+    let steps = (0..8).map(|i| (0, 0, i)).chain((1..8).map(|i| (i, 0, 0)));
+    let m = net(&[0], &steps.collect::<Vec<_>>());
+    let p = !F::all((0..8).flat_map(|i| {
+        (0..3).map(move |j| {
+            let rest = at((i + j) % 8).next().until(at((i + 3) % 8));
+            at(i).until(rest).eventually()
+        })
+    }));
+    (m, p)
+}
+
+/// Killing a wrapper does not kill the worker behind it, just as a killed caller cannot stop its worker. The
+/// worker has to notice by itself that nobody waits for its answer, in the middle of a search.
+#[test]
+#[cfg(target_os = "linux")]
+#[ignore = "needs the Lasso worker"]
+fn an_abandoned_worker_stops() {
+    use std::os::unix::fs::PermissionsExt;
+    let (m, p) = searching();
+    let g = explore(&m, Mode::Tlc);
+    let real = g
+        .assuming(&[])
+        .with_backend(Backend::Lasso, LassoOptions::default())
+        .warm_up()
+        .unwrap()
+        .executable;
+    let dir = std::env::temp_dir().join(format!("lasso-wrapper-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    // The link gives the worker a name of its own in the process table.
+    std::os::unix::fs::symlink(real, dir.join("worker")).unwrap();
+    let wrapper = dir.join("wrapper");
+    std::fs::write(&wrapper, "#!/bin/sh\n\"${0%/*}/worker\"\nexit\n").unwrap();
+    std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let running = || {
+        let name = dir.join("worker").into_os_string().into_encoded_bytes();
+        let files = std::fs::read_dir("/proc").unwrap();
+        files
+            .filter_map(|e| std::fs::read(e.ok()?.path().join("cmdline")).ok())
+            .filter(|c| c.split(|b| *b == 0).next() == Some(&name))
+            .count()
+    };
+    let options = LassoOptions::default()
+        .executable(&wrapper)
+        .timeout(Duration::from_millis(500));
+    let mut session = g.assuming(&[]).with_backend(Backend::Lasso, options);
+    session.warm_up().unwrap();
+    assert_eq!(running(), 1);
+    let r = session.check(&p);
+    assert_eq!(r.verdict, Verdict::Inconclusive(Reason::Timeout), "{r}");
+    let start = Instant::now();
+    while running() > 0 {
+        assert!(
+            start.elapsed() < Duration::from_secs(5),
+            "it still searches"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Steps that a query cannot tell apart cost it nothing, however many there are.
+#[test]
+#[ignore = "needs the Lasso worker"]
+fn many_parallel_steps() {
+    let steps: Vec<_> = (0..40u8)
+        .flat_map(|s| {
+            let on = (s, 0, (s + 1) % 40);
+            (0..250).map(move |k| (s, k, s)).chain([on])
+        })
+        .collect();
+    let m = net(&[0], &steps);
+    let g = explore(&m, Mode::Tlc);
+    let start = Instant::now();
+    expect(&g, &F::constant(true).always(), &[], Holds);
+    expect(&g, &at(39).eventually(), &[], Fails);
+    // Now some matter: a violation has to take two of the 251 loops of one state again and again.
+    let gf = |f: F| f.eventually().always();
+    expect(&g, &!gf(by(7)).and(gf(by(200))), &[], Fails);
+    expect(&g, &gf(by(7)).implies(gf(by(200))), &[strong(200)], Holds);
+    assert!(
+        start.elapsed() < Duration::from_secs(20),
+        "{:?}",
+        start.elapsed()
+    );
+}
+
+/// Validating a counterexample counts towards the time limit too.
+#[test]
+#[ignore = "needs the Lasso worker"]
+fn sharing_does_not_slow_validation_down() {
+    let m = net(&[0], &[(0, 0, 0)]);
+    let g = explore(&m, Mode::Terminal);
+    let p = (0..200).fold(at(1), |f, _| f.clone().or(f));
+    let start = Instant::now();
+    let v = g.check(&p, &[]);
+    let Verdict::Violated(t) = v else { panic!() };
+    assert_eq!(g.holds(&t, &p), Some(false));
+    // Lasso would have to write this one out.
+    let r = g.check_with_backend(&p, &[], Backend::Both);
+    assert_eq!(r.consensus, Some(Consensus::Incomplete));
+    assert!(start.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
+#[ignore = "needs the Lasso worker"]
+fn an_impure_predicate_does_not_spoil_other_queries() {
+    let m = net(&[0], &[(0, 0, 0)]);
+    let g = explore(&m, Mode::Terminal);
+    let flips = Cell::new(false);
+    let bad = F::state("flips", move |_| flips.replace(!flips.get()));
+    let mut s = g
+        .assuming(&[])
+        .with_backend(Backend::Lasso, LassoOptions::default());
+    for _ in 0..2 {
+        s.check(&bad);
+        s.check(&!bad.clone());
+        assert!(s.check(&at(1)).trace().is_some());
+        assert!(s.check(&at(0)).is_verified());
+    }
 }
 
 #[test]

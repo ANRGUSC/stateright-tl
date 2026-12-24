@@ -12,9 +12,10 @@
   They say nothing about the decoding in `Main.lean`, about Rust, or about the model behind the graph.
 
   Parallel steps. Lasso reports a counterexample as a sequence of states, which cannot tell two steps with the
-  same endpoints apart, and the run it proves to exist may alternate between them. So every step except the first
-  of a group of parallel steps leads to a clone of its target. A clone has the row and the labels of the state it
-  copies. One step stays one step, so `X` is unaffected, and two consecutive states determine the step.
+  same endpoints apart, and the run it proves to exist may alternate between them. So parallel steps that a query can
+  distinguish lead to different clones of their target. A clone has the row and the labels of the state it copies.
+  One step stays one step, so `X` is unaffected, and two consecutive states determine the labels of the step. The
+  proofs hold for any choice of clones that passes `Raw.check`.
 -/
 import Lasso
 open Lasso
@@ -47,6 +48,8 @@ structure Raw where
   lifted : Array Nat
   /-- The state each clone copies. Clones are numbered from `states`. -/
   clones : Array Nat
+  /-- Whether some row has two steps with the same target. Only the speed depends on it. -/
+  parallel : Bool
 
 namespace Raw
 variable (g : Raw)
@@ -164,15 +167,15 @@ theorem testBit_pattern (i : Nat) (cs : List Column) (c : Nat) :
         cases h : d.bit i <;> (simp [pattern, h]; try omega)
       rw [Nat.testBit_succ, this, ih]; simp
 
-def Labels.at (l : Labels) (i : Nat) : Std.HashSet Atom :=
-  let p := pattern i l.columns
+def Labels.letter (l : Labels) (p : Nat) : Std.HashSet Atom :=
   if h : p < l.table.size then l.table[p] else letterOf l.atom l.columns.length p
+
+def Labels.at (l : Labels) (i : Nat) : Std.HashSet Atom := l.letter (pattern i l.columns)
 
 theorem Labels.mem_at {l : Labels} {i : Nat} {a : Atom} :
     a ∈ l.at i ↔ ∃ c, ∃ h : c < l.columns.length, l.columns[c].bit i = true ∧ l.atom c = a := by
   have : l.at i = letterOf l.atom l.columns.length (pattern i l.columns) := by
-    unfold Labels.at
-    dsimp only
+    unfold Labels.at Labels.letter
     split
     · exact l.table_eq _ _
     · rfl
@@ -196,12 +199,67 @@ structure Query where
 def Query.of (g : Raw) (state step : List Column) : Query :=
   ⟨.of stateAtom state g.states, .of stepAtom step g.targets.size⟩
 
+/-- The first of the numbers below `n` with each key. -/
+def distinct (key : Nat → Nat × Nat) (n : Nat) : Std.HashSet (Nat × Nat) × Array Nat :=
+  (List.range n).foldl (fun a k => if key k ∈ a.1 then a else (a.1.insert (key k), a.2.push k)) (∅, #[])
+
+theorem distinct_spec (key : Nat → Nat × Nat) (n : Nat) :
+    (∀ x, x ∈ (distinct key n).1 ↔ ∃ k, k < n ∧ key k = x) ∧ (∀ k ∈ (distinct key n).2, k < n) ∧
+      ∀ k, k < n → ∃ j ∈ (distinct key n).2, key j = key k := by
+  unfold distinct
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.foldl_append]
+    simp only [List.foldl_cons, List.foldl_nil]
+    generalize (List.range n).foldl _ _ = a at ih ⊢
+    obtain ⟨hs, ho, hc⟩ := ih
+    split
+    · rename_i h
+      obtain ⟨j, hj, hk⟩ := (hs _).mp h
+      refine ⟨fun x => ⟨fun hx => ?_, ?_⟩, fun k hk => Nat.lt_succ_of_lt (ho k hk), fun k hk' => ?_⟩
+      · obtain ⟨k, hk, e⟩ := (hs x).mp hx; exact ⟨k, by omega, e⟩
+      · rintro ⟨k, hk', rfl⟩
+        by_cases e : k = n
+        · subst e; exact h
+        · exact (hs _).mpr ⟨k, by omega, rfl⟩
+      · by_cases e : k = n
+        · subst e
+          obtain ⟨i, hi, he⟩ := hc j hj
+          exact ⟨i, hi, he.trans hk⟩
+        · exact hc k (by omega)
+    · refine ⟨fun x => ?_, fun k hk => ?_, fun k hk => ?_⟩
+      · simp only [Std.HashSet.mem_insert, hs, beq_iff_eq]
+        constructor
+        · rintro (e | ⟨k, hk, e⟩)
+          · exact ⟨n, by omega, e⟩
+          · exact ⟨k, by omega, e⟩
+        · rintro ⟨k, hk, e⟩
+          by_cases h : k = n
+          · subst h; exact .inl e
+          · exact .inr ⟨k, by omega, e⟩
+      · rcases Array.mem_push.mp hk with h | h
+        · exact Nat.lt_succ_of_lt (ho k h)
+        · omega
+      · by_cases e : k = n
+        · exact ⟨n, Array.mem_push.mpr (.inr rfl), by rw [e]⟩
+        · obtain ⟨i, hi, he⟩ := hc k (by omega)
+          exact ⟨i, Array.mem_push.mpr (.inl hi), he⟩
+
+/-- The labelled steps of a row. If the graph has parallel steps, a long row lists those that this query cannot tell
+apart only once, since Lasso takes quadratic time in equal ones. -/
+def row (g : Raw) (q : Query) (s : Nat) : Array (LStep Atom Nat) :=
+  let first := g.offset s
+  let step := fun k => (q.step.at (first + k), g.lift (first + k))
+  if g.parallel && 8 < g.degree s then
+    (distinct (fun k => (pattern (first + k) q.step.columns, g.lift (first + k))) (g.degree s)).2.map step
+  else Array.ofFn (n := g.degree s) fun k => step k
+
 /-- The steps and labels of a state or clone. Ids outside the graph have no steps and are never reached. -/
 def system (g : Graph) (q : Query) : LSys.StepFn Atom Nat := fun u =>
   if u < g.1.size then
     let s := g.1.base u
-    let first := g.1.offset s
-    (Array.ofFn (n := g.1.degree s) fun k => (q.step.at (first + k), g.1.lift (first + k)), q.state.at s)
+    (row g.1 q s, q.state.at s)
   else (#[], ∅)
 
 /-- `goal` on every path that satisfies all assumptions. -/
@@ -230,13 +288,29 @@ theorem slot_lt {s k : Nat} (hs : s < g.1.states) (hk : k < g.1.degree s) :
   unfold Raw.degree at hk
   omega
 
+theorem mem_row {g : Raw} {q : Query} {s : Nat} {st : LStep Atom Nat} :
+    st ∈ row g q s ↔ ∃ k, k < g.degree s ∧ st = (q.step.at (g.offset s + k), g.lift (g.offset s + k)) := by
+  unfold row
+  dsimp only
+  split
+  · obtain ⟨-, hlt, hall⟩ := distinct_spec
+      (fun k => (pattern (g.offset s + k) q.step.columns, g.lift (g.offset s + k))) (g.degree s)
+    simp only [Array.mem_map]
+    constructor
+    · rintro ⟨k, hk, rfl⟩; exact ⟨k, hlt k hk, rfl⟩
+    · rintro ⟨k, hk, rfl⟩
+      obtain ⟨j, hj, he⟩ := hall k hk
+      simp only [Prod.mk.injEq] at he
+      exact ⟨j, hj, by simp only [Labels.at, he.1, he.2]⟩
+  · simp only [Array.mem_ofFn]
+    constructor
+    · rintro ⟨k, rfl⟩; exact ⟨k.1, k.2, rfl⟩
+    · rintro ⟨k, hk, rfl⟩; exact ⟨⟨k, hk⟩, rfl⟩
+
 theorem mem_system {q : Query} {u : Nat} {st : LStep Atom Nat} (hu : u < g.1.size) :
     st ∈ (system g q u).1 ↔ ∃ k, k < g.1.degree (g.1.base u) ∧
       st = (q.step.at (g.1.offset (g.1.base u) + k), g.1.lift (g.1.offset (g.1.base u) + k)) := by
-  simp only [system, hu, ite_true, Array.mem_ofFn]
-  constructor
-  · rintro ⟨k, rfl⟩; exact ⟨k.1, k.2, rfl⟩
-  · rintro ⟨k, hk, rfl⟩; exact ⟨⟨k, hk⟩, rfl⟩
+  simp only [system, hu, ite_true, mem_row]
 
 theorem system_finite (q : Query) :
     FiniteReach g.1.roots (LSys.targets fun s => (system g q s).1) := by
@@ -281,9 +355,10 @@ theorem mem_steps {q : Query} {u : Nat} {st : LStep Atom Nat} (hu : u < g.1.size
   have h := LSys.mem_totalize.mp h
   split at h
   · rename_i he
-    have := (g.2.rows _ (g.2.bases _ hu)).1
-    simp only [system, hu, ite_true, Array.isEmpty_iff_size_eq_zero, Array.size_ofFn, Raw.degree] at he
-    omega
+    have hpos := (g.2.rows _ (g.2.bases _ hu)).1
+    have hmem := (mem_system (q := q) hu).mpr ⟨0, by unfold Raw.degree; omega, rfl⟩
+    rw [Array.isEmpty_iff.mp he] at hmem
+    simp at hmem
   · exact h
 
 /-- The run of the lifted system that follows a path of the exported graph. -/

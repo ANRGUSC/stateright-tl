@@ -35,10 +35,11 @@ MUTANTS = [
     ("only the first root is explored", MAIN, "roots := roots.toList,", "roots := roots.toList.take 1,"),
     ("feasibility is never asked", SESSION, "if !self.rust.fs.is_empty() && matches!(self.feasible, Feasible::Unknown)",
      "if false && !self.rust.fs.is_empty()"),
-    ("parallel steps are not told apart", MAIN, "lifted := lifted.set! e (states + clones.size)", "lifted := lifted"),
-    ("the first matching slot is taken", MAIN,
-     "      if last[t]! == s + 1 then\n        lifted := lifted.set! e (states + clones.size)\n        clones := clones.push t\n",
-     "      if last[t]! == s + 1 && e > 10000000 then\n        clones := clones.push t\n"),
+    ("parallel steps are not told apart", MAIN, "      if p != first then\n", "      if p != first && false then\n"),
+    ("parallel steps are not told apart and nobody checks", MAIN,
+     ["      if p != first then\n", "if pattern (first + j) columns != pattern (first + k) columns then"],
+     ["      if p != first && false then\n", "if false then"]),
+    ("a lifted graph is used for another query", MAIN, "if ids == r.stepIds then pure g", "if true then pure g"),
     ("the closing step is dropped", MAIN, "← hops g (cycle ++ [entry])", "← hops g cycle"),
     ("the repeated state stays in the cycle", MAIN, "let cycle := loop.tail.map (·.1)", "let cycle := loop.map (·.1)"),
     ("columns are off by one step", MAIN, "return (isStep == 1, ← column", "return (isStep == 0, ← column"),
@@ -72,9 +73,11 @@ def main(build, *only):
         assert not killed(), "the original does not pass"
         for name, file, old, new in mutants:
             path = tmp / "src" / file
-            text = path.read_text()
-            assert text.count(old) == 1, f"{name}: found {text.count(old)} times"
-            path.write_text(text.replace(old, new))
+            text = broken = path.read_text()
+            for x, y in [(old, new)] if isinstance(old, str) else zip(old, new):
+                assert text.count(x) == 1, f"{name}: found {text.count(x)} times"
+                broken = broken.replace(x, y)
+            path.write_text(broken)
             tests = killed()
             path.write_text(text)
             print(f"{'killed by ' + str(len(tests)) if tests else 'SURVIVED':<12} {name}", flush=True)

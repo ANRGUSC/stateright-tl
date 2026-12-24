@@ -1,8 +1,8 @@
 /-
   The worker process. It reads frames on stdin and answers on stdout until stdin closes. PROTOCOL.md specifies them.
 
-  Everything here is unverified: decoding, cloning parallel targets and turning a counterexample back into slots.
-  `Raw.check` validates the decoded graph before any search, and the Rust side validates every counterexample.
+  Everything here is unverified: decoding, choosing clones for parallel targets and turning a counterexample back into slots.
+  `Raw.check` validates the decoded graph, and again after lifting, before any search, and the Rust side validates every counterexample.
 -/
 import Bridge
 import BuildInfo
@@ -71,24 +71,30 @@ def column (n : Nat) : Decode Column := do
 
 /-! ## Loading a graph -/
 
-/-- Send every step but the first between the same two states to a clone of the target. -/
-def liftParallel (states : Nat) (offsets targets : Array Nat) : Array Nat × Array Nat := Id.run do
-  -- the last source seen to reach each target, plus one
-  let mut last := Array.replicate states 0
-  let mut lifted := targets
-  let mut clones := #[]
+/-- The graph as sent, and what a query may have to add to it. -/
+structure Loaded where
+  /-- Every step leads to its original target. -/
+  graph : Graph
+  /-- The steps that share both ends with an earlier step of the row, grouped with that step in front. -/
+  parallel : Array (Array Nat)
+  /-- The last lifted graph and the numbers of the step columns it is for. -/
+  lifted : Option (List Nat × Graph) := none
+
+/-- Groups of steps between the same two states, in time linear in the steps. -/
+def parallelSteps (states : Nat) (offsets targets : Array Nat) : Array (Array Nat) := Id.run do
+  -- for each target the last source seen to reach it plus one, the step and the group
+  let mut last := Array.replicate states (0, 0, 0)
+  let mut groups : Array (Array Nat) := #[]
   for s in [0:states] do
     for e in [offsets[s]!:offsets[s + 1]!] do
       let t := targets[e]!
-      if last[t]! == s + 1 then
-        lifted := lifted.set! e (states + clones.size)
-        clones := clones.push t
-      else last := last.set! t (s + 1)
-  return (lifted, clones)
-
-structure Loaded where
-  graph : Graph
-  edges : Nat
+      let (source, first, group) := last[t]!
+      if source != s + 1 then last := last.set! t (s + 1, e, 0)
+      else if group == 0 then
+        groups := groups.push #[first, e]
+        last := last.set! t (source, first, groups.size)
+      else groups := groups.modify (group - 1) (·.push e)
+  return groups
 
 def loadGraph : Decode Loaded := do
   let states ← u64
@@ -105,10 +111,34 @@ def loadGraph : Decode Loaded := do
   for s in [0:states] do
     for e in [offsets[s]!:offsets[s + 1]!] do
       if stutter.bit e && targets[e]! != s then throw "a stutter step changes the state"
-  let (lifted, clones) := liftParallel states offsets targets
-  let g : Raw := { states, roots := roots.toList, offsets, targets, lifted, clones }
-  if h : g.check = true then return { graph := ⟨g, g.valid_of_check h⟩, edges }
+  let parallel := parallelSteps states offsets targets
+  let g : Raw := { states, roots := roots.toList, offsets, targets, lifted := targets, clones := #[],
+                   parallel := !parallel.isEmpty }
+  if h : g.check = true then return { graph := ⟨g, g.valid_of_check h⟩, parallel }
   else throw "the graph is not closed and total"
+
+/-- Tell parallel steps apart if the query can. In each group, steps with the same bits in every step column of the
+query are interchangeable. Those with the bits of the first keep their target and every other pattern gets a clone. -/
+def lift (l : Loaded) (columns : List Column) : Except String Graph := do
+  let g := l.graph.1
+  let mut lifted := g.lifted
+  let mut clones := #[]
+  for group in l.parallel do
+    let first := pattern group[0]! columns
+    let mut seen : Std.HashMap Nat Nat := {}
+    for e in group do
+      let p := pattern e columns
+      if p != first then
+        match seen[p]? with
+        | some clone => lifted := lifted.set! e clone
+        | none =>
+          let clone := g.states + clones.size
+          clones := clones.push (g.target e)
+          seen := seen.insert p clone
+          lifted := lifted.set! e clone
+  if clones.isEmpty then return l.graph
+  let g := { g with lifted, clones }
+  if h : g.check = true then return ⟨g, g.valid_of_check h⟩ else throw "lifting parallel steps failed"
 
 /-! ## Queries -/
 
@@ -122,12 +152,15 @@ structure Request where
   goal : Formula Atom
   state : List Column
   step : List Column
+  /-- The numbers of the step columns. -/
+  stepIds : List Nat
 
 /-- Local numbers for the columns a query uses, in order of first use. -/
 structure Used where
   ids : Std.HashMap Nat Nat := {}
   state : Array Column := #[]
   step : Array Column := #[]
+  stepIds : Array Nat := #[]
 
 def useColumn (cols : Columns) (id : Nat) (used : Used) : Except String (Bool × Nat × Used) := do
   let some (isStep, bits) := cols.all[id]? | throw s!"unknown column {id}"
@@ -136,7 +169,8 @@ def useColumn (cols : Columns) (id : Nat) (used : Used) : Except String (Bool ×
   | none =>
     if isStep then
       let i := used.step.size
-      return (true, i, { used with ids := used.ids.insert id i, step := used.step.push bits })
+      let ids := used.ids.insert id i
+      return (true, i, { used with ids, step := used.step.push bits, stepIds := used.stepIds.push id })
     else
       let i := used.state.size
       return (false, i, { used with ids := used.ids.insert id i, state := used.state.push bits })
@@ -183,41 +217,47 @@ def request (cols : Columns) : Decode Request := do
     | 0, some f => pure f
     | 1, none => pure .ff
     | _, _ => throw "a property needs a formula and a feasibility query has none"
-  return { feasibility := feasibility == 1, fair := fair.toList, goal, state := used.state.toList, step := used.step.toList }
+  return { feasibility := feasibility == 1, fair := fair.toList, goal, state := used.state.toList,
+           step := used.step.toList, stepIds := used.stepIds.toList }
 
 /-! ## Counterexamples -/
 
-/-- The slot of the step from `u` that leads to `v`. Lifting makes it unique. -/
-def slotOf (g : Raw) (u v : Nat) : Except String (Nat × Nat) := do
+/-- The slot of a step from `u` that leads to `v`. If there are several, the query cannot tell them apart, which is
+checked here. The first is then as good a counterexample as any. -/
+def slotOf (g : Raw) (columns : List Column) (u v : Nat) : Except String (Nat × Nat) := do
   let s := g.base u
   let first := g.offset s
   let mut found := none
   for k in [0:g.degree s] do
     if g.lift (first + k) == v then
-      if found.isSome then throw "two steps of a row lead to the same lifted state"
-      found := some k
+      match found with
+      | none => found := some k
+      | some j =>
+        if pattern (first + j) columns != pattern (first + k) columns then
+          throw "two steps with different labels lead to the same lifted state"
   match found with
   | some k => return (s, k)
   | none => throw "the counterexample takes a step that does not exist"
 
-def hops (g : Raw) : List Nat → Except String (Array (Nat × Nat))
+def hops (g : Raw) (columns : List Column) : List Nat → Except String (Array (Nat × Nat))
   | [] => return #[]
   | u :: rest => do
     let mut u := u
     let mut out := #[]
     for v in rest do
-      out := out.push (← slotOf g u v)
+      out := out.push (← slotOf g columns u v)
       u := v
     return out
 
 /-- Lasso's `loop` repeats the last state of `stem` in front of the cycle proper, whose last state steps back to its
 first. See `EmptinessResult` and `lassoAt`. Dropping the automaton state may repeat system states, never steps. -/
-def lasso (g : Raw) (stem loop : List (Nat × Nat)) : Except String (Array (Nat × Nat) × Array (Nat × Nat)) := do
+def lasso (g : Raw) (columns : List Column) (stem loop : List (Nat × Nat)) : 
+    Except String (Array (Nat × Nat) × Array (Nat × Nat)) := do
   let stem := stem.map (·.1)
   let cycle := loop.tail.map (·.1)
   let some entry := cycle.head? | throw "the counterexample has no cycle"
   if stem.getLast? != some entry then throw "the cycle does not start where the stem ends"
-  return (← hops g stem, ← hops g (cycle ++ [entry]))
+  return (← hops g columns stem, ← hops g columns (cycle ++ [entry]))
 
 /-! ## The loop -/
 
@@ -270,11 +310,11 @@ def hello (payload : ByteArray) : Except String ByteArray := do
   return [lassoRevision, Lean.versionString, sourceDigest, System.Platform.target].foldl putString
     (putU32 .empty protocolVersion)
 
-def check (g : Raw) (r : EmptinessResult (Nat × Nat)) : Except String (ByteArray → ByteArray) := do
+def answer (g : Raw) (columns : List Column) (r : EmptinessResult (Nat × Nat)) : Except String (ByteArray → ByteArray) := do
   match r with
   | .empty n => return fun b => putU64 (putU64 (putU64 (b.push 0) n) 0) 0
   | .nonEmpty stem loop =>
-    let (prefix', cycle) ← lasso g stem loop
+    let (prefix', cycle) ← lasso g columns stem loop
     return fun b =>
       let b := putU64 (putU64 (putU64 (b.push 1) 0) prefix'.size) cycle.size
       (prefix' ++ cycle).foldl (fun b (s, k) => putU32 (putU32 b s) k) b
@@ -291,7 +331,7 @@ def handle (output : IO.FS.Stream) (st : State) (h : Header) (payload : ByteArra
     let loaded ← ok (decode payload loadGraph)
     let g := loaded.graph.1
     let ns := (← IO.monoNanosNow) - start
-    reply output h 130 ([g.states, loaded.edges, g.size, ns].foldl putU64 .empty)
+    reply output h 130 ([g.states, g.targets.size, ns].foldl putU64 .empty)
     return { st with graph := some (h.graph, loaded), columns := {} }
   let some (id, loaded) := st.graph | throw (IO.userError "no graph is loaded")
   if id != h.graph then throw (IO.userError "frame of another graph")
@@ -302,30 +342,43 @@ def handle (output : IO.FS.Stream) (st : State) (h : Header) (payload : ByteArra
       if id != st.columns.all.size then throw s!"column {id} is out of order"
       let isStep ← u8
       if isStep > 1 then throw "unknown kind of column"
-      return (isStep == 1, ← column (if isStep == 1 then loaded.edges else loaded.graph.1.states))
+      return (isStep == 1, ← column (if isStep == 1 then loaded.graph.1.targets.size else loaded.graph.1.states))
     return { st with columns := ⟨st.columns.all.push col⟩ }
   | 4 =>
     let keep ← ok (decode payload u32)
-    return { st with columns := ⟨st.columns.all.take keep⟩ }
+    -- the numbers of the others may be used again
+    return { st with graph := some (id, { loaded with lifted := none }), columns := ⟨st.columns.all.take keep⟩ }
   | 5 =>
     let r ← ok (decode payload (request st.columns))
+    let g ← match loaded.lifted with
+      | some (ids, g) => if ids == r.stepIds then pure g else ok (lift loaded r.step)
+      | none => ok (lift loaded r.step)
     let parsed ← IO.monoNanosNow
-    let g := loaded.graph
     let answer ← IO.lazyPure fun _ =>
       if r.feasibility then checkFeasible g r.state r.step r.fair else checkProperty g r.state r.step r.fair r.goal
     -- the answer is computed when it is inspected
-    let body ← ok (check g.1 answer)
+    let body ← ok (StaterightLasso.answer g.1 r.step answer)
     let done ← IO.monoNanosNow
     reply output h 133 (body (putU64 (putU64 .empty (parsed - start)) (done - parsed)))
-    return st
+    return { st with graph := some (id, { loaded with lifted := some (r.stepIds, g) }) }
   | k => throw (IO.userError s!"unknown frame kind {k}")
 
-partial def serve (input output : IO.FS.Stream) (st : State) : IO Unit := do
-  let some (h, payload) ← readFrame input | return
+/-- Read the next request while the current one is handled. The client keeps the input open for as long as it wants
+answers, so if the input ends without a finish frame the client is gone and any search under way is pointless. -/
+def readAhead (input : IO.FS.Stream) : IO (Task (Except IO.Error (Header × ByteArray))) :=
+  IO.asTask (prio := .dedicated) do
+    match ← readFrame input with
+    | some frame => return frame
+    | none => IO.Process.exit 0
+
+partial def serve (input output : IO.FS.Stream) (st : State) (next : Header × ByteArray) : IO Unit := do
+  let (h, payload) := next
+  if h.kind == 6 then return
+  let following ← readAhead input
   let st ← try handle output st h payload catch e =>
     reply output h 255 (putString .empty (toString e))
     throw e
-  serve input output st
+  serve input output st (← IO.ofExcept following.get)
 
 end StaterightLasso
 
@@ -333,10 +386,14 @@ open StaterightLasso in
 def main (args : List String) : IO UInt32 := do
   match args with
   | [] =>
-    try serve (← IO.getStdin) (← IO.getStdout) {} catch e =>
+    -- leave at once, also if a read is still waiting for input
+    try
+      let input ← IO.getStdin
+      serve input (← IO.getStdout) {} (← IO.ofExcept (← readAhead input).get)
+    catch e =>
       IO.eprintln s!"stateright-lasso: {e}"
-      return 1
-    return 0
+      IO.Process.exit 1
+    IO.Process.exit 0
   | ["--version"] =>
     IO.println s!"stateright-lasso protocol {protocolVersion}, Lasso {lassoRevision}, Lean {Lean.versionString}, sources {sourceDigest}, {System.Platform.target}"
     return 0

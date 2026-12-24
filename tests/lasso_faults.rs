@@ -100,7 +100,7 @@ mod mock {
                     if scenario == "other-graph" {
                         b[0] += 1;
                     }
-                    b.extend([0; 16]);
+                    b.extend([0; 8]);
                     if scenario == "noisy" {
                         // More than any pipe holds.
                         eprintln!("{}", "x".repeat(1 << 20));
@@ -168,6 +168,10 @@ mod mock {
                         "stale-graph" => other(1),
                         "stale-query" => other(2),
                         // Answer now, and once more before the next question.
+                        "one-shot" => {
+                            put(&ok);
+                            return;
+                        }
                         "twice" => [ok.clone(), ok].concat(),
                         "wrong-kind" => frame(head, 130, &empty),
                         "unknown-outcome" => frame(head, 133, &answer(7, &[], &[])),
@@ -433,6 +437,9 @@ mod tests {
         let text = mocks.0.join("not a program");
         std::fs::write(&text, "hello").unwrap();
         assert!(fail(LassoOptions::default().executable(&text)).contains("not a program"));
+        // A bare name means a file here, never a program on the PATH.
+        let m = fail(LassoOptions::default().executable("sh"));
+        assert!(m.contains("not a file"), "{m}");
         // The variable comes before the installation. A bad value is an error, not a reason to look further.
         let var = |name: &str, value: Option<&Path>| {
             // Safety: no other thread touches the environment.
@@ -448,6 +455,12 @@ mod tests {
         var("STATERIGHT_LASSO", None);
         var("XDG_DATA_HOME", Some(&home));
         assert!(fail(LassoOptions::default()).contains(&digest));
+        let user = std::env::var_os("HOME").map(PathBuf::from);
+        var("HOME", Some(&home));
+        var("XDG_DATA_HOME", Some(Path::new("relative")));
+        assert!(fail(LassoOptions::default()).contains(".local/share"));
+        var("HOME", user.as_deref());
+        var("XDG_DATA_HOME", Some(&home));
         std::fs::create_dir_all(home.join("stateright-lasso/1-1")).unwrap();
         assert!(fail(LassoOptions::default()).contains("other versions"));
         var("STATERIGHT_LASSO", Some(&none));
@@ -572,6 +585,15 @@ mod tests {
         ));
         let r = s.check(&yes);
         assert!(r.is_verified() && !r.lasso.unwrap().times.startup.is_zero());
+        // It dies while nobody asks. That costs no query.
+        let mut s = g
+            .assuming(&[])
+            .with_backend(Backend::Lasso, mocks.options("one-shot"));
+        for _ in 0..3 {
+            assert!(s.check(&yes).is_verified());
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        assert!(s.warm_up().is_ok());
         // An answer nobody asked for is not taken for the answer to the next question.
         for scenario in ["twice", "chatter"] {
             let mut s = g

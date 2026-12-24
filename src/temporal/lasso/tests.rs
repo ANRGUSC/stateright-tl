@@ -166,3 +166,39 @@ fn the_digest_is_that_of_the_setup_script() {
     assert_eq!(String::from_utf8(out.stdout).unwrap(), worker::digest());
     assert!(script.contains(&format!("lasso={LASSO_REVISION}")));
 }
+
+/// The command in a record gives the answers the session got.
+#[test]
+#[ignore = "needs the Lasso worker"]
+fn a_record_reproduces_its_query() {
+    let g = Graph::explore(&Two, Mode::Tlc, Limits::default()).unwrap();
+    let fs = [Fairness::weak("rise", |_: &bool, a: &bool, _: &bool| *a)];
+    let mut session = g
+        .assuming(&fs)
+        .with_backend(Backend::Both, LassoOptions::default());
+    let p = F::state("up", |s| *s).always();
+    let report = session.check(&p);
+    let dir = std::env::temp_dir().join(format!("lasso-record-{}", std::process::id()));
+    let path = session.save(&dir, &p, &report).unwrap();
+    let info = session.warm_up().unwrap();
+    let out = std::process::Command::new(info.executable)
+        .stdin(std::fs::File::open(path.join("request.bin")).unwrap())
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(out.status.success() && out.stderr.is_empty());
+    let mut rest = &out.stdout[..];
+    let mut frames = vec![];
+    while !rest.is_empty() {
+        frames.push(worker::read_frame(&mut rest).unwrap());
+    }
+    // Ready, loaded, the property, a fair run.
+    let kinds: Vec<_> = frames.iter().map(|f| f.0).collect();
+    assert_eq!(kinds, [129, 130, 133, 133]);
+    let trace = worker::answer(&frames[2].2).unwrap().trace;
+    let Verdict::Violated(t) = report.lasso.unwrap().verdict else {
+        panic!()
+    };
+    assert_eq!(trace, Some(t));
+    assert!(worker::answer(&frames[3].2).unwrap().trace.is_some());
+}

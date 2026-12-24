@@ -337,8 +337,8 @@ type Replay<'m, M> = fn(&Graph<'m, M>, &Trace) -> bool;
 /// session has not seen. Clones of a [`Formula`] share their predicates, so build an atom once and clone it.
 /// Dropping the session ends the worker. A failed worker is discarded and the next query starts another.
 ///
-/// Predicates must be functions of their arguments: a session evaluates each at most once per state or step
-/// for Lasso and reuses the values.
+/// Predicates must be functions of their arguments. A session evaluates each once per state or step for Lasso and
+/// reuses the values. Only along counterexamples are they evaluated again.
 pub struct Session<'g, 'm, M: Model> {
     rust: Assuming<'g, 'm, M>,
     backend: Backend,
@@ -394,9 +394,9 @@ where
 impl<'m, M: Model> Session<'_, 'm, M> {
     /// Check with the engine this session was made for.
     ///
-    /// A violation is returned only if its trace starts in an initial state, follows existing slots, closes a
+    /// A violation by Lasso is returned only if its trace starts in an initial state, follows existing slots, closes a
     /// nonempty cycle, satisfies every fairness assumption and refutes the formula, all by [`Graph::fair`] and
-    /// [`Graph::holds`], which share no code with either engine's search.
+    /// [`Graph::holds`], which share no code with either engine's search. The Rust engine does the same itself.
     pub fn check(&mut self, p: &Formula<M::State, M::Action>) -> BackendReport {
         self.check_with(p, self.backend)
     }
@@ -425,13 +425,9 @@ impl<'m, M: Model> Session<'_, 'm, M> {
             bundle: None,
             bundle_error: None,
         };
-        let invalid = |e: &EngineReport| matches!(e.failure, Some(LassoFailure::InvalidTrace(_)));
-        if let Some(directory) = &self.options.bundles {
+        if let (Some(directory), Some(lasso)) = (&self.options.bundles, &report.lasso) {
             if consensus == Some(Consensus::Disagree)
-                || [&report.rust, &report.lasso]
-                    .into_iter()
-                    .flatten()
-                    .any(invalid)
+                || matches!(lasso.failure, Some(LassoFailure::InvalidTrace(_)))
             {
                 match self.save(directory, p, &report) {
                     Ok(path) => report.bundle = Some(path),
@@ -453,17 +449,14 @@ impl<'m, M: Model> Session<'_, 'm, M> {
         let start = Instant::now();
         let mut report = EngineReport::new(self.rust.check(p));
         report.times.check = start.elapsed();
-        if let Verdict::Violated(t) = &report.verdict {
+        // `Graph::check` has already put its trace through `fair` and `holds`.
+        if let (Verdict::Violated(t), Some(replay)) = (&report.verdict, self.replay) {
             let checked = Instant::now();
-            let valid = self.validate(t, Some(p));
+            report.replayed = replay(self.rust.graph, t);
             report.times.validate = checked.elapsed();
-            match valid {
-                Ok(()) => report.replayed = self.replay.is_some(),
-                Err(m) => {
-                    let m = format!("invalid counterexample from Rust: {m}");
-                    report.verdict = Verdict::Inconclusive(Reason::Internal(m.clone()));
-                    report.failure = Some(LassoFailure::InvalidTrace(m));
-                }
+            if !report.replayed {
+                let m = "the model does not replay the counterexample from Rust";
+                report.verdict = Verdict::Inconclusive(Reason::Internal(m.into()));
             }
         }
         report.times.total = start.elapsed();
@@ -501,16 +494,15 @@ impl<'m, M: Model> Session<'_, 'm, M> {
         until: Option<Instant>,
         report: &mut EngineReport,
     ) -> Result<Verdict, LassoFailure> {
-        self.poll(until)?;
+        self.within(until)
+            .poll()
+            .map_err(LassoFailure::Interrupted)?;
         self.supported()?;
         let formula = Lowered::new(p)?;
         self.connect(&mut report.times, until)?;
         report.worker = self.worker.as_ref().map(|w| w.info.clone());
         let evaluate = Instant::now();
-        let limits = Limits {
-            deadline: until,
-            ..self.rust.graph.limits.clone()
-        };
+        let limits = self.within(until);
         let nodes = self
             .columns
             .prepare(self.rust.graph, self.rust.fs, &formula, &limits)
@@ -518,7 +510,7 @@ impl<'m, M: Model> Session<'_, 'm, M> {
         report.times.evaluate = evaluate.elapsed();
 
         if let Some(t) = self.ask(Some(&nodes), until, &mut report.times)? {
-            self.accept(&t, Some(p), &mut report.times)?;
+            self.accept(&t, Some(p), &nodes, &limits, &mut report.times)?;
             // The violating run is itself fair.
             if matches!(self.feasible, Feasible::Unknown) {
                 self.feasible = Feasible::Yes(None);
@@ -529,7 +521,7 @@ impl<'m, M: Model> Session<'_, 'm, M> {
         if !self.rust.fs.is_empty() && matches!(self.feasible, Feasible::Unknown) {
             self.feasible = match self.ask(None, until, &mut report.times)? {
                 Some(t) => {
-                    self.accept(&t, None, &mut report.times)?;
+                    self.accept(&t, None, &[], &limits, &mut report.times)?;
                     Feasible::Yes(Some(t))
                 }
                 None => Feasible::No,
@@ -555,13 +547,13 @@ impl<'m, M: Model> Session<'_, 'm, M> {
             .flatten()
             .min()
     }
-    fn poll(&self, until: Option<Instant>) -> Result<(), LassoFailure> {
-        let limits = Limits {
+    /// The limits that matter once the graph is there, with the deadline of this query.
+    fn within(&self, until: Option<Instant>) -> Limits {
+        Limits {
             deadline: until,
             cancel: self.rust.graph.limits.cancel.clone(),
             ..Limits::default()
-        };
-        limits.poll().map_err(LassoFailure::Interrupted)
+        }
     }
     /// Refuse limits that only the Rust engine can enforce, before anything runs.
     fn supported(&self) -> Result<(), LassoFailure> {
@@ -582,9 +574,11 @@ impl<'m, M: Model> Session<'_, 'm, M> {
     }
     /// Make sure a worker holds the graph.
     fn connect(&mut self, times: &mut Times, until: Option<Instant>) -> Result<(), LassoFailure> {
-        if self.worker.is_some() {
+        // It may have died since the last query.
+        if self.worker.as_mut().is_some_and(Worker::alive) {
             return Ok(());
         }
+        self.worker = None;
         let cancel = self.rust.graph.limits.cancel.clone();
         let start = Instant::now();
         let path = worker::locate(self.options.executable.as_deref())?;
@@ -635,45 +629,53 @@ impl<'m, M: Model> Session<'_, 'm, M> {
         &self,
         t: &Trace,
         p: Option<&Formula<M::State, M::Action>>,
+        nodes: &[query::Node],
+        limits: &Limits,
         times: &mut Times,
     ) -> Result<(), LassoFailure> {
         let start = Instant::now();
-        let valid = self.validate(t, p);
-        // If a predicate changed its mind, the trace is not to blame.
-        let result = match (valid, self.columns.impure(self.rust.graph, self.rust.fs, t)) {
-            (_, Some(name)) => Err(LassoFailure::Impure(name)),
-            (Err(m), None) => Err(LassoFailure::InvalidTrace(m)),
-            (Ok(()), None) => Ok(()),
-        };
+        let (g, fs) = (self.rust.graph, self.rust.fs);
+        let result = self
+            .problem(t, p, limits)
+            .and_then(|found| Ok((found, self.columns.impure(g, fs, nodes, t, limits)?)));
         times.validate += start.elapsed();
-        result
-    }
-    /// Without a formula, check only that the trace is a fair run.
-    fn validate(&self, t: &Trace, p: Option<&Formula<M::State, M::Action>>) -> Result<(), String> {
-        let g = self.rust.graph;
-        let checks: [(&dyn Fn() -> bool, &str); 5] = [
-            (&|| !t.cycle.is_empty(), "its cycle is empty"),
-            (
-                &|| g.connected(t),
-                "it is not a closed walk along existing slots from an initial state",
-            ),
-            (
-                &|| g.fair(t, self.rust.fs),
-                "it violates a fairness assumption",
-            ),
-            (
-                &|| p.is_none_or(|p| g.holds(t, p) == Some(false)),
-                "it satisfies the formula",
-            ),
-            (
-                &|| self.replay.is_none_or(|replay| replay(g, t)),
-                "the model does not replay it",
-            ),
-        ];
-        match checks.iter().find(|(ok, _)| !ok()) {
-            Some((_, problem)) => Err((*problem).into()),
-            None => Ok(()),
+        match result.map_err(LassoFailure::Interrupted)? {
+            // If a predicate changed its mind, the trace is not to blame.
+            (_, Some(name)) => Err(LassoFailure::Impure(name)),
+            (Some(m), None) => Err(LassoFailure::InvalidTrace(m.into())),
+            (None, None) => Ok(()),
         }
+    }
+    /// What is wrong with a trace? Without a formula, it only has to be a fair run.
+    fn problem(
+        &self,
+        t: &Trace,
+        p: Option<&Formula<M::State, M::Action>>,
+        limits: &Limits,
+    ) -> Result<Option<&'static str>, Reason> {
+        let g = self.rust.graph;
+        if t.cycle.is_empty() {
+            return Ok(Some("its cycle is empty"));
+        }
+        if !g.connected(t) {
+            return Ok(Some(
+                "it is not a closed walk along existing slots from an initial state",
+            ));
+        }
+        limits.poll()?;
+        if !g.fair(t, self.rust.fs) {
+            return Ok(Some("it violates a fairness assumption"));
+        }
+        if let Some(p) = p {
+            if g.holds_within(t, p, limits)? != Some(false) {
+                return Ok(Some("it satisfies the formula"));
+            }
+        }
+        limits.poll()?;
+        if self.replay.is_some_and(|replay| !replay(g, t)) {
+            return Ok(Some("the model does not replay it"));
+        }
+        Ok(None)
     }
     fn save(
         &self,

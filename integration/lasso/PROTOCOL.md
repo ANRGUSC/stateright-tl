@@ -1,6 +1,6 @@
 # Worker protocol, version 1
 
-The Rust library starts `stateright-lasso`, writes requests to its standard input and reads answers from its standard output. Standard error carries diagnostics only. The worker opens no files and no network connections. It exits when its input closes.
+The Rust library starts `stateright-lasso`, writes requests to its standard input and reads answers from its standard output. Standard error carries diagnostics only. The worker opens no files and no network connections. It exits when its input ends, even in the middle of a search, so it does not outlive its caller.
 
 Rust side: [`worker.rs`](../../src/temporal/lasso/worker.rs) and [`query.rs`](../../src/temporal/lasso/query.rs). Lean side: [`Main.lean`](Main.lean) decodes and encodes, [`Bridge.lean`](Bridge.lean) holds the query and its proofs.
 
@@ -26,12 +26,13 @@ An answer repeats the three numbers of its request. Rust accepts an answer only 
 | 3 | column | number u32, kind u8 (0 per state, 1 per step), one bit per state or step | none |
 | 4 | keep | number u32 of columns to keep. The others are forgotten | none |
 | 5 | check | purpose u8 (0 property, 1 is there a fair run), classes u32, then for each: strong u8, enabled u32, taken u32. Nodes u32, then for each: operator u8, a u32, b u32 | 133 |
+| 6 | finish | empty. The worker exits after answering what came before. Without this frame the end of the input means that nobody waits any longer, and unanswered requests are dropped | none |
 
 | Kind | Answer | Payload |
 |---:|---|---|
 | 129 | ready | protocol u32, then as u32 length and UTF-8: Lasso revision, Lean version, source digest, target |
-| 130 | loaded | states u64, steps u64, states after lifting u64, nanoseconds u64 |
-| 133 | answer | nanoseconds decoding u64 and checking u64, outcome u8 (0 none, 1 a run), product states explored u64, prefix length u64, cycle length u64, then state u32 and slot u32 for each step |
+| 130 | loaded | states u64, steps u64, nanoseconds u64 |
+| 133 | answer | nanoseconds decoding and lifting u64 and checking u64, outcome u8 (0 none, 1 a run), product states explored u64, prefix length u64, cycle length u64, then state u32 and slot u32 for each step |
 | 255 | error | u32 length and UTF-8. The worker then exits |
 
 Columns are numbered from 0 in the order they are sent. Bit i is bit i mod 8 of byte i div 8, and unused bits are zero. Operators are 0 false, 1 true, 2 atom (a is a column), 3 not, 4 and, 5 or, 6 next, 7 until, 8 release. Operands refer to earlier nodes and the last node is the formula, so a shared subformula is sent once.
@@ -83,8 +84,10 @@ The build fails if one of these depends on anything beyond `propext`, `Classical
 
 Lasso reports a counterexample as a sequence of states. If two steps have the same endpoints, that sequence does not say which was taken, and the run whose existence Lasso proves may use a different one on each lap. With two self-loops `r` and `g`, `G F r ∧ G F g` holds on a run through one state, but only if it alternates.
 
-So the worker gives the target of every step after the first in such a group a clone. The clone has the row and the state columns of the original. Two consecutive states then determine the step between them, and a run that needs both steps visits both clones. One step remains one step, no state is inserted, and `X` is unaffected. Paths start in the originals. At the closing step of the cycle the same clone appears at both ends, so the loop closes on the same step it was entered by.
+So the worker tells such steps apart by their bits in the step columns of the query. Those with the same bits as the first of the group keep their target. Every other pattern leads to a clone of the target, which has the row and the state columns of the original. Two consecutive states then determine the labels of the step between them, and a run that needs steps with different labels visits different clones. One step remains one step, no state is inserted, and `X` is unaffected. Paths start in the originals. At the closing step of the cycle the same clone appears at both ends, so the loop closes on a step with the labels it was entered by.
 
-The cost is one extra state per surplus parallel step, plus a copy of the target's outgoing steps for the search. In `Mode::Tlc` that includes each real self-loop, which is parallel to the stutter. Graphs without parallel steps are unchanged.
+Steps with the same ends and the same bits are interchangeable for this query: replacing one by another changes no atom and no fairness class at any position. A counterexample names the first of them, and Rust checks that very slot against the original predicates like any other. If the action matters to you, some predicate of the query has to depend on it.
+
+The cost is one extra state for each target and surplus pattern in a row, so nothing at all for a query whose step predicates do not separate parallel steps. In `Mode::Tlc` every real self-loop is parallel to the stutter, and a fairness class that takes it separates them. The lifted graph is kept for the next query with the same step columns. In rows of more than eight steps the bridge also lists interchangeable steps only once (`row`, `mem_row`), because Lasso takes quadratic time in equal ones.
 
 Lasso's `loop` begins with the state where the cycle starts and then lists the cycle, whose last state steps back to its first. The prefix is therefore the steps along `stem`, and the cycle is the steps along `loop.tail` and back to its head. The automaton component is dropped. That can repeat system states but never drops a step.

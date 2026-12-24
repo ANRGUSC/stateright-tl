@@ -107,7 +107,7 @@ for p in [property, done.clone().always().eventually(), done.always()] {
 | two different conclusions | | Inconclusive, `consensus` is `Disagree` |
 | at least one inconclusive | | Inconclusive, `consensus` is `Incomplete` |
 
-A violation by either engine is returned only after `Graph::fair` and `Graph::holds` accept its trace: it starts in an initial state, follows existing steps, closes a nonempty cycle, satisfies every fairness assumption and refutes the formula. With `replaying()` it must also pass `Graph::replay`. A trace that fails is an error of the backend, not a violation. The engines often return different traces for the same violation.
+A violation by either engine is returned only after `Graph::fair` and `Graph::holds` have accepted its trace: it starts in an initial state, follows existing steps, closes a nonempty cycle, satisfies every fairness assumption and refutes the formula. With `replaying()` it must also pass `Graph::replay`. A trace that fails is an error of the backend, not a violation. The engines often return different traces for the same violation.
 
 If no run satisfies the fairness assumptions, every property holds vacuously. Lasso looks for such a run itself before it reports Verified, once per session, and `fair_run` shows it.
 
@@ -126,7 +126,7 @@ Asking for Lasso and not getting it is never papered over. A missing or crashed 
 | `predicate … is not a function of its arguments` | A predicate gave two answers for one step. Remove its hidden state |
 | `the engines disagree` | One of them, or the bridge, has a bug. Set `LassoOptions::bundles` to a directory, run the query again and please report the record |
 
-A record holds the graph as numbers, predicate values, names of predicates and classes, versions and both outcomes, but no states or actions. Look at the names before you share it. `stateright-lasso < request.bin > response.bin` repeats the query.
+A record holds the graph as numbers, predicate values, names of predicates and classes, versions, the path of the worker and both outcomes, but no states or actions. Look at the names and the path before you share it. `stateright-lasso < request.bin > response.bin` repeats the query.
 
 To uninstall, delete `~/.local/share/stateright-lasso`, or the directory below `XDG_DATA_HOME` if that is set.
 
@@ -135,16 +135,22 @@ To uninstall, delete `~/.local/share/stateright-lasso`, or the directory below `
 Every `Formula` and every combination of `Fairness` classes, with and without `enabled`, on an in-memory `Graph` in either mode, except as follows.
 
 * Refused before anything runs: a formula of depth over 256, a formula with more than 16,384 nodes once shared subformulas are written out, and a graph with a limit on `bytes`, `product_nodes` or `product_edges`. Lasso has no equivalent of these limits. Explore without them, and bound the worker with a time limit and the memory limits of your system.
-* Deadlines and cancellation stop the worker within about 10 ms. While predicates are evaluated they are polled once per state.
+* A deadline, timeout or cancellation stops the worker within about 10 ms. It also stops the evaluation of predicates and the validation of counterexamples, though not one long call of a predicate. There is no default time limit, as with the Rust engine.
 * `check_parallel`, CTL, CTL\*, `DiskGraph`, `properties` and the specialized searches use the Rust engine only.
-* Predicates must be pure. The session evaluates each once per state or step and reuses the values, so clone a `Formula` to reuse its atoms rather than building it again.
+* Predicates must be pure. The session evaluates each once per state or step and reuses the values, looking again only along counterexamples. So clone a `Formula` to reuse its atoms rather than building it again.
 * Tested on x86-64 Linux with glibc. On other systems with elan `setup.sh` is expected to work but has not been tried. Windows is not supported.
 
 ## What it costs
 
-A session starts its worker in 35 ms or more, then a small query takes well under a millisecond longer than Lasso's own time. For a single query on a small model the Rust engine is hundreds of times faster. On large graphs the two are comparable. Lasso explores the product on demand, so it tends to be faster on violated properties and slower on verified ones. See the [measurements](../../integration/lasso/results/README.md).
+A session starts its worker in 35 ms or more, then a small query takes well under a millisecond longer than Lasso's own time. For a single query on a small model the Rust engine is hundreds of times faster. On the large graphs [measured here](../../integration/lasso/results/README.md) the two are within a small factor of each other. Lasso explores the product on demand, so it is often much faster to find a violation, and it is slower to verify.
 
-Lasso translates the formula to an automaton first, which can take exponential time. The Rust engine has the same kind of limit but often reaches it later. Among 1,000 random formulas with up to 16 distinct predicates, on graphs of at most six states, four took Lasso over a second and one took it 22 seconds, against 3.5 seconds for an unoptimized Rust engine. Set a timeout if you generate formulas.
+Three things can make Lasso slow, so set a timeout for unattended runs.
+
+* **Long cycles.** Time to extract a counterexample grows with the square of the length of its cycle. On a ring of 32,000 states, where the only cycle visits them all, it takes about 9 seconds, and minutes to hours on a ring of a million. This is in Lasso itself.
+* **Parallel steps that the query separates.** Each distinct pattern of step predicates among steps with the same two ends costs a copy of the target state. Steps the query does not tell apart cost nothing.
+* **The formula.** See below.
+
+Both engines translate the formula to an automaton first, which can take exponential time. Among 1,000 random formulas with up to 16 distinct predicates, on graphs of at most six states, four took Lasso over a second and one took it 22 seconds, against 3.5 seconds for an unoptimized Rust engine. Set a timeout if you generate formulas.
 
 The worker holds its own copy of the graph and peaks at 64 MB for a small model.
 
