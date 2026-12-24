@@ -180,6 +180,41 @@ faults = [
         'known.contains(&k) && (k == one(t) || known.contains(&one(t)))',
         'exclude:no_group_is_missing',
     ),
+    (
+        'partial-pass',
+        'partial',
+        'Verdict::Verified | Verdict::Unreachable => self.unknown(),',
+        'Verdict::Unreachable => self.unknown(),',
+        'partial:finds_a_bug_before_the_limit',
+    ),
+    (
+        'forget-missing-steps',
+        'partial',
+        '                        open = true;\n',
+        '                        open = false;\n',
+        'partial:findings_carry_over_to_the_whole_model',
+    ),
+    (
+        'fairness-from-missing-steps',
+        'partial',
+        'fs.iter().any(|f| f.enabled.is_none())',
+        'fs.iter().any(|f| f.enabled.is_none() && false)',
+        'partial:fairness_is_not_read_off_missing_steps',
+    ),
+    (
+        'edge-as-deadlock',
+        'partial',
+        'if !self.open[i] && self.graph.terminal(i)',
+        'if self.graph.terminal(i)',
+        'partial:an_open_state_is_no_deadlock_and_no_loop',
+    ),
+    (
+        'edge-as-stutter',
+        'partial',
+        'if !open && (g.mode == Mode::Tlc || g.out[i].is_empty()) {',
+        'if g.mode == Mode::Tlc || g.out[i].is_empty() {',
+        'partial:findings_carry_over_to_the_whole_model',
+    ),
 ]
 
 

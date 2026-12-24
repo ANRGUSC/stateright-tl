@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `temporal::Partial`, which finds violations in a model that is explored
+  only in part, and never verifies. See `docs/temporal/partial.md`.
 - Add `temporal::Graph::invariant_violations`, `step_violations`,
   `deadlock_violations` and `sample_violations`, which go on after the first
   violation and group what they find. See `docs/temporal/violations.md`.

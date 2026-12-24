@@ -114,6 +114,7 @@ branch. No code or proof from that branch or from Lasso is used here. Both serve
 | `Graph::fair_eventually` with assumptions, `Property::eventually` and leads-to with fairness on a `Graph` | `kernel::refute` | Proved |
 | `check_parallel` with more workers | `tlx-live` and `components.rs` | Not proved, tested against `check` |
 | `product_evidence` | `tlx-live` | Not proved, kept as an independent cross-check |
+| `Partial::check` | `kernel::refute`, with a class that keeps cycles away from states with missing steps | Counterexamples: proved for the tables. It gives no other verdict |
 | `all_violations` | `kernel::feasible` once, then `kernel::refute` for each round | "No violation outside the groups": proved for the formula of the rule. That the formula matches the names: not proved |
 | `eventually`, `dense_eventually` and `parallel_eventually` | specialised searches | Not proved |
 | `sample_violations` | `tlx-live` and `components.rs` for violations, `kernel::check` for their absence | Violations: not proved, each replayed. Absence: proved |
@@ -208,7 +209,7 @@ These are evidence for the parts without proofs, and independent of the theorems
 | Every three-vertex graph and active set, against transitive closure | `cargo test --features temporal kernel_tests` | 4,096 agree |
 | Cycle and chain of 100,000 vertices | same | pass |
 | Weak against strong fairness, infeasible and never enabled classes, leader election | `cargo test --features temporal --test verified` | pass |
-| 26 faults in the kernel, the adapter, the older searches and the grouping of violations | `python3 validation/checker_mutants.py` | 26 caught |
+| 31 faults in the kernel, the adapter, the older searches, the grouping of violations and partial exploration | `python3 validation/checker_mutants.py` | 31 caught |
 | Independent brute-force oracle written by a reviewer, random graphs, nested formulas and mixed fairness | not in the repository | 386,000 agree at `b6d578a`, and 360,000 more at `f40c235` |
 | 11 faults in the translated kernel | `verification/controls.sh` | 11 rejected by the proofs |
 | Kernel, the earlier search and Lasso on real models | [`integration/lasso`](../../integration/lasso/README.md) | 216 answers agree, up to 986,231 states |
