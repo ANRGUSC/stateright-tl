@@ -78,7 +78,11 @@
   Spec.Answers inst →
     ∀ {t : Trace},
       feasible inst g fair lim poll = Aeneas.Std.Result.ok (Outcome.Violated t, poll') →
-        Spec.RepresentsGraph g G → Spec.RepresentsFairness g fair F → ∃ ρ, Spec.Run G ρ ∧ ∀ c ∈ F, Spec.Fair c ρ
+        Spec.RepresentsGraph g G →
+          Spec.RepresentsFairness g fair F →
+            Spec.ValidLasso G (↑t.start) (steps t.prefix) (steps t.cycle) ∧
+              Spec.Run G (Spec.unroll (steps t.prefix) (steps t.cycle)) ∧
+                ∀ c ∈ F, Spec.Fair c (Spec.unroll (steps t.prefix) (steps t.cycle))
 'kernel.kernel.feasible_witness_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 represents_graph : ∀ (g : Graph), Spec.RepresentsGraph g (systemOf g)
 'kernel.kernel.represents_graph' depends on axioms: [propext, Classical.choice, Quot.sound]

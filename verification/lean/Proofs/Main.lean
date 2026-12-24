@@ -462,13 +462,16 @@ theorem feasible_infeasible_sound (ans : Answers inst)
   have run' := (runOf_iff hg rg ρ).mpr run
   exact hno ρ run' ((fairRun_iff rF (fun i => (run'.2 i).1)).mpr hfair)
 
-/-- If `feasible` returns `Violated`, some execution is fair. -/
+/-- If `feasible` returns `Violated t`, then `t` is itself a fair execution. -/
 theorem feasible_witness_sound (ans : Answers inst) {t : Trace}
     (h : feasible inst g fair lim poll = Result.ok (Outcome.Violated t, poll'))
     (rg : RepresentsGraph g G) (rF : RepresentsFairness g fair F) :
-    ∃ ρ, Run G ρ ∧ ∀ c ∈ F, Fair c ρ := by
-  obtain ⟨ok, hl, hfair⟩ := feasible_meaning ans h
-  exact ⟨_, (runOf_iff ok rg _).mp hl.run, (fairRun_iff rF (fun i => (hl.run.2 i).1)).mp hfair⟩
+    ValidLasso G t.start.val (steps t.prefix) (steps t.cycle) ∧
+    Run G (unroll (steps t.prefix) (steps t.cycle)) ∧
+    ∀ c ∈ F, Fair c (unroll (steps t.prefix) (steps t.cycle)) := by
+  obtain ⟨hg, hl, hfair⟩ := feasible_meaning ans h
+  exact ⟨lasso_of hg rg hl, (runOf_iff hg rg _).mp hl.run,
+    (fairRun_iff rF (fun i => (hl.run.2 i).1)).mp hfair⟩
 
 end
 end kernel.kernel

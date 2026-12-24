@@ -1,0 +1,270 @@
+diff --git a/src/checker.rs b/src/checker.rs
+index 6b27802..5792b96 100644
+--- a/src/checker.rs
++++ b/src/checker.rs
+@@ -2,6 +2,8 @@
+ 
+ mod bfs;
+ mod dfs;
++#[allow(dead_code, clippy::all)]
++mod kernel;
+ mod liveness;
+ mod path;
+ mod representative;
+diff --git a/src/checker/liveness.rs b/src/checker/liveness.rs
+index a7baab9..30434b5 100644
+--- a/src/checker/liveness.rs
++++ b/src/checker/liveness.rs
+@@ -305,20 +305,12 @@ where
+                 // Extract the strongly connected component rooted at `u` and
+                 // search it for a cycle satisfying all fairness assumptions.
+                 let component = stack.split_off(stack.iter().rposition(|&n| n == u).unwrap());
+-                if let Some(part) = fair_part(&nodes, &component, &strong, fairness.len()) {
+-                    // Into the fair part of the component, then around it.
+-                    let mut start = u;
+-                    if !part.contains(&u) {
+-                        let into = steps(&nodes, &|v| v >= u && nodes[v].on_stack, u, |e| {
+-                            part.contains(&e.1)
+-                        });
+-                        for (a, v) in into {
+-                            path.push(a);
+-                            start = v;
+-                        }
+-                    }
++                if let Some((into, around)) =
++                    fair_cycle(&nodes, &component, u, &strong, fairness.len())
++                {
++                    path.extend(into);
+                     let loop_start = path.len() - 1;
+-                    path.extend(cycle(&nodes, &part, start, &strong, fairness.len()));
++                    path.extend(around);
+                     return Some((path, Some(loop_start)));
+                 }
+                 for m in component {
+@@ -336,12 +328,89 @@ where
+     None
+ }
+ 
++/// The action indices of a path from `root` into a fair cycle within a component, and of the cycle.
++/// The decision is made by the verified kernel. A component is complete once it leaves the stack, so
++/// its rows are a closed graph.
++fn fair_cycle<State>(
++    nodes: &[Node<State>],
++    component: &[usize],
++    root: usize,
++    strong: &IdSet,
++    classes: usize,
++) -> Option<(Vec<usize>, Vec<usize>)> {
++    use super::kernel::{Class, Graph, Limits, Outcome, Poll, feasible};
++    struct Never;
++    impl Poll for Never {
++        fn poll(&mut self) -> bool {
++            true
++        }
++    }
++    let local: HashMap<usize, usize> = component.iter().copied().zip(0..).collect();
++    let (mut row, mut dst, mut edges) = (vec![0], Vec::new(), Vec::new());
++    for m in component {
++        for edge in &nodes[*m].edges {
++            if let Some(&v) = local.get(&edge.1) {
++                dst.push(v);
++                edges.push(edge);
++            }
++        }
++        row.push(dst.len());
++    }
++    if dst.is_empty() {
++        return None;
++    }
++    let fair = (0..classes)
++        .map(|c| Class {
++            strong: strong.contains(c),
++            enabled: component
++                .iter()
++                .map(|&m| nodes[m].enabled.contains(c))
++                .collect(),
++            taken: edges.iter().map(|e| e.2.contains(c)).collect(),
++        })
++        .collect();
++    let graph = Graph {
++        roots: vec![local[&root]],
++        row,
++        dst,
++    };
++    let limits = Limits {
++        nodes: usize::MAX,
++        edges: usize::MAX,
++    };
++    #[cfg(test)]
++    COMPARED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++    #[cfg(test)]
++    let expected = fair_part(nodes, component, strong, classes).is_some();
++    let answer = feasible(&graph, &fair, &limits, &mut Never);
++    #[cfg(test)]
++    assert_eq!(matches!(answer, Outcome::Violated(_)), expected);
++    match answer {
++        Outcome::Infeasible => None,
++        Outcome::Violated(t) => {
++            let (mut into, mut around) = (t.prefix, t.cycle);
++            // Enter the loop as early as possible. The run stays the same.
++            while into.last().is_some_and(|hop| around.last() == Some(hop)) {
++                into.pop();
++                around.rotate_right(1);
++            }
++            let actions = |hops: Vec<(usize, usize)>| {
++                hops.into_iter()
++                    .map(|(s, k)| edges[graph.row[s] + k].0)
++                    .collect()
++            };
++            Some((actions(into), actions(around)))
++        }
++        _ => panic!("the kernel gave no answer"),
++    }
++}
+ /// Finds a strongly connected subset of `members` containing a fair cycle, if one exists.
+ ///
+ /// If a strongly fair action class is enabled somewhere in the component
+ /// but no internal transition belongs to that class, a fair cycle must
+ /// avoid every state that enables it. Remove those states and search the
+ /// remaining components recursively.
++#[cfg(test)]
+ fn fair_part<State>(
+     nodes: &[Node<State>],
+     members: &[usize],
+@@ -382,6 +451,7 @@ fn fair_part<State>(
+ 
+ /// The strongly connected components of `members`, through the edges between them: Tarjan's
+ /// algorithm again, over the edges recorded while their nodes were on the stack.
++#[cfg(test)]
+ fn components<State>(nodes: &[Node<State>], members: &[usize]) -> Vec<Vec<usize>> {
+     let part: HashSet<usize> = members.iter().copied().collect();
+     let (mut index, mut low) = (HashMap::new(), HashMap::new());
+@@ -430,82 +500,53 @@ fn components<State>(nodes: &[Node<State>], members: &[usize]) -> Vec<Vec<usize>
+     found
+ }
+ 
+-/// The action indices of a cycle from `start` within `part` that takes an action of each strong class
+-/// enabled in it, and for each weak class takes one of its actions or passes a state where none is
+-/// enabled.
+-fn cycle<State>(
+-    nodes: &[Node<State>],
+-    part: &HashSet<usize>,
+-    start: usize,
+-    strong: &IdSet,
+-    classes: usize,
+-) -> Vec<usize> {
+-    let inside = |v: usize| part.contains(&v);
+-    let mut needed = IdSet::new();
+-    part.iter()
+-        .for_each(|&m| needed.inplace_union(&nodes[m].enabled));
+-    needed.inplace_intersection(strong);
+-    let mut at = start;
+-    let mut actions = Vec::new();
+-    for c in 0..classes {
+-        let walk = if needed.contains(c) {
+-            steps(nodes, &inside, at, |e| e.2.contains(c))
+-        } else if !strong.contains(c) && nodes[at].enabled.contains(c) {
+-            steps(nodes, &inside, at, |e| {
+-                e.2.contains(c) || !nodes[e.1].enabled.contains(c)
+-            })
+-        } else {
+-            continue;
+-        };
+-        for (a, v) in walk {
+-            actions.push(a);
+-            at = v;
+-        }
+-    }
+-    if at != start || actions.is_empty() {
+-        actions.extend(
+-            steps(nodes, &inside, at, |e| e.1 == start)
+-                .iter()
+-                .map(|s| s.0),
+-        );
+-    }
+-    actions
+-}
++#[cfg(test)]
++static COMPARED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+ 
+-/// The action indices and nodes of a shortest path from `from` through the nodes `inside` accepts,
+-/// which must be strongly connected, that ends with an edge `done` accepts.
+-fn steps<State>(
+-    nodes: &[Node<State>],
+-    inside: &dyn Fn(usize) -> bool,
+-    from: usize,
+-    done: impl Fn(&Edge) -> bool,
+-) -> Vec<(usize, usize)> {
+-    let mut parents = HashMap::new();
+-    let mut queue = VecDeque::from([from]);
+-    while let Some(n) = queue.pop_front() {
+-        for edge in nodes[n].edges.iter() {
+-            let (a, v, _) = *edge;
+-            if !inside(v) {
+-                continue;
+-            }
+-            if done(edge) {
+-                let mut steps = vec![(a, v)];
+-                let mut m = n;
+-                while m != from {
+-                    let (prev, a) = parents[&m];
+-                    steps.push((a, m));
+-                    m = prev;
+-                }
+-                steps.reverse();
+-                return steps;
+-            }
+-            if v != from {
+-                if let Entry::Vacant(entry) = parents.entry(v) {
+-                    entry.insert((n, a));
+-                    queue.push_back(v);
++#[test]
++fn kernel_agrees_with_fair_part() {
++    let mut x = 88172645463325252u64;
++    let mut r = |n: u64| {
++        x ^= x << 13;
++        x ^= x >> 7;
++        x ^= x << 17;
++        (x >> 20) % n
++    };
++    let mut fair = 0;
++    for _ in 0..300_000 {
++        let (n, classes) = (1 + r(6) as usize, r(4) as usize);
++        let strong: IdSet = (0..classes).filter(|_| r(2) == 0).collect();
++        // A ring keeps the component strongly connected.
++        let nodes: Vec<Node<()>> = (0..n)
++            .map(|i| {
++                let edges: Vec<Edge> = (0..1 + r(3) as usize)
++                    .map(|k| {
++                        let to = if k == 0 {
++                            (i + 1) % n
++                        } else {
++                            r(n as u64) as usize
++                        };
++                        (k, to, (0..classes).filter(|_| r(5) == 0).collect())
++                    })
++                    .collect();
++                let mut enabled: IdSet = (0..classes).filter(|_| r(4) == 0).collect();
++                edges.iter().for_each(|e| {
++                    enabled.inplace_union(&e.2);
++                });
++                Node {
++                    low: 0,
++                    on_stack: true,
++                    enabled,
++                    edges,
++                    todo: vec![],
+                 }
+-            }
+-        }
++            })
++            .collect();
++        let component: Vec<usize> = (0..n).collect();
++        fair += fair_cycle(&nodes, &component, 0, &strong, classes).is_some() as usize;
+     }
+-    unreachable!("a strongly connected part reaches each of its nodes")
++    println!(
++        "compared {} fair {fair}",
++        COMPARED.load(std::sync::atomic::Ordering::Relaxed)
++    );
+ }
