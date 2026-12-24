@@ -38,7 +38,7 @@ Speed on large components was not measured.
 ## Why this is a proposal
 
 * It brings about 1,800 lines of Rust in a restricted style to replace about 130, and needs `verification/` (Lean proofs, a pinned Charon and Aeneas) and
-  a CI job of about 15 minutes. Maintainers should agree to that before seeing the code.
+  a CI job of about 20 minutes. Maintainers should agree to that before seeing the code.
 * The gain is partial. The outer Tarjan search, the restriction to states that avoid the condition, fingerprints and
   `always reachable` stay unverified. Upstream could not claim verified verdicts.
 * `feasible` can answer `Internal`, which is not proved impossible. The patch panics there. A merged version needs a

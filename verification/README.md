@@ -11,7 +11,7 @@ ledger. It lets someone else continue.
 | `lean/Proofs/Main.lean` | The theorems |
 | `lean/Proofs/Sanity.lean` | Their hypotheses can be met |
 | `lean/Proofs/Audit.lean`, `lean/audit.expected` | Pinned statements and axioms |
-| `check.sh`, `controls.sh`, `controls.txt` | Recheck everything, and require that broken kernels are rejected |
+| `check.sh`, `shipped.py`, `controls.sh`, `controls.txt` | Recheck everything, and require that broken kernels are rejected |
 
 ## Pins
 
@@ -23,7 +23,37 @@ ledger. It lets someone else continue.
 
 ## State
 
-@@STATE@@
+Revisions are on `verify/lean-rust-ltl`. Later commits that only touch documents are not listed.
+
+| Milestone | Revision | Outcome |
+|---|---|---|
+| Kernel extracted, theorems proved, wired into `Graph::check` | `ad8b7f6` | CI green |
+| `kernel.rs` changed without a new translation | `48ae2e8`, `4034845` | CI rejected both, as it should |
+| `refute` and `feasible` proved separately, statements pinned | `1a1d068` | CI green |
+| Independent review of `b6d578a` | | No soundness defect. Its findings are listed below |
+| Findings fixed | `f40c235` | See the pull request for the CI state of the latest head |
+
+| Check | Command | Last outcome |
+|---|---|---|
+| Proofs, audit, `leanchecker` | `verification/check.sh --proofs` | pass at `f40c235` |
+| Translation | `verification/extract.sh --check` | CI only, see below |
+| Broken kernels | `verification/controls.sh` | 11 of 11 rejected |
+| Broken Rust | `python3 validation/checker_mutants.py` | 16 of 16 caught |
+| Differential | `KERNEL_CASES=1000000 cargo test --release --features temporal --test verified` | 1,000,000 agree, with the kernel of `f40c235` |
+| Lasso and earlier search | `RELAY=1 integration/lasso/run.sh` | 216 agree, at `4034845` (same kernel) |
+
+## Review findings
+
+| Finding | Resolution |
+|---|---|
+| Predicates are evaluated on the whole graph, so partial ones panic | Kept and documented. The proofs need complete tables |
+| Product limits also stopped the search for a fair run | Fixed, with a test |
+| Hash tables did not grow, quadratic time with many obligation sets | Fixed and proved. 1,000 states with 14 nested `next` went from over 60 s to 1.6 s (11.3 s before this work) |
+| CI did not notice a weakened theorem | The audit prints specification and statements. A theorem weakened on purpose is now rejected |
+| `check.sh` accepted a `path` attribute on the kernel module | `shipped.py` rejects it |
+| A proof can bypass Lean's kernel with a debug option | `leanchecker` rejects it |
+| The parallel search could supply the feasibility answer of `Assuming::check` | It no longer can |
+| Missing documents, unpinned downloads in CI | Added and pinned |
 
 ## Open
 
