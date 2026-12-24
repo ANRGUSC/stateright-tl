@@ -25,7 +25,10 @@
     "BranchStar.Rust.driver_initial_sound",
     "BranchStar.Rust.driver_infeasible_sound",
     "kernel.roots.decide_spec",
-    "kernel.roots.decide_sound"
+    "kernel.roots.decide_sound",
+    "BranchStar.Rust.run_driver",
+    "BranchStar.Rust.row_driver",
+    "BranchStar.Rust.driver_decide_sound"
   ],
   "BranchCTL.lean": [
     "BranchCTL.eval_spec",

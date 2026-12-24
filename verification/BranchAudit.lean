@@ -30,3 +30,6 @@ import Proofs.Roots
 #print axioms BranchStar.Rust.driver_infeasible_sound
 #print axioms kernel.roots.decide_spec
 #print axioms kernel.roots.decide_sound
+#print axioms BranchStar.Rust.run_driver
+#print axioms BranchStar.Rust.row_driver
+#print axioms BranchStar.Rust.driver_decide_sound

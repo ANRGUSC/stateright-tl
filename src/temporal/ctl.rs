@@ -390,3 +390,63 @@ impl<S: 'static> Ctl<S> {
         Ok(cache.remove(&self.id()).unwrap())
     }
 }
+
+#[cfg(test)]
+mod storage_tests {
+    use super::super::{Limits, Reason, ctl_step::drive};
+    use super::UntilStorage;
+    use std::sync::{Arc, atomic::AtomicBool};
+
+    #[test]
+    fn universal_scan_counts_parallel_edges_and_skips_blocked_predecessors() {
+        // 0 → 1 ⇉ 2, a self-loop on goal 2, and a blocked 3 → 2.
+        let reverse = [vec![], vec![0], vec![1, 1, 2, 3], vec![]];
+        for record in [false, true] {
+            let mut ranks = vec![0; 4];
+            let mut storage = UntilStorage {
+                reverse: &reverse,
+                guard: Some(&[true, true, true, false]),
+                limits: &Limits::default(),
+                ranks: record.then_some(&mut ranks),
+                result: vec![false, false, true, false],
+                needed: vec![1, 2, 1, 1],
+                work: vec![2],
+                discovery: 0,
+                row: [].iter(),
+                stopped: None,
+            };
+            assert!(drive(&mut storage));
+            assert_eq!(storage.result, [true, true, true, false]);
+            assert_eq!(storage.needed, [0, 0, 1, 1]);
+            assert_eq!(storage.discovery, 2);
+            assert!(storage.work.is_empty());
+            assert_eq!(storage.stopped, None);
+            assert_eq!(ranks, if record { [2, 1, 0, 0] } else { [0; 4] });
+        }
+    }
+
+    #[test]
+    fn cancellation_stops_before_the_first_predecessor() {
+        let limits = Limits {
+            cancel: Some(Arc::new(AtomicBool::new(true))),
+            ..Limits::default()
+        };
+        let mut storage = UntilStorage {
+            reverse: &[vec![], vec![0, 1]],
+            guard: None,
+            limits: &limits,
+            ranks: None,
+            result: vec![false, true],
+            needed: vec![1, 1],
+            work: vec![1],
+            discovery: 0,
+            row: [].iter(),
+            stopped: None,
+        };
+        assert!(!drive(&mut storage));
+        assert_eq!(storage.stopped, Some(Reason::Cancelled));
+        assert_eq!(storage.result, [false, true]);
+        assert_eq!(storage.discovery, 0);
+        assert_eq!(storage.row.as_slice(), [0, 1]);
+    }
+}

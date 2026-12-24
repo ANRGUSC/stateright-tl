@@ -1,3 +1,4 @@
+import Proofs.Roots
 import Proofs.SharedStar
 
 /-!
@@ -334,5 +335,18 @@ theorem driver_infeasible_sound {a : BranchStar.State}
     ((∃ s, G.initial s ∧ ¬ ∃ ρ, FairFrom G F s ρ) ∧
       ¬ ∃ s, G.initial s ∧ (∃ ρ, FairFrom G F s ρ) ∧ ¬ satisfies G F a s) :=
   infeasible_sound (driver_state h) (hf.imp_left driver_row)
+
+/-- Compose the translated batch loop, row comparisons and root selection.
+The final vectors must represent the evaluator on the initial states. -/
+theorem driver_decide_sound {a : BranchStar.State}
+    (r : alloc.vec.Vec Usize) (l f : alloc.vec.Vec Bool)
+    (bound : kernel.roots.Bounded r l f)
+    (h : StateRowsBy o (Gated D F o) a) (hf : DriverFeasible D F o)
+    (roots : ∀ s, G.initial s ↔ ∃ i < r.length, nth r i = s)
+    (labels : ∀ s, G.initial s → l.val[s]! = label o a s)
+    (feasible : ∀ s, G.initial s → f.val[s]! = o (.const true) s) :
+    kernel.roots.decide r l f ⦃ ans => kernel.roots.Sound G F a ans ⦄ :=
+  kernel.roots.decide_sound r l f bound (state_checked (driver_state h))
+    (feasible_checked (hf.imp_left driver_row)) roots labels feasible
 
 end BranchStar.Rust

@@ -72,7 +72,7 @@ theorem decide_loop_spec (missing : Bool) (j : Usize) (bound : Bounded r l f)
       · have good : l.val[nth r j.val]! = true := by rw [eq, ← hv]; assumption
         step as ⟨k, hk⟩
         have next : k.val = j.val + 1 := by scalar_tac
-        refine decide_loop_spec r l f missing k bound (by omega) ?_ ?_
+        refine decide_loop_spec missing k bound (by omega) ?_ ?_
         · rw [next]
           exact safe_succ r l f safe (fun _ => good)
         · rw [next, gap_succ r f yes]
@@ -83,7 +83,7 @@ theorem decide_loop_spec (missing : Bool) (j : Usize) (bound : Bounded r l f)
     · have no : f.val[nth r j.val]! ≠ true := by rw [eq, ← hb]; assumption
       step as ⟨k, hk⟩
       have next : k.val = j.val + 1 := by scalar_tac
-      refine decide_loop_spec r l f true k bound (by omega) ?_ ?_
+      refine decide_loop_spec true k bound (by omega) ?_ ?_
       · rw [next]
         exact safe_succ r l f safe (fun h => False.elim (no h))
       · exact ⟨fun _ => ⟨j.val, by omega, no⟩, fun _ => rfl⟩
