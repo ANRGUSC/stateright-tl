@@ -35,6 +35,9 @@ fn all_three_state_graphs_and_both_completion_modes() {
                 let problem = g.ctl_problem(f).unwrap();
                 let labels = problem.validate(&cert).unwrap();
                 assert_eq!(labels, g.ctl_labels(f).unwrap());
+                let star = f.as_ctl_star().unwrap();
+                assert_eq!(labels, g.kernel_ctl_star_labels(&star, &[]).unwrap());
+                assert_eq!(labels, g.ctl_star_labels(&star).unwrap());
                 let holds = problem.satisfies(&cert).unwrap();
                 assert_eq!(holds, g.check_ctl(f) == Verdict::Verified);
             }

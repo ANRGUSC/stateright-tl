@@ -596,3 +596,41 @@ fn compare_branching_certificates_with_shared_search() {
         }
     }
 }
+
+/// cargo test --release --features temporal --test fair_ctl_star -- --ignored --nocapture
+#[test]
+#[ignore = "timing experiment"]
+fn branching_costs() {
+    fn median(mut run: impl FnMut()) -> u128 {
+        let mut times = [0; 5];
+        for time in &mut times {
+            let start = std::time::Instant::now();
+            run();
+            *time = start.elapsed().as_nanos();
+        }
+        times.sort();
+        times[2]
+    }
+    println!("states,shared_ns,kernel_ns,generate_ns,validate_ns,bytes");
+    for n in [8u8, 32, 128] {
+        let m = Net {
+            init: vec![0],
+            edges: (0..n)
+                .flat_map(|s| [(s, 0, s), (s, 1, (s + 1) % n)])
+                .collect(),
+        };
+        let g = graph(&m);
+        let fs = [taking(1, false)];
+        let f = at(n - 1).eventually().forall().always().exists();
+        let cert = g.ctl_star_certificate(&f, &fs).unwrap();
+        let size = serde_json::to_vec(&cert).unwrap().len();
+        let shared = median(|| assert_eq!(g.check_fair_ctl_star(&f, &fs), Verdict::Verified));
+        let kernel = median(|| assert_eq!(g.check_kernel_ctl_star(&f, &fs), Verdict::Verified));
+        let generate = median(|| assert_eq!(g.ctl_star_certificate(&f, &fs).unwrap(), cert));
+        let validate = median(|| {
+            let answer = g.validate_ctl_star(&f, &fs, cert.clone()).unwrap();
+            assert_eq!(answer, Verdict::Verified);
+        });
+        println!("{n},{shared},{kernel},{generate},{validate},{size}");
+    }
+}

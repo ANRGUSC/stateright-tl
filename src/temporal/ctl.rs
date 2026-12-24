@@ -286,3 +286,58 @@ impl<M: Model> Graph<'_, M> {
         Ok(result)
     }
 }
+
+impl<S: 'static> Ctl<S> {
+    /// Embed a CTL formula into CTL* for a cross-check through either
+    /// path backend. Use empty fairness and the same completed graph.
+    /// Shared subformulas remain shared. The CTL* depth limit still applies.
+    pub fn as_ctl_star(&self) -> Result<super::CtlStar<S>, Reason> {
+        use super::CtlStar;
+        use Expr::*;
+        let quantify = |paths: Paths, path: CtlStar<S>| match paths {
+            Paths::Exists => path.exists(),
+            Paths::All => path.forall(),
+        };
+        let mut cache = HashMap::new();
+        let mut stack = vec![(self, false, 0)];
+        while let Some((f, ready, depth)) = stack.pop() {
+            if depth > 256 {
+                return Err(Reason::Unsupported("CTL* depth exceeds 256".into()));
+            }
+            if cache.contains_key(&f.id()) {
+                continue;
+            }
+            if !ready {
+                stack.push((f, true, depth));
+                match &*f.0 {
+                    Constant(_) | State(..) => (),
+                    Not(a) | Next(_, a) | Globally(_, a) => stack.push((a, false, depth + 1)),
+                    And(a, b) | Or(a, b) | Until(_, a, b) => {
+                        stack.push((b, false, depth + 1));
+                        stack.push((a, false, depth + 1));
+                    }
+                }
+                continue;
+            }
+            let sub = |a: &Self| CtlStar::clone(&cache[&a.id()]);
+            let result = match &*f.0 {
+                Constant(v) => CtlStar::constant(*v),
+                State(name, _) => {
+                    let atom = f.clone();
+                    CtlStar::state(name, move |s| match &*atom.0 {
+                        State(_, test) => test(s),
+                        _ => unreachable!(),
+                    })
+                }
+                Not(a) => !sub(a),
+                And(a, b) => sub(a).and(sub(b)),
+                Or(a, b) => sub(a).or(sub(b)),
+                Next(p, a) => quantify(*p, sub(a).next()),
+                Until(p, a, b) => quantify(*p, sub(a).until(sub(b))),
+                Globally(p, a) => quantify(*p, sub(a).always()),
+            };
+            cache.insert(f.id(), result);
+        }
+        Ok(cache.remove(&self.id()).unwrap())
+    }
+}
