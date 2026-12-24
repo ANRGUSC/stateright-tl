@@ -318,9 +318,10 @@ pub struct Assuming<'g, 'm, M: Model> {
     graph: &'g Graph<'m, M>,
     fs: &'g [Fairness<M::State, M::Action>],
     tables: OnceCell<Result<lower::Tables, Reason>>,
-    /// Set by whichever search runs first.
+    /// Set only by the verified kernel.
     feasible: OnceCell<Result<(), Reason>>,
-    parallel: OnceCell<Valuation>,
+    /// For the parallel search, once some fair run is known.
+    parallel: OnceCell<Result<Valuation, Reason>>,
 }
 impl<M: Model> Assuming<'_, '_, M> {
     fn tables(&self) -> Result<&lower::Tables, Reason> {
@@ -348,14 +349,15 @@ impl<M: Model> Assuming<'_, '_, M> {
             return self.check(p);
         }
         let known = |workers| {
-            let t = self.tables()?;
-            let known = self
-                .parallel
-                .get_or_init(|| Arc::new(self.graph.valuation(t)));
-            self.feasible
-                .get_or_init(|| self.graph.some_fair_run(&known.0, &known.1, workers))
-                .clone()?;
-            Ok(known.clone())
+            let find = || {
+                let known = self.graph.valuation(self.tables()?);
+                match self.feasible.get() {
+                    Some(answer) => answer.clone()?,
+                    None => self.graph.some_fair_run(&known.0, &known.1, workers)?,
+                }
+                Ok(Arc::new(known))
+            };
+            self.parallel.get_or_init(find).clone()
         };
         self.graph
             .product(p, self.fs, known, None, workers)

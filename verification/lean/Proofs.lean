@@ -1,1 +1,1 @@
-import Proofs.Main
+import Proofs.Sanity

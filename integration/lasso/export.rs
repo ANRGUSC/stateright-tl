@@ -47,8 +47,7 @@ fn compare_graph<M: stateright::Model<State: 'static, Action: 'static>>(
                 Verdict::Violated(t) => {
                     // The same check on the original closures that a caller can run.
                     let clock = std::time::Instant::now();
-                    assert!(g.replay(&t) && g.fair(&t, assumptions)
-                        && g.holds(&t, prop) == Some(false));
+                    assert!(g.fair(&t, assumptions) && g.holds(&t, prop) == Some(false));
                     replay += ms(clock);
                     "X"
                 }

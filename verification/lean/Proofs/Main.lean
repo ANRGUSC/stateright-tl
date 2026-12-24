@@ -15,6 +15,7 @@ import Proofs.Witness
 * `verified_not_vacuous`: under fairness assumptions, `Verified` also means that
   a fair run exists.
 * `invalid_malformed`: `Invalid` is only returned for malformed tables.
+* `refute_*` and `feasible_*`: the same for the two halves of `check`.
 -/
 open Aeneas Aeneas.Std Result Spec
 
@@ -187,15 +188,18 @@ theorem false_unsat {g : Graph} {nodes : alloc.vec.Vec Node} (h : nodes.val = [N
   rw [truth]
   simp [h]
 
+/-- What each outcome of `feasible` establishes. -/
+def FeasibleMeaning (g : Graph) (fair : alloc.vec.Vec Class) : Outcome → Prop
+  | .Verified => False
+  | .Violated t => GraphOk g ∧ IsLasso g t ∧ FairRun g fair (runOf t)
+  | .Infeasible => GraphOk g ∧ ClassesOk fair (states g) g.dst.length ∧ ∀ ρ, RunOf g ρ → ¬ FairRun g fair ρ
+  | .Invalid => ¬ (GraphOk g ∧ ClassesOk fair (states g) g.dst.length)
+  | _ => True
+
 theorem feasible_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (g : Graph)
     (fair : alloc.vec.Vec Class) (lim : Limits) (poll : P) :
-    feasible inst g fair lim poll ⦃ o _ => match o with
-      | .Verified => False
-      | .Violated t => IsLasso g t ∧ FairRun g fair (runOf t)
-      | .Infeasible => GraphOk g ∧ ClassesOk fair (states g) g.dst.length ∧ ∀ ρ, RunOf g ρ → ¬ FairRun g fair ρ
-      | .Invalid => ¬ (GraphOk g ∧ ClassesOk fair (states g) g.dst.length)
-      | _ => True ⦄ := by
-  unfold feasible
+    feasible inst g fair lim poll ⦃ o _ => FeasibleMeaning g fair o ⦄ := by
+  unfold feasible FeasibleMeaning
   step as ⟨nodes, h1, h2⟩
   have hn : nodes.val = [Node.Const false] := by rw [h1]; rfl
   have hl : nodes.length = 1 := h2
@@ -209,7 +213,7 @@ theorem feasible_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (g : Gra
     obtain ⟨a1, a2, _, a4⟩ := ho
     simp only [WP.spec_ok, WP.uncurry']
     exact ⟨a1, a2, fun ρ r1 r2 => false_unsat hn (a4 ρ r1 r2)⟩
-  | Violated t => simp only [WP.spec_ok, WP.uncurry']; exact ⟨ho.2.2.2.1, ho.2.2.2.2.1⟩
+  | Violated t => simp only [WP.spec_ok, WP.uncurry']; exact ⟨ho.1, ho.2.2.2.1, ho.2.2.2.2.1⟩
   | Infeasible => exact ho.elim
   | Invalid => simp only [WP.spec_ok, WP.uncurry']; exact fun h => ho ⟨h.1, h.2, hf⟩
   | Stopped => simp
@@ -236,7 +240,7 @@ theorem check_spec {P : Type _} {inst : Poll P} (ans : Answers inst) (g : Graph)
   · step with feasible_spec ans g fair lim poll as ⟨o, poll1, ho⟩
     cases o with
     | Verified => exact ho.elim
-    | Violated t => exact direct poll1 (fun _ => ⟨runOf t, ho.1.run, ho.2⟩)
+    | Violated t => exact direct poll1 (fun _ => ⟨runOf t, ho.2.1.run, ho.2.2⟩)
     | Infeasible => simp only [WP.spec_ok, WP.uncurry']; exact ho
     | Invalid => simp only [WP.spec_ok, WP.uncurry']; exact fun h => ho ⟨h.1, h.2.1⟩
     | Stopped => simp [CheckMeaning]
@@ -403,6 +407,68 @@ theorem invalid_malformed (ans : Answers inst)
     (h : check inst g fair f lim poll = Result.ok (Outcome.Invalid, poll')) :
     ¬ (GraphOk g ∧ ClassesOk fair (states g) g.dst.length ∧ FormulaOk f g.dst.length) :=
   check_meaning ans h
+
+/-! ### The two halves of `check`
+
+`Assuming::check` and the fair progress checks call `feasible` once and then
+`refute`, so the same facts are stated for these. -/
+
+theorem refute_meaning (ans : Answers inst) {o : Outcome}
+    (h : refute inst g fair f lim poll = Result.ok (o, poll')) : Meaning g fair f o := by
+  have := refute_spec ans g fair f lim poll
+  rw [h] at this
+  simpa [WP.uncurry'] using this
+
+/-- If `refute` returns `Verified`, every fair execution satisfies the formula.
+Whether there is one is not reported. -/
+theorem refute_verified_sound (ans : Answers inst)
+    (h : refute inst g fair f lim poll = Result.ok (Outcome.Verified, poll'))
+    (rg : RepresentsGraph g G) (rF : RepresentsFairness g fair F) (rφ : Denotes g f f.root.val φ) :
+    ∀ ρ, Run G ρ → (∀ c ∈ F, Fair c ρ) → Holds ρ φ 0 := by
+  obtain ⟨hg, _, hf, hall⟩ := refute_meaning ans h
+  intro ρ run hfair
+  have run' := (runOf_iff hg rg ρ).mpr run
+  have hs := fun i => (run'.2 i).1
+  exact (satisfies_iff hf rφ hs).mp (hall ρ run' ((fairRun_iff rF hs).mpr hfair))
+
+/-- If `refute` returns `Violated t`, then `t` is a genuine fair execution that
+violates the formula. -/
+theorem refute_violated_genuine (ans : Answers inst) {t : Trace}
+    (h : refute inst g fair f lim poll = Result.ok (Outcome.Violated t, poll'))
+    (rg : RepresentsGraph g G) (rF : RepresentsFairness g fair F) (rφ : Denotes g f f.root.val φ) :
+    ValidLasso G t.start.val (steps t.prefix) (steps t.cycle) ∧
+    Run G (unroll (steps t.prefix) (steps t.cycle)) ∧
+    (∀ c ∈ F, Fair c (unroll (steps t.prefix) (steps t.cycle))) ∧
+    ¬ Holds (unroll (steps t.prefix) (steps t.cycle)) φ 0 := by
+  obtain ⟨hg, _, hf, hl, hfair, hbad⟩ := refute_meaning ans h
+  have run := hl.run
+  have hs := fun i => (run.2 i).1
+  exact ⟨lasso_of hg rg hl, (runOf_iff hg rg _).mp run, (fairRun_iff rF hs).mp hfair,
+    fun hh => hbad ((satisfies_iff hf rφ hs).mpr hh)⟩
+
+theorem feasible_meaning (ans : Answers inst) {o : Outcome}
+    (h : feasible inst g fair lim poll = Result.ok (o, poll')) : FeasibleMeaning g fair o := by
+  have := feasible_spec ans g fair lim poll
+  rw [h] at this
+  simpa [WP.uncurry'] using this
+
+/-- If `feasible` returns `Infeasible`, no execution is fair. -/
+theorem feasible_infeasible_sound (ans : Answers inst)
+    (h : feasible inst g fair lim poll = Result.ok (Outcome.Infeasible, poll'))
+    (rg : RepresentsGraph g G) (rF : RepresentsFairness g fair F) :
+    ∀ ρ, Run G ρ → ¬ ∀ c ∈ F, Fair c ρ := by
+  obtain ⟨hg, _, hno⟩ := feasible_meaning ans h
+  intro ρ run hfair
+  have run' := (runOf_iff hg rg ρ).mpr run
+  exact hno ρ run' ((fairRun_iff rF (fun i => (run'.2 i).1)).mpr hfair)
+
+/-- If `feasible` returns `Violated`, some execution is fair. -/
+theorem feasible_witness_sound (ans : Answers inst) {t : Trace}
+    (h : feasible inst g fair lim poll = Result.ok (Outcome.Violated t, poll'))
+    (rg : RepresentsGraph g G) (rF : RepresentsFairness g fair F) :
+    ∃ ρ, Run G ρ ∧ ∀ c ∈ F, Fair c ρ := by
+  obtain ⟨ok, hl, hfair⟩ := feasible_meaning ans h
+  exact ⟨_, (runOf_iff ok rg _).mp hl.run, (fairRun_iff rF (fun i => (hl.run.2 i).1)).mp hfair⟩
 
 end
 end kernel.kernel

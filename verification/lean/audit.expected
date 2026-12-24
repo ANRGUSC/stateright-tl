@@ -1,8 +1,99 @@
+@verified_sound : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class} {f : Formula}
+  {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness} {φ : Spec.LTL},
+  Spec.Answers inst →
+    check inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Verified, poll') →
+      Spec.RepresentsGraph g G →
+        Spec.RepresentsFairness g fair F →
+          Spec.Denotes g f (↑f.root) φ →
+            ∀ (ρ : ℕ → Spec.Step), Spec.Run G ρ → (∀ c ∈ F, Spec.Fair c ρ) → Spec.Holds ρ φ 0
 'kernel.kernel.verified_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@violated_genuine : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class} {f : Formula}
+  {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness} {φ : Spec.LTL},
+  Spec.Answers inst →
+    ∀ {t : Trace},
+      check inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Violated t, poll') →
+        Spec.RepresentsGraph g G →
+          Spec.RepresentsFairness g fair F →
+            Spec.Denotes g f (↑f.root) φ →
+              Spec.ValidLasso G (↑t.start) (steps t.prefix) (steps t.cycle) ∧
+                Spec.Run G (Spec.unroll (steps t.prefix) (steps t.cycle)) ∧
+                  (∀ c ∈ F, Spec.Fair c (Spec.unroll (steps t.prefix) (steps t.cycle))) ∧
+                    ¬Spec.Holds (Spec.unroll (steps t.prefix) (steps t.cycle)) φ 0
 'kernel.kernel.violated_genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@infeasible_sound : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class} {f : Formula}
+  {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness},
+  Spec.Answers inst →
+    check inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Infeasible, poll') →
+      Spec.RepresentsGraph g G →
+        Spec.RepresentsFairness g fair F → ∀ (ρ : ℕ → Spec.Step), Spec.Run G ρ → ¬∀ c ∈ F, Spec.Fair c ρ
 'kernel.kernel.infeasible_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@verified_not_vacuous : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class}
+  {f : Formula} {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness},
+  Spec.Answers inst →
+    check inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Verified, poll') →
+      Spec.RepresentsGraph g G → Spec.RepresentsFairness g fair F → F ≠ [] → ∃ ρ, Spec.Run G ρ ∧ ∀ c ∈ F, Spec.Fair c ρ
 'kernel.kernel.verified_not_vacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+@check_total : ∀ {P : Type u_1} {inst : Poll P},
+  Spec.Answers inst →
+    ∀ (g : Graph) (fair : Aeneas.Std.alloc.vec.Vec Class) (f : Formula) (lim : Limits) (poll : P),
+      ∃ o poll', check inst g fair f lim poll = Aeneas.Std.Result.ok (o, poll')
 'kernel.kernel.check_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+@invalid_malformed : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class} {f : Formula}
+  {lim : Limits} {poll poll' : P},
+  Spec.Answers inst →
+    check inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Invalid, poll') →
+      ¬(GraphOk g ∧ ClassesOk fair (Spec.states g) g.dst.length ∧ FormulaOk f g.dst.length)
 'kernel.kernel.invalid_malformed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@refute_verified_sound : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class}
+  {f : Formula} {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness} {φ : Spec.LTL},
+  Spec.Answers inst →
+    refute inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Verified, poll') →
+      Spec.RepresentsGraph g G →
+        Spec.RepresentsFairness g fair F →
+          Spec.Denotes g f (↑f.root) φ →
+            ∀ (ρ : ℕ → Spec.Step), Spec.Run G ρ → (∀ c ∈ F, Spec.Fair c ρ) → Spec.Holds ρ φ 0
+'kernel.kernel.refute_verified_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@refute_violated_genuine : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class}
+  {f : Formula} {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness} {φ : Spec.LTL},
+  Spec.Answers inst →
+    ∀ {t : Trace},
+      refute inst g fair f lim poll = Aeneas.Std.Result.ok (Outcome.Violated t, poll') →
+        Spec.RepresentsGraph g G →
+          Spec.RepresentsFairness g fair F →
+            Spec.Denotes g f (↑f.root) φ →
+              Spec.ValidLasso G (↑t.start) (steps t.prefix) (steps t.cycle) ∧
+                Spec.Run G (Spec.unroll (steps t.prefix) (steps t.cycle)) ∧
+                  (∀ c ∈ F, Spec.Fair c (Spec.unroll (steps t.prefix) (steps t.cycle))) ∧
+                    ¬Spec.Holds (Spec.unroll (steps t.prefix) (steps t.cycle)) φ 0
+'kernel.kernel.refute_violated_genuine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@feasible_infeasible_sound : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class}
+  {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness},
+  Spec.Answers inst →
+    feasible inst g fair lim poll = Aeneas.Std.Result.ok (Outcome.Infeasible, poll') →
+      Spec.RepresentsGraph g G →
+        Spec.RepresentsFairness g fair F → ∀ (ρ : ℕ → Spec.Step), Spec.Run G ρ → ¬∀ c ∈ F, Spec.Fair c ρ
+'kernel.kernel.feasible_infeasible_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@feasible_witness_sound : ∀ {P : Type u_1} {inst : Poll P} {g : Graph} {fair : Aeneas.Std.alloc.vec.Vec Class}
+  {lim : Limits} {poll poll' : P} {G : Spec.TS} {F : List Spec.Fairness},
+  Spec.Answers inst →
+    ∀ {t : Trace},
+      feasible inst g fair lim poll = Aeneas.Std.Result.ok (Outcome.Violated t, poll') →
+        Spec.RepresentsGraph g G → Spec.RepresentsFairness g fair F → ∃ ρ, Spec.Run G ρ ∧ ∀ c ∈ F, Spec.Fair c ρ
+'kernel.kernel.feasible_witness_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+represents_graph : ∀ (g : Graph), Spec.RepresentsGraph g (systemOf g)
+'kernel.kernel.represents_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+represents_fairness : ∀ (g : Graph) (fair : Aeneas.Std.alloc.vec.Vec Class),
+  Spec.RepresentsFairness g fair (List.map (classOf g) ↑fair)
+'kernel.kernel.represents_fairness' depends on axioms: [propext, Classical.choice, Quot.sound]
+denotes_exists : ∀ (g : Graph) {f : Formula} {edges : ℕ}, FormulaOk f edges → ∃ φ, Spec.Denotes g f (↑f.root) φ
+'kernel.kernel.denotes_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+@components_spec : ∀ {row dst : Aeneas.Std.alloc.vec.Vec Aeneas.Std.Usize} {n : ℕ}
+  {active : Aeneas.Std.alloc.vec.Vec Bool} {P : Type u_1} {inst : Poll P},
+  Spec.Answers inst →
+    ∀ (h : RowsOk row dst n) (poll : P),
+      active.length = n →
+        Aeneas.Std.WP.spec (components inst row dst active poll)
+          (Aeneas.Std.WP.uncurry' fun o x =>
+            ∀ (label : Aeneas.Std.alloc.vec.Vec Aeneas.Std.Usize), o = some label → Labels h active label)
 'kernel.kernel.components_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'kernel.kernel.check' depends on axioms: [propext, Classical.choice, Quot.sound]
