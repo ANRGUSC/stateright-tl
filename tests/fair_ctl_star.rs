@@ -292,6 +292,7 @@ fn nested_formulas_match_recurrent_set_oracle() {
         let actual = g.fair_ctl_star_labels(&f, &fs).unwrap();
         let kernel = g.kernel_ctl_star_labels(&f, &fs).unwrap();
         assert_eq!(actual, kernel, "kernel mismatch on case {case}");
+        assert_eq!(g.audited_ctl_star_labels(&f, &fs).unwrap(), actual);
         for (i, &s) in g.states().iter().enumerate() {
             let context = || format!("case {case} state {s} {m:?} {mode:?} {classes:?}");
             assert_eq!(actual[i], expected >> s & 1 == 1, "{}", context());
@@ -504,6 +505,14 @@ fn infeasible_assumptions_never_certify() {
         g.check_kernel_ctl_star(&at(0).eventually().forall(), &fs),
         Verdict::Violated(t) if t.start == 1
     ));
+    assert_eq!(
+        g.check_audited_ctl_star(&f, &fs),
+        Verdict::Inconclusive(Reason::NoFairBehavior)
+    );
+    assert!(matches!(
+        g.check_audited_ctl_star(&at(0).eventually().forall(), &fs),
+        Verdict::Violated(t) if t.start == 1
+    ));
     // A genuine failure from the other root is still reported.
     assert!(matches!(
         g.check_fair_ctl_star(&at(0).eventually().forall(), &fs),
@@ -531,6 +540,10 @@ fn budgets_and_cancellation_are_inconclusive() {
         let g = Graph::explore(&m, Mode::Terminal, limits).unwrap();
         assert_eq!(
             g.check_fair_ctl_star(&at(1).eventually().forall(), &fs),
+            Verdict::Inconclusive(Reason::Product)
+        );
+        assert_eq!(
+            g.check_audited_ctl_star(&at(1).eventually().forall(), &fs),
             Verdict::Inconclusive(Reason::Product)
         );
         assert_eq!(
@@ -590,6 +603,7 @@ fn compare_branching_certificates_with_shared_search() {
         assert_eq!(cert.labels, g.fair_ctl_star_labels(&f, &fs).unwrap());
         let checked = g.validate_ctl_star(&f, &fs, cert).unwrap();
         assert_eq!(checked, g.check_kernel_ctl_star(&f, &fs));
+        assert_eq!(checked, g.check_audited_ctl_star(&f, &fs));
         match (checked, g.check_fair_ctl_star(&f, &fs)) {
             (Verdict::Violated(a), Verdict::Violated(b)) => assert_eq!(a.start, b.start),
             (a, b) => assert_eq!(a, b),
@@ -697,4 +711,33 @@ fn cancellation_during_last_atom_prevents_a_verdict() {
     assert_eq!(g.kernel_ctl_star_labels(&f, &[]), Err(Reason::Cancelled));
     flag.store(false, Ordering::SeqCst);
     assert_eq!(g.ctl_star_certificate(&f, &[]), Err(Reason::Cancelled));
+}
+
+#[test]
+fn audit_rejects_hidden_nested_and_feasibility_disagreements() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    // Inject a fault: enable a never-taken class in just one backend.
+    // Actual callers must supply pure predicates.
+    let inconsistent = || {
+        let first = AtomicBool::new(true);
+        [taking(1, false).enabled(move |_| first.swap(false, Ordering::SeqCst))]
+    };
+    let m = Net {
+        init: vec![0],
+        edges: vec![(0, 0, 0)],
+    };
+    let g = graph(&m);
+    let yes = Star::constant(true);
+    let inner = yes.clone().eventually().exists();
+    let masked = yes.clone().or(inner.always().exists());
+    assert!(matches!(
+        g.audited_ctl_star_labels(&masked, &inconsistent()),
+        Err(Reason::Internal(_))
+    ));
+    // No quantifier in the query. Only the separate feasibility row differs.
+    assert!(matches!(
+        g.check_audited_ctl_star(&yes, &inconsistent()),
+        Verdict::Inconclusive(Reason::Internal(_))
+    ));
 }

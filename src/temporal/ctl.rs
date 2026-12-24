@@ -251,6 +251,7 @@ impl<M: Model> Graph<'_, M> {
         mut result: Vec<bool>,
         mut ranks: Option<&mut Vec<usize>>,
     ) -> Result<Vec<bool>, Reason> {
+        use super::ctl_step::{Update, threshold, tick};
         if let Some(r) = &mut ranks {
             r.resize(result.len(), 0);
         }
@@ -259,27 +260,25 @@ impl<M: Model> Graph<'_, M> {
         let mut needed: Vec<_> = self
             .out
             .iter()
-            .map(|row| match paths {
-                Paths::All => row.len(),
-                Paths::Exists => 1,
-            })
+            .map(|row| threshold(matches!(paths, Paths::All), row.len()))
             .collect();
         while let Some(i) = work.pop() {
             self.limits.poll()?;
             for &pred in &reverse[i] {
-                if result[pred] || guard.is_some_and(|g| !g[pred]) {
-                    continue;
-                }
-                needed[pred] -= 1;
-                if needed[pred] == 0 {
-                    // Every required successor has already been discovered.
-                    // The stack order need not give a shortest-path distance.
-                    if let Some(r) = &mut ranks {
-                        discovery += 1;
-                        r[pred] = discovery;
+                let allowed = guard.is_none_or(|g| g[pred]);
+                match tick(result[pred], allowed, needed[pred], discovery) {
+                    Update::Skip => (),
+                    Update::Wait(left) => needed[pred] = left,
+                    Update::Push(order) => {
+                        // Track discovery order even when no certificate is requested.
+                        needed[pred] = 0;
+                        discovery = order;
+                        if let Some(r) = &mut ranks {
+                            r[pred] = order;
+                        }
+                        result[pred] = true;
+                        work.push(pred);
                     }
-                    result[pred] = true;
-                    work.push(pred);
                 }
             }
         }

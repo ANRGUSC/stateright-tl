@@ -347,32 +347,49 @@ impl<M: Model> Graph<'_, M> {
         };
         tables.graph.roots = (0..labels.len()).collect();
         while !tables.graph.roots.is_empty() {
+            use star_step::{Reply, Request};
             self.limits.poll()?;
-            let start = if let Some(t) = replay.as_mut().and_then(Iterator::next) {
-                let trace = kernel::Trace {
-                    start: t.start,
-                    prefix: t.prefix,
-                    cycle: t.cycle,
-                };
-                if !kernel::refutes(&tables.graph, &tables.fair, &negated, &trace) {
-                    return Err(Reason::Invalid("bad CTL* witness".into()));
-                }
-                trace.start
-            } else {
-                match self.refute(tables, &negated, &self.product_limits())? {
-                    Verdict::Verified => break,
-                    Verdict::Violated(t) => {
-                        if replay.is_some() {
-                            return Err(Reason::Invalid("missing CTL* witness".into()));
-                        }
-                        let start = t.start;
-                        if matches!(evidence, Evidence::Collect(_)) {
-                            found.push(t);
-                        }
-                        start
+            let request = match &mut replay {
+                None => Request::Search,
+                Some(row) => match row.next() {
+                    Some(t) => Request::Replay(kernel::Trace {
+                        start: t.start,
+                        prefix: t.prefix,
+                        cycle: t.cycle,
+                    }),
+                    None => Request::Residual,
+                },
+            };
+            let mut watch = Watch {
+                limits: &self.limits,
+                reason: None,
+                calls: 0,
+            };
+            let reply = star_step::step(
+                &tables.graph,
+                &tables.fair,
+                &negated,
+                &self.product_limits(),
+                &mut watch,
+                request,
+            );
+            let start = match reply {
+                Reply::Finish => break,
+                Reply::Found(t) => {
+                    let start = t.start;
+                    if matches!(evidence, Evidence::Collect(_)) {
+                        found.push(Trace {
+                            start,
+                            prefix: t.prefix,
+                            cycle: t.cycle,
+                        });
                     }
-                    _ => return Err(Reason::Internal("unexpected CTL* result".into())),
+                    start
                 }
+                Reply::BadWitness => return Err(Reason::Invalid("bad CTL* witness".into())),
+                Reply::MissingWitness => return Err(Reason::Invalid("missing CTL* witness".into())),
+                Reply::Stopped => return Err(watch.reason.unwrap_or(Reason::Product)),
+                Reply::Internal => return Err(Reason::Internal("CTL* kernel error".into())),
             };
             let roots = &mut tables.graph.roots;
             let Some(index) = roots.iter().position(|&s| s == start) else {

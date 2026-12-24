@@ -131,10 +131,16 @@ struct Product {
 /// Fairness classes evaluated on the full graph. Absent without fairness.
 type Assumptions = Option<(Live, Vec<Class>)>;
 
+enum Search {
+    Shared,
+    Kernel(lower::Tables),
+    Audited(lower::Tables),
+}
+
 struct Evaluator<'a, 'm, M: Model> {
     graph: &'a Graph<'m, M>,
     fair: Assumptions,
-    tables: Option<lower::Tables>,
+    search: Search,
     evidence: lower::Evidence,
     labels: HashMap<*const Expr<M::State>, Labels>,
     paths: HashMap<*const Expr<M::State>, Letter>,
@@ -143,7 +149,7 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
     fn new(graph: &'a Graph<'m, M>, fs: &[Fairness<M::State, M::Action>]) -> Result<Self, Reason> {
         Ok(Self {
             graph,
-            tables: None,
+            search: Search::Shared,
             evidence: lower::Evidence::Ignore,
             fair: if fs.is_empty() {
                 None
@@ -154,6 +160,34 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
             paths: HashMap::new(),
         })
     }
+    fn audited(
+        graph: &'a Graph<'m, M>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Self, Reason> {
+        let mut ev = Self::new(graph, fs)?;
+        ev.search = Search::Audited(graph.fair_tables(fs)?);
+        Ok(ev)
+    }
+
+    // Finish the comparison before this row can be cached or substituted into
+    // an enclosing path. Nested errors can disappear in the root formula.
+    fn quantify(&mut self, path: Letter) -> Result<Vec<bool>, Reason> {
+        let g = self.graph;
+        match &mut self.search {
+            Search::Shared => g.existential_labels(path, &self.fair),
+            Search::Kernel(t) => g.kernel_exists(t, &path, &mut self.evidence),
+            Search::Audited(t) => {
+                let row = g.existential_labels(path.clone(), &self.fair)?;
+                let reference = g.kernel_exists(t, &path, &mut self.evidence)?;
+                if !shared_step::agrees(&row, &reference, g.states.len()) {
+                    return Err(Reason::Internal("CTL* shared/kernel row disagreement".into()));
+                }
+                g.limits.poll()?;
+                Ok(row)
+            }
+        }
+    }
+
     fn witness(
         &mut self,
         path: &CtlStar<M::State>,
@@ -215,10 +249,7 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
             }
             Exists(p) => {
                 let path = self.path(p, d + 1)?;
-                match &mut self.tables {
-                    Some(t) => self.graph.kernel_exists(t, &path, &mut self.evidence)?,
-                    None => self.graph.existential_labels(path, &self.fair)?,
-                }
+                self.quantify(path)?
             }
             _ => return Err(Reason::Invalid("unquantified CTL* path formula".into())),
         };
@@ -316,6 +347,46 @@ impl<M: Model> Graph<'_, M> {
         Ok(Rc::unwrap_or_clone(result))
     }
 
+    /// Run the shared product and check every existential label row against
+    /// the serial kernel before using it, including nested quantifiers.
+    /// Returns local truth values even where fairness is infeasible.
+    /// Both backends must finish. Each search has its own product budget.
+    /// Fairness predicates are evaluated independently and must be pure.
+    pub fn audited_ctl_star_labels(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Vec<bool>, Reason> {
+        let mut ev = Evaluator::audited(self, fs)?;
+        let labels = ev.state(f, 0)?;
+        drop(ev);
+        self.limits.poll()?;
+        Ok(Rc::unwrap_or_clone(labels))
+    }
+
+    /// Cross-check the shared product on every query and, with fairness,
+    /// check feasibility at every vertex too. Disagreement is inconclusive.
+    /// A violation identifies a failing root only. This opt-in audit shares
+    /// the formula traversal and atomic predicates across the two searches.
+    pub fn check_audited_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        let run = || {
+            let mut ev = Evaluator::audited(self, fs)?;
+            let labels = ev.state(f, 0)?;
+            let feasible = if fs.is_empty() {
+                vec![true; self.states.len()]
+            } else {
+                ev.quantify(Letter::constant(true))?
+            };
+            self.limits.poll()?;
+            Ok(self.kernel_verdict(&labels, &feasible))
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
+    }
+
     /// Recompute each existential subquery through the Lean-verified LTL
     /// kernel, batching negative roots. Useful for independent checks of the shared
     /// product on small models. The Rust reduction itself is not verified.
@@ -327,7 +398,7 @@ impl<M: Model> Graph<'_, M> {
         fs: &[Fairness<M::State, M::Action>],
     ) -> Result<Vec<bool>, Reason> {
         let mut ev = Evaluator::new(self, &[])?;
-        ev.tables = Some(self.fair_tables(fs)?);
+        ev.search = Search::Kernel(self.fair_tables(fs)?);
         let result = ev.state(f, 0)?;
         drop(ev);
         self.limits.poll()?;
@@ -397,17 +468,13 @@ impl<M: Model> Graph<'_, M> {
         evidence: lower::Evidence,
     ) -> Result<(Labels, Vec<bool>, lower::Evidence), Reason> {
         let mut ev = Evaluator::new(self, &[])?;
-        ev.tables = Some(self.fair_tables(fs)?);
+        ev.search = Search::Kernel(self.fair_tables(fs)?);
         ev.evidence = evidence;
         let labels = ev.state(f, 0)?;
         let feasible = if fs.is_empty() {
             vec![true; self.states.len()]
         } else {
-            self.kernel_exists(
-                ev.tables.as_mut().unwrap(),
-                &Letter::constant(true),
-                &mut ev.evidence,
-            )?
+            ev.quantify(Letter::constant(true))?
         };
         self.limits.poll()?;
         Ok((labels, feasible, ev.evidence))
@@ -765,6 +832,21 @@ impl Product {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shared_gate_checks_every_bit_and_both_lengths() {
+        let row = vec![false, true, false];
+        for n in 0..=4 {
+            for mask in 0..(1 << n) {
+                let other = (0..n).map(|i| mask & (1 << i) != 0).collect();
+                for states in 0..=4 {
+                    let expected = row == other && row.len() == states;
+                    assert_eq!(shared_step::agrees(&row, &other, states), expected);
+                    assert_eq!(shared_step::agrees(&other, &row, states), expected);
+                }
+            }
+        }
+    }
 
     #[test]
     fn limits_do_not_hide_a_violation_but_failed_evidence_does() {
