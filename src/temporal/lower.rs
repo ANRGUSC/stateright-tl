@@ -387,6 +387,7 @@ impl<M: Model> Graph<'_, M> {
         if let Evidence::Collect(rows) = evidence {
             rows.push(found);
         }
+        self.limits.poll()?;
         Ok(labels)
     }
 }

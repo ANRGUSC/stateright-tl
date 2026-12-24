@@ -17,6 +17,9 @@ let a reviewer check the obligations at every vertex of the completed graph.
    pre-fixed points. `eval_spec` proves bounded iteration exact at every
    state. `checkUntil_sound` and `checkUntil_complete` connect decreasing
    ranks and closure to the least fixed point. Closure checks omissions.
+   Completeness here concerns the mathematical rank criterion. The Rust
+   format additionally requires ranks below the state count, with zero
+   for goals and nonmembers of the least fixed point.
    Decreasing ranks prevent a cycle from justifying itself. The discovery
    invariant applies to abstract insertion histories, regardless of their order.
    The path lemmas establish the interpretation of EU, AU, EG and AG on

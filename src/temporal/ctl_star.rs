@@ -312,6 +312,7 @@ impl<M: Model> Graph<'_, M> {
         let mut ev = Evaluator::new(self, fs)?;
         let result = ev.state(f, 0)?;
         drop(ev);
+        self.limits.poll()?;
         Ok(Rc::unwrap_or_clone(result))
     }
 
@@ -329,6 +330,7 @@ impl<M: Model> Graph<'_, M> {
         ev.tables = Some(self.fair_tables(fs)?);
         let result = ev.state(f, 0)?;
         drop(ev);
+        self.limits.poll()?;
         Ok(Rc::unwrap_or_clone(result))
     }
 
@@ -407,6 +409,7 @@ impl<M: Model> Graph<'_, M> {
                 &mut ev.evidence,
             )?
         };
+        self.limits.poll()?;
         Ok((labels, feasible, ev.evidence))
     }
 

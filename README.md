@@ -18,9 +18,15 @@ The proofs assume that the input tables represent the graph, formula and fairnes
 
 [Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
 
-### Branching-time assurance
+## Lean verification for CTL and CTL*
 
-[Export CTL certificates](docs/ctl.md#checking-a-ctl-result-independently) with ranks and check them against a separate Lean evaluator. For nested [CTL* under fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel), cross-check the shared product using the LTL kernel, replay positive witnesses and check the remaining states together. The [proof map](verification/BRANCHING.md) explains which guarantees apply to each path.
+Can a worker always reach success, even if it might retry forever? CTL distinguishes **AG EF success** from **AF success**. A single successful trace cannot establish either claim.
+
+* **[CTL](docs/ctl.md#checking-a-ctl-result-independently)** — Lean proves that a reverse-edge worklist model terminates within one pop per state and agrees with an independent fixed-point evaluator. Export Rust labels and discovery ranks with `ctl_certificate` and generate a Lean theorem for a small instance.
+* **[Nested CTL* with fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel)** — Lean proves the reduction to conclusive LTL kernel queries under explicit table assumptions. Use `check_kernel_ctl_star` to cross-check the default search. Certificate validation replays fair witnesses and searches the remaining roots.
+* **[Agreement](verification/BranchLink.lean)** — On completed graphs without fairness assumptions, the formal CTL embedding preserves truth at every state.
+
+The [proof map and benchmarks](verification/BRANCHING.md) cover 5,120 CTL comparisons, 6,000 nested fair queries and 512 certificate comparisons. The Rust worklist source, adapters and optimized CTL* product remain outside these proofs.
 
 ## Working with this fork
 

@@ -667,3 +667,34 @@ fn certificate_limits_do_not_become_negative_labels() {
         Verdict::Inconclusive(Reason::Cancelled)
     );
 }
+
+#[test]
+fn cancellation_during_last_atom_prevents_a_verdict() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+    let m = Net {
+        init: vec![0],
+        edges: vec![],
+    };
+    let flag = Arc::new(AtomicBool::new(false));
+    let limits = Limits {
+        cancel: Some(flag.clone()),
+        ..Default::default()
+    };
+    let g = Graph::explore(&m, Mode::Terminal, limits).unwrap();
+    let cancel = flag.clone();
+    let f = Star::state("last", move |_| {
+        cancel.store(true, Ordering::SeqCst);
+        true
+    });
+    assert_eq!(
+        g.check_kernel_ctl_star(&f, &[]),
+        Verdict::Inconclusive(Reason::Cancelled)
+    );
+    flag.store(false, Ordering::SeqCst);
+    assert_eq!(g.kernel_ctl_star_labels(&f, &[]), Err(Reason::Cancelled));
+    flag.store(false, Ordering::SeqCst);
+    assert_eq!(g.ctl_star_certificate(&f, &[]), Err(Reason::Cancelled));
+}

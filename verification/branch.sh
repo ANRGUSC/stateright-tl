@@ -17,6 +17,13 @@ cd verification
 lean -o "$work/BranchCTL.olean" BranchCTL.lean > "$work/audit"
 cat "$work/audit"
 python3 branch_audit.py BranchCTL.lean "$work/audit"
+# A missing theorem must fail even if its print command disappears too.
+sed '/^#print axioms eval_spec$/d' BranchCTL.lean > "$work/BranchCTL.lean"
+if python3 branch_audit.py "$work/BranchCTL.lean" "$work/audit" 2> "$work/missing"; then
+    echo "missing theorem audit accepted" >&2
+    exit 1
+fi
+grep -q 'Changed theorem inventory' "$work/missing"
 LEAN_PATH="$work" lean -o "$work/BranchWorklist.olean" BranchWorklist.lean > "$work/worklist"
 cat "$work/worklist"
 python3 branch_audit.py BranchWorklist.lean "$work/worklist"
