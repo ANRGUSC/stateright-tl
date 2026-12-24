@@ -34,6 +34,8 @@ pico-args = "0.5"
 [features]
 temporal = ["dep:tlx-live"]
 temporal-disk = ["temporal", "dep:rusqlite"]
+# A second LTL engine, run as a separate process. Building needs no Lean.
+temporal-lasso = ["temporal"]
 
 [dependencies.tlx-live]
 version = "=0.3.0"
@@ -75,3 +77,7 @@ required-features = ["temporal"]
 [[example]]
 name = "matched"
 required-features = ["temporal"]
+
+[[example]]
+name = "backends"
+required-features = ["temporal-lasso"]

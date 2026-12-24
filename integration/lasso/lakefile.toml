@@ -1,0 +1,16 @@
+name = "stateright-lasso"
+version = "1.0.0"
+defaultTargets = ["stateright-lasso"]
+
+[[require]]
+name = "Lasso"
+git = "https://github.com/verse-lab/Lasso.git"
+rev = "221eed6f68db435a6336282cb78134ffa5bc0e6b"
+
+[[lean_lib]]
+name = "Bridge"
+roots = ["Bridge", "BuildInfo"]
+
+[[lean_exe]]
+name = "stateright-lasso"
+root = "Main"
