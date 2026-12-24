@@ -6,11 +6,11 @@ pub enum Answer {
     Missing,
 }
 
-pub fn decide(roots: &Vec<usize>, labels: &Vec<bool>, feasible: &Vec<bool>) -> Answer {
+pub fn decide(initial: &Vec<usize>, labels: &Vec<bool>, feasible: &Vec<bool>) -> Answer {
     let mut missing = false;
     let mut j = 0;
-    while j < roots.len() {
-        let s = roots[j];
+    while j < initial.len() {
+        let s = initial[j];
         if !feasible[s] {
             missing = true;
         } else if !labels[s] {

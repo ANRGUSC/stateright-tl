@@ -12,4 +12,4 @@ replay evaluates the wrong subformula|Proofs.Replay|else ok (f.root, truth)|else
 AU needs no successors|Proofs.CTLStep|if all\n  then ok degree\n  else ok 1#usize|if all\n  then ok 0#usize\n  else ok 1#usize
 residual accepts omitted witnesses|Proofs.StarStep|kernel.Outcome.Violated _ => ok (star_step.Reply.MissingWitness, poll1)|kernel.Outcome.Violated _ => ok (star_step.Reply.Finish, poll1)
 ignore shared row differences|Proofs.SharedStar|shared_step.agrees_loop shared reference 0#usize|ok true
-ignore initial failures|Proofs.Roots|roots.decide_loop roots labels feasible false 0#usize|ok roots.Answer.Pass
+ignore initial failures|Proofs.Roots|roots.decide_loop initial labels feasible false 0#usize|ok roots.Answer.Pass
