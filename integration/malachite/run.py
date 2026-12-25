@@ -98,16 +98,19 @@ def stateright(checkout, mode):
     return checkout
 
 
-def project(checkout, mutant=None, baseline=None):
+def project(checkout, mutant=None, baseline=None, lasso=False):
     """Write the Cargo project and return its folder and binary name.
 
     `baseline` is a mode and a Stateright checkout. Without it the library is this fork.
+    `lasso` adds the `compare` command and the library's optional Lasso backend.
     """
     crates = mutate(checkout, mutant) if mutant else checkout / "code" / "crates"
     mode, library = baseline or ("tl", root)
     binary = "check" if mode == "tl" else "baseline"
     features = 'features=["temporal"],' if mode == "tl" else ""
-    folder = root / "target" / "malachite" / (mutant or mode)
+    if lasso:
+        features = 'features=["temporal-lasso"],'
+    folder = root / "target" / "malachite" / ("lasso" if lasso else mutant or mode)
     folder.mkdir(parents=True, exist_ok=True)
     deps = "".join(
         f'malachitebft-{c}={{package="arc-malachitebft-{c}",path={json.dumps(str(crates / c))}}}\n'
@@ -120,7 +123,8 @@ name="malachite-tl"
 version="0.1.0"
 edition="2021"
 [features]
-default=["{mode}"]
+default=["{mode}"{',"lasso"' if lasso else ""}]
+lasso=[]
 tl=[]
 base=[]
 prs=[]
@@ -143,9 +147,9 @@ overflow-checks=true
     return folder, binary
 
 
-def build(checkout, mutant=None, baseline=None):
+def build(checkout, mutant=None, baseline=None, lasso=False):
     """Build the binary and return a private copy of it."""
-    folder, name = project(checkout, mutant, baseline)
+    folder, name = project(checkout, mutant, baseline, lasso)
     cargo = ["cargo", "build", "--quiet", "--release", "--target-dir", str(root / "target")]
     subprocess.run(cargo + ["--bin", name], cwd=folder, check=True)
     suffix = ".exe" if sys.platform == "win32" else ""

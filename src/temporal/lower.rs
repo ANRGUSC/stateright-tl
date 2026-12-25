@@ -228,6 +228,8 @@ impl<M: Model> Graph<'_, M> {
         }
     }
     fn ask(&self, run: impl FnOnce(&mut Watch) -> kernel::Outcome) -> Result<Verdict, Reason> {
+        #[cfg(test)]
+        fair::SEARCHES.set(fair::SEARCHES.get() + 1);
         self.limits.poll()?;
         let mut watch = Watch {
             limits: &self.limits,

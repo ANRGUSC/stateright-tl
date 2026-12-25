@@ -1,6 +1,6 @@
 //! Compositional formulas and a lasso evaluator independent of tableau expansion.
 use super::*;
-use std::ops::Not;
+use std::{ops::Not, rc::Rc};
 pub(super) type Test<S, A> = dyn Fn(&S, Option<&A>, &S) -> bool;
 pub(super) enum Expr<S, A> {
     Const(bool),
@@ -130,16 +130,26 @@ impl<S, A> Formula<S, A> {
 impl<M: Model> Graph<'_, M> {
     /// Evaluate a formula on a lasso by least/greatest fixed points.
     pub fn holds(&self, t: &Trace, p: &Formula<M::State, M::Action>) -> Option<bool> {
+        self.holds_within(t, p, &Limits::default()).ok().flatten()
+    }
+    /// As `holds`, but give up at a deadline or cancellation.
+    pub(super) fn holds_within(
+        &self,
+        t: &Trace,
+        p: &Formula<M::State, M::Action>,
+        limits: &Limits,
+    ) -> Result<Option<bool>, Reason> {
         if !self.connected(t) || t.cycle.is_empty() {
-            return None;
+            return Ok(None);
         }
         let steps: Vec<_> = t.prefix.iter().chain(&t.cycle).copied().collect();
-        let w = word(steps.len(), t.prefix.len(), p, &|test, i| {
+        let atom = |test: &Test<_, _>, i: usize| {
             let (s, k) = steps[i];
             let e = &self.out[s][k];
             test(&self.states[s], e.action.as_ref(), &self.states[e.to])
-        });
-        Some(w[0])
+        };
+        let w = word_within(steps.len(), t.prefix.len(), p, &atom, limits)?;
+        Ok(Some(w[0]))
     }
 }
 /// Truth at each of n positions of a word that returns from the last to
@@ -150,45 +160,109 @@ pub(super) fn word<S, A>(
     p: &Formula<S, A>,
     atom: &dyn Fn(&Test<S, A>, usize) -> bool,
 ) -> Vec<bool> {
+    let w = word_within(n, loop_at, p, atom, &Limits::default());
+    w.expect("nothing limits this evaluation").to_vec()
+}
+fn word_within<S, A>(
+    n: usize,
+    loop_at: usize,
+    p: &Formula<S, A>,
+    atom: &dyn Fn(&Test<S, A>, usize) -> bool,
+    limits: &Limits,
+) -> Result<Rc<[bool]>, Reason> {
+    let mut uses = HashMap::new();
+    count(p, &mut uses);
+    let mut word = Word {
+        n,
+        loop_at,
+        atom,
+        limits,
+        uses,
+        shared: HashMap::new(),
+    };
+    word.values(p)
+}
+/// How often each subformula occurs as an operand, looking into each once.
+fn count<S, A>(p: &Formula<S, A>, uses: &mut HashMap<usize, usize>) {
     use Expr::*;
-    let sub = |a| word(n, loop_at, a, atom);
+    let n = uses.entry(Arc::as_ptr(&p.0) as usize).or_insert(0);
+    *n += 1;
+    if *n > 1 {
+        return;
+    }
     match p.0.as_ref() {
-        Const(v) => vec![*v; n],
-        Atom(_, test, _) => (0..n).map(|i| atom(&**test, i)).collect(),
-        Not(a) => sub(a).into_iter().map(|x| !x).collect(),
-        And(a, b) => sub(a)
-            .into_iter()
-            .zip(sub(b))
-            .map(|(x, y)| x && y)
-            .collect(),
-        Or(a, b) => sub(a)
-            .into_iter()
-            .zip(sub(b))
-            .map(|(x, y)| x || y)
-            .collect(),
-        Next(a) => {
-            let mut w = sub(a);
-            w.push(w[loop_at]);
-            w.remove(0);
-            w
+        Const(_) | Atom(..) => (),
+        Not(a) | Next(a) => count(a, uses),
+        And(a, b) | Or(a, b) | Until(a, b) | Release(a, b) => {
+            count(a, uses);
+            count(b, uses);
         }
-        Until(a, b) | Release(a, b) => {
-            let x = sub(a);
-            let y = sub(b);
-            let greatest = matches!(p.0.as_ref(), Release(..));
-            let mut value = greatest;
-            let mut w = vec![false; n];
-            // A monotone unary Boolean function is constant or identity. One sweep
-            // of the loop fixes its entry, a second fills the loop and prefix.
-            for i in (loop_at..n).rev().chain((0..n).rev()) {
-                value = if greatest {
-                    y[i] && (x[i] || value)
-                } else {
-                    y[i] || (x[i] && value)
-                };
-                w[i] = value;
+    }
+}
+struct Word<'a, S, A> {
+    n: usize,
+    loop_at: usize,
+    atom: &'a dyn Fn(&Test<S, A>, usize) -> bool,
+    limits: &'a Limits,
+    /// Occurrences still to come.
+    uses: HashMap<usize, usize>,
+    /// Values of subformulas that will occur again. Without this, sharing costs exponential time.
+    shared: HashMap<usize, Rc<[bool]>>,
+}
+impl<S, A> Word<'_, S, A> {
+    fn values(&mut self, p: &Formula<S, A>) -> Result<Rc<[bool]>, Reason> {
+        use Expr::*;
+        let key = Arc::as_ptr(&p.0) as usize;
+        let left = self.uses.get_mut(&key).expect("counted");
+        *left -= 1;
+        let again = *left > 0;
+        if let Some(w) = self.shared.get(&key).cloned() {
+            if !again {
+                self.shared.remove(&key);
             }
-            w
+            return Ok(w);
         }
+        self.limits.poll()?;
+        let (n, loop_at) = (self.n, self.loop_at);
+        let w: Rc<[bool]> = match p.0.as_ref() {
+            Const(v) => (0..n).map(|_| *v).collect(),
+            Atom(_, test, _) => (0..n)
+                .map(|i| self.limits.poll().map(|_| (self.atom)(&**test, i)))
+                .collect::<Result<_, _>>()?,
+            Not(a) => self.values(a)?.iter().map(|x| !x).collect(),
+            And(a, b) => {
+                let (x, y) = (self.values(a)?, self.values(b)?);
+                x.iter().zip(&*y).map(|(x, y)| *x && *y).collect()
+            }
+            Or(a, b) => {
+                let (x, y) = (self.values(a)?, self.values(b)?);
+                x.iter().zip(&*y).map(|(x, y)| *x || *y).collect()
+            }
+            Next(a) => {
+                let x = self.values(a)?;
+                x[1..].iter().chain([&x[loop_at]]).copied().collect()
+            }
+            Until(a, b) | Release(a, b) => {
+                let (x, y) = (self.values(a)?, self.values(b)?);
+                let greatest = matches!(p.0.as_ref(), Release(..));
+                let mut value = greatest;
+                let mut w = vec![false; n];
+                // A monotone unary Boolean function is constant or identity. One sweep
+                // of the loop fixes its entry, a second fills the loop and prefix.
+                for i in (loop_at..n).rev().chain((0..n).rev()) {
+                    value = if greatest {
+                        y[i] && (x[i] || value)
+                    } else {
+                        y[i] || (x[i] && value)
+                    };
+                    w[i] = value;
+                }
+                w.into()
+            }
+        };
+        if again {
+            self.shared.insert(key, w.clone());
+        }
+        Ok(w)
     }
 }

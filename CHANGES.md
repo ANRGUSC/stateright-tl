@@ -4,6 +4,9 @@
 
 ### Temporal checker (this fork)
 
+- Add the feature `temporal-lasso`: decide the queries of `temporal::Graph::check`
+  with Lasso, a model checker verified in Lean, instead of or together with the
+  default engine. See `docs/temporal/lasso.md`.
 - Add `temporal::Partial`, which finds violations in a model that is explored
   only in part, and never verifies. See `docs/temporal/partial.md`.
 - Add `temporal::Graph::invariant_violations`, `step_violations`,

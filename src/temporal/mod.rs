@@ -413,3 +413,11 @@ mod symmetry;
 pub use symmetry::Symmetry;
 mod ctl_star;
 pub use ctl_star::{CtlStar, CtlStarCertificate, PathWitness};
+
+#[cfg(feature = "temporal-lasso")]
+mod lasso;
+#[cfg(feature = "temporal-lasso")]
+pub use lasso::{
+    Backend, BackendReport, Consensus, EngineReport, LASSO_REVISION, LassoFailure, LassoOptions,
+    Session, Times, WorkerInfo,
+};

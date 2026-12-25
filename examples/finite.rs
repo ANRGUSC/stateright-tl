@@ -1,7 +1,7 @@
 //! JSON-lines adapter for differential tests. See validation/compare.py.
 use serde::Deserialize;
 use stateright::{Model, temporal::*};
-use std::io::{self, BufRead};
+use std::io;
 #[derive(Deserialize)]
 struct Case {
     #[serde(default)]
@@ -33,35 +33,62 @@ impl Model for Case {
         Some(a.1)
     }
 }
+impl Case {
+    fn same_graph(&self, other: &Self) -> bool {
+        (self.terminal, &self.init, &self.edges) == (other.terminal, &other.init, &other.edges)
+            && (self.impossible, &self.fair) == (other.impossible, &other.fair)
+    }
+}
 fn main() {
-    for line in io::stdin().lock().lines() {
-        let m: Case = serde_json::from_str(&line.unwrap()).unwrap();
-        let g = Graph::explore(
-            &m,
-            if m.terminal {
-                Mode::Terminal
+    let cases: Vec<Case> = io::stdin()
+        .lines()
+        .map(|line| serde_json::from_str(&line.unwrap()).unwrap())
+        .collect();
+    let lasso = std::env::var_os("COMPARE_LASSO").is_some();
+    // Never report an agreement that was not tested.
+    assert!(
+        !lasso || cfg!(feature = "temporal-lasso"),
+        "COMPARE_LASSO needs the feature temporal-lasso"
+    );
+    for group in cases.chunk_by(Case::same_graph) {
+        check(group, lasso);
+    }
+}
+/// Check cases that differ only in the property.
+fn check(group: &[Case], _lasso: bool) {
+    let first = &group[0];
+    let g = Graph::explore(
+        first,
+        if first.terminal {
+            Mode::Terminal
+        } else {
+            Mode::Tlc
+        },
+        Limits::default(),
+    )
+    .unwrap();
+    let mut fs: Vec<_> = first
+        .fair
+        .iter()
+        .map(|&(strong, label)| {
+            let test = move |_: &usize, a: &(usize, usize), _: &usize| a.0 == label;
+            if strong {
+                Fairness::strong("sf", test)
             } else {
-                Mode::Tlc
-            },
-            Limits::default(),
-        )
-        .unwrap();
-        let mut fs: Vec<_> = m
-            .fair
-            .iter()
-            .map(|&(strong, label)| {
-                let test = move |_: &usize, a: &(usize, usize), _: &usize| a.0 == label;
-                if strong {
-                    Fairness::strong("sf", test)
-                } else {
-                    Fairness::weak("wf", test)
-                }
-            })
-            .collect();
+                Fairness::weak("wf", test)
+            }
+        })
+        .collect();
 
-        if m.impossible {
-            fs.push(Fairness::weak("impossible", |_, _, _| false).enabled(|_| true))
-        }
+    if first.impossible {
+        fs.push(Fairness::weak("impossible", |_, _, _| false).enabled(|_| true))
+    }
+    #[cfg(feature = "temporal-lasso")]
+    let mut session = g
+        .assuming(&fs)
+        .with_backend(Backend::Lasso, LassoOptions::default())
+        .replaying();
+    for m in group {
         let pp = m.p.clone();
         let qq = m.q.clone();
         let label = m.label;
@@ -99,7 +126,7 @@ fn main() {
         }
         #[cfg(feature = "temporal-disk")]
         if std::env::var_os("COMPARE_DISK").is_some() {
-            let d = DiskGraph::explore(&m, g.mode(), Limits::default(), ":memory:", "test", 128)
+            let d = DiskGraph::explore(m, g.mode(), Limits::default(), ":memory:", "test", 128)
                 .unwrap();
             let result = d.check(&f, &fs);
             assert_eq!(
@@ -109,6 +136,17 @@ fn main() {
             );
             if let Verdict::Violated(t) = &result {
                 assert!(g.replay(t) && g.fair(t, &fs) && g.holds(t, &f) == Some(false));
+            }
+        }
+        #[cfg(feature = "temporal-lasso")]
+        if _lasso {
+            let report = session.check(&f);
+            // Verdicts without a trace must be equal, reasons included.
+            match (&v, &report.verdict) {
+                (Verdict::Violated(_), Verdict::Violated(t)) => {
+                    assert!(g.replay(t) && g.fair(t, &fs) && g.holds(t, &f) == Some(false))
+                }
+                (a, b) => assert_eq!(a, b, "{report}"),
             }
         }
         if matches!(m.op.as_str(), "" | "F") {

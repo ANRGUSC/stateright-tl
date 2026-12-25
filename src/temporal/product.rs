@@ -317,8 +317,8 @@ type Valuation = Arc<(Live, Vec<Class>)>;
 /// check evaluates the assumptions and finds whether any fair run exists. Later
 /// checks reuse both, and give the verdicts `Graph::check` would.
 pub struct Assuming<'g, 'm, M: Model> {
-    graph: &'g Graph<'m, M>,
-    fs: &'g [Fairness<M::State, M::Action>],
+    pub(super) graph: &'g Graph<'m, M>,
+    pub(super) fs: &'g [Fairness<M::State, M::Action>],
     tables: OnceCell<Result<lower::Tables, Reason>>,
     /// Set only by the verified kernel.
     feasible: OnceCell<Result<(), Reason>>,
