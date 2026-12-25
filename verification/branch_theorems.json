@@ -1,0 +1,73 @@
+{
+  "BranchAudit.lean": [
+    "BranchStar.kernel_bit_iff",
+    "BranchStar.batch_reply_sound",
+    "BranchStar.recorded_positive_sound",
+    "BranchStar.batch_correct",
+    "BranchStar.flatten_correct",
+    "BranchStar.label_correct",
+    "BranchStar.universal",
+    "BranchStar.initial_results",
+    "BranchStar.no_fair_behavior_iff",
+    "CTLStep.threshold_eq",
+    "CTLStep.execute_eq",
+    "kernel.shared_step.agrees_spec",
+    "SharedStar.row_checked",
+    "SharedStar.label_sound",
+    "SharedStar.initial_sound",
+    "SharedStar.infeasible_sound",
+    "BranchStar.Rust.step_exact",
+    "BranchStar.Rust.step_sound",
+    "BranchStar.Rust.batch_receipt",
+    "BranchStar.Rust.labels_correct",
+    "BranchStar.Rust.batch_table",
+    "BranchStar.Rust.driver_label_sound",
+    "BranchStar.Rust.driver_initial_sound",
+    "BranchStar.Rust.driver_infeasible_sound",
+    "kernel.roots.decide_spec",
+    "kernel.roots.decide_sound",
+    "BranchStar.Rust.run_driver",
+    "BranchStar.Rust.row_driver",
+    "BranchStar.Rust.driver_decide_sound"
+  ],
+  "BranchCTL.lean": [
+    "BranchCTL.eval_spec",
+    "BranchCTL.checkUntil_sound",
+    "BranchCTL.checkUntil_complete",
+    "BranchCTL.checkLabels_sound",
+    "BranchCTL.checkLabels_complete",
+    "BranchCTL.eu_path",
+    "BranchCTL.au_path",
+    "BranchCTL.eg_path",
+    "BranchCTL.ag_path",
+    "BranchCTL.discovery_checked"
+  ],
+  "BranchEmbedding.lean": [
+    "BranchCTL.next_paths",
+    "BranchCTL.until_paths",
+    "BranchCTL.globally_paths"
+  ],
+  "BranchLink.lean": [
+    "BranchLink.embed_correct",
+    "BranchLink.labels_agree"
+  ],
+  "BranchWorklist.lean": [
+    "BranchCTL.Worklist.reverse_ok",
+    "BranchCTL.Worklist.solve_eq_approx",
+    "BranchCTL.Worklist.tick_ok",
+    "BranchCTL.Worklist.finishes",
+    "BranchCTL.Worklist.solve_checked",
+    "BranchCTL.Worklist.solve_correct"
+  ],
+  "CTLBridge.lean": [
+    "CTLBridge.start_exact",
+    "CTLBridge.edge_exact",
+    "CTLBridge.scan_exact",
+    "CTLBridge.drive_exact",
+    "CTLBridge.solve_exact",
+    "CTLBridge.solve_correct",
+    "CTLBridge.rust_scan",
+    "CTLBridge.rust_drive",
+    "CTLBridge.rust_correct"
+  ]
+}

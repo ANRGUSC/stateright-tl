@@ -34,7 +34,7 @@ pub(super) const UNLIMITED: kernel::Limits = kernel::Limits {
 /// A graph and its fairness classes as tables.
 pub(super) struct Tables {
     graph: kernel::Graph,
-    fair: Vec<kernel::Class>,
+    pub(super) fair: Vec<kernel::Class>,
 }
 
 pub(super) fn formula(nodes: Vec<kernel::Node>, atoms: Vec<Vec<bool>>) -> kernel::Formula {
@@ -287,5 +287,162 @@ impl<M: Model> Graph<'_, M> {
             ));
         }
         Ok(v)
+    }
+}
+
+/// Evidence for the successive existential queries in a fixed formula DAG.
+pub(super) enum Evidence {
+    Ignore,
+    Collect(Vec<Vec<Trace>>),
+    Replay(std::vec::IntoIter<Vec<Trace>>),
+}
+
+struct Batch<'a> {
+    limits: &'a Limits,
+    product: kernel::Limits,
+    tables: &'a mut Tables,
+    negated: kernel::Formula,
+    replay: Option<std::vec::IntoIter<Trace>>,
+    collect: bool,
+    found: Vec<Trace>,
+    labels: Vec<bool>,
+    reason: Option<Reason>,
+}
+
+impl star_step::Batch for Batch<'_> {
+    fn empty(&self) -> bool {
+        self.tables.graph.roots.is_empty()
+    }
+
+    fn query(&mut self) -> star_step::Reply {
+        use star_step::{Reply, Request};
+        if let Err(reason) = self.limits.poll() {
+            self.reason = Some(reason);
+            return Reply::Stopped;
+        }
+        let request = match &mut self.replay {
+            None => Request::Search,
+            Some(row) => match row.next() {
+                Some(t) => Request::Replay(kernel::Trace {
+                    start: t.start,
+                    prefix: t.prefix,
+                    cycle: t.cycle,
+                }),
+                None => Request::Residual,
+            },
+        };
+        let mut watch = Watch {
+            limits: self.limits,
+            reason: None,
+            calls: 0,
+        };
+        let reply = star_step::step(
+            &self.tables.graph,
+            &self.tables.fair,
+            &self.negated,
+            &self.product,
+            &mut watch,
+            request,
+        );
+        self.reason = watch.reason;
+        reply
+    }
+
+    fn record(&mut self, t: kernel::Trace) -> bool {
+        let start = t.start;
+        let roots = &mut self.tables.graph.roots;
+        let Some(index) = roots.iter().position(|&s| s == start) else {
+            return false;
+        };
+        self.labels[start] = true;
+        roots.swap_remove(index);
+        if self.collect {
+            self.found.push(Trace {
+                start,
+                prefix: t.prefix,
+                cycle: t.cycle,
+            });
+        }
+        true
+    }
+}
+
+impl<M: Model> Graph<'_, M> {
+    /// Refute !path. A lasso proves one positive root. A Verified reply
+    /// excludes all remaining roots at once, even when no fair run exists.
+    pub(super) fn kernel_exists(
+        &self,
+        tables: &mut Tables,
+        path: &Formula<usize, ()>,
+        evidence: &mut Evidence,
+    ) -> Result<Vec<bool>, Reason> {
+        let mut flat = Flat {
+            nodes: vec![],
+            tests: vec![],
+            ids: HashMap::new(),
+        };
+        let root = flat.add(path, 0)?;
+        flat.nodes.push(kernel::Node::Not(root));
+        let mut atoms = Vec::new();
+        for (test, local) in flat.tests {
+            if !local {
+                return Err(Reason::Internal("non-state CTL* atom".into()));
+            }
+            let mut bits = Vec::with_capacity(self.stats.edges);
+            for (i, row) in self.out.iter().enumerate() {
+                self.limits.poll()?;
+                bits.resize(bits.len() + row.len(), test(&i, None, &i));
+            }
+            atoms.push(bits);
+        }
+        // Replay consumes the same well-formed, bounded tables as refute.
+        // The builder fixes the row lengths and all child indices.
+        if tables.graph.row.len() > 4_000_000_000
+            || tables.graph.dst.len() > 4_000_000_000
+            || tables.fair.len() > 1_000_000_000
+            || flat.nodes.len() > 1_000_000_000
+        {
+            return Err(Reason::Unsupported("CTL* kernel table limit".into()));
+        }
+        let negated = formula(flat.nodes, atoms);
+        let labels = vec![false; self.states.len()];
+        let replay = match evidence {
+            Evidence::Replay(rows) => Some(
+                rows.next()
+                    .ok_or_else(|| Reason::Invalid("missing CTL* row".into()))?
+                    .into_iter(),
+            ),
+            _ => None,
+        };
+        tables.graph.roots = (0..labels.len()).collect();
+        use star_step::Reply;
+        let mut batch = Batch {
+            limits: &self.limits,
+            product: self.product_limits(),
+            tables,
+            negated,
+            replay,
+            collect: matches!(evidence, Evidence::Collect(_)),
+            found: Vec::new(),
+            labels,
+            reason: None,
+        };
+        match star_step::run(&mut batch) {
+            Reply::Finish => {}
+            Reply::BadWitness => return Err(Reason::Invalid("bad CTL* witness".into())),
+            Reply::MissingWitness => return Err(Reason::Invalid("missing CTL* witness".into())),
+            Reply::Stopped => return Err(batch.reason.unwrap_or(Reason::Product)),
+            Reply::Internal | Reply::Found(_) => {
+                return Err(Reason::Internal("CTL* kernel error".into()));
+            }
+        }
+        if batch.replay.is_some_and(|mut row| row.next().is_some()) {
+            return Err(Reason::Invalid("extra CTL* witness".into()));
+        }
+        if let Evidence::Collect(rows) = evidence {
+            rows.push(batch.found);
+        }
+        self.limits.poll()?;
+        Ok(batch.labels)
     }
 }

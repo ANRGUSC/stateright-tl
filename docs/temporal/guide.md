@@ -51,6 +51,19 @@ assert_eq!(g.check(&goal, &[delivery]), Verdict::Verified);
 
 A false send can repeat forever. The final assertion assumes that a continuously available successful transmission eventually occurs. Decide whether the deployment warrants that assumption. Loss budgets, eventual connectivity, fair servicing of a timer and eventual radio success are different claims. Model them separately. Changing a loss to None suppresses a real execution. An infinite stream of identical losses should usually be an explicit self-loop.
 
+### From code before the `Specification`
+
+| Before | After |
+|---|---|
+| `fn properties` and `fn fairness` on a model, `ActorModel::property` | a `Specification` |
+| property closures over `(model, state)` | closures over the state, which may borrow |
+| `model.checker().spawn_bfs().join()` | `model.check(&spec)`, or `BfsChecker::default().check(&model, &spec)` |
+| `graph.properties()` | `graph.properties(&spec)` |
+| `spawn_on_demand`, `.serve(address)` | `model.explore(address)`, or the functions in `explorer` |
+| `use stateright::*; use stateright::temporal::*;` and the name `Verdict` | add `use stateright::temporal::Verdict;`, since the crate root has a `Verdict` too |
+
+Two changes compile and behave differently. `assert_properties` and `assert_no_discovery` fail if the search did not settle the question. The simulator rejects `always_reachable`. [CHANGES.md](../../CHANGES.md) has the rest.
+
 ## Choose the check
 
 | Question | API and interpretation |
@@ -59,6 +72,8 @@ A false send can repeat forever. The final assertion assumes that a continuously
 | Can a bad state occur? | invariant checks all reachable states including initials. |
 | Can an action violate a rule? | step_invariant takes source, real action and target. |
 | Can the system get stuck? | deadlocks accepts a predicate marking permitted terminal states. A self-loop is an enabled step. |
+| What if the graph is too large? | Partial::explore keeps [what fits the limits](partial.md) and finds violations there. It never verifies. |
+| What else is wrong? | invariant_violations, step_violations, deadlock_violations, sample_violations and all_violations go on after the first violation and [group the rest](violations.md). |
 | Must P occur at least once? | eventually uses filtered DFS. fair_eventually adds one or more fairness pairs. |
 | Must progress recur, or a leader stabilize? | check takes a Formula and a slice of fairness pairs. |
 | Do the same transitions refine a specification? | simulates checks a supplied mapping. Then pull back the abstract progress properties and fairness_formula and call check under concrete assumptions. See tests/temporal.rs. |
@@ -96,7 +111,7 @@ A false within_boundary is always an incomplete search. To verify a restricted e
 
 ## Inspect an execution
 
-The prefix is followed by a nonempty loop for temporal failures. A terminal miss has a one-step silent loop. Use g.replay to regenerate Rust transitions, g.fair to check the assumptions and g.holds to evaluate the formula on that word. g.trace_json exports a display record. In Explorer open **Import temporal trace** and select target/wireless-2.json. The import displays the prefix and repeating walk separately. It does not reconfigure the running on-demand checker. Treat display text as untrusted. See [evidence](evidence.md) for the machine schema.
+The prefix is followed by a nonempty loop for temporal failures. A terminal miss has a one-step silent loop. Use g.replay to regenerate Rust transitions, g.fair to check the assumptions and g.holds to evaluate the formula on that word. g.trace_json exports a display record. In Explorer open **Import temporal trace** and select target/wireless-2.json. The import displays the prefix and repeating walk separately. It does not change the running exploration. Treat display text as untrusted. See [evidence](evidence.md) for the machine schema.
 
 ## Larger models and independent checks
 

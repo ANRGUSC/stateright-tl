@@ -14,9 +14,19 @@ Does every request eventually receive a response if a continuously enabled worke
 * **`Verified`** means every fair execution satisfies the formula. With fairness assumptions, a fair execution also exists.
 * **`Violated(trace)`** gives a fair counterexample. Repeat its cycle forever to obtain an execution that violates the formula.
 
-The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and CTL/CTL* are outside the proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
+The proofs assume that the input tables represent the graph, formula and fairness classes correctly. Graph exploration, table construction, multiworker search and the default CTL/CTL* algorithms are outside this kernel proof. Checks can return an inconclusive result. Predicates must be deterministic and safe on every reachable state or step, including silent steps.
 
 [Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
+
+## Lean verification of Rust CTL and CTL* decision loops
+
+A worker can always have a route to success (**AG EF success**) even when one execution retries forever (**AF success** fails). Stateright-TL checks both claims on the completed graph.
+
+* **CTL.** [Lean proves](verification/CTLBridge.lean) that the translated Rust existential and universal until loops pop each state at most once. Under the storage and polling contracts, a completed run gives the fixed-point labels and valid discovery ranks. Use [`ctl_certificate`](docs/ctl.md#checking-a-ctl-result-independently) to check a small instance independently.
+* **Fair CTL\*.** [Lean connects](verification/lean/Proofs/StarStep.lean) the translated batch loop, witness decisions, row comparison and initial verdict to nested fair-path semantics. A feasible failing initial state takes priority over another initial state with no fair continuation.
+* **Auditing the optimized search.** Use [`check_audited_ctl_star`](docs/ctl-star.md#auditing-the-shared-search) for a verdict or `audited_ctl_star_labels` for all states. Both check each existential row against the serial kernel before reuse. This catches errors that an enclosing formula could mask. A disagreement makes the verdict inconclusive.
+
+The [proof map and benchmarks](verification/BRANCHING.md) explain the assumptions on graph construction, pure predicates, storage and batch adapters. The optimized shared search itself remains outside the proof. On completed graphs without fairness assumptions, [the CTL embedding](verification/BranchLink.lean) preserves truth at every state.
 
 ## Working with this fork
 

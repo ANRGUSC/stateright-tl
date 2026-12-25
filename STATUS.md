@@ -12,6 +12,14 @@ Upstream moved properties and fairness from `Model` into `Specification`, and ch
 * `tests/upstream.rs` compares `always_reachable`, `eventually` and `leads_to` in BFS, DFS and the exact graph on 5,000 random models, with weak and strong fairness. They agree.
 * The handler and ring integrations pass against their pinned protocol sources.
 
+## Partly explored models
+
+`Partial::explore` keeps what was explored when a limit or the boundary cuts something off, and looks for violations there. It is a separate type whose checks can not return `Verified`. [The guide](docs/temporal/partial.md) says why its findings hold for the whole model, and what it misses. `Graph` and the kernel are unchanged.
+
+## Violations in groups
+
+Five functions on `Graph` report more than the first violation, grouped by a rule of the caller. For invariants, steps and deadlocks the list is complete. For LTL `sample_violations` is an overview that can miss groups, and `all_violations` goes on with the verified checker until no violation is outside the groups found. [The guide](docs/temporal/violations.md) has the semantics, costs and tests. `Graph::check` and the kernel are unchanged. The parallel search was split into functions for this, with the same results.
+
 ## Upstream sync through 82a0b94
 
 The default branch `temporal` incorporates upstream fairness, leads-to and always-reachable checks. The `temporal-rebased` branch now mirrors it. Earlier measurements below refer to the indicated commits.
@@ -67,7 +75,7 @@ cargo run --features temporal --example wireless
 python3 validation/evidence.py
 ```
 
-Use temporal::Graph::explore with Mode::Terminal or Mode::Tlc. Graph::properties reuses existing Property::eventually definitions. **Legacy spawn_bfs, spawn_dfs, on-demand search and simulation retain their original limitations.** Do not interpret an empty legacy discovery map as an exhaustive temporal result. The new graph constructor rejects truncation, including within_boundary cuts. A separate verify entry point returns a scoped report.
+Use temporal::Graph::explore with Mode::Terminal or Mode::Tlc. Graph::properties takes the Specification that the ordinary checkers use. **BfsChecker, DfsChecker, Simulator and Explorer retain their original limitations.** Read Report::verdict, and do not interpret an empty discovery map as an exhaustive temporal result. The new graph constructor rejects truncation, including within_boundary cuts. A separate verify entry point returns a scoped report.
 
 The branch contains docs/temporal/{audit,semantics,algorithms,guide,evidence}.md, validation/README.md, integration/handlers/README.md, tests and raw result tables. The numbered stages below summarize the commit history.
 

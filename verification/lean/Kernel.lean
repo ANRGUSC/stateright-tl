@@ -20,6 +20,117 @@ set_option maxRecDepth 2048
 
 namespace kernel
 
+/-- [kernel::ctl_step::Update]
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 5:0-9:1
+    Visibility: public -/
+@[discriminant isize]
+inductive ctl_step.Update where
+| Skip : ctl_step.Update
+| Wait : Std.Usize → ctl_step.Update
+| Push : Std.Usize → ctl_step.Update
+
+/-- [kernel::ctl_step::threshold]:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 11:0-13:1
+    Visibility: public -/
+def ctl_step.threshold
+  (all : Bool) (degree : Std.Usize) : Result Std.Usize := do
+  if all
+  then ok degree
+  else ok 1#usize
+
+/-- [kernel::ctl_step::tick]:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 15:0-25:1
+    Visibility: public -/
+def ctl_step.tick
+  (marked : Bool) (allowed : Bool) (needed : Std.Usize) (discovery : Std.Usize)
+  :
+  Result ctl_step.Update
+  := do
+  if marked
+  then ok ctl_step.Update.Skip
+  else
+    if allowed
+    then
+      let remaining ← needed - 1#usize
+      if remaining = 0#usize
+      then let i ← discovery + 1#usize
+           ok (ctl_step.Update.Push i)
+      else ok (ctl_step.Update.Wait remaining)
+    else ok ctl_step.Update.Skip
+
+/-- Trait declaration: [kernel::ctl_step::Storage]
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 29:0-36:1
+    Visibility: public -/
+structure ctl_step.Storage (Self : Type _) where
+  pop : Self → Result (Bool × Self)
+  poll : Self → Result (Bool × Self)
+  predecessor : Self → Result ((Option Std.Usize) × Self)
+  read : Self → Std.Usize → Result (Bool × Bool × Std.Usize × Std.Usize)
+  wait : Self → Std.Usize → Std.Usize → Result Self
+  push : Self → Std.Usize → Std.Usize → Result Self
+
+/-- [kernel::ctl_step::scan]: loop 0:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 39:4-46:5 -/
+@[rust_loop]
+def ctl_step.scan_loop
+  {S : Type _} (StorageInst : ctl_step.Storage S) (storage : S) :
+  Result S
+  := do
+  let (o, storage1) ← StorageInst.predecessor storage
+  match o with
+  | none => ok storage1
+  | some pred =>
+    let (marked, allowed, needed, discovery) ← StorageInst.read storage1 pred
+    let u ← ctl_step.tick marked allowed needed discovery
+    match u with
+    | ctl_step.Update.Skip => ctl_step.scan_loop StorageInst storage1
+    | ctl_step.Update.Wait left =>
+      let storage2 ← StorageInst.wait storage1 pred left
+      ctl_step.scan_loop StorageInst storage2
+    | ctl_step.Update.Push order =>
+      let storage2 ← StorageInst.push storage1 pred order
+      ctl_step.scan_loop StorageInst storage2
+partial_fixpoint
+
+/-- [kernel::ctl_step::scan]:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 38:0-47:1 -/
+@[reducible]
+def ctl_step.scan
+  {S : Type _} (StorageInst : ctl_step.Storage S) (storage : S) :
+  Result S
+  := do
+  ctl_step.scan_loop StorageInst storage
+
+/-- [kernel::ctl_step::drive]: loop 0:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 50:4-57:1
+    Visibility: public -/
+@[rust_loop]
+def ctl_step.drive_loop
+  {S : Type _} (StorageInst : ctl_step.Storage S) (storage : S) :
+  Result (Bool × S)
+  := do
+  let (b, storage1) ← StorageInst.pop storage
+  if b
+  then
+    let (b1, storage2) ← StorageInst.poll storage1
+    if b1
+    then
+      let storage3 ← ctl_step.scan StorageInst storage2
+      ctl_step.drive_loop StorageInst storage3
+    else ok (false, storage2)
+  else ok (true, storage1)
+partial_fixpoint
+
+/-- [kernel::ctl_step::drive]:
+    Source: 'src/../../../src/temporal/ctl_step.rs', lines 49:0-57:1
+    Visibility: public -/
+@[reducible]
+def ctl_step.drive
+  {S : Type _} (StorageInst : ctl_step.Storage S) (storage : S) :
+  Result (Bool × S)
+  := do
+  ctl_step.drive_loop StorageInst storage
+
 /-- [kernel::kernel::CAP]
     Source: 'src/../../../src/temporal/kernel.rs', lines 15:0-15:33 -/
 @[global_simps, irreducible] def kernel.CAP : Std.Usize := 4000000000#usize
@@ -3525,5 +3636,202 @@ def kernel.check
     | kernel.Outcome.Stopped => ok (kernel.Outcome.Stopped, poll1)
     | kernel.Outcome.Internal => ok (kernel.Outcome.Internal, poll1)
   else kernel.refute PollInst g fair f lim poll
+
+/-- [kernel::roots::Answer]
+    Source: 'src/../../../src/temporal/roots.rs', lines 3:0-7:1
+    Visibility: public -/
+@[discriminant isize]
+inductive roots.Answer where
+| Pass : roots.Answer
+| Fail : Std.Usize → roots.Answer
+| Missing : roots.Answer
+
+/-- [kernel::roots::decide]: loop 0:
+    Source: 'src/../../../src/temporal/roots.rs', lines 12:4-26:1
+    Visibility: public -/
+@[rust_loop]
+def roots.decide_loop
+  (initial : alloc.vec.Vec Std.Usize) (labels : alloc.vec.Vec Bool)
+  (feasible : alloc.vec.Vec Bool) (missing : Bool) (j : Std.Usize) :
+  Result roots.Answer
+  := do
+  let i := alloc.vec.Vec.len initial
+  if j < i
+  then
+    let s ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        initial j
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) feasible
+        s
+    if b
+    then
+      let b1 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) labels
+          s
+      if b1
+      then
+        let j1 ← j + 1#usize
+        roots.decide_loop initial labels feasible missing j1
+      else ok (roots.Answer.Fail s)
+    else
+      let j1 ← j + 1#usize
+      roots.decide_loop initial labels feasible true j1
+  else if missing
+       then ok roots.Answer.Missing
+       else ok roots.Answer.Pass
+partial_fixpoint
+
+/-- [kernel::roots::decide]:
+    Source: 'src/../../../src/temporal/roots.rs', lines 9:0-26:1
+    Visibility: public -/
+@[reducible]
+def roots.decide
+  (initial : alloc.vec.Vec Std.Usize) (labels : alloc.vec.Vec Bool)
+  (feasible : alloc.vec.Vec Bool) :
+  Result roots.Answer
+  := do
+  roots.decide_loop initial labels feasible false 0#usize
+
+/-- [kernel::shared_step::agrees]: loop 0:
+    Source: 'src/../../../src/temporal/shared_step.rs', lines 8:4-15:1
+    Visibility: public -/
+@[rust_loop]
+def shared_step.agrees_loop
+  (shared : alloc.vec.Vec Bool) (reference : alloc.vec.Vec Bool)
+  (i : Std.Usize) :
+  Result Bool
+  := do
+  let i1 := alloc.vec.Vec.len shared
+  if i < i1
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) shared i
+    let b1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
+        reference i
+    if b != b1
+    then ok false
+    else let i2 ← i + 1#usize
+         shared_step.agrees_loop shared reference i2
+  else ok true
+partial_fixpoint
+
+/-- [kernel::shared_step::agrees]:
+    Source: 'src/../../../src/temporal/shared_step.rs', lines 3:0-15:1
+    Visibility: public -/
+def shared_step.agrees
+  (shared : alloc.vec.Vec Bool) (reference : alloc.vec.Vec Bool)
+  (states : Std.Usize) :
+  Result Bool
+  := do
+  let i := alloc.vec.Vec.len shared
+  if i != states
+  then ok false
+  else
+    let i1 := alloc.vec.Vec.len reference
+    if i1 != states
+    then ok false
+    else shared_step.agrees_loop shared reference 0#usize
+
+/-- [kernel::star_step::Request]
+    Source: 'src/../../../src/temporal/star_step.rs', lines 6:0-10:1
+    Visibility: public -/
+@[discriminant isize]
+inductive star_step.Request where
+| Search : star_step.Request
+| Residual : star_step.Request
+| Replay : kernel.Trace → star_step.Request
+
+/-- [kernel::star_step::Reply]
+    Source: 'src/../../../src/temporal/star_step.rs', lines 12:0-19:1
+    Visibility: public -/
+@[discriminant isize]
+inductive star_step.Reply where
+| Finish : star_step.Reply
+| Found : kernel.Trace → star_step.Reply
+| BadWitness : star_step.Reply
+| MissingWitness : star_step.Reply
+| Stopped : star_step.Reply
+| Internal : star_step.Reply
+
+/-- [kernel::star_step::step]:
+    Source: 'src/../../../src/temporal/star_step.rs', lines 23:0-52:1
+    Visibility: public -/
+def star_step.step
+  {P : Type _} (kernelPollInst : kernel.Poll P) (g : kernel.Graph)
+  (fair : alloc.vec.Vec kernel.Class) (negated : kernel.Formula)
+  (lim : kernel.Limits) (poll : P) (request : star_step.Request) :
+  Result (star_step.Reply × P)
+  := do
+  match request with
+  | star_step.Request.Search =>
+    let (o, poll1) ← kernel.refute kernelPollInst g fair negated lim poll
+    match o with
+    | kernel.Outcome.Verified => ok (star_step.Reply.Finish, poll1)
+    | kernel.Outcome.Violated t => ok (star_step.Reply.Found t, poll1)
+    | kernel.Outcome.Infeasible => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Invalid => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Stopped => ok (star_step.Reply.Stopped, poll1)
+    | kernel.Outcome.Internal => ok (star_step.Reply.Internal, poll1)
+  | star_step.Request.Residual =>
+    let (o, poll1) ← kernel.refute kernelPollInst g fair negated lim poll
+    match o with
+    | kernel.Outcome.Verified => ok (star_step.Reply.Finish, poll1)
+    | kernel.Outcome.Violated _ => ok (star_step.Reply.MissingWitness, poll1)
+    | kernel.Outcome.Infeasible => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Invalid => ok (star_step.Reply.Internal, poll1)
+    | kernel.Outcome.Stopped => ok (star_step.Reply.Stopped, poll1)
+    | kernel.Outcome.Internal => ok (star_step.Reply.Internal, poll1)
+  | star_step.Request.Replay t =>
+    let b ← kernel.refutes g fair negated t
+    if b
+    then ok (star_step.Reply.Found t, poll)
+    else ok (star_step.Reply.BadWitness, poll)
+
+/-- Trait declaration: [kernel::star_step::Batch]
+    Source: 'src/../../../src/temporal/star_step.rs', lines 55:0-59:1
+    Visibility: public -/
+structure star_step.Batch (Self : Type _) where
+  empty : Self → Result Bool
+  query : Self → Result (star_step.Reply × Self)
+  record : Self → kernel.Trace → Result (Bool × Self)
+
+/-- [kernel::star_step::run]: loop 0:
+    Source: 'src/../../../src/temporal/star_step.rs', lines 64:4-75:1
+    Visibility: public -/
+@[rust_loop]
+def star_step.run_loop
+  {B : Type _} (BatchInst : star_step.Batch B) (batch : B) :
+  Result (star_step.Reply × B)
+  := do
+  let b ← BatchInst.empty batch
+  if b
+  then ok (star_step.Reply.Finish, batch)
+  else
+    let (r, batch1) ← BatchInst.query batch
+    match r with
+    | star_step.Reply.Finish => ok (star_step.Reply.Finish, batch1)
+    | star_step.Reply.Found t =>
+      let (b1, batch2) ← BatchInst.record batch1 t
+      if b1
+      then star_step.run_loop BatchInst batch2
+      else ok (star_step.Reply.Internal, batch2)
+    | star_step.Reply.BadWitness => ok (star_step.Reply.BadWitness, batch1)
+    | star_step.Reply.MissingWitness =>
+      ok (star_step.Reply.MissingWitness, batch1)
+    | star_step.Reply.Stopped => ok (star_step.Reply.Stopped, batch1)
+    | star_step.Reply.Internal => ok (star_step.Reply.Internal, batch1)
+partial_fixpoint
+
+/-- [kernel::star_step::run]:
+    Source: 'src/../../../src/temporal/star_step.rs', lines 63:0-75:1
+    Visibility: public -/
+@[reducible]
+def star_step.run
+  {B : Type _} (BatchInst : star_step.Batch B) (batch : B) :
+  Result (star_step.Reply × B)
+  := do
+  star_step.run_loop BatchInst batch
 
 end kernel

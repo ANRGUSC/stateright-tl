@@ -168,64 +168,66 @@ impl<M: Model> Graph<'_, M> {
     }
 }
 
-/// Every infinite suffix eventually remains in a reachable SCC. Keep full
-/// enabledness (including exits), but only internal edges for each worker.
-/// The original BFS tree supplies prefixes across component boundaries.
-pub(super) fn acceptance(
-    l: &Limits,
-    g: &Live,
-    classes: &[Class],
-    workers: usize,
-) -> Result<Option<Lasso>, Reason> {
-    if workers == 1 {
-        return search(l, g, &Ltl::False, classes);
-    }
-    let n = g.edges.len();
-    let mut seen = vec![false; n];
-    let mut parent = vec![None; n];
-    let mut queue = vec![];
-    for &s in &g.init {
-        seen[s as usize] = true;
-        queue.push(s as usize);
-    }
-    let mut i = 0;
-    while i < queue.len() {
-        l.poll()?;
-        let s = queue[i];
-        for (slot, (t, _)) in g.edges[s].iter().enumerate() {
-            let to = *t as usize;
-            if !seen[to] {
-                seen[to] = true;
-                parent[to] = Some((s as u32, slot as u32));
-                queue.push(to);
+/// The strongly connected components that some state reaches, with the original
+/// breadth first tree, which supplies prefixes across component boundaries.
+struct Components {
+    parent: Vec<Option<(u32, u32)>>,
+    /// The least state of its component, for each state.
+    labels: Vec<usize>,
+    seen: Vec<bool>,
+}
+impl Components {
+    fn new(l: &Limits, g: &Live, workers: usize) -> Result<Self, Reason> {
+        let n = g.edges.len();
+        let mut seen = vec![false; n];
+        let mut parent = vec![None; n];
+        let mut queue = vec![];
+        for &s in &g.init {
+            seen[s as usize] = true;
+            queue.push(s as usize);
+        }
+        let mut i = 0;
+        while i < queue.len() {
+            l.poll()?;
+            let s = queue[i];
+            for (slot, (t, _)) in g.edges[s].iter().enumerate() {
+                let to = *t as usize;
+                if !seen[to] {
+                    seen[to] = true;
+                    parent[to] = Some((s as u32, slot as u32));
+                    queue.push(to);
+                }
             }
+            i += 1;
         }
-        i += 1;
+        drop(queue);
+        let labels = super::parallel::partition(&g.edges, l, workers, &seen)?;
+        Ok(Self {
+            parent,
+            labels,
+            seen,
+        })
     }
-    drop(queue);
-    let labels = super::parallel::partition(&g.edges, l, workers, &seen)?;
-    let mut jobs: Vec<Vec<usize>> = vec![];
-    let mut assignment = vec![usize::MAX; n];
-    let mut local = vec![0u32; n];
-    let mut next = 0;
-    for s in 0..n {
-        l.poll()?;
-        let c = labels[s];
-        if !seen[s] || !g.edges[s].iter().any(|(v, _)| labels[*v as usize] == c) {
-            continue;
-        }
-        if s == c {
-            if next == jobs.len() {
-                jobs.push(vec![]);
-            }
-            assignment[c] = next;
-            next = (next + 1) % workers;
-        }
-        let job = &mut jobs[assignment[c]];
-        local[s] = job.len() as u32;
-        job.push(s);
+    /// A run can stay in the component of this state.
+    fn cyclic(&self, g: &Live, s: usize) -> bool {
+        let c = self.labels[s];
+        self.seen[s]
+            && g.edges[s]
+                .iter()
+                .any(|(v, _)| self.labels[*v as usize] == c)
     }
-    let run = |ids: &[usize]| -> Result<Option<Lasso>, Reason> {
+    /// Search the given components, which must be whole. Keep full enabledness
+    /// (including exits), but only internal edges. `local` is the position in
+    /// `ids`. The result starts in one of the components, not in an initial state.
+    fn search(
+        &self,
+        l: &Limits,
+        g: &Live,
+        classes: &[Class],
+        ids: &[usize],
+        local: &[u32],
+    ) -> Result<Option<Lasso>, Reason> {
+        let labels = &self.labels;
         let mut sub = Live::default();
         let mut slots = Vec::with_capacity(ids.len());
         for &s in ids {
@@ -246,38 +248,75 @@ pub(super) fn acceptance(
             sub.edges.push(row);
             slots.push(order);
         }
-        let Some(w) = search(l, &sub, &Ltl::False, classes)? else {
-            return Ok(None);
-        };
         let lift = |(i, k): (u32, u32)| (ids[i as usize] as u32, slots[i as usize][k as usize]);
-        let mut s = w
-            .prefix
-            .first()
-            .or(w.cycle.first())
-            .copied()
-            .map(lift)
+        Ok(search(l, &sub, &Ltl::False, classes)?.map(|w| Lasso {
+            prefix: w.prefix.into_iter().map(lift).collect(),
+            cycle: w.cycle.into_iter().map(lift).collect(),
+        }))
+    }
+    /// Lead from an initial state to where the run starts.
+    fn approach(&self, l: &Limits, w: Lasso) -> Result<Lasso, Reason> {
+        let first = w.prefix.first().or(w.cycle.first());
+        let mut s = first
             .ok_or_else(|| Reason::Internal("empty SCC walk".into()))?
             .0;
         let mut prefix = vec![];
-        while let Some(edge) = parent[s as usize] {
+        while let Some(edge) = self.parent[s as usize] {
             l.poll()?;
             prefix.push(edge);
             s = edge.0;
         }
         prefix.reverse();
-        prefix.extend(w.prefix.into_iter().map(lift));
-        Ok(Some(Lasso {
+        prefix.extend(w.prefix);
+        Ok(Lasso {
             prefix,
-            cycle: w.cycle.into_iter().map(lift).collect(),
-        }))
-    };
+            cycle: w.cycle,
+        })
+    }
+}
+
+/// Every infinite suffix eventually remains in a reachable SCC, so split these
+/// among workers.
+pub(super) fn acceptance(
+    l: &Limits,
+    g: &Live,
+    classes: &[Class],
+    workers: usize,
+) -> Result<Option<Lasso>, Reason> {
+    if workers == 1 {
+        return search(l, g, &Ltl::False, classes);
+    }
+    let n = g.edges.len();
+    let parts = Components::new(l, g, workers)?;
+    let mut jobs: Vec<Vec<usize>> = vec![];
+    let mut assignment = vec![usize::MAX; n];
+    let mut local = vec![0u32; n];
+    let mut next = 0;
+    #[allow(clippy::needless_range_loop)]
+    for s in 0..n {
+        l.poll()?;
+        if !parts.cyclic(g, s) {
+            continue;
+        }
+        let c = parts.labels[s];
+        if s == c {
+            if next == jobs.len() {
+                jobs.push(vec![]);
+            }
+            assignment[c] = next;
+            next = (next + 1) % workers;
+        }
+        let job = &mut jobs[assignment[c]];
+        local[s] = job.len() as u32;
+        job.push(s);
+    }
+    let (parts, local) = (&parts, &local);
     std::thread::scope(|scope| {
         let mut handles = vec![];
         for ids in &jobs {
-            let solve = &run;
             handles.push(
                 std::thread::Builder::new()
-                    .spawn_scoped(scope, move || solve(ids))
+                    .spawn_scoped(scope, move || parts.search(l, g, classes, ids, local))
                     .map_err(|e| Reason::Internal(e.to_string()))?,
             );
         }
@@ -290,6 +329,67 @@ pub(super) fn acceptance(
             result = result.or(candidate);
         }
         l.poll()?;
-        Ok(result)
+        result.map(|w| parts.approach(l, w)).transpose()
     })
+}
+
+/// One accepting run for each component that has any, in the order of their
+/// least states. The order does not depend on scheduling.
+pub(super) fn each_component(
+    l: &Limits,
+    g: &Live,
+    classes: &[Class],
+    workers: usize,
+    found: &mut dyn FnMut(Lasso) -> Result<(), Reason>,
+) -> Result<(), Reason> {
+    let n = g.edges.len();
+    let parts = Components::new(l, g, workers)?;
+    // Components as slices of one array.
+    let mut order: Vec<usize> = (0..n).filter(|&s| parts.cyclic(g, s)).collect();
+    order.sort_by_key(|&s| parts.labels[s]);
+    let jobs: Vec<&[usize]> = order
+        .chunk_by(|&a, &b| parts.labels[a] == parts.labels[b])
+        .collect();
+    let mut local = vec![0u32; n];
+    for job in &jobs {
+        l.poll()?;
+        for (i, &s) in job.iter().enumerate() {
+            local[s] = i as u32;
+        }
+    }
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let work = || -> Result<Vec<(usize, Lasso)>, Reason> {
+        let mut own = vec![];
+        loop {
+            let i = next.fetch_add(1, Ordering::Relaxed);
+            let Some(ids) = jobs.get(i) else {
+                return Ok(own);
+            };
+            if let Some(w) = parts.search(l, g, classes, ids, &local)? {
+                own.push((i, w));
+            }
+        }
+    };
+    let mut all = std::thread::scope(|scope| {
+        let mut handles = vec![];
+        for _ in 1..workers.min(jobs.len()) {
+            handles.push(
+                std::thread::Builder::new()
+                    .spawn_scoped(scope, work)
+                    .map_err(|e| Reason::Internal(e.to_string()))?,
+            );
+        }
+        let mut all = work()?;
+        for h in handles {
+            let own = h.join();
+            all.extend(own.map_err(|_| Reason::Internal("acceptance worker panicked".into()))??);
+        }
+        Ok::<_, Reason>(all)
+    })?;
+    all.sort_unstable_by_key(|&(i, _)| i);
+    for (_, w) in all {
+        l.poll()?;
+        found(parts.approach(l, w)?)?;
+    }
+    Ok(())
 }

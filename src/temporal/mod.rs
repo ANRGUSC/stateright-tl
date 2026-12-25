@@ -312,6 +312,9 @@ mod basic;
 pub use basic::*;
 mod ctl;
 pub use ctl::Ctl;
+mod ctl_cert;
+pub use ctl_cert::{CtlCertificate, CtlEvidence, CtlProblem};
+mod ctl_step;
 
 mod fair;
 // The kernel is written in the subset of Rust that Aeneas translates, so
@@ -332,12 +335,24 @@ mod kernel;
 mod kernel_tests;
 mod lower;
 mod replay;
+#[allow(clippy::ptr_arg)]
+mod roots;
+#[allow(clippy::ptr_arg)]
+mod shared_step;
+#[allow(clippy::ptr_arg)]
+mod star_step;
 pub use fair::Fairness;
 mod ltl;
 pub use ltl::Formula;
+mod partial;
+pub use partial::Partial;
 mod product;
 pub use product::Assuming;
+mod exclude;
 mod refinement;
+pub use exclude::Rule;
+mod violations;
+pub use violations::{Coverage, Group, Step, Violations};
 
 /// Scope is a user declaration, never inferred from Rust code.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -397,4 +412,4 @@ pub use inclusion::{Inclusion, TraceLanguage};
 mod symmetry;
 pub use symmetry::Symmetry;
 mod ctl_star;
-pub use ctl_star::{CtlStar, PathWitness};
+pub use ctl_star::{CtlStar, CtlStarCertificate, PathWitness};

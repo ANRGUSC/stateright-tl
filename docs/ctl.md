@@ -68,3 +68,63 @@ completed edges, time is O(k(n + m)) plus predicate cost and auxiliary space
 is O(kn + m). The graph's deadline and cancellation token are checked during
 evaluation. Graph storage limits cover exploration. The extra labeling
 space must fit in memory. CTL uses no LTL product budget.
+
+## Checking a CTL result independently
+
+For a branching claim, a single path may leave other required branches
+unexamined. Use `ctl_certificate` to export truth labels for every distinct
+subformula, including a rank for each until calculation. The following
+example checks whether all initial states can eventually reach state 1.
+
+```rust
+use stateright::{Model, temporal::{Ctl, CtlCertificate, Graph, Reason}};
+
+fn checked<M: Model<State = u8>>(g: &Graph<M>) -> Result<bool, Reason> {
+    let f = Ctl::state("healthy", |&s| s == 1).ef();
+    let bytes = serde_json::to_vec(&g.ctl_certificate(&f)?).unwrap();
+
+    // A separate process can reconstruct the problem from its own model.
+    let problem = g.ctl_problem(&f)?;
+    let evidence: CtlCertificate = serde_json::from_slice(&bytes).unwrap();
+    problem.satisfies(&evidence)
+}
+```
+
+`Ok(false)` means a valid certificate establishes a violation. Invalid
+evidence returns an error. `problem.validate(&evidence)` returns the checked
+root labels in graph order. The problem is also serializable. When reviewing
+someone else's result, independently establish that the completed graph,
+roots, formula and atomic tables match the intended query. Generating the
+problem evaluates atomic closures again. They must be pure and total.
+
+The Rust validator scans forward edges. For EU every included non-goal
+state must satisfy the guard and have an included successor of smaller
+rank. For AU every successor must meet this condition. Strict descent
+rules out cycles that justify themselves. The validator also checks that
+no goal or eligible predecessor was omitted. EG and AG certificates rank
+the complementary until problem. Validation costs O(k(n + m)).
+
+For small problems, `problem.lean_source(&evidence)` produces a Lean
+module that checks the ranks, independently recomputes the labels of
+each subformula and proves the result at the initial states. Run the
+example from the repository root with the Lean toolchain specified in
+`verification/lean/lean-toolchain`.
+
+```sh
+cargo run --features temporal --example ctl_certificate > Instance.lean
+cd verification
+lean -o BranchCTL.olean BranchCTL.lean
+LEAN_PATH=. lean ../Instance.lean
+```
+
+The theorem concerns the printed tables under CTL fixed-point semantics.
+A separate [Rust correspondence theorem](../verification/CTLBridge.lean)
+covers the translated until loop under storage and polling contracts.
+Graph construction and predicate translation remain trusted. Lean's bounded iteration may
+require substantially more resources than the local rank checks.
+
+For a second search on a small graph, embed a CTL query using
+`let star = f.as_ctl_star()?;` and compare `g.ctl_labels(&f)?` with
+`g.kernel_ctl_star_labels(&star, &[])?`. The embedding assumes no fairness
+and a completed graph. It preserves DAG sharing. The CTL* depth and product
+limits apply to the second search. See the [proof map](../verification/BRANCHING.md).

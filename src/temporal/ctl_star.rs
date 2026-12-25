@@ -96,6 +96,17 @@ pub struct PathWitness {
     pub from: usize,
 }
 
+/// Replayable evidence for nested CTL* on a supplied completed graph.
+/// Rows follow the depth-first order of distinct quantified subformulas.
+/// Keep the formula's sharing structure when validating the evidence.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CtlStarCertificate {
+    pub labels: Vec<bool>,
+    pub feasible: Vec<bool>,
+    pub rows: Vec<Vec<Trace>>,
+}
+
 struct Step {
     to: u32,
     slot: u32,
@@ -120,9 +131,17 @@ struct Product {
 /// Fairness classes evaluated on the full graph. Absent without fairness.
 type Assumptions = Option<(Live, Vec<Class>)>;
 
+enum Search {
+    Shared,
+    Kernel(lower::Tables),
+    Audited(lower::Tables),
+}
+
 struct Evaluator<'a, 'm, M: Model> {
     graph: &'a Graph<'m, M>,
     fair: Assumptions,
+    search: Search,
+    evidence: lower::Evidence,
     labels: HashMap<*const Expr<M::State>, Labels>,
     paths: HashMap<*const Expr<M::State>, Letter>,
 }
@@ -130,6 +149,8 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
     fn new(graph: &'a Graph<'m, M>, fs: &[Fairness<M::State, M::Action>]) -> Result<Self, Reason> {
         Ok(Self {
             graph,
+            search: Search::Shared,
+            evidence: lower::Evidence::Ignore,
             fair: if fs.is_empty() {
                 None
             } else {
@@ -139,6 +160,36 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
             paths: HashMap::new(),
         })
     }
+    fn audited(
+        graph: &'a Graph<'m, M>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Self, Reason> {
+        let mut ev = Self::new(graph, fs)?;
+        ev.search = Search::Audited(graph.fair_tables(fs)?);
+        Ok(ev)
+    }
+
+    // Finish the comparison before this row can be cached or substituted into
+    // an enclosing path. Nested errors can disappear in the root formula.
+    fn quantify(&mut self, path: Letter) -> Result<Vec<bool>, Reason> {
+        let g = self.graph;
+        match &mut self.search {
+            Search::Shared => g.existential_labels(path, &self.fair),
+            Search::Kernel(t) => g.kernel_exists(t, &path, &mut self.evidence),
+            Search::Audited(t) => {
+                let row = g.existential_labels(path.clone(), &self.fair)?;
+                let reference = g.kernel_exists(t, &path, &mut self.evidence)?;
+                if !shared_step::agrees(&row, &reference, g.states.len()) {
+                    return Err(Reason::Internal(
+                        "CTL* shared/kernel row disagreement".into(),
+                    ));
+                }
+                g.limits.poll()?;
+                Ok(row)
+            }
+        }
+    }
+
     fn witness(
         &mut self,
         path: &CtlStar<M::State>,
@@ -200,7 +251,7 @@ impl<'a, 'm, M: Model> Evaluator<'a, 'm, M> {
             }
             Exists(p) => {
                 let path = self.path(p, d + 1)?;
-                self.graph.existential_labels(path, &self.fair)?
+                self.quantify(path)?
             }
             _ => return Err(Reason::Invalid("unquantified CTL* path formula".into())),
         };
@@ -294,7 +345,149 @@ impl<M: Model> Graph<'_, M> {
         let mut ev = Evaluator::new(self, fs)?;
         let result = ev.state(f, 0)?;
         drop(ev);
+        self.limits.poll()?;
         Ok(Rc::unwrap_or_clone(result))
+    }
+
+    /// Run the shared product and check every existential label row against
+    /// the serial kernel before using it, including nested quantifiers.
+    /// Returns local truth values even where fairness is infeasible.
+    /// Both backends must finish. Each search has its own product budget.
+    /// Fairness predicates are evaluated independently and must be pure.
+    pub fn audited_ctl_star_labels(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Vec<bool>, Reason> {
+        let mut ev = Evaluator::audited(self, fs)?;
+        let labels = ev.state(f, 0)?;
+        drop(ev);
+        self.limits.poll()?;
+        Ok(Rc::unwrap_or_clone(labels))
+    }
+
+    /// Cross-check the shared product on every query and, with fairness,
+    /// check feasibility at every vertex too. Disagreement is inconclusive.
+    /// A violation identifies a failing root only. This opt-in audit shares
+    /// the formula traversal and atomic predicates across the two searches.
+    pub fn check_audited_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        let run = || {
+            let mut ev = Evaluator::audited(self, fs)?;
+            let labels = ev.state(f, 0)?;
+            let feasible = if fs.is_empty() {
+                vec![true; self.states.len()]
+            } else {
+                ev.quantify(Letter::constant(true))?
+            };
+            self.limits.poll()?;
+            Ok(self.kernel_verdict(&labels, &feasible))
+        };
+        run().unwrap_or_else(Verdict::Inconclusive)
+    }
+
+    /// Recompute each existential subquery through the Lean-verified LTL
+    /// kernel, batching negative roots. Useful for independent checks of the shared
+    /// product on small models. The Rust reduction itself is not verified.
+    /// Like [Self::fair_ctl_star_labels], these are local truth values, even
+    /// at states without fair continuations. Limits apply per kernel call.
+    pub fn kernel_ctl_star_labels(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<Vec<bool>, Reason> {
+        let mut ev = Evaluator::new(self, &[])?;
+        ev.search = Search::Kernel(self.fair_tables(fs)?);
+        let result = ev.state(f, 0)?;
+        drop(ev);
+        self.limits.poll()?;
+        Ok(Rc::unwrap_or_clone(result))
+    }
+
+    /// Check initial states with the LTL kernel backend.
+    /// A violation identifies a failing root only. As in
+    /// [Self::check_fair_ctl_star], a feasible failure takes precedence over
+    /// a different initial state without a fair path.
+    pub fn check_kernel_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        match self.kernel_rows(f, fs, lower::Evidence::Ignore) {
+            Ok((labels, feasible, _)) => self.kernel_verdict(&labels, &feasible),
+            Err(e) => Verdict::Inconclusive(e),
+        }
+    }
+
+    /// Record one fair lasso per positive root per existential subquery.
+    /// The final row covers feasibility when fairness assumptions are present.
+    /// Each lasso starts at its own local state, possibly a noninitial one.
+    pub fn ctl_star_certificate(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Result<CtlStarCertificate, Reason> {
+        let mode = lower::Evidence::Collect(Vec::new());
+        let (labels, feasible, evidence) = self.kernel_rows(f, fs, mode)?;
+        let lower::Evidence::Collect(rows) = evidence else {
+            unreachable!()
+        };
+        Ok(CtlStarCertificate {
+            labels: Rc::unwrap_or_clone(labels),
+            feasible,
+            rows,
+        })
+    }
+
+    /// Validate against the caller's own graph, formula DAG and assumptions.
+    /// Replay positive traces and re-search remaining roots for each row.
+    /// Returns an error on malformed evidence or resource limits. A validated
+    /// violation identifies an initial state rather than a single path.
+    pub fn validate_ctl_star(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+        cert: CtlStarCertificate,
+    ) -> Result<Verdict, Reason> {
+        let mode = lower::Evidence::Replay(cert.rows.into_iter());
+        let (labels, feasible, evidence) = self.kernel_rows(f, fs, mode)?;
+        if !matches!(evidence, lower::Evidence::Replay(rows) if rows.len() == 0)
+            || *labels != cert.labels
+            || feasible != cert.feasible
+        {
+            return Err(Reason::Invalid("inconsistent CTL* certificate".into()));
+        }
+        Ok(self.kernel_verdict(&labels, &feasible))
+    }
+
+    fn kernel_rows(
+        &self,
+        f: &CtlStar<M::State>,
+        fs: &[Fairness<M::State, M::Action>],
+        evidence: lower::Evidence,
+    ) -> Result<(Labels, Vec<bool>, lower::Evidence), Reason> {
+        let mut ev = Evaluator::new(self, &[])?;
+        ev.search = Search::Kernel(self.fair_tables(fs)?);
+        ev.evidence = evidence;
+        let labels = ev.state(f, 0)?;
+        let feasible = if fs.is_empty() {
+            vec![true; self.states.len()]
+        } else {
+            ev.quantify(Letter::constant(true))?
+        };
+        self.limits.poll()?;
+        Ok((labels, feasible, ev.evidence))
+    }
+
+    fn kernel_verdict(&self, labels: &Vec<bool>, feasible: &Vec<bool>) -> Verdict {
+        match roots::decide(&self.roots, labels, feasible) {
+            roots::Answer::Pass => Verdict::Verified,
+            roots::Answer::Fail(i) => Verdict::Violated(self.path(i)),
+            roots::Answer::Missing => Verdict::Inconclusive(Reason::NoFairBehavior),
+        }
     }
 
     /// Check all initial states without fairness. A violation identifies a
@@ -633,6 +826,21 @@ impl Product {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shared_gate_checks_every_bit_and_both_lengths() {
+        let row = vec![false, true, false];
+        for n in 0..=4 {
+            for mask in 0..(1 << n) {
+                let other = (0..n).map(|i| mask & (1 << i) != 0).collect();
+                for states in 0..=4 {
+                    let expected = row == other && row.len() == states;
+                    assert_eq!(shared_step::agrees(&row, &other, states), expected);
+                    assert_eq!(shared_step::agrees(&other, &row, states), expected);
+                }
+            }
+        }
+    }
 
     #[test]
     fn limits_do_not_hide_a_violation_but_failed_evidence_does() {

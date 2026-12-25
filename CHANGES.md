@@ -4,6 +4,13 @@
 
 ### Temporal checker (this fork)
 
+- Add `temporal::Partial`, which finds violations in a model that is explored
+  only in part, and never verifies. See `docs/temporal/partial.md`.
+- Add `temporal::Graph::invariant_violations`, `step_violations`,
+  `deadlock_violations` and `sample_violations`, which go on after the first
+  violation and group what they find. See `docs/temporal/violations.md`.
+- Add `temporal::Graph::all_violations`, which finds every group of violations of
+  an LTL property and proves the list complete, for rules given as a `Rule`.
 - Decide `temporal::Graph::check`, `Assuming::check`, `fair_eventually` and fair
   progress properties with a kernel proved correct in Lean. See
   `docs/temporal/verified.md`.
@@ -11,7 +18,12 @@
   search. A predicate that panics on some reachable state now panics even if the
   formula would not have needed it there.
 - `Graph::properties` takes a `Specification`, because a `Model` no longer
-  declares properties. The `predicates` field of `Graph::evidence` is always empty for the same reason.
+  declares properties. The `predicates` field of `Graph::evidence` is always
+  empty for the same reason.
+- The crate root now has a type `Verdict` of its own. With both
+  `use stateright::*` and `use stateright::temporal::*`, the name is ambiguous
+  and does not compile. Import the one you mean, for instance
+  `use stateright::temporal::Verdict`. See the table in `docs/temporal/guide.md`.
 
 ### Specifications and model checking
 
