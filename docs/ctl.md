@@ -118,8 +118,9 @@ LEAN_PATH=. lean ../Instance.lean
 ```
 
 The theorem concerns the printed tables under CTL fixed-point semantics.
-It leaves graph construction, predicate translation, and the Rust
-worklist implementation outside the proof. Lean's bounded iteration may
+A separate [Rust correspondence theorem](../verification/CTLBridge.lean)
+covers the translated until loop under storage and polling contracts.
+Graph construction and predicate translation remain trusted. Lean's bounded iteration may
 require substantially more resources than the local rank checks.
 
 For a second search on a small graph, embed a CTL query using

@@ -24,81 +24,28 @@
                 <pre id="trace-prefix" style="white-space:pre-wrap"></pre>
                 <pre id="trace-cycle" style="white-space:pre-wrap;border-left:4px solid #c77512;padding-left:6px"></pre>
             </details>
-            <div class="heading-with-controls">
-            <h2>Status</h2>
-            <button type="submit" onclick="runToCompletion()">Run to completion</button>
-            </div>
-            <ul data-bind="with: status">
-                <li>
-                    <label>Model:</label>
-                    <span data-bind="text: model">MODEL</span>
-                </li>
-                <li>
-                    <label>States:</label>
-                    <span data-bind="text: stateCount">STATE COUNT</span>
-                </li>
-                <li>
-                    <label>Unique States:</label>
-                    <span data-bind="text: uniqueStateCount">UNIQUE STATE COUNT</span>
-                </li>
-                <li>
-                    <label>Max Depth:</label>
-                    <span data-bind="text: maxDepth">MAX DEPTH</span>
-                </li>
-                <li>
-                    <label>Progress:</label>
-                    <span data-bind="text: progress,
-                                     attr: {title: 'Recent path: ' + recentPath}">PROGRESS</span>
-                </li>
-            </ul>
+            <h2>Model</h2>
+            <p data-bind="text: model"></p>
 
-            <div class="heading-with-controls">
-                <h2>Properties</h2>
-                <label>
-                    <input type="checkbox" data-bind="checked: showCurrentStateProperties" />
-                    Current state?
-                </label>
-                <label>
-                    <input type="checkbox" data-bind="checked: showPerStateProperties" />
-                    Per-state?
-                </label>
-            </div>
-
-            <h3>Global</h3>
-            <ul data-bind="foreach: {
-                                                data: status().properties,
-                                                as: 'p',
-                                                noChildContext: true,
-                                              }">
-                <li>
-                    <!-- ko if: p.discoveryPath -->
-                        <b data-bind="text: p.summary">SUMMARY</b>
-                        <a class="font-code" href="#"
-                           data-bind="attr: {href: '#/steps/' + p.discoveryPath},
-                                      text: p.expectation + ' ' + p.name">PROPERTY</a>
-                    <!-- /ko -->
-                    <!-- ko if: !p.discoveryPath -->
-                        <b data-bind="text: p.summary">SUMMARY</b>
-                        <span class="font-code"
-                              data-bind="text: p.expectation + ' ' + p.name">PROPERTY</span>
-                    <!-- /ko -->
-                </li>
-            </ul>
-
-            <!-- ko if: showCurrentStateProperties -->
-            <h3>Current state</h3>
-            <ul data-bind="foreach: {
-                                                data: selectedStep().properties,
-                                                as: 'p',
-                                                noChildContext: true,
-                                              }">
-                <li>
-                    <b data-bind="text: p.icon + ' ' + p.summary">SUMMARY</b>
-                    <span class="font-code"
-                          data-bind="text: p.expectation + ' ' + p.name">PROPERTY</span>
-                </li>
-            </ul>
-            <!-- /ko -->
+            <section data-bind="with: check">
+                <h2>Check Results</h2>
+                <strong data-bind="text: status"></strong>
+                <div>
+                    <span data-bind="text: states.toLocaleString()"></span> states,
+                    <span data-bind="visible: unique !== null, text: unique === null ? '' : unique.toLocaleString() + ' unique,'"></span>
+                    depth <span data-bind="text: depth"></span>
+                </div>
+                <ul data-bind="foreach: properties">
+                    <li>
+                        <span data-bind="text: name"></span> —
+                        <strong data-bind="text: verdict"></strong>
+                        <a data-bind="visible: path, attr: {href: '#/steps/' + path},
+                                      text: verdict === 'Violated' ? 'Counterexample' : 'Example'"></a>
+                        <!-- The numbered list starts with Pre-init, then state index 0. -->
+                        <span data-bind="text: loopStart === null ? '' : 'Cycle starts at step ' + (loopStart + 2)"></span>
+                    </li>
+                </ul>
+            </section>
 
             <h2>Path of Actions</h2>
             <ol class="path-list" data-bind="foreach: farthestStep().pathSteps()">
@@ -110,7 +57,7 @@
                                     'is-same-state': $data != $root.selectedStep()
                                                   && $root.isSameStateAsSelected($data)
                                   },
-                                  text: ($root.showPerStateProperties() ? $data.icons + ' ' : '') + $data.action">PREV</a>
+                                  text: $data.action">PREV</a>
                 </li>
             </ol>
 
@@ -126,7 +73,7 @@
                                     'is-ignored': $data.isIgnored,
                                     'is-same-state': $root.isSameStateAsSelected($data),
                                   },
-                                  text: ($root.showPerStateProperties() ? $data.icons + ' ' : '') + $data.action">NEXT</a>
+                                  text: $data.action">NEXT</a>
                 </li>
             </ul>
         </nav>
@@ -142,6 +89,12 @@
                     Compact?
                 </label>
             </div>
+            <section data-bind="visible: selectedStep().properties.length">
+                <h2>State Verdicts</h2>
+                <ul data-bind="foreach: selectedStep().properties">
+                    <li><span data-bind="text: name"></span> — <strong data-bind="text: verdict"></strong></li>
+                </ul>
+            </section>
             <div class="color-dark font-code hscroll margin-bottom-small padding-small rounded"
                  data-bind="html: selectedStep().svg, visible: selectedStep().svg">SVG</div>
             <div class="font-code font-small color-dark margin-bottom-small padding-small rounded"

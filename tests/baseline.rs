@@ -1,11 +1,11 @@
 //! Exercise upstream's cycle-aware search through the default API.
 mod common;
-use common::Net;
-use stateright::{Checker, Model};
+use common::{HIT, Net};
+use stateright::{BfsChecker, DfsChecker, Model, Verdict};
 
 fn check_avoiding_paths(n: Net, expected: &[u8], loop_start: Option<usize>) {
-    let bfs = n.clone().checker().threads(1).spawn_bfs().join();
-    let dfs = n.checker().threads(1).spawn_dfs().join();
+    let bfs = BfsChecker::default().check(&n, &HIT);
+    let dfs = DfsChecker::default().check(&n, &HIT);
     for path in [bfs.discovery("hit"), dfs.discovery("hit")] {
         let path = path.expect("missing eventuality counterexample");
         assert_eq!(path.loop_start(), loop_start);
@@ -34,11 +34,10 @@ fn unsatisfied_join_in_either_order() {
 #[test]
 fn upstream_limits() {
     let n = Net(vec![0], vec![(0, 1)], Some(1));
-    assert!(n.checker().spawn_bfs().join().discovery("hit").is_some());
+    assert!(n.check(&HIT).discovery("hit").is_some());
     let n = Net(vec![0], vec![(0, 2)], None);
-    n.checker()
-        .target_max_depth(2)
-        .spawn_bfs()
-        .join()
-        .assert_properties();
+    // The violation ends at the depth limit, so it is neither reported nor ruled out.
+    let report = BfsChecker::default().target_max_depth(2).check(&n, &HIT);
+    assert!(report.discovery("hit").is_none());
+    assert_eq!(report.verdict("hit"), Verdict::Unknown);
 }

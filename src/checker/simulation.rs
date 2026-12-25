@@ -1,7 +1,7 @@
 //! Private module for selective re-export.
 
-use crate::checker::{Checker, Discovery, Expectation, Path, falsifies};
-use crate::{CheckerBuilder, CheckerVisitor, Model, Property, fingerprint};
+use crate::checker::{CheckContext, Discovery, Expectation, Path, Run, StopReason, falsifies};
+use crate::{CheckerVisitor, Model, Property, fingerprint};
 use dashmap::DashMap;
 use rand::RngExt;
 use rand::SeedableRng;
@@ -10,9 +10,7 @@ use std::collections::{HashMap, VecDeque};
 use std::hash::Hash;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::thread::{JoinHandle, sleep};
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::EventuallyBits;
 
@@ -78,135 +76,102 @@ where
     }
 }
 
-pub(crate) struct SimulationChecker<M: Model> {
-    // Immutable state.
-    model: Arc<M>,
-    handles: Vec<std::thread::JoinHandle<()>>,
-
-    // Mutable state.
+pub(crate) struct SimulationRun {
     state_count: Arc<AtomicUsize>,
     max_depth: Arc<AtomicUsize>,
     discoveries: Arc<DashMap<&'static str, Discovery>>,
 }
 
-impl<M> SimulationChecker<M>
-where
-    M: Model + Send + Sync + 'static,
-    M::State: Hash + Send + 'static,
-{
-    /// Create a simulation checker.
+impl SimulationRun {
+    /// Start the simulation workers.
     ///
     /// `seed` is the seed for the random selection of actions between states.
     /// It is passed straight through to the first trace on the first thread to allow for
     /// reproducibility. For other threads and traces it is regenerated using a [`StdRng`].
-    pub(crate) fn spawn<C: Chooser<M>>(options: CheckerBuilder<M>, seed: u64, chooser: C) -> Self
+    pub(crate) fn spawn<'s, M, C: Chooser<M>>(
+        workers: &mut super::WorkerGroup<'_, 's>,
+        options: &super::Options<M>,
+        context: &'s CheckContext<'_, '_, M>,
+        seed: u64,
+        chooser: C,
+    ) -> Self
     where
-        M::State: Clone + PartialEq,
+        M: Model + Send + Sync + 's,
+        M::State: Hash + Send + Clone + PartialEq + 's,
         M::Action: Clone + PartialEq,
     {
-        let model = Arc::new(options.model);
         let symmetry = options.symmetry;
         let target_state_count = options.target_state_count;
         let target_max_depth = options.target_max_depth;
-        let visitor = Arc::new(options.visitor);
-        let finish_when = Arc::new(options.finish_when);
-        let properties = Arc::new(model.properties());
+        let visitor = options.visitor.clone();
+        let finish_when = Arc::new(options.finish_when.clone());
 
         let state_count = Arc::new(AtomicUsize::new(0));
         let max_depth = Arc::new(AtomicUsize::new(0));
         let discoveries = Arc::new(DashMap::default());
-        let mut handles = Vec::new();
-
-        let mut thread_seed = seed;
-
-        let shutdown = Arc::new(AtomicBool::new(false));
-        let sd = Arc::clone(&shutdown);
-        if let Some(close_after) = options.timeout {
-            let closing_time = SystemTime::now() + close_after;
-            std::thread::Builder::new()
-                .name("timeout".to_owned())
-                .spawn(move || {
-                    loop {
-                        let now = SystemTime::now();
-                        if closing_time < now {
-                            log::debug!("Reached timeout, triggering shutdown");
-                            sd.store(true, Ordering::Relaxed);
-                        }
-                        if sd.load(Ordering::Relaxed) {
-                            break;
-                        }
-                        sleep(Duration::from_secs(1));
-                    }
-                })
-                .unwrap();
-        }
 
         for t in 0..options.thread_count {
-            let model = Arc::clone(&model);
-            let visitor = Arc::clone(&visitor);
+            let visitor = visitor.clone();
             let finish_when = Arc::clone(&finish_when);
-            let properties = Arc::clone(&properties);
+
             let state_count = Arc::clone(&state_count);
             let max_depth = Arc::clone(&max_depth);
             let discoveries = Arc::clone(&discoveries);
-            let shutdown = Arc::clone(&shutdown);
+
             let chooser = chooser.clone();
-            handles.push(
-                std::thread::Builder::new()
-                    .name(format!("checker-{t}"))
-                    .spawn(move || {
-                        let mut seed = thread_seed;
-                        log::debug!("{t}: Thread started with seed={seed}.");
-                        // FIXME: use a reproducible rng, one that will not change over versions.
-                        let mut rng = StdRng::seed_from_u64(seed);
-                        loop {
-                            if shutdown.load(Ordering::Relaxed) {
-                                log::debug!("{t}: Got shutdown signal.");
-                                break;
-                            }
+            workers.spawn(format!("checker-{t}"), move || {
+                let mut seed = seed.wrapping_add(t as u64);
+                log::debug!("{t}: Thread started with seed={seed}.");
+                // FIXME: use a reproducible rng, one that will not change over versions.
+                let mut rng = StdRng::seed_from_u64(seed);
+                loop {
+                    if let Some(reason) = context.shutdown.interruption() {
+                        context.skip(reason);
+                        log::debug!("{t}: Got shutdown signal.");
+                        break;
+                    }
 
-                            Self::check_trace_from_initial::<C>(
-                                &model,
-                                seed,
-                                &chooser,
-                                &state_count,
-                                &discoveries,
-                                &visitor,
-                                target_max_depth,
-                                &max_depth,
-                                symmetry,
-                            );
+                    Self::check_trace_from_initial(
+                        context,
+                        seed,
+                        &chooser,
+                        &state_count,
+                        &discoveries,
+                        &visitor,
+                        target_max_depth,
+                        target_state_count,
+                        &max_depth,
+                        symmetry,
+                    );
 
-                            // Check whether we have found everything.
-                            // All threads should reach this check and have the same result,
-                            // leading them all to shut down together.
-                            if finish_when.matches(
-                                &discoveries.iter().map(|r| *r.key()).collect(),
-                                &properties,
-                            ) {
-                                log::debug!("{t}: Discovery complete. Shutting down...");
-                                return;
-                            }
-                            if let Some(target_state_count) = target_state_count {
-                                if target_state_count.get() <= state_count.load(Ordering::Relaxed) {
-                                    log::debug!(
-                                        "{t}: Reached target state count. Shutting down..."
-                                    );
-                                    return;
-                                }
-                            }
-
-                            seed = rng.random();
-                            log::trace!("{t}: Generated new thread seed={seed}");
+                    if context.shutdown.stopped() {
+                        continue;
+                    }
+                    if target_state_count
+                        .is_some_and(|t| t.get() <= state_count.load(Ordering::Relaxed))
+                    {
+                        context.skip(StopReason::StateLimit);
+                        return;
+                    }
+                    if context.spec.properties.is_empty() {
+                        if target_state_count.is_none() {
+                            context.skip(StopReason::Simulation);
+                            return;
                         }
-                    })
-                    .expect("Failed to spawn a thread"),
-            );
-            thread_seed += 1;
+                    } else if finish_when.matches(
+                        &discoveries.iter().map(|r| *r.key()).collect(),
+                        context.spec.properties,
+                    ) {
+                        context.skip(StopReason::FinishWhen);
+                        return;
+                    }
+
+                    seed = rng.random();
+                    log::trace!("{t}: Generated new thread seed={seed}");
+                }
+            });
         }
-        SimulationChecker {
-            model,
-            handles,
+        SimulationRun {
             state_count,
             max_depth,
             discoveries,
@@ -215,21 +180,24 @@ where
 
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::type_complexity)]
-    fn check_trace_from_initial<C: Chooser<M>>(
-        model: &M,
+    fn check_trace_from_initial<M: Model, C: Chooser<M>>(
+        context: &CheckContext<'_, '_, M>,
         seed: u64,
         chooser: &C,
         state_count: &AtomicUsize,
         discoveries: &DashMap<&'static str, Discovery>,
-        visitor: &Option<Box<dyn CheckerVisitor<M> + Send + Sync>>,
+        visitor: &Option<Arc<dyn CheckerVisitor<M> + Send + Sync>>,
         target_max_depth: Option<NonZeroUsize>,
+        target_state_count: Option<NonZeroUsize>,
         global_max_depth: &AtomicUsize,
         symmetry: Option<fn(&M::State) -> M::State>,
     ) where
-        M::State: Clone + PartialEq,
+        M::State: Hash + Clone + PartialEq,
         M::Action: Clone + PartialEq,
     {
-        let properties = model.properties();
+        let model = context.model;
+        let properties = context.spec.properties;
+        let assuming = context.spec.assuming;
 
         let mut chooser_state = chooser.new_state(seed);
 
@@ -250,7 +218,7 @@ where
         let mut loop_start = None;
         let mut ebits = {
             let mut ebits = EventuallyBits::new();
-            for (i, p) in model.properties().iter().enumerate() {
+            for (i, p) in properties.iter().enumerate() {
                 if let Property {
                     expectation: Expectation::Eventually,
                     trigger: None,
@@ -266,6 +234,12 @@ where
             return;
         }
         'outer: loop {
+            if context.shutdown.stopped()
+                || target_state_count
+                    .is_some_and(|limit| state_count.load(Ordering::Relaxed) >= limit.get())
+            {
+                return;
+            }
             if action_path.len() - 1 > current_max_depth {
                 let _ = global_max_depth.compare_exchange(
                     current_max_depth,
@@ -282,6 +256,9 @@ where
                         action_path.len() - 1
                     );
                     // return not break here as we do not know if this is terminal.
+                    if properties.is_empty() && target_state_count.is_none() {
+                        context.skip(StopReason::DepthLimit);
+                    }
                     log::trace!("Reached max depth");
                     return;
                 }
@@ -299,7 +276,7 @@ where
                 // A leads-to condition that holds before its trigger in the cycle
                 // will hold again after the trigger when the cycle repeats.
                 if symmetry.is_none()
-                    || !model.fairness().is_empty()
+                    || !assuming.is_empty()
                     || ebits.iter().any(|i| properties[i].trigger.is_some())
                 {
                     loop_start = Some(start);
@@ -317,7 +294,7 @@ where
             }
 
             // Done if discoveries found for all properties.
-            let mut is_awaiting_discoveries = false;
+            let mut is_awaiting_discoveries = properties.is_empty();
             for (i, property) in properties.iter().enumerate() {
                 if discoveries.contains_key(property.name)
                     && (property.expectation == Expectation::Eventually)
@@ -331,8 +308,7 @@ where
                         condition: always,
                         ..
                     } => {
-                        if !always(model, &state) {
-                            // Races other threads, but keeps the first found, which BFS finds on a shortest path.
+                        if !always(&state) {
                             discoveries
                                 .entry(property.name)
                                 .or_insert_with(|| (action_path.clone(), None));
@@ -345,8 +321,7 @@ where
                         condition: sometimes,
                         ..
                     } => {
-                        if sometimes(model, &state) {
-                            // Races other threads, but keeps the first found, which BFS finds on a shortest path.
+                        if sometimes(&state) {
                             discoveries
                                 .entry(property.name)
                                 .or_insert_with(|| (action_path.clone(), None));
@@ -358,8 +333,7 @@ where
                         expectation: Expectation::Reachable,
                         ..
                     } => {
-                        // Only the BFS and DFS checkers check these.
-                        is_awaiting_discoveries = true;
+                        unreachable!("Simulator rejects always_reachable before starting workers")
                     }
                     Property {
                         expectation: Expectation::Eventually,
@@ -373,10 +347,10 @@ where
                         // discovery regardless of whether the eventually property is now satisfied
                         // (i.e. it might be falsifiable via a different path).
                         is_awaiting_discoveries = true;
-                        if trigger.is_some_and(|t| t(model, &state)) {
+                        if trigger.is_some_and(|t| t(&state)) {
                             ebits.insert(i);
                         }
-                        if eventually(model, &state) {
+                        if eventually(&state) {
                             ebits.remove(i);
                         }
                     }
@@ -433,7 +407,7 @@ where
             } else {
                 // Only symmetry reduction allows us to treat distinct states
                 // as equivalent. Fairness requires returning to the same state.
-                if symmetry.is_none() || !model.fairness().is_empty() {
+                if symmetry.is_none() || !assuming.is_empty() {
                     return;
                 }
 
@@ -444,7 +418,7 @@ where
                 for (i, p) in properties.iter().enumerate() {
                     if ebits.contains(i)
                         && p.trigger.is_some()
-                        && path[start..].iter().any(|(s, _)| (p.condition)(model, s))
+                        && path[start..].iter().any(|(s, _)| (p.condition)(s))
                     {
                         ebits.remove(i);
                     }
@@ -455,23 +429,20 @@ where
             None
         };
         for (i, property) in properties.iter().enumerate() {
-            if ebits.contains(i) && path.as_ref().is_none_or(|p| falsifies(model, property, p)) {
-                // Races other threads, but that's fine.
-                discoveries.insert(property.name, (action_path.clone(), loop_start));
+            if ebits.contains(i)
+                && path
+                    .as_ref()
+                    .is_none_or(|p| falsifies(model, assuming, property, p))
+            {
+                discoveries
+                    .entry(property.name)
+                    .or_insert_with(|| (action_path.clone(), loop_start));
             }
         }
     }
 }
 
-impl<M> Checker<M> for SimulationChecker<M>
-where
-    M: Model,
-    M::State: Hash,
-{
-    fn model(&self) -> &M {
-        &self.model
-    }
-
+impl Run for SimulationRun {
     fn state_count(&self) -> usize {
         self.state_count.load(Ordering::Relaxed)
     }
@@ -486,46 +457,29 @@ where
         self.max_depth.load(Ordering::Relaxed)
     }
 
-    fn discoveries(&self) -> HashMap<&'static str, Path<M::State, M::Action>>
-    where
-        M::State: Clone + PartialEq,
-        M::Action: Clone + PartialEq,
-    {
-        self.discoveries
-            .iter()
-            .map(|mapref| {
-                (
-                    *mapref.key(),
-                    Path::from_action_indices(
-                        self.model(),
-                        VecDeque::from(mapref.value().0.clone()),
-                    )
-                    .with_loop_start(mapref.value().1),
-                )
-            })
-            .collect()
-    }
-
-    fn handles(&mut self) -> Vec<JoinHandle<()>> {
-        std::mem::take(&mut self.handles)
-    }
-
-    fn is_done(&self) -> bool {
-        self.handles.iter().all(|h| h.is_finished())
+    fn discoveries(&self) -> &DashMap<&'static str, Discovery> {
+        &self.discoveries
     }
 }
 
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::test_util::Chain;
     use crate::test_util::dgraph::DGraph;
     use crate::test_util::linear_equation_solver::*;
+    use crate::{
+        Fairness, PathRecorder, ProgressReporter, Report, Simulator, Specification, StateRecorder,
+        Status, Verdict,
+    };
+    use std::{ops::ControlFlow, thread, time::Duration};
 
-    /// Always chooses the first init state and the first action left.
+    /// With this chooser, the simulator starts from the first initial state
+    /// and always tries the first remaining action.
     #[derive(Clone)]
-    struct First;
+    struct ChooseFirst;
 
-    impl<M: Model> Chooser<M> for First {
+    impl<M: Model> Chooser<M> for ChooseFirst {
         type State = ();
         fn new_state(&self, _seed: u64) {}
         fn choose_initial_state(&self, _: &mut (), _: &[M::State]) -> usize {
@@ -536,47 +490,69 @@ mod test {
         }
     }
 
-    /// From 0, action 0 is ignored and the others add themselves.
+    #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+    enum ReplayAction {
+        IgnoreFirst,
+        IgnoreSecond,
+        Advance,
+        Finish,
+    }
+    use ReplayAction::{Advance, Finish, IgnoreFirst, IgnoreSecond};
+
     struct Ignores;
 
     impl Model for Ignores {
         type State = u8;
-        type Action = u8;
+        type Action = ReplayAction;
         fn init_states(&self) -> Vec<u8> {
             vec![0]
         }
-        fn actions(&self, s: &u8, actions: &mut Vec<u8>) {
-            if *s == 0 {
-                actions.extend([0, 1, 2]);
+        fn actions(&self, state: &u8, actions: &mut Vec<Self::Action>) {
+            if *state == 0 {
+                actions.extend([IgnoreFirst, Advance, Finish]);
             }
         }
-        fn next_state(&self, s: &u8, a: u8) -> Option<u8> {
-            (a != 0).then_some(s + a)
-        }
-        fn properties(&self) -> Vec<Property<Self>> {
-            vec![Property::always("below 2", |_, s| *s < 2)]
+        fn next_state(&self, state: &u8, action: Self::Action) -> Option<u8> {
+            match action {
+                IgnoreFirst | IgnoreSecond => None,
+                Advance => Some(state + 1),
+                Finish => Some(state + 2),
+            }
         }
     }
 
     #[test]
     fn records_paths_that_replay_after_an_ignored_action() {
-        // Ignoring action 0 moves action 2 to the front of the actions left.
-        let path = Ignores
-            .checker()
-            .spawn_simulation(0, First)
-            .join()
+        // The simulator removes IgnoreFirst with swap_remove, moving Finish
+        // to the front. Replay uses the model's full list, where Finish is
+        // still last. The simulator used to record position 0 for both
+        // attempts, so replay tried IgnoreFirst twice.
+        let path = Simulator::default()
+            .check(
+                &Ignores,
+                &Specification::new(&[Property::always("below 2", &|state| *state < 2)]),
+                0,
+                ChooseFirst,
+            )
             .discovery("below 2")
             .unwrap();
-        assert_eq!(path.into_actions(), vec![0, 2]);
+        assert_eq!(
+            Path::try_from_indices(&Ignores, [0, 0, 2]).as_ref(),
+            Some(&path)
+        );
+        assert_eq!(path.into_actions(), vec![IgnoreFirst, Finish]);
     }
 
     #[test]
     fn can_discover_a_loop_that_never_satisfies_an_eventually_property() {
-        let path = DGraph::with_property(Property::eventually("odd", |_, s| s % 2 == 1))
-            .with_path(vec![0, 2, 4, 2])
-            .checker()
-            .spawn_simulation(0, UniformChooser)
-            .join()
+        let graph = DGraph::default().with_path(vec![0, 2, 4, 2]);
+        let path = Simulator::default()
+            .check(
+                &graph,
+                &Specification::new(&[Property::eventually("odd", &|s| s % 2 == 1)]),
+                0,
+                UniformChooser,
+            )
             .discovery("odd")
             .unwrap();
         assert_eq!(path.loop_start(), Some(1));
@@ -584,122 +560,168 @@ mod test {
     }
 
     #[test]
-    fn can_discover_a_loop_after_a_leads_to_trigger() {
-        let odd = || Property::leads_to("odd", |_, s| *s == 2, |_, s| s % 2 == 1);
-        let path = DGraph::with_property(odd())
-            .with_path(vec![1, 2, 4, 2])
-            .checker()
-            .spawn_simulation(0, UniformChooser)
-            .join()
-            .discovery("odd")
-            .unwrap();
-        assert_eq!(
-            (path.loop_start(), path.into_states()),
-            (Some(1), vec![1, 2, 4, 2])
+    #[should_panic(expected = "Cannot verify \"zero\": always_reachable requires BFS or DFS")]
+    fn simulation_rejects_always_reachable_properties() {
+        Simulator::default().target_state_count(4).check(
+            &DGraph::default().with_path(vec![0, 1]),
+            &Specification::new(&[Property::always_reachable("zero", &|s| *s == 0)]),
+            0,
+            UniformChooser,
         );
-        // The cycle passes 1 before reaching the trigger.
-        DGraph::with_property(odd())
-            .with_path(vec![0, 1, 2, 4, 0])
-            .checker()
-            .target_state_count(1_000)
-            .spawn_simulation(0, UniformChooser)
-            .join()
-            .assert_no_discovery("odd");
     }
 
     #[test]
-    fn symmetry_checks_the_entire_leads_to_cycle() {
-        let check = |states| {
-            DGraph::with_property(Property::leads_to("answer", |_, s| *s == 2, |_, s| *s == 1))
-                .with_path(states)
-                .checker()
-                .symmetry_fn(|s| *s)
-                .target_state_count(10)
-                .spawn_simulation(0, First)
-                .join()
-        };
-        // Each request at 2 is answered at 1 on the next lap.
-        check(vec![0, 1, 2, 0]).assert_no_discovery("answer");
-        // An answer in the prefix alone does not satisfy a recurring request.
-        let path = check(vec![1, 2, 0, 2]).assert_any_discovery("answer");
-        assert_eq!(path.loop_start(), Some(1));
-        assert_eq!(path.into_states(), vec![1, 2, 0, 2]);
+    #[should_panic(expected = "Cannot verify \"zero\": always_reachable requires BFS or DFS")]
+    fn rejects_a_mixed_specification_before_visiting_or_reporting() {
+        let properties = [
+            Property::sometimes("initial", &|s| *s == 0),
+            Property::always_reachable("zero", &|s| *s == 0),
+        ];
+        Simulator::default()
+            .visitor(|_: Path<u8, u8>| panic!("unexpected visit"))
+            .check_with_reporter(
+                &DGraph::default().with_path(vec![0, 1]),
+                &Specification::new(&properties),
+                0,
+                UniformChooser,
+                |_: &Report<'_, DGraph>| panic!("unexpected progress update"),
+            );
+    }
+
+    const ANSWER: Specification<u8, u8> =
+        Specification::new(&[Property::leads_to("answer", &|s| *s == 2, &|s| *s == 1)]);
+
+    #[test]
+    fn detects_a_leads_to_violation_when_the_response_precedes_the_cycle() {
+        let graph = DGraph::default().with_path(vec![1, 2, 4, 2]);
+        for simulator in [
+            Simulator::default(),
+            Simulator::<DGraph>::default().symmetry_fn(|s| *s),
+        ] {
+            let report = simulator
+                .target_state_count(4)
+                .check(&graph, &ANSWER, 0, ChooseFirst);
+            assert_eq!(report.verdict("answer"), Verdict::Violated);
+            let path = report.assert_any_discovery("answer");
+            assert_eq!(path.loop_start(), Some(1));
+            assert_eq!(path.into_states(), vec![1, 2, 4, 2]);
+        }
     }
 
     #[test]
-    fn a_response_before_the_trigger_counts_on_a_reduced_cycle() {
-        // States 0 and 3 are interchangeable. Both lead to the response at 1.
-        DGraph::with_property(Property::leads_to("answer", |_, s| *s == 2, |_, s| *s == 1))
-            .with_path(vec![0, 1, 2, 3, 1])
-            .checker()
+    fn finds_no_leads_to_violation_when_the_response_recurs_in_the_cycle() {
+        let graph = DGraph::default().with_path(vec![0, 1, 2, 4, 0]);
+        for simulator in [
+            Simulator::default(),
+            Simulator::<DGraph>::default().symmetry_fn(|s| *s),
+        ] {
+            let (visitor, visited) = StateRecorder::new_with_accessor();
+            let report = simulator.visitor(visitor).target_state_count(5).check(
+                &graph,
+                &ANSWER,
+                0,
+                ChooseFirst,
+            );
+            // The closing state is not visited again. The last 0 starts the next run.
+            assert_eq!(visited(), vec![0, 1, 2, 4, 0]);
+            assert_eq!(report.verdict("answer"), Verdict::Unknown);
+        }
+    }
+
+    #[test]
+    fn checks_leads_to_on_symmetry_reduced_cycles() {
+        // States 0 and 3 are interchangeable. Only the first cycle includes 1.
+        let simulator = Simulator::<DGraph>::default()
             .symmetry_fn(|s| s % 3)
-            .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
-            .assert_no_discovery("answer");
+            .target_state_count(5);
+        let graph = DGraph::default().with_path(vec![0, 1, 2, 3, 1]);
+        let report = simulator.check(&graph, &ANSWER, 0, ChooseFirst);
+        assert_eq!(report.verdict("answer"), Verdict::Unknown);
+
+        let graph = DGraph::default().with_path(vec![1, 0, 2, 3, 2]);
+        let report = simulator.check(&graph, &ANSWER, 0, ChooseFirst);
+        assert_eq!(report.verdict("answer"), Verdict::Violated);
+        let path = report.assert_any_discovery("answer");
+        assert_eq!(path.loop_start(), None);
+        assert_eq!(path.into_states(), vec![1, 0, 2, 3]);
     }
 
     #[test]
-    fn a_pending_trigger_does_not_hide_an_independent_eventually_failure() {
+    fn detects_both_leads_to_and_eventually_violations() {
         // The representative repeats at 2, before the concrete cycle closes.
-        let checker = DGraph::with_properties(vec![
-            Property::eventually("odd", |_, s| s % 2 == 1),
-            Property::leads_to("response", |_, _| true, |_, s| s % 2 == 1),
-        ])
-        .with_path(vec![0, 2, 0])
-        .checker()
-        .symmetry_fn(|s| s % 2)
-        .target_state_count(10)
-        .spawn_simulation(0, First)
-        .join();
-        assert_eq!(checker.assert_any_discovery("odd").loop_start(), None);
-        assert_eq!(checker.assert_any_discovery("response").loop_start(), None);
-    }
-
-    #[test]
-    fn ignores_loops_that_are_unfair() {
-        // 0 and 2 cycle, and both can take the fair move to 1.
-        DGraph::with_property(Property::eventually("odd", |_, s| s % 2 == 1))
-            .with_path(vec![0, 2, 0, 1])
-            .with_path(vec![2, 1])
-            .with_fairness(|_, a| *a == 1)
-            .checker()
-            .target_state_count(1_000)
-            .spawn_simulation(0, UniformChooser)
-            .join()
-            .assert_no_discovery("odd");
-    }
-
-    #[test]
-    fn symmetry_does_not_bypass_fairness() {
-        // Identity symmetry must give the same result as no reduction.
-        DGraph::with_property(Property::eventually("done", |_, s| *s == 1))
-            .with_path(vec![0, 0, 1])
-            .with_fairness(|_, a| *a == 1)
-            .checker()
-            .symmetry_fn(|s| *s)
+        let graph = DGraph::default().with_path(vec![0, 2, 0]);
+        let report = Simulator::default()
+            .symmetry_fn(|s| s % 2)
             .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
-            .assert_no_discovery("done");
+            .check(
+                &graph,
+                &Specification::new(&[
+                    Property::eventually("odd", &|s| s % 2 == 1),
+                    Property::leads_to("response", &|_| true, &|s| s % 2 == 1),
+                ]),
+                0,
+                ChooseFirst,
+            );
+        assert_eq!(report.assert_any_discovery("odd").loop_start(), None);
+        assert_eq!(report.assert_any_discovery("response").loop_start(), None);
+    }
+
+    #[test]
+    fn ignores_unfair_loops_with_and_without_identity_symmetry() {
+        // ChooseFirst cycles between 0 and 2, ignoring the enabled move to 3.
+        let graph = DGraph::default()
+            .with_path(vec![0, 2, 0, 3])
+            .with_path(vec![2, 3]);
+        let properties = [Property::eventually("done", &|s| *s == 3)];
+        for simulator in [
+            Simulator::default(),
+            Simulator::<DGraph>::default().symmetry_fn(|s| *s),
+        ] {
+            let simulator = simulator.target_state_count(3);
+            let report = simulator.check(&graph, &Specification::new(&properties), 0, ChooseFirst);
+            assert_eq!(report.verdict("done"), Verdict::Violated);
+            let path = report.assert_any_discovery("done");
+            assert_eq!(path.into_states(), vec![0, 2, 0]);
+
+            let spec = Specification {
+                properties: &properties,
+                assuming: &[Fairness::weak(&|a| *a == 3)],
+            };
+            let report = simulator.check(&graph, &spec, 0, ChooseFirst);
+            assert_eq!(report.verdict("done"), Verdict::Unknown);
+        }
     }
 
     #[test]
     fn equivalent_states_alone_do_not_establish_a_fair_cycle() {
-        // 0 and 2 are interchangeable. The move to 3 stays enabled at both.
-        DGraph::with_property(Property::eventually("done", |_, s| *s == 3))
-            .with_path(vec![0, 2, 0, 3])
-            .with_path(vec![2, 3])
-            .with_fairness(|_, a| *a == 3)
-            .checker()
+        let graph = DGraph::default().with_path(vec![0, 2, 0]);
+        let spec = Specification {
+            properties: &[Property::eventually("odd", &|s| s % 2 == 1)],
+            assuming: &[Fairness::weak(&|a| a % 2 == 0)],
+        };
+        // The representative repeats at 2, before the concrete return to 0.
+        let report = Simulator::default()
             .symmetry_fn(|s| s % 2)
-            .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
-            .assert_no_discovery("done");
+            .target_state_count(3)
+            .check(&graph, &spec, 0, ChooseFirst);
+        assert_eq!(report.verdict("odd"), Verdict::Unknown);
+
+        let report =
+            Simulator::default()
+                .target_state_count(3)
+                .check(&graph, &spec, 0, ChooseFirst);
+        assert_eq!(report.verdict("odd"), Verdict::Violated);
+        let path = report.assert_any_discovery("odd");
+        assert_eq!(path.loop_start(), Some(0));
+        assert_eq!(path.into_states(), vec![0, 2, 0]);
     }
 
     // From 0, action 0 loops, 1 finishes, 2 leaves the boundary and 3 is ignored.
+    // Action 4 loops like 0 but belongs to the fair action class.
+    const FAIR: Specification<'static, 'static, u8, u8> = Specification {
+        properties: &[Property::eventually("done", &|s| *s == 1)],
+        assuming: &[Fairness::weak(&|a| matches!(*a, 1 | 3 | 4))],
+    };
     struct FairRun(&'static [u8]);
 
     impl Model for FairRun {
@@ -717,74 +739,160 @@ mod test {
         }
 
         fn next_state(&self, _: &u8, a: u8) -> Option<u8> {
-            (a != 3).then_some(a)
+            match a {
+                3 => None,
+                4 => Some(0),
+                _ => Some(a),
+            }
         }
 
         fn within_boundary(&self, s: &u8) -> bool {
             *s != 2
         }
-
-        fn fairness(&self) -> Vec<crate::Fairness<Self>> {
-            vec![crate::Fairness::weak(|_, a| *a == 1 || *a == 3)]
-        }
-
-        fn properties(&self) -> Vec<Property<Self>> {
-            vec![Property::eventually("done", |_, s| *s == 1)]
-        }
     }
 
     #[test]
     fn ignored_attempt_does_not_satisfy_fairness() {
-        // First tries 3, then 0. The enabled move to 1 is never taken.
-        FairRun(&[3, 1, 0])
-            .checker()
-            .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
-            .assert_no_discovery("done");
+        // The chooser tries 3, then 0. The enabled move to 1 is never taken.
+        assert_eq!(
+            Simulator::default()
+                .target_state_count(10)
+                .check(&FairRun(&[3, 1, 0]), &FAIR, 0, ChooseFirst)
+                .verdict("done"),
+            Verdict::Unknown
+        );
+
+        let report = Simulator::default().target_state_count(3).check(
+            &FairRun(&[4, 1]),
+            &FAIR,
+            0,
+            ChooseFirst,
+        );
+        assert_eq!(report.verdict("done"), Verdict::Violated);
+        report.assert_discovery("done", vec![4]);
     }
 
     #[test]
     fn simulation_only_uses_in_bounds_successors() {
-        FairRun(&[2, 1])
-            .checker()
-            .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
-            .assert_no_discovery("done");
+        let (visitor, visited) = StateRecorder::new_with_accessor();
+        let report = Simulator::default()
+            .visitor(visitor)
+            .target_state_count(2)
+            .check(&FairRun(&[2, 1]), &FAIR, 0, ChooseFirst);
+        assert_eq!(visited(), vec![0, 1]);
+        assert_eq!(report.verdict("done"), Verdict::Unknown);
+
         // No in-bounds successor means the initial state itself is terminal.
-        FairRun(&[2])
-            .checker()
-            .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
-            .assert_discovery("done", vec![]);
+        let report =
+            Simulator::default()
+                .target_state_count(2)
+                .check(&FairRun(&[2]), &FAIR, 0, ChooseFirst);
+        assert_eq!(report.verdict("done"), Verdict::Violated);
+        report.assert_discovery("done", vec![]);
     }
 
     #[test]
     fn symmetry_preserves_a_concrete_fair_loop() {
-        let path = FairRun(&[0])
-            .checker()
+        let path = Simulator::default()
             .symmetry_fn(|s| *s)
             .target_state_count(10)
-            .spawn_simulation(0, First)
-            .join()
+            .check(&FairRun(&[0]), &FAIR, 0, ChooseFirst)
             .assert_any_discovery("done");
         assert_eq!(path.loop_start(), Some(0));
         assert_eq!(path.into_states(), vec![0, 0]);
     }
 
     #[test]
-    fn can_complete_by_eliminating_properties() {
-        let checker = LinearEquation { a: 2, b: 10, c: 14 }
-            .checker()
-            .spawn_simulation(0, UniformChooser)
-            .join();
-        checker.assert_properties();
+    fn visitor_and_discovery_replay_after_two_ignored_actions() {
+        struct IgnoresTwoActions;
+        impl Model for IgnoresTwoActions {
+            type State = u8;
+            type Action = ReplayAction;
+            fn init_states(&self) -> Vec<u8> {
+                vec![0]
+            }
+            fn actions(&self, _state: &u8, actions: &mut Vec<Self::Action>) {
+                // With ChooseFirst and swap_remove, the simulator tries
+                // IgnoreFirst, IgnoreSecond, then Finish.
+                actions.extend([IgnoreFirst, Advance, Finish, IgnoreSecond]);
+            }
+            fn next_state(&self, _state: &u8, action: Self::Action) -> Option<u8> {
+                match action {
+                    IgnoreFirst | IgnoreSecond => None,
+                    Advance => Some(1),
+                    Finish => Some(2),
+                }
+            }
+        }
 
-        checker.assert_discovery(
+        let (visitor, paths) = PathRecorder::new_with_accessor();
+        let report = Simulator::default().visitor(visitor).check(
+            &IgnoresTwoActions,
+            &Specification::new(&[Property::sometimes("done", &|state| *state == 2)]),
+            0,
+            ChooseFirst,
+        );
+        let path = report.discovery("done").unwrap();
+        assert!(paths().contains(&path));
+        assert_eq!(*path.last_state(), 2);
+        assert_eq!(path.encode(&IgnoresTwoActions), "0/0/3/2");
+        assert_eq!(path.into_actions(), [IgnoreFirst, IgnoreSecond, Finish]);
+    }
+
+    #[test]
+    fn can_complete_by_eliminating_properties() {
+        let report = Simulator::default().check(
+            &Grid,
+            &Specification::new(&[solvable::<2, 10, 14>()]),
+            0,
+            UniformChooser,
+        );
+        report.assert_properties();
+
+        report.assert_discovery(
             "solvable",
             vec![Guess::IncreaseX, Guess::IncreaseY, Guess::IncreaseX],
         );
+    }
+    #[test]
+    fn cancellation_calls_finish_once_on_the_calling_thread() {
+        struct Stop<'a>(&'a mut usize, thread::ThreadId);
+        impl ProgressReporter<Chain<'static>> for Stop<'_> {
+            fn progress(&mut self, _: &Report<'_, Chain<'static>>) -> ControlFlow<()> {
+                ControlFlow::Break(())
+            }
+
+            fn finish(&mut self, report: &Report<'_, Chain<'static>>) {
+                assert_eq!(thread::current().id(), self.1);
+                assert_eq!(report.status(), Status::Incomplete(StopReason::Cancelled));
+                *self.0 += 1;
+            }
+        }
+        let model = Chain { limit: &usize::MAX };
+        let mut calls = 0;
+        let report = Simulator::default().check_with_reporter(
+            &model,
+            &Specification::new(&[]),
+            42,
+            UniformChooser,
+            Stop(&mut calls, thread::current().id()),
+        );
+        assert_eq!(report.status(), Status::Incomplete(StopReason::Cancelled));
+        assert_eq!(calls, 1);
+    }
+
+    #[test]
+    fn simulation_timeout_does_not_cause_an_eventuality_violation() {
+        let model = Chain { limit: &usize::MAX };
+        let report = Simulator::default()
+            .timeout(Duration::from_millis(25))
+            .check(
+                &model,
+                &Specification::new(&[Property::eventually("finish", &|_| false)]),
+                0,
+                UniformChooser,
+            );
+        assert_eq!(report.status(), Status::Incomplete(StopReason::Timeout));
+        assert!(report.discovery("finish").is_none());
     }
 }

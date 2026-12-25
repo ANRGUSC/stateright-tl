@@ -18,12 +18,12 @@ The example uses one outstanding request, a lossy channel, a retry opportunity, 
 
 ## Migrate an existing Model
 
-Keep init_states, actions, next_state, properties and the actor implementation. A candidate returning None is absent. Return Some(equal_state) for an executed no-op. Supply Clone + Eq + Hash for states and Clone for actions. Stable initial and action order plus PartialEq on actions enable replay. Do not use hidden random choices, I/O, real time, mutable global counters or equality that discards relevant history.
+Keep init_states, actions, next_state and the actor implementation. Properties and their fairness assumptions go in a `Specification`. A candidate returning None is absent. Return Some(equal_state) for an executed no-op. Supply Clone + Eq + Hash for states and Clone for actions. Stable initial and action order plus PartialEq on actions enable replay. Do not use hidden random choices, I/O, real time, mutable global counters or equality that discards relevant history.
 
-On the default branch `temporal`, BFS and DFS check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. `Graph::properties` applies `Model::fairness` to `Property::eventually` and `Property::leads_to`. The `always_reachable` check asks whether each reachable state has some route to the goal (CTL `AG EF`), independently of fairness. For general state-based branching formulas use `Graph::check_ctl` or `Graph::check_ctl_star` on the in-memory graph. Neither applies fairness. Use `Graph::check_fair_ctl_star` to restrict every path quantifier to fair paths. For arbitrary LTL formulas pass the desired fairness constraints explicitly to `Graph::check`. To check several formulas under the same constraints, use `Graph::assuming`, which evaluates them once. The following complete example shows why the distinction matters.
+On the default branch `temporal`, BFS and DFS check eventualities on cycles and joins using fingerprints. Switch to `temporal::Graph` for exact equality, explicit completion rules and a distinct inconclusive result when exploration stops early. `Graph::properties` takes the same `Specification` as `Model::check` and applies its fairness assumptions to `Property::eventually` and `Property::leads_to`. The `always_reachable` check asks whether each reachable state has some route to the goal (CTL `AG EF`), independently of fairness. For general state-based branching formulas use `Graph::check_ctl` or `Graph::check_ctl_star` on the in-memory graph. Neither applies fairness. Use `Graph::check_fair_ctl_star` to restrict every path quantifier to fair paths. For arbitrary LTL formulas pass the desired fairness constraints explicitly to `Graph::check`. To check several formulas under the same constraints, use `Graph::assuming`, which evaluates them once. The following complete example shows why the distinction matters.
 
 ```rust
-use stateright::{Model, Property, temporal::*};
+use stateright::{Model, Property, Specification, temporal::*};
 struct Retry;
 impl Model for Retry {
     type State = bool;
@@ -35,13 +35,12 @@ impl Model for Retry {
     fn next_state(&self, _: &bool, delivered: bool) -> Option<bool> {
         Some(delivered)
     }
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::<Self>::eventually("delivered", |_, s| *s)]
-    }
 }
 let model = Retry;
 let g = Graph::explore(&model, Mode::Terminal, Limits::default()).unwrap();
-let Verdict::Violated(t) = &g.properties()[0].1 else { panic!() };
+let delivered = [Property::eventually("delivered", &|s: &bool| *s)];
+let results = g.properties(&Specification::new(&delivered));
+let Verdict::Violated(t) = &results[0].1 else { panic!() };
 assert!(g.replay(t));
 println!("{}", g.display(t).unwrap());
 
@@ -51,6 +50,19 @@ assert_eq!(g.check(&goal, &[delivery]), Verdict::Verified);
 ```
 
 A false send can repeat forever. The final assertion assumes that a continuously available successful transmission eventually occurs. Decide whether the deployment warrants that assumption. Loss budgets, eventual connectivity, fair servicing of a timer and eventual radio success are different claims. Model them separately. Changing a loss to None suppresses a real execution. An infinite stream of identical losses should usually be an explicit self-loop.
+
+### From code before the `Specification`
+
+| Before | After |
+|---|---|
+| `fn properties` and `fn fairness` on a model, `ActorModel::property` | a `Specification` |
+| property closures over `(model, state)` | closures over the state, which may borrow |
+| `model.checker().spawn_bfs().join()` | `model.check(&spec)`, or `BfsChecker::default().check(&model, &spec)` |
+| `graph.properties()` | `graph.properties(&spec)` |
+| `spawn_on_demand`, `.serve(address)` | `model.explore(address)`, or the functions in `explorer` |
+| `use stateright::*; use stateright::temporal::*;` and the name `Verdict` | add `use stateright::temporal::Verdict;`, since the crate root has a `Verdict` too |
+
+Two changes compile and behave differently. `assert_properties` and `assert_no_discovery` fail if the search did not settle the question. The simulator rejects `always_reachable`. [CHANGES.md](../../CHANGES.md) has the rest.
 
 ## Choose the check
 
@@ -99,7 +111,7 @@ A false within_boundary is always an incomplete search. To verify a restricted e
 
 ## Inspect an execution
 
-The prefix is followed by a nonempty loop for temporal failures. A terminal miss has a one-step silent loop. Use g.replay to regenerate Rust transitions, g.fair to check the assumptions and g.holds to evaluate the formula on that word. g.trace_json exports a display record. In Explorer open **Import temporal trace** and select target/wireless-2.json. The import displays the prefix and repeating walk separately. It does not reconfigure the running on-demand checker. Treat display text as untrusted. See [evidence](evidence.md) for the machine schema.
+The prefix is followed by a nonempty loop for temporal failures. A terminal miss has a one-step silent loop. Use g.replay to regenerate Rust transitions, g.fair to check the assumptions and g.holds to evaluate the formula on that word. g.trace_json exports a display record. In Explorer open **Import temporal trace** and select target/wireless-2.json. The import displays the prefix and repeating walk separately. It does not change the running exploration. Treat display text as untrusted. See [evidence](evidence.md) for the machine schema.
 
 ## Larger models and independent checks
 

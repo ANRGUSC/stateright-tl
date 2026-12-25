@@ -2,7 +2,7 @@
 //! delivery order. A lost decision has no retransmission in this model.
 use serde::Serialize;
 use serde_json::json;
-use stateright::{Checker, Model, Property, temporal::*};
+use stateright::{Model, Property, Specification, temporal::*};
 
 #[derive(Clone, Copy, Debug, Hash, Eq, PartialEq, Serialize)]
 struct State {
@@ -42,12 +42,6 @@ struct Commit {
 impl Model for Commit {
     type State = State;
     type Action = Message;
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::<Self>::always(
-            "agreement and valid messages",
-            |_, s| s.safe(),
-        )]
-    }
     fn init_states(&self) -> Vec<State> {
         (0..4)
             .map(|votes| State {
@@ -118,12 +112,9 @@ fn failed(g: &Graph<Commit>, v: Verdict) -> bool {
     }
 }
 fn cases(model: &Commit, name: &str) {
+    let safe = Property::always("agreement and valid messages", &State::safe);
     let safety = model
-        .clone()
-        .checker()
-        .threads(1)
-        .spawn_bfs()
-        .join()
+        .check(&Specification::new(&[safe]))
         .discovery("agreement and valid messages")
         .is_some();
     let mut cases = vec![];

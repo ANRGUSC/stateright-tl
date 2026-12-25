@@ -54,7 +54,7 @@ where
     M::State: Serialize,
     M::Action: Serialize,
 {
-    /// Export states, transitions, legacy state predicates, formula DAG, edge valuations and fairness.
+    /// Export states, transitions, formula DAG, edge valuations and fairness.
     pub fn evidence(
         &self,
         p: &Formula<M::State, M::Action>,
@@ -74,19 +74,6 @@ where
                 json!({"name":f.name,"strong":f.strong,"enabled":enabled,"taken":taken})
             })
             .collect();
-        let predicates: Vec<_> = self
-            .model
-            .properties()
-            .iter()
-            .map(|p| {
-                let truth: Vec<_> = self
-                    .states
-                    .iter()
-                    .map(|s| (p.condition)(self.model, s))
-                    .collect();
-                json!({"name":p.name,"values":truth})
-            })
-            .collect();
         let mut nodes = vec![];
         let root = self.encode(p, &mut nodes, &mut HashMap::new(), 0)?;
         let encode_error = |e: serde_json::Error| Reason::Invalid(e.to_string());
@@ -94,7 +81,7 @@ where
         let edges = serde_json::to_value(&self.out).map_err(encode_error)?;
         self.limits.poll()?;
         Ok(
-            json!({"schema":"stateright.graph/1","mode":self.mode,"initial":self.roots,"states":states,"edges":edges,"predicates":predicates,"fairness":pairs,"root":root,"formula":nodes}),
+            json!({"schema":"stateright.graph/1","mode":self.mode,"initial":self.roots,"states":states,"edges":edges,"predicates":[],"fairness":pairs,"root":root,"formula":nodes}),
         )
     }
     fn encode(

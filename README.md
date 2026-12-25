@@ -18,21 +18,21 @@ The proofs assume that the input tables represent the graph, formula and fairnes
 
 [Verification guide](docs/temporal/verified.md) · [Formal semantics](verification/lean/Proofs/Spec.lean) · [Lean theorems](verification/lean/Proofs/Main.lean) · [Reproduce the proofs](verification/README.md)
 
-## Lean verification for CTL and CTL*
+## Lean verification of Rust CTL and CTL* decision loops
 
-Can a worker always reach success, even if it might retry forever? CTL distinguishes **AG EF success** from **AF success**. A single successful trace cannot establish either claim.
+A worker can always have a route to success (**AG EF success**) even when one execution retries forever (**AF success** fails). Stateright-TL checks both claims on the completed graph.
 
-* **[CTL](docs/ctl.md#checking-a-ctl-result-independently)** — Lean proves that a reverse-edge worklist model terminates within one pop per state and agrees with an independent fixed-point evaluator. Export Rust labels and discovery ranks with `ctl_certificate` and generate a Lean theorem for a small instance.
-* **[Nested CTL* with fairness](docs/ctl-star.md#checking-nested-queries-through-the-ltl-kernel)** — Lean proves the reduction to conclusive LTL kernel queries under explicit table assumptions. Use `check_kernel_ctl_star` to cross-check the default search. Certificate validation replays fair witnesses and searches the remaining roots.
-* **[Agreement](verification/BranchLink.lean)** — On completed graphs without fairness assumptions, the formal CTL embedding preserves truth at every state.
+* **CTL.** [Lean proves](verification/CTLBridge.lean) that the translated Rust existential and universal until loops pop each state at most once. Under the storage and polling contracts, a completed run gives the fixed-point labels and valid discovery ranks. Use [`ctl_certificate`](docs/ctl.md#checking-a-ctl-result-independently) to check a small instance independently.
+* **Fair CTL\*.** [Lean connects](verification/lean/Proofs/StarStep.lean) the translated batch loop, witness decisions, row comparison and initial verdict to nested fair-path semantics. A feasible failing initial state takes priority over another initial state with no fair continuation.
+* **Auditing the optimized search.** Use [`check_audited_ctl_star`](docs/ctl-star.md#auditing-the-shared-search) for a verdict or `audited_ctl_star_labels` for all states. Both check each existential row against the serial kernel before reuse. This catches errors that an enclosing formula could mask. A disagreement makes the verdict inconclusive.
 
-The [proof map and benchmarks](verification/BRANCHING.md) cover 5,120 CTL comparisons, 6,000 nested fair queries and 512 certificate comparisons. The Rust worklist source, adapters and optimized CTL* product remain outside these proofs.
+The [proof map and benchmarks](verification/BRANCHING.md) explain the assumptions on graph construction, pure predicates, storage and batch adapters. The optimized shared search itself remains outside the proof. On completed graphs without fairness assumptions, [the CTL embedding](verification/BranchLink.lean) preserves truth at every state.
 
 ## Working with this fork
 
 **Develop on [`temporal`](https://github.com/ANRGUSC/stateright-tl/tree/temporal), the default branch.** Each push [fast-forwards](.github/workflows/mirror-temporal.yml) [`temporal-rebased`](https://github.com/ANRGUSC/stateright-tl/tree/temporal-rebased) to the same commit. Send changes to `temporal`. If the branches diverge, the workflow stops to preserve independent commits.
 
-The fork includes upstream through [`82a0b94`](https://github.com/stateright/stateright/commit/82a0b9433b314999f80e02574ff8bef6229533e8). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). The in-memory temporal graph also supports [nested CTL](docs/ctl.md) and [CTL*](docs/ctl-star.md) over state predicates. CTL* can ask whether one execution visits two checkpoints infinitely often while keeping an escape route available at every step. With [fairness](docs/ctl-star.md#fairness) it can also ask whether the system can always reach a point after which progress is inevitable.
+The fork includes upstream through [`5cea78f`](https://github.com/stateright/stateright/commit/5cea78f232c199244bf50dcc12b5f1c420b49060). BFS, DFS and the optional exact graph support weak and strong fairness, leads-to and `always_reachable` (CTL `AG EF`). The in-memory temporal graph also supports [nested CTL](docs/ctl.md) and [CTL*](docs/ctl-star.md) over state predicates. CTL* can ask whether one execution visits two checkpoints infinitely often while keeping an escape route available at every step. With [fairness](docs/ctl-star.md#fairness) it can also ask whether the system can always reach a point after which progress is inevitable.
 
 Use [audited symmetry reduction](docs/symmetry.md) to explore interchangeable replicas. The [history checkers](docs/history.md) test completed register operations, session guarantees and versioned transactions. These checks depend on the observations and fault choices supplied by the model.
 

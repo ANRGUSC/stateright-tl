@@ -52,6 +52,36 @@ let a reviewer check the obligations at every vertex of the completed graph.
    CTL truth and `labels_agree` identifies the fixed-point result with a
    conclusive CTL* reduction on the same completed graph.
 
+### From Rust loops to semantic results
+
+Charon and Aeneas translate four additional Rust modules from the crate
+into [Kernel.lean](lean/Kernel.lean). CI regenerates the translation and
+checks that the host still calls these modules.
+
+* [CTLBridge.rust_correct](CTLBridge.lean) connects the actual
+  [until loop](../src/temporal/ctl_step.rs) to the worklist model.
+  Given a total graph, its reverse adjacency with multiplicity, word
+  bounds, correct initialization and the six storage operations specified
+  by `StorageSpec`, a successful run produces the exact until labels and
+  valid discovery ranks. A cancelled run satisfies the stop contract.
+* [BranchStar.Rust.run_driver](lean/Proofs/StarStep.lean) relates a
+  successful [batch](../src/temporal/star_step.rs) to a sequence of
+  conclusive queries. The adapter must report emptiness faithfully,
+  invoke the specified decision and remove and mark exactly the witnessed
+  root on a successful update. A replay must leave no unwitnessed positive
+  root in the residual search.
+* [SharedStar](lean/Proofs/SharedStar.lean) transfers correctness across
+  the [row comparison](../src/temporal/shared_step.rs) at each nesting
+  level. `BranchStar.Rust.driver_decide_sound` composes the checked rows
+  with [initial selection](lean/Proofs/Roots.lean). Success requires a fair
+  continuation and a true label at every root. Failure supplies a feasible
+  failing root. Missing fairness is reported only in the absence of such
+  a failure.
+
+The [masked fault test](../validation/shared_mutant.py) changes an inner
+label while keeping the outer answer true. The audited API must reject it.
+This exercises a fault that checking only the final verdict would miss.
+
 ### Trust boundary
 
 The CTL theorem in an exported module is about the printed graph, formula,
@@ -63,11 +93,13 @@ The Rust certificate validator performs the searches and replay. It does
 not emit a standalone Lean proof of each CTL* instance.
 
 The [kernel trust assumptions](../docs/temporal/verified.md#what-must-be-trusted)
-still apply. Exploration, Rust closure evaluation, formula conversion,
-cache identity, the specialized Rust CTL worklist, certificate serialization,
-and the default shared CTL* product are outside the implementation proof.
-The worklist proof uses finite indices and natural numbers. Relating the
-compiled Rust loop to that mathematical machine for all inputs remains open. The opt-in path can be inconclusive.
+still apply. The concrete Rust storage and batch adapters must meet their
+contracts. Exploration, initialization, predicate evaluation, formula
+conversion, cache identity and certificate serialization remain trusted.
+The optimized shared product itself has no implementation proof. The
+opt-in audit checks its rows before reuse and can be inconclusive.
+The proofs concern the translated source, subject to the extraction
+toolchain and the stated bounds.
 
 ## Reproduce
 

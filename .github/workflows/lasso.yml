@@ -2,6 +2,9 @@ name: Lasso comparison
 
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: Full commit hash to compare with, instead of the last one with tlx-live
   push:
     branches: ["verify/**"]
     paths: ["integration/lasso/**", ".github/workflows/lasso.yml"]
@@ -20,6 +23,7 @@ jobs:
       - run: bash integration/lasso/run.sh
         env:
           RELAY: 1
+          BASE: ${{ inputs.base }}
       - run: cat results/pairs.csv results/times.csv results/stages.csv
         if: always()
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

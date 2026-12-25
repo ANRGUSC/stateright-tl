@@ -248,42 +248,91 @@ impl<M: Model> Graph<'_, M> {
         reverse: &[Vec<usize>],
         paths: Paths,
         guard: Option<&[bool]>,
-        mut result: Vec<bool>,
+        result: Vec<bool>,
         mut ranks: Option<&mut Vec<usize>>,
     ) -> Result<Vec<bool>, Reason> {
+        use super::ctl_step::{drive, threshold};
         if let Some(r) = &mut ranks {
             r.resize(result.len(), 0);
         }
-        let mut discovery = 0;
-        let mut work: Vec<_> = (0..result.len()).filter(|&s| result[s]).collect();
-        let mut needed: Vec<_> = self
+        let work = (0..result.len()).filter(|&s| result[s]).collect();
+        let needed = self
             .out
             .iter()
-            .map(|row| match paths {
-                Paths::All => row.len(),
-                Paths::Exists => 1,
-            })
+            .map(|row| threshold(matches!(paths, Paths::All), row.len()))
             .collect();
-        while let Some(i) = work.pop() {
-            self.limits.poll()?;
-            for &pred in &reverse[i] {
-                if result[pred] || guard.is_some_and(|g| !g[pred]) {
-                    continue;
-                }
-                needed[pred] -= 1;
-                if needed[pred] == 0 {
-                    // Every required successor has already been discovered.
-                    // The stack order need not give a shortest-path distance.
-                    if let Some(r) = &mut ranks {
-                        discovery += 1;
-                        r[pred] = discovery;
-                    }
-                    result[pred] = true;
-                    work.push(pred);
-                }
-            }
+        let mut storage = UntilStorage {
+            reverse,
+            guard,
+            limits: &self.limits,
+            ranks,
+            result,
+            needed,
+            work,
+            discovery: 0,
+            row: [].iter(),
+            stopped: None,
+        };
+        if drive(&mut storage) {
+            Ok(storage.result)
+        } else {
+            Err(storage.stopped.expect("poll failed without a reason"))
         }
-        Ok(result)
+    }
+}
+
+struct UntilStorage<'a> {
+    reverse: &'a [Vec<usize>],
+    guard: Option<&'a [bool]>,
+    limits: &'a super::Limits,
+    ranks: Option<&'a mut Vec<usize>>,
+    result: Vec<bool>,
+    needed: Vec<usize>,
+    work: Vec<usize>,
+    discovery: usize,
+    row: std::slice::Iter<'a, usize>,
+    stopped: Option<Reason>,
+}
+
+impl super::ctl_step::Storage for UntilStorage<'_> {
+    fn pop(&mut self) -> bool {
+        let Some(i) = self.work.pop() else {
+            return false;
+        };
+        self.row = self.reverse[i].iter();
+        true
+    }
+
+    fn poll(&mut self) -> bool {
+        self.stopped = self.limits.poll().err();
+        self.stopped.is_none()
+    }
+
+    fn predecessor(&mut self) -> Option<usize> {
+        self.row.next().copied()
+    }
+
+    fn read(&self, pred: usize) -> (bool, bool, usize, usize) {
+        (
+            self.result[pred],
+            self.guard.is_none_or(|g| g[pred]),
+            self.needed[pred],
+            self.discovery,
+        )
+    }
+
+    fn wait(&mut self, pred: usize, left: usize) {
+        self.needed[pred] = left;
+    }
+
+    fn push(&mut self, pred: usize, order: usize) {
+        self.needed[pred] = 0;
+        self.discovery = order;
+        if let Some(r) = &mut self.ranks {
+            r[pred] = order;
+        }
+        self.result[pred] = true;
+        self.work.push(pred);
     }
 }
 
@@ -339,5 +388,65 @@ impl<S: 'static> Ctl<S> {
             cache.insert(f.id(), result);
         }
         Ok(cache.remove(&self.id()).unwrap())
+    }
+}
+
+#[cfg(test)]
+mod storage_tests {
+    use super::super::{Limits, Reason, ctl_step::drive};
+    use super::UntilStorage;
+    use std::sync::{Arc, atomic::AtomicBool};
+
+    #[test]
+    fn universal_scan_counts_parallel_edges_and_skips_blocked_predecessors() {
+        // 0 → 1 ⇉ 2, a self-loop on goal 2, and a blocked 3 → 2.
+        let reverse = [vec![], vec![0], vec![1, 1, 2, 3], vec![]];
+        for record in [false, true] {
+            let mut ranks = vec![0; 4];
+            let mut storage = UntilStorage {
+                reverse: &reverse,
+                guard: Some(&[true, true, true, false]),
+                limits: &Limits::default(),
+                ranks: record.then_some(&mut ranks),
+                result: vec![false, false, true, false],
+                needed: vec![1, 2, 1, 1],
+                work: vec![2],
+                discovery: 0,
+                row: [].iter(),
+                stopped: None,
+            };
+            assert!(drive(&mut storage));
+            assert_eq!(storage.result, [true, true, true, false]);
+            assert_eq!(storage.needed, [0, 0, 1, 1]);
+            assert_eq!(storage.discovery, 2);
+            assert!(storage.work.is_empty());
+            assert_eq!(storage.stopped, None);
+            assert_eq!(ranks, if record { [2, 1, 0, 0] } else { [0; 4] });
+        }
+    }
+
+    #[test]
+    fn cancellation_stops_before_the_first_predecessor() {
+        let limits = Limits {
+            cancel: Some(Arc::new(AtomicBool::new(true))),
+            ..Limits::default()
+        };
+        let mut storage = UntilStorage {
+            reverse: &[vec![], vec![0, 1]],
+            guard: None,
+            limits: &limits,
+            ranks: None,
+            result: vec![false, true],
+            needed: vec![1, 1],
+            work: vec![1],
+            discovery: 0,
+            row: [].iter(),
+            stopped: None,
+        };
+        assert!(!drive(&mut storage));
+        assert_eq!(storage.stopped, Some(Reason::Cancelled));
+        assert_eq!(storage.result, [false, true]);
+        assert_eq!(storage.discovery, 0);
+        assert_eq!(storage.row.as_slice(), [0, 1]);
     }
 }

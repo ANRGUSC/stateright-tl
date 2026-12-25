@@ -104,7 +104,9 @@
 //! State { i: 1, s: [{t: 0, pc: 3}, {t: 0, pc: 3}]}
 //! ```
 
-use stateright::{report::WriteReporter, *};
+use stateright::{
+    DfsChecker, Model, Property, Representative, Specification, explorer, report::WriteReporter,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Action {
@@ -188,42 +190,40 @@ impl Model for State {
             }
         }
     }
-
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::<Self>::always("fin", |_, state| {
-            state.s.iter().filter(|&s| s.pc == 3).count() as u8 == state.i
-        })]
-    }
 }
 
-fn main() -> Result<(), pico_args::Error> {
+fn properties() -> [Property<'static, State>; 1] {
+    [Property::always("fin", &|state| {
+        state.s.iter().filter(|&s| s.pc == 3).count() as u8 == state.i
+    })]
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init_from_env(env_logger::Env::default().default_filter_or("info")); // `RUST_LOG=${LEVEL}` env variable to override
 
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
             let thread_count = args.opt_free_from_str()?.unwrap_or(3);
             println!("Model checking increment_lock with {thread_count} threads.");
-
-            State::new(thread_count)
-                .checker()
-                .threads(threads)
-                .spawn_dfs()
-                .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            let model = State::new(thread_count);
+            DfsChecker::parallel().check_with_reporter(
+                &model,
+                &Specification::new(&properties()),
+                WriteReporter::stdout(),
+            );
         }
         Some("check-sym") => {
             let thread_count = args.opt_free_from_str()?.unwrap_or(3);
             println!(
                 "Model checking increment_lock with {thread_count} threads using symmetry reduction."
             );
-
-            State::new(thread_count)
-                .checker()
-                .threads(threads)
-                .symmetry()
-                .spawn_dfs()
-                .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            let model = State::new(thread_count);
+            DfsChecker::parallel().symmetry().check_with_reporter(
+                &model,
+                &Specification::new(&properties()),
+                WriteReporter::stdout(),
+            );
         }
         Some("explore") => {
             let thread_count = args.opt_free_from_str()?.unwrap_or(3);
@@ -233,10 +233,14 @@ fn main() -> Result<(), pico_args::Error> {
             println!(
                 "Exploring the state space of increment_lock with {thread_count} threads on {address}."
             );
-            State::new(thread_count)
-                .checker()
-                .threads(threads)
-                .serve(address);
+            let model = State::new(thread_count);
+            explorer::serve_with_check(address, |reporter| {
+                DfsChecker::default().check_with_reporter(
+                    &model,
+                    &Specification::new(&properties()),
+                    reporter,
+                )
+            })?;
         }
         _ => {
             println!("USAGE:");

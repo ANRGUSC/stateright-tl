@@ -11,7 +11,7 @@ import os
 import subprocess as sp
 import sys
 
-BASE = "745fecb263f17a43e65a6902ce5256d5dda312f0"
+BASE = os.environ.get("BASE") or "745fecb263f17a43e65a6902ce5256d5dda312f0"
 RUNS = int(os.environ.get("RUNS", 5))
 LARGE_RUNS = int(os.environ.get("LARGE_RUNS", 3))
 repo = Path.cwd()

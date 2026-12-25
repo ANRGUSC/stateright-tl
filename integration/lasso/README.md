@@ -3,7 +3,7 @@
 Three engines answer the same 27 questions (nine formulas, each with no, weak and strong fairness) on the same graphs:
 
 * **kernel**: `Graph::check` in this checkout, decided by the [verified kernel](../../docs/temporal/verified.md).
-* **base**: `Graph::check` at `745fecb`, the last revision that used `tlx-live`.
+* **base**: `Graph::check` at `745fecb`, the last revision that used `tlx-live`. Set `BASE` to a full commit hash to compare with another.
 * **lasso**: the [Lasso](https://github.com/verse-lab/Lasso) model checker at `221eed6`, a separate implementation in Lean.
 
 ```sh

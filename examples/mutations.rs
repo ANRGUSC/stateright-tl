@@ -1,6 +1,6 @@
 //! Emit baseline and mutated control models for validation/mutations.py.
 use serde_json::json;
-use stateright::{Checker, Model, Property, temporal::*};
+use stateright::{Model, Property, Specification, temporal::*};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Fault {
     Clean,
@@ -75,9 +75,6 @@ impl Model for Protocol {
             effects: 0,
             wrong: false,
         }]
-    }
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::<Self>::always("safe", |_, s| s.safe())]
     }
     fn actions(&self, s: &State, a: &mut Vec<Action>) {
         use {Action::*, Fault::*, Phase::*};
@@ -178,11 +175,10 @@ fn main() {
                 initial: start,
             };
             let safety = m
-                .clone()
-                .checker()
-                .threads(1)
-                .spawn_bfs()
-                .join()
+                .check(&Specification::new(&[Property::always(
+                    "safe",
+                    &State::safe,
+                )]))
                 .discovery("safe")
                 .is_some();
             let mut results = vec![];
