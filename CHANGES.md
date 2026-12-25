@@ -71,6 +71,9 @@
 - Checkers retain the first discovery for each property. With one search
   worker, BFS now reports a shortest path for `always` and `sometimes`
   discoveries even when the search continues. ([@ZeroDayTea])
+- Paths from BFS and DFS now start at the right initial state if
+  `Model::init_states` also returns states outside the boundary. Previously
+  such a path could show a different state, or the check could panic.
 - Simulation paths now replay correctly after ignored actions. Simulations
   also avoid rebuilding paths for fairness checks when no eventuality is
   pending. ([@ZeroDayTea])

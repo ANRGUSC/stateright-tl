@@ -1638,6 +1638,110 @@ mod test_path {
         assert_eq!(Path::try_from_indices(&model, []), None);
         assert_eq!(Path::try_from_indices(&model, [0, usize::MAX]), None);
     }
+
+    /// Each of four states has one successor. A bit of `inside` marks a state within the boundary.
+    struct Bounded {
+        inits: Vec<usize>,
+        next: [usize; 4],
+        inside: usize,
+    }
+    impl Model for Bounded {
+        type State = usize;
+        type Action = usize;
+        fn init_states(&self) -> Vec<usize> {
+            self.inits.clone()
+        }
+        fn actions(&self, s: &usize, out: &mut Vec<usize>) {
+            out.push(self.next[*s]);
+        }
+        fn next_state(&self, _: &usize, a: usize) -> Option<usize> {
+            Some(a)
+        }
+        fn within_boundary(&self, s: &usize) -> bool {
+            self.inside >> s & 1 == 1
+        }
+    }
+
+    /// Paths identify an init state by its position in `init_states`, counting those outside the
+    /// boundary, which are not explored.
+    #[test]
+    fn paths_start_at_the_right_init_state() {
+        let model = Bounded {
+            inits: vec![3, 0, 2],
+            next: [1, 1, 2, 3],
+            inside: 0b0111,
+        };
+        let properties = [
+            Property::always("not zero", &|s| *s != 0),
+            Property::always("not one", &|s| *s != 1),
+            Property::sometimes("two", &|s| *s == 2),
+            Property::eventually("three", &|s| *s == 3),
+        ];
+        let spec = Specification::new(&properties);
+        let (recorder, visited) = StateRecorder::new_with_accessor();
+        let bfs = BfsChecker::default().visitor(recorder).check(&model, &spec);
+        for report in [bfs, DfsChecker::default().check(&model, &spec)] {
+            let states = |name| report.discovery(name).unwrap().into_states();
+            assert_eq!(states("not zero"), [0]);
+            assert_eq!(states("not one"), [0, 1]);
+            assert_eq!(states("two"), [2]);
+            assert!([0, 2].contains(&states("three")[0]));
+        }
+        let mut visited = visited();
+        visited.sort();
+        assert_eq!(visited, [0, 1, 2]);
+    }
+
+    #[test]
+    fn paths_stay_within_the_boundary() {
+        let mut lists: Vec<Vec<usize>> = (0..4).map(|s| vec![s]).collect();
+        for i in 0..20 {
+            lists.extend(
+                (0..4)
+                    .map(|s| [&lists[i][..], &[s]].concat())
+                    .collect::<Vec<_>>(),
+            );
+        }
+        assert_eq!(lists.len(), 84);
+        for (inits, inside) in lists.iter().flat_map(|l| (0..16).map(move |b| (l, b))) {
+            for next in [[1, 2, 3, 0], [1, 1, 3, 3], [3, 0, 0, 1], [0, 1, 2, 3]] {
+                let model = Bounded {
+                    inits: inits.clone(),
+                    next,
+                    inside,
+                };
+                let mut reached = [false; 4];
+                for &i in inits {
+                    let mut s = i;
+                    while model.within_boundary(&s) && !reached[s] {
+                        reached[s] = true;
+                        s = next[s];
+                    }
+                }
+                let properties = [
+                    Property::sometimes("0", &|s| *s == 0),
+                    Property::sometimes("1", &|s| *s == 1),
+                    Property::sometimes("2", &|s| *s == 2),
+                    Property::sometimes("3", &|s| *s == 3),
+                ];
+                let spec = Specification::new(&properties);
+                let bfs = BfsChecker::default().check(&model, &spec);
+                for report in [bfs, DfsChecker::default().check(&model, &spec)] {
+                    for (s, reached) in reached.into_iter().enumerate() {
+                        let path = report.discovery(&s.to_string());
+                        let case = format!("{inits:?} {next:?} {inside:b} {s} {path:?}");
+                        assert_eq!(path.is_some(), reached, "{case}");
+                        if let Some(path) = path {
+                            let states = path.into_states();
+                            assert!(inits.contains(&states[0]), "{case}");
+                            assert_eq!(states.last(), Some(&s), "{case}");
+                            assert!(states.iter().all(|s| model.within_boundary(s)), "{case}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]
