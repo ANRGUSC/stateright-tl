@@ -146,7 +146,7 @@ A session starts its worker in 35 ms or more, then a small query takes well unde
 
 Three things can make Lasso slow, so set a timeout for unattended runs.
 
-* **Long cycles.** Time to extract a run grows with the square of the length of its cycle. That run is the counterexample of a violated property. For a property that holds under fairness it is the fair run that shows the assumptions can be met. On a ring of 32,000 states, where the only cycle visits them all, it takes about 10 seconds either way, and minutes to hours on a ring of a million. This is in Lasso itself.
+* **Long cycles.** Time to extract a run grows with the square of the length of its cycle. That run is the counterexample of a violated property. For a property that holds under fairness it is the fair run that shows the assumptions can be met. On a ring of 32,000 states, where the only cycle visits them all, it took 6 to 11 seconds either way, and minutes to hours on a ring of a million. This is in Lasso itself.
 * **Parallel steps that the query separates.** Each distinct pattern of step predicates among steps with the same two ends costs a copy of the target state and its row, so a thousand patterns on one state took 0.8 seconds and four thousand 22 seconds. Steps the query does not tell apart cost nothing.
 * **The formula.** See below.
 
