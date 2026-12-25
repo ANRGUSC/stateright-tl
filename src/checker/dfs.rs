@@ -41,16 +41,18 @@ impl DfsRun {
         let visitor = options.visitor.clone();
         let finish_when = Arc::new(options.finish_when.clone());
 
+        // Paths use the index in `Model::init_states`, so number before filtering.
         let init_states: Vec<_> = model
             .init_states()
             .into_iter()
-            .filter(|s| model.within_boundary(s))
+            .enumerate()
+            .filter(|(_, s)| model.within_boundary(s))
             .collect();
         let state_count = Arc::new(AtomicUsize::new(init_states.len()));
         let max_depth = Arc::new(AtomicUsize::new(0));
         let generated = Arc::new({
             let generated = DashSet::default();
-            for s in &init_states {
+            for (_, s) in &init_states {
                 if let Some(representative) = symmetry {
                     generated.insert(fingerprint(&representative(s)));
                 } else {
@@ -61,7 +63,6 @@ impl DfsRun {
         });
         let pending: VecDeque<_> = init_states
             .into_iter()
-            .enumerate()
             .map(|(i, s)| (s, vec![i], NonZeroUsize::new(1).unwrap()))
             .collect();
         let discoveries = Arc::new(DashMap::default());
