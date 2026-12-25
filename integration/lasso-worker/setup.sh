@@ -103,4 +103,8 @@ new=
 for p in Lasso lentil batteries aesop; do
   cp ".lake/packages/$p/LICENSE" "$prefix/licenses/$p"
 done
+# The worker contains Lean's runtime and, with it, GMP and others. LICENSES has their terms.
+lean=$(lake env lean --print-prefix)
+cp "$lean/LICENSE" "$prefix/licenses/Lean"
+cp "$lean/LICENSES" "$prefix/licenses/Lean-third-party"
 echo "Installed $prefix/stateright-lasso"

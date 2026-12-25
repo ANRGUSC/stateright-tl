@@ -20,7 +20,7 @@ pub(super) const PROTOCOL: u32 = 1;
 const MAGIC: &[u8] = b"stateright-lasso";
 const HEADER: usize = 25;
 /// The worker's bound on a request.
-const MAX_REQUEST: usize = 16 << 30;
+const MAX_REQUEST: u64 = 16 << 30;
 const MAX_REPLY: u64 = 1 << 30;
 /// A worker that says nothing for this long at the start is no worker.
 const START: Duration = Duration::from_secs(60);
@@ -160,7 +160,7 @@ pub(super) fn graph_frame<M: Model>(ids: Ids, g: &Graph<M>) -> Result<Vec<u8>, L
         .checked_add(edges)
         .and_then(|n| n.checked_add(roots)?.checked_mul(4))
         .and_then(|n| n.checked_add(24 + edges / 8 + 1))
-        .filter(|n| *n <= MAX_REQUEST - HEADER)
+        .filter(|n| *n as u64 <= MAX_REQUEST - HEADER as u64)
         .ok_or_else(large)?;
     let narrow = |n: usize| u32::try_from(n).map_err(|_| large());
     let mut f = Frame::new(GRAPH, ids, size);

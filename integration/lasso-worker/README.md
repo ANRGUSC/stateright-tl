@@ -54,9 +54,9 @@ To work on the Lean sources, use `setup.sh --build DIR` with a directory outside
 | [verse-lab/Lentil](https://github.com/verse-lab/Lentil) | `9659a16e2b4e1c234644e2ac930733b3841d1aec` | Apache-2.0 |
 | [batteries](https://github.com/leanprover-community/batteries) | `b4b25a3886a16daacaf6615c2eea7170a6e8f458`, v4.36.0 | Apache-2.0 |
 | [aesop](https://github.com/leanprover-community/aesop) | `66ff77cf0c4c898799e4b94d14db55f7a02d0c5a`, v4.36.0 | Apache-2.0 |
-| [Lean](https://github.com/leanprover/lean4) | 4.36.0 | Apache-2.0 |
+| [Lean](https://github.com/leanprover/lean4) | 4.36.0 | Apache-2.0, and the licenses of what its runtime includes, among them the [GMP](https://gmplib.org) library under LGPL-3.0 |
 
-This was the tip of Lasso's main branch on 24 December 2026, and the revision of the [first experiment](https://github.com/ANRGUSC/stateright-tl/tree/explore/lasso-scc). [lake-manifest.json](lake-manifest.json) pins all four packages. Nothing of theirs is copied into this repository. The worker you build contains their code, so setup.sh installs their licenses next to it. Pass them on if you distribute the executable. The files here are under the license of this repository.
+This was the tip of Lasso's main branch on 24 December 2026, and the revision of the [first experiment](https://github.com/ANRGUSC/stateright-tl/tree/explore/lasso-scc). [lake-manifest.json](lake-manifest.json) pins all four packages. Nothing of theirs is copied into this repository. The worker you build contains their code, so setup.sh installs their licenses next to it. Pass them on if you distribute the executable. GMP is linked statically, and the LGPL has conditions for that beyond passing on its text. The files here are under the license of this repository.
 
 The toolchain is separate from that of [certification](../../certification/README.md), which uses Lean 4.19.0.
 
