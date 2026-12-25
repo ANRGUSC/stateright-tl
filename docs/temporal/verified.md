@@ -122,7 +122,7 @@ branch. No code or proof from that branch or from Lasso is used here. Both serve
 | CTL | independent Lean evaluator and ranked certificates | [Fixed-point semantics and path correspondence](../../verification/BRANCHING.md). Rust worklist outside the proof |
 | CTL* with or without fairness | optional kernel search and replay | [Reduction under explicit hypotheses](../../verification/BRANCHING.md). Default shared product outside the proof |
 | Disk graphs, refinement, inclusion, symmetry | separate modules | Not proved |
-| `spawn_bfs`, `spawn_dfs`, on-demand search, simulation and `checker/liveness.rs` | upstream checkers | Not proved |
+| `Model::check`, `BfsChecker`, `DfsChecker`, `Simulator` and Explorer | upstream checkers, with `checker/liveness.rs` | Not proved |
 | `Graph::replay`, `fair`, `holds` | `replay.rs`, `fair.rs`, `ltl.rs` | Not proved, used as a second check on counterexamples |
 
 The whole of the LTL constructor set is covered: constants, state and action atoms, the Boolean

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+### Temporal checker (this fork)
+
 - Add `temporal::Partial`, which finds violations in a model that is explored
   only in part, and never verifies. See `docs/temporal/partial.md`.
 - Add `temporal::Graph::invariant_violations`, `step_violations`,
@@ -15,6 +17,95 @@
 - Evaluate the predicates of a formula on every state and step before the
   search. A predicate that panics on some reachable state now panics even if the
   formula would not have needed it there.
+- `Graph::properties` takes a `Specification`, because a `Model` no longer
+  declares properties. The `predicates` field of `Graph::evidence` is always
+  empty for the same reason.
+- The crate root now has a type `Verdict` of its own. With both
+  `use stateright::*` and `use stateright::temporal::*`, the name is ambiguous
+  and does not compile. Import the one you mean, for instance
+  `use stateright::temporal::Verdict`. See the table in `docs/temporal/guide.md`.
+
+### Specifications and model checking
+
+- Stateright now requires Rust 1.85 or later and uses the Rust 2024 edition.
+- Properties and fairness assumptions are now defined in a `Specification`,
+  allowing the same model to be checked against different specifications.
+- Removed `Model::properties` and `ActorModel::property`.
+- Property predicates take a state, and fairness predicates take an action.
+  Both can borrow local data. `Property` is parameterized by the state type
+  and `Fairness` by the action type.
+- Checks borrow the model and return a report after all workers stop.
+  Replace `model.checker().spawn_bfs().join()` with `model.check(&spec)`.
+  Breadth-first search, depth-first search, and simulation support parallel
+  execution and default to one search worker.
+
+### Liveness and reachability
+
+- `leads_to` checks that each occurrence of a trigger eventually gets a
+  response. `always_reachable` checks that a goal remains possible from
+  every reachable state. For example, can the system always be reset?
+  ([@ZeroDayTea])
+- Liveness checks support weak and strong fairness assumptions on classes
+  of actions. ([@ZeroDayTea])
+- BFS and DFS now detect `eventually` violations on cycles and on paths
+  that converge at a previously visited state. Counterexamples show where
+  the cycle begins. ([@ZeroDayTea])
+- Fixed false liveness violations in simulations using symmetry reduction,
+  including cases where the response occurs on the next trip around a cycle.
+- `always_reachable` requires BFS or DFS. The simulator rejects specifications
+  containing this property before starting.
+
+### Results and correctness
+
+- `Report::verdict` distinguishes satisfied, violated, and unknown properties.
+  `Report::status` indicates whether a completed search was exhaustive,
+  conclusive, or incomplete.
+- `assert_properties()` and `assert_no_discovery(name)` now panic when the
+  search hasn't established the requested result. Previously, a simulation
+  could pass an invariant check simply because it found no counterexample.
+  The verdict in that case is now `Unknown`. A simulation can still disprove
+  an invariant or find an example that satisfies a `sometimes` property.
+- Checkers retain the first discovery for each property. With one search
+  worker, BFS now reports a shortest path for `always` and `sometimes`
+  discoveries even when the search continues. ([@ZeroDayTea])
+- Simulation paths now replay correctly after ignored actions. Simulations
+  also avoid rebuilding paths for fairness checks when no eventuality is
+  pending. ([@ZeroDayTea])
+- Fixed state hashing in the Raft example and preserved collection boundaries
+  when hashing `HashableHashSet` and `HashableHashMap` values.
+
+### Progress reporting and cancellation
+
+- Progress reporters run on the calling thread, receive periodic or on-demand
+  updates with current property verdicts, and can request early cancellation.
+- Timeouts can interrupt a simulation during a long trace. If a worker
+  panics, the checker stops its peers and propagates the panic to the caller.
+
+### Explorer
+
+- Use `model.explore(address)?;` in place of `model.checker().serve(address)`
+  for manual exploration. Explorer can also evaluate state predicates as
+  you browse, show live discoveries during a check, and keep the final
+  report available afterward.
+- Browsing no longer requires states to implement `Hash`. The `/.states`
+  endpoint no longer returns fingerprints.
+- Removed `CheckerBuilder::spawn_on_demand`, `Checker::check_fingerprint`,
+  and `Checker::run_to_completion`.
+
+### Development
+
+- Updated `rand` to 0.10 and removed the `lazy_static` and `num_cpus`
+  development dependencies.
+- Refreshed the Nix development shell and expanded CI checks.
+- Fixed lifetime warnings in the actor network code on Rust 1.90.
+  ([@evanj])
+
+### Contributors
+
+Thanks to [@evanj] and [@ZeroDayTea] for their contributions to this release.
+
+[@evanj]: https://github.com/evanj
+[@ZeroDayTea]: https://github.com/ZeroDayTea
 
 ## 0.31.0
 

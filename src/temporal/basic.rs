@@ -1,5 +1,5 @@
 use super::*;
-use crate::Expectation;
+use crate::{Expectation, SpecificationFor};
 
 /// A graph-local outgoing slot, disambiguating parallel transitions.
 pub type Hop = (usize, usize);
@@ -33,25 +33,25 @@ impl<M: Model> Graph<'_, M> {
             cycle: vec![],
         }
     }
-    /// Check model declarations. Model fairness applies to eventuality and leads-to.
-    pub fn properties(&self) -> Vec<(&'static str, Verdict)> {
-        let fairness = self.model.fairness();
-        self.model
-            .properties()
-            .into_iter()
+    /// Check a specification. Its fairness applies to eventuality and leads-to.
+    pub fn properties(&self, spec: &SpecificationFor<'_, '_, M>) -> Vec<(&'static str, Verdict)> {
+        spec.properties
+            .iter()
             .map(|p| {
-                let test = |s: &M::State| (p.condition)(self.model, s);
+                let test = |s: &M::State| (p.condition)(s);
                 (
                     p.name,
                     match p.expectation {
                         Expectation::Always => self.invariant(test),
                         Expectation::Sometimes => self.reach(test),
                         Expectation::Reachable => self.always_reachable(test),
-                        Expectation::Eventually if p.trigger.is_none() && fairness.is_empty() => {
+                        Expectation::Eventually
+                            if p.trigger.is_none() && spec.assuming.is_empty() =>
+                        {
                             self.eventually(test)
                         }
                         Expectation::Eventually => self
-                            .model_progress(&p, &fairness)
+                            .model_progress(p, spec.assuming)
                             .unwrap_or_else(Verdict::Inconclusive),
                     },
                 )

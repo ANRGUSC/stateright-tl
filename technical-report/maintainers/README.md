@@ -54,7 +54,7 @@ git worktree remove "$tmp/stack"
 
 [agreement_check.py](agreement_check.py) checks the PR revision, runs the PR delivery and agreement probes, compares the matrix with the saved CSV and runs the fork and TLC on agreement. [link_check.py](link_check.py) runs the delivery checks on the fork and TLC. Both runners reject unexpected TLC output. To run the fork examples alone use `sh technical-report/maintainers/compare.sh . stable` and `sh technical-report/maintainers/compare.sh . link`.
 
-[probe.rs](probe.rs) contains the common Rust Model and an independent fixed-point calculation for eventuality. [compare.sh](compare.sh) builds a chosen checkout and links the probe to the Cargo-selected library. The graph invocation enables the temporal feature. The BFS and DFS probes request one exploration worker. The proposals also run a liveness worker.
+[probe.rs](probe.rs) contains the common Rust Model and an independent fixed-point calculation for eventuality. [compare.sh](compare.sh) builds a chosen checkout and links the probe to the Cargo-selected library. The graph invocation enables the temporal feature. It also accepts later checkouts that check a `Specification`, for the engines bfs, dfs, graph, stable and link. The BFS and DFS probes request one exploration worker. The proposals also run a liveness worker.
 
 [results.csv](results.csv) records the committed src tree, engine and counts for nine runs. The first three pairs use upstream, PR #88 and PR #94 respectively. The last three rows use the fork. Each run checks all 28,672 inputs individually against the oracle. The graph probe additionally checks every witness for a nonempty cycle, replay and goal avoidance. These counts do not measure relative performance.
 

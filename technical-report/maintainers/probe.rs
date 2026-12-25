@@ -1,5 +1,7 @@
 //! Run via compare.sh. The transition relation and Property are identical across builds.
-#[cfg(not(exact))]
+//! compare.sh sets `spec` for checkouts with `Specification`, where properties
+//! are no longer part of the model.
+#[cfg(not(any(exact, spec)))]
 use stateright::Checker;
 use stateright::{Model, Property};
 
@@ -22,6 +24,7 @@ impl Model for Case {
     fn next_state(&self, _: &u8, a: u8) -> Option<u8> {
         Some(a)
     }
+    #[cfg(not(spec))]
     fn properties(&self) -> Vec<Property<Self>> {
         vec![Property::eventually("hit", |m: &Case, s: &u8| {
             m.goal & (1u8 << s) != 0
@@ -47,7 +50,25 @@ impl Case {
         }
     }
 
-    #[cfg(not(exact))]
+    #[cfg(all(spec, not(exact)))]
+    fn found(self, engine: &str) -> bool {
+        use stateright::{BfsChecker, DfsChecker, Specification};
+        let hit = |s: &u8| self.goal & (1u8 << s) != 0;
+        let properties = [Property::eventually("hit", &hit)];
+        let spec = Specification::new(&properties);
+        let report = match engine {
+            "bfs" => BfsChecker::default().check(&self, &spec),
+            "dfs" => DfsChecker::default().check(&self, &spec),
+            _ => panic!("unknown engine"),
+        };
+        let found = report.discovery("hit").is_some();
+        let verdict = report.verdict("hit");
+        assert_eq!(found, verdict == stateright::Verdict::Violated);
+        assert_eq!(!found, verdict == stateright::Verdict::Satisfied);
+        found
+    }
+
+    #[cfg(not(any(exact, spec)))]
     fn found(self, engine: &str) -> bool {
         let b = self.checker().threads(1);
         match engine {
@@ -62,7 +83,15 @@ impl Case {
         use stateright::temporal::{Graph, Limits, Mode, Verdict};
         assert_eq!(engine, "graph");
         let g = Graph::explore(&self, Mode::Terminal, Limits::default()).unwrap();
-        match &g.properties()[0].1 {
+        #[cfg(spec)]
+        let hit = |s: &u8| self.goal & (1u8 << s) != 0;
+        #[cfg(spec)]
+        let results = g.properties(&stateright::Specification::new(&[Property::eventually(
+            "hit", &hit,
+        )]));
+        #[cfg(not(spec))]
+        let results = g.properties();
+        match &results[0].1 {
             Verdict::Verified => false,
             Verdict::Violated(t) => {
                 assert!(!t.cycle.is_empty() && g.replay(t));

@@ -1,8 +1,7 @@
 use serde::{Deserialize, Serialize};
-use stateright::actor::model_timeout;
-use stateright::actor::{Actor, ActorModel, Id, Network, Out, model_peers};
+use stateright::actor::{Actor, ActorModel, Id, Network, Out, model_peers, model_timeout};
 use stateright::report::WriteReporter;
-use stateright::{Checker, Model};
+use stateright::{DfsChecker, Specification, explorer};
 use std::borrow::Cow;
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -107,21 +106,21 @@ struct PingerModelCfg {
     network: Network<<PingerActor as Actor>::Msg>,
 }
 
+type PingerModel = ActorModel<PingerActor, PingerModelCfg, ()>;
+
 impl PingerModelCfg {
-    fn into_model(self) -> ActorModel<PingerActor, Self, ()> {
+    fn into_model(self) -> PingerModel {
         ActorModel::new(self.clone(), ())
             .actors((0..self.server_count).map(|i| PingerActor {
                 peer_ids: model_peers(i, self.server_count),
             }))
             .init_network(self.network)
-            .property(stateright::Expectation::Always, "true", |_, _| true)
     }
 }
 
-fn main() -> Result<(), pico_args::Error> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init_from_env(env_logger::Env::default().default_filter_or("info")); // `RUST_LOG=${LEVEL}` env variable to override
 
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
     let mut args = pico_args::Arguments::from_env();
     match args.subcommand()?.as_deref() {
         Some("check") => {
@@ -129,15 +128,16 @@ fn main() -> Result<(), pico_args::Error> {
                 .opt_free_from_str()?
                 .unwrap_or(Network::new_unordered_nonduplicating([]));
             println!("Model checking Pingers");
-            PingerModelCfg {
+            let model = PingerModelCfg {
                 server_count: 3,
                 network,
             }
-            .into_model()
-            .checker()
-            .threads(threads)
-            .spawn_dfs()
-            .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            .into_model();
+            DfsChecker::parallel().check_with_reporter(
+                &model,
+                &Specification::new(&[]),
+                WriteReporter::stdout(),
+            );
         }
         Some("explore") => {
             let address = args
@@ -147,14 +147,18 @@ fn main() -> Result<(), pico_args::Error> {
                 .opt_free_from_str()?
                 .unwrap_or(Network::new_unordered_nonduplicating([]));
             println!("Exploring state space for Pingers on {address}.");
-            PingerModelCfg {
+            let model = PingerModelCfg {
                 server_count: 3,
                 network,
             }
-            .into_model()
-            .checker()
-            .threads(threads)
-            .serve(address);
+            .into_model();
+            explorer::serve_with_check(address, |reporter| {
+                DfsChecker::default().check_with_reporter(
+                    &model,
+                    &Specification::new(&[]),
+                    reporter,
+                )
+            })?;
         }
         _ => {
             println!("USAGE:");

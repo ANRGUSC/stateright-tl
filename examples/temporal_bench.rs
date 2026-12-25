@@ -1,5 +1,5 @@
 //! Reproducible comparison against an upstream checkout. See validation/bench.py.
-use stateright::{Checker, Model, Property};
+use stateright::{Model, Property, Specification};
 use std::time::Instant;
 struct Ring(usize);
 impl Model for Ring {
@@ -14,9 +14,6 @@ impl Model for Ring {
     fn next_state(&self, s: &usize, a: usize) -> Option<usize> {
         Some((s * 2 + a) % self.0)
     }
-    fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::always("range", |m, s| *s < m.0)]
-    }
 }
 fn main() {
     let args: Vec<_> = std::env::args().collect();
@@ -25,7 +22,8 @@ fn main() {
     let now = Instant::now();
     match args[1].as_str() {
         "safety" => {
-            let c = m.checker().threads(1).spawn_bfs().join();
+            let range = |s: &usize| *s < n;
+            let c = m.check(&Specification::new(&[Property::always("range", &range)]));
             c.assert_properties();
             assert_eq!(c.unique_state_count(), n);
         }

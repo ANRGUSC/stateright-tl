@@ -4,6 +4,14 @@
 
 `Graph::check` now runs a kernel that is translated to Lean by Charon and Aeneas and proved sound and total for every finite graph, LTL formula and list of fairness classes. [The guide](docs/temporal/verified.md) lists theorems, coverage and trust, and [the ledger](verification/README.md) lists revisions, results and open work. Statements below about `tlx-live` apply to serial checks only at the revisions they name. It still serves `check_parallel` with several workers and `product_evidence`.
 
+## Upstream sync through 5cea78f
+
+Upstream moved properties and fairness from `Model` into `Specification`, and checks now borrow the model. `Graph::properties` takes the same `Specification`. The verified kernel, its adapter and its proofs are unchanged. The baselines in `integration/ring` and `integration/malachite` keep the old interface, since they build against pinned earlier revisions.
+
+* All 28,672 three-state cases again agree with the independent fixed point in BFS, DFS and the exact graph API.
+* `tests/upstream.rs` compares `always_reachable`, `eventually` and `leads_to` in BFS, DFS and the exact graph on 5,000 random models, with weak and strong fairness. They agree.
+* The handler and ring integrations pass against their pinned protocol sources.
+
 ## Partly explored models
 
 `Partial::explore` keeps what was explored when a limit or the boundary cuts something off, and looks for violations there. It is a separate type whose checks can not return `Verified`. [The guide](docs/temporal/partial.md) says why its findings hold for the whole model, and what it misses. `Graph` and the kernel are unchanged.
@@ -67,7 +75,7 @@ cargo run --features temporal --example wireless
 python3 validation/evidence.py
 ```
 
-Use temporal::Graph::explore with Mode::Terminal or Mode::Tlc. Graph::properties reuses existing Property::eventually definitions. **Legacy spawn_bfs, spawn_dfs, on-demand search and simulation retain their original limitations.** Do not interpret an empty legacy discovery map as an exhaustive temporal result. The new graph constructor rejects truncation, including within_boundary cuts. A separate verify entry point returns a scoped report.
+Use temporal::Graph::explore with Mode::Terminal or Mode::Tlc. Graph::properties takes the Specification that the ordinary checkers use. **BfsChecker, DfsChecker, Simulator and Explorer retain their original limitations.** Read Report::verdict, and do not interpret an empty discovery map as an exhaustive temporal result. The new graph constructor rejects truncation, including within_boundary cuts. A separate verify entry point returns a scoped report.
 
 The branch contains docs/temporal/{audit,semantics,algorithms,guide,evidence}.md, validation/README.md, integration/handlers/README.md, tests and raw result tables. The numbered stages below summarize the commit history.
 

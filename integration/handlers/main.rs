@@ -149,11 +149,6 @@ impl Radio {
 impl Model for Radio {
     type State = State;
     type Action = Choice;
-    fn properties(&self) -> Vec<stateright::Property<Self>> {
-        vec![stateright::Property::<Self>::always("agreement", |_, s| {
-            s.decisions.iter().flatten().all(|d| *d == (s.votes == 7))
-        })]
-    }
     fn init_states(&self) -> Vec<State> {
         let n = self.nodes.len();
         (0..if self.kind == Kind::Commit { 8 } else { 1 })
@@ -229,14 +224,11 @@ fn progress(k: Kind, s: &State) -> bool {
 }
 
 fn mutation() {
-    use stateright::Checker;
+    use stateright::{Property, Specification};
     let model = Radio::new(Kind::Commit, 0);
+    let agreement = |s: &State| s.decisions.iter().flatten().all(|d| *d == (s.votes == 7));
     model
-        .clone()
-        .checker()
-        .threads(1)
-        .spawn_bfs()
-        .join()
+        .check(&Specification::new(&[Property::always("agreement", &agreement)]))
         .assert_properties();
     let mut cases = Vec::new();
     for mode in [Mode::Terminal, Mode::Tlc] {

@@ -110,24 +110,24 @@ impl<M: Model> Graph<'_, M> {
                     }
             })
     }
-    // Model predicates borrow the model, so evaluate them on the retained graph
-    // instead of requiring 'static closures or cloning the model.
+    // Specifications borrow their predicates, so evaluate them on the retained
+    // graph instead of requiring 'static closures.
     pub(super) fn model_progress(
         &self,
-        p: &crate::Property<M>,
-        fs: &[crate::Fairness<M>],
+        p: &crate::Property<'_, M::State>,
+        fs: &[crate::Fairness<'_, M::Action>],
     ) -> Result<Verdict, Reason> {
         use kernel::Node::*;
         let classes: Result<_, _> = fs
             .iter()
-            .map(|f| self.class(f.1, |_, a, _| (f.0)(self.model, a), None))
+            .map(|f| self.class(f.1, |_, a, _| (f.0)(a), None))
             .collect();
         let tables = self.tables(classes?);
-        let mut atoms = vec![self.state_table(|s| (p.condition)(self.model, s))?];
+        let mut atoms = vec![self.state_table(|s| (p.condition)(s))?];
         // F condition, or G (trigger implies F condition).
         let mut nodes = vec![Const(true), Atom(0), Until(0, 1)];
         if let Some(start) = p.trigger {
-            atoms.push(self.state_table(|s| start(self.model, s))?);
+            atoms.push(self.state_table(|s| start(s))?);
             nodes.extend([Atom(1), Not(3), Or(4, 2), Const(false), Release(6, 5)]);
         }
         let v = self.refute(&tables, &lower::formula(nodes, atoms), &lower::UNLIMITED)?;
