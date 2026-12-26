@@ -227,9 +227,10 @@ impl Problem {
     /// Heuristics for bounded safety only. Never use a verdict or mutation flag.
     fn order(&self, depth: usize) -> ([Backend; 3], &'static str) {
         use Backend::*;
-        if depth <= 1 || self.choices < 8 {
+        if (depth <= 1 && self.choices <= 4096) || self.choices < 8 {
             ([Bfs, Manyan, Z3], "one step or small alphabet")
-        } else if self.choices >= 256
+        } else if self.choices >= 512
+            || (self.choices >= 256 && self.initial.len() >= 5)
             || (self.initial.len() >= 8 && depth >= 4 && self.choices >= 12)
         {
             ([Manyan, Z3, Bfs], "wide input or growing history")
@@ -263,17 +264,43 @@ impl Problem {
         }
         let (order, why) = self.order(depth);
         let auto = options.backend == Auto;
+        // Try a small set of short prefixes before paying process startup.
+        // Missing the bug here never counts as evidence of safety.
+        if auto && order[0] != Bfs && !options.timeout.is_zero() {
+            for a in 0..self.choices.min(8) {
+                let mut s = self.initial.clone();
+                for k in 1..=depth.min(4) {
+                    s = self.step(&s, a);
+                    if self.is_bad(&s) {
+                        attempts.push((Bfs, "constant input probe".into()));
+                        return Outcome {
+                            attempts,
+                            verdict: self.replay(&vec![a; k], depth),
+                        };
+                    }
+                }
+            }
+        }
         let engines = if auto {
             &order[..]
         } else {
             std::slice::from_ref(&options.backend)
         };
         for &engine in engines {
-            let remaining = options.timeout.saturating_sub(start.elapsed());
+            let mut remaining = options.timeout.saturating_sub(start.elapsed());
+            // Reserve time for one other installed solver or BFS.
+            if auto
+                && engine == order[0]
+                && (engine != Bfs || options.z3.is_some() || options.manyan.is_some())
+            {
+                remaining -= remaining / 4;
+            }
             if remaining.is_zero() {
                 break;
             }
-            let mut reason = if auto {
+            let mut reason: String = if !attempts.is_empty() {
+                "fallback after unknown".into()
+            } else if auto {
                 why.to_string()
             } else {
                 "explicit request".into()
