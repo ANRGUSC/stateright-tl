@@ -15,6 +15,7 @@ keywords = ["actor", "model-checking", "paxos", "raft", "simulation"]
 
 [dependencies]
 ahash = "0.8"
+hashbrown = { version = "0.14", optional = true, default-features = false }
 tiny_http = "0.12"
 choice = "0.0.2"
 crossbeam-utils = "0.8"
@@ -33,6 +34,7 @@ pico-args = "0.5"
 
 [features]
 temporal = ["dep:tlx-live"]
+temporal-pilot = ["temporal", "dep:hashbrown"]
 temporal-disk = ["temporal", "dep:rusqlite"]
 # A second LTL engine, run as a separate process. Building needs no Lean.
 temporal-lasso = ["temporal"]
@@ -90,3 +92,7 @@ harness = false
 [[example]]
 name = "ctl_certificate"
 required-features = ["temporal"]
+
+[[example]]
+name = "compact"
+required-features = ["temporal-pilot"]

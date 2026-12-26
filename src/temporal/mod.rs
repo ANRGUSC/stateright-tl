@@ -283,6 +283,17 @@ where
         if let Some(id) = ids.get(&s) {
             return Ok(*id);
         }
+        self.discover(s, parent, d, |state, id| {
+            ids.insert(state.clone(), id);
+        })
+    }
+    fn discover(
+        &mut self,
+        s: M::State,
+        parent: Option<Hop>,
+        d: usize,
+        insert: impl FnOnce(&M::State, usize),
+    ) -> Result<usize, Reason> {
         let id = self.states.len();
         if self.limits.depth.is_some_and(|n| d > n) {
             return Err(Reason::Depth);
@@ -298,7 +309,8 @@ where
             Vec<Edge<M::Action>>,
             Option<(usize, usize)>,
         )>())?;
-        ids.insert(s.clone(), id);
+
+        insert(&s, id);
         self.states.push(s);
         self.out.push(vec![]);
         self.parent.push(parent);
@@ -309,6 +321,8 @@ where
 }
 
 mod basic;
+#[cfg(feature = "temporal-pilot")]
+mod pilot;
 pub use basic::*;
 mod ctl;
 pub use ctl::Ctl;
