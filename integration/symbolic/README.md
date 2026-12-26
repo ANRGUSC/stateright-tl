@@ -1,5 +1,7 @@
 # Bounded safety with Manyan, Z3 and Rust
 
+See the [full-model Raft and Malachite campaign](consensus/README.md) for the graph-based checks and their scalability limits.
+
 This experimental crate checks deterministic updates with one nondeterministic integer input per step. It is a separate entry point. Existing SRTL models, temporal semantics and default dependencies are unchanged.
 
 ## Run

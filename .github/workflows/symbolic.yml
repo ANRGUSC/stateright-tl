@@ -36,3 +36,11 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
           python3 tests/upstream.py
+      - name: Cross-check full Raft and Malachite snapshots
+        run: |
+          cargo build --release --locked --bin consensus
+          cargo test --release --locked --manifest-path consensus/raft/Cargo.toml
+          bash consensus/raft/run.sh "$RUNNER_TEMP/graphs"
+          python3 consensus/malachite/exports.py "$RUNNER_TEMP/graphs"
+          python3 consensus/smoke.py "$RUNNER_TEMP/graphs"
+          python3 consensus/summary.py | diff -u consensus/results.csv -
