@@ -1,4 +1,5 @@
-# Advisory: it reports the verdict in the job summary and does not fail because of a verdict.
+# Weekly and manual runs fail unless every theorem of the modules listed below is certified.
+# On a pull request the verdict is only reported.
 name: lean-certify
 on:
   schedule:
@@ -29,10 +30,11 @@ jobs:
       - name: Build
         working-directory: verification/lean
         run: lake exe cache get && lake build
-      - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
+      - uses: ANRGUSC/lean-certify@a7a2a89553e9590112e53f5c5c22691021b2e864
         with:
           working-directory: verification/lean
           checkers: doppio,con-leche,leap
+          timeout: 900 # three timeouts still fit in the job, so it ends red with a verdict
           modules: >-
             Proofs.Main Proofs.Sanity
-          mode: advisory
+          mode: ${{ github.event_name == 'pull_request' && 'advisory' || 'required' }}
