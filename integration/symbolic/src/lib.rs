@@ -221,3 +221,99 @@ impl Problem {
         Verdict::Unknown("witness did not reproduce".into())
     }
 }
+
+mod explicit;
+impl Problem {
+    /// Heuristics for bounded safety only. Never use a verdict or mutation flag.
+    fn order(&self, depth: usize) -> ([Backend; 3], &'static str) {
+        use Backend::*;
+        if depth <= 1 || self.choices < 8 {
+            ([Bfs, Manyan, Z3], "one step or small alphabet")
+        } else if self.choices >= 256
+            || (self.initial.len() >= 8 && depth >= 4 && self.choices >= 12)
+        {
+            ([Manyan, Z3, Bfs], "wide input or growing history")
+        } else {
+            (
+                [Bfs, Z3, Manyan],
+                "moderate branching and possible state merging",
+            )
+        }
+    }
+    pub fn check(&self, depth: usize, options: &Options) -> Outcome {
+        use Backend::*;
+        use Verdict::*;
+        let start = Instant::now();
+        let mut attempts = vec![];
+        if let Err(e) = self.validate(depth) {
+            return Outcome {
+                attempts,
+                verdict: Unknown(e),
+            };
+        }
+        if self.is_bad(&self.initial) || depth == 0 {
+            return Outcome {
+                attempts: vec![(Bfs, "initial state".into())],
+                verdict: if self.is_bad(&self.initial) {
+                    Violation(vec![])
+                } else {
+                    SafeThrough(0)
+                },
+            };
+        }
+        let (order, why) = self.order(depth);
+        let auto = options.backend == Auto;
+        let engines = if auto {
+            &order[..]
+        } else {
+            std::slice::from_ref(&options.backend)
+        };
+        for &engine in engines {
+            let remaining = options.timeout.saturating_sub(start.elapsed());
+            if remaining.is_zero() {
+                break;
+            }
+            let mut reason = if auto {
+                why.to_string()
+            } else {
+                "explicit request".into()
+            };
+            let verdict = match engine {
+                Manyan => options
+                    .manyan
+                    .as_ref()
+                    .map(|bin| manyan::solve(self, depth, bin, remaining)),
+                Z3 => options
+                    .z3
+                    .as_ref()
+                    .map(|bin| z3::solve(self, depth, bin, remaining)),
+                Bfs => Some(explicit::solve(self, depth, remaining)),
+                Auto => unreachable!(),
+            }
+            .unwrap_or_else(|| Unknown("binary not configured".into()));
+            if let Unknown(e) = &verdict {
+                reason.push_str(&format!(" ({e})"))
+            }
+            attempts.push((engine, reason));
+            match verdict {
+                Unknown(_) if auto => continue,
+                Violation(a) => {
+                    return Outcome {
+                        attempts,
+                        verdict: self.replay(&a, depth),
+                    };
+                }
+                v => {
+                    return Outcome {
+                        attempts,
+                        verdict: v,
+                    };
+                }
+            }
+        }
+        Outcome {
+            attempts,
+            verdict: Unknown("budget exhausted or no backend completed".into()),
+        }
+    }
+}
