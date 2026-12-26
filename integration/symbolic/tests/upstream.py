@@ -46,10 +46,46 @@ def download(directory, repo, path):
         return stream.extractfile(member).read()
 
 
+def bench_native(methods):
+    import csv
+    import statistics
+    import time
+    root = HERE.parent
+    folder = root / "src/bin"
+    folder.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(prefix="native_", suffix=".rs", dir=folder) as src:
+        types = (HERE / "upstream/driver.rs").read_text().split("fn check(")[0]
+        src.write(types.replace("use srtl_symbolic::workloads::build;", "").encode())
+        src.write((HERE / "upstream/native.rs").read_bytes())
+        src.flush()
+        name = Path(src.name).stem
+        subprocess.run(["cargo", "build", "--locked", "--release", "--bin", name],
+                       cwd=root, check=True, env=dict(os.environ, SRTL_PINNED_METHODS=str(methods)))
+        binary = root / "target/release" / name
+        if os.environ.get("CARGO_TARGET_DIR"):
+            binary = Path(os.environ["CARGO_TARGET_DIR"]) / "release" / name
+        with (root / "results.csv").open() as f, (root / "native.csv").open("w") as out:
+            writer = csv.writer(out, lineterminator="\n")
+            writer.writerow(["model","choices","depth","states","median_ms","t1","t2","t3","t4","t5"])
+            for row in csv.DictReader(f):
+                if row["variant"] != "ok":
+                    continue
+                case = [row[key] for key in ("model","choices","depth")]
+                times = []
+                for _ in range(5):
+                    start = time.perf_counter()
+                    states = int(subprocess.check_output([binary,*case]))
+                    times.append(round((time.perf_counter()-start)*1000,3))
+                writer.writerow([*case,states,statistics.median(times),*times])
+                out.flush()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", type=Path)
-    local = parser.parse_args().local
+    parser.add_argument("--native", action="store_true")
+    args = parser.parse_args()
+    local = args.local
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
         methods = temp / "methods.rs"
@@ -66,6 +102,9 @@ def main():
                     body, = re.findall(pattern, source.decode(), re.M | re.S)
                     print(body, file=out)
                 print("}", file=out)
+        if args.native:
+            bench_native(methods)
+            return
         # A unique ephemeral integration-test target keeps offline Cargo tests
         # independent of the two GitHub source archives.
         with tempfile.NamedTemporaryFile(prefix="upstream_", suffix=".rs", dir=HERE) as test:

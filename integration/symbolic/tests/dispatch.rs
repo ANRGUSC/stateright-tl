@@ -85,3 +85,28 @@ fn replay_and_domain_errors_fail_closed() {
         ));
     }
 }
+
+#[test]
+fn live_wide_domain_and_exact_horizon() {
+    for backend in [Auto, Manyan, Z3] {
+        let opt = Options {
+            backend,
+            ..Options::default()
+        };
+        if (backend == Z3 && opt.z3.is_none()) || (backend == Manyan && opt.manyan.is_none()) {
+            continue;
+        }
+        let p = Problem {
+            initial: vec![0],
+            choices: 4096,
+            next: vec![Add(State(0).into(), Input.into())],
+            bad: Eq(State(0).into(), Const(8190).into()),
+        };
+        assert_eq!(p.check(1, &opt).verdict, SafeThrough(1));
+        let r = p.check(2, &opt);
+        assert_eq!(r.verdict, Violation(vec![4095, 4095]));
+        if backend == Auto && opt.manyan.is_some() {
+            assert_eq!(r.attempts.last().unwrap().0, Manyan);
+        }
+    }
+}
