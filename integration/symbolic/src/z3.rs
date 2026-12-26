@@ -76,10 +76,16 @@ fn witness(text: &str, depth: usize, choices: u64) -> Option<Vec<u64>> {
     (rest.trim() == ")").then_some(actions)
 }
 
-fn run(p: &Problem, depth: usize, binary: &Path, timeout: Duration) -> Result<Verdict, String> {
+pub(crate) fn run_query(
+    query: &str,
+    choices: u64,
+    depth: usize,
+    binary: &Path,
+    timeout: Duration,
+) -> Result<Verdict, String> {
     let start = Instant::now();
     let mut file = tempfile::NamedTempFile::new().map_err(|e| e.to_string())?;
-    file.write_all(encode(p, depth).as_bytes())
+    file.write_all(query.as_bytes())
         .map_err(|e| e.to_string())?;
     let ask = |file: &tempfile::NamedTempFile| {
         let remaining = timeout.checked_sub(start.elapsed()).ok_or("Z3 timeout")?;
@@ -102,13 +108,13 @@ fn run(p: &Problem, depth: usize, binary: &Path, timeout: Duration) -> Result<Ve
     // rerun SAT instances with a model request, under the same time budget.
     let inputs: Vec<_> = (0..depth).map(|t| format!("i{t}")).collect();
     writeln!(file, "(get-value ({}))", inputs.join(" ")).map_err(|e| e.to_string())?;
-    witness(&ask(&file)?, depth, p.choices)
+    witness(&ask(&file)?, depth, choices)
         .map(Verdict::Violation)
         .ok_or_else(|| "invalid Z3 model".to_string())
 }
 
 pub(crate) fn solve(p: &Problem, depth: usize, binary: &Path, timeout: Duration) -> Verdict {
-    run(p, depth, binary, timeout).unwrap_or_else(Verdict::Unknown)
+    run_query(&encode(p, depth), p.choices, depth, binary, timeout).unwrap_or_else(Verdict::Unknown)
 }
 
 #[cfg(test)]

@@ -72,9 +72,15 @@ fn inputs(trace: &str, choices: u64, depth: usize) -> Result<Vec<u64>, String> {
     Ok(actions)
 }
 
-fn run(p: &Problem, depth: usize, binary: &Path, timeout: Duration) -> Result<Verdict, String> {
+pub(crate) fn run_query(
+    query: &str,
+    choices: u64,
+    depth: usize,
+    binary: &Path,
+    timeout: Duration,
+) -> Result<Verdict, String> {
     let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
-    fs::write(dir.path().join("Model.tla"), module(p)).map_err(|e| e.to_string())?;
+    fs::write(dir.path().join("Model.tla"), query).map_err(|e| e.to_string())?;
     fs::write(
         dir.path().join("Model.cfg"),
         "INIT Init\nNEXT Next\nINVARIANT Safe\n",
@@ -108,13 +114,13 @@ fn run(p: &Problem, depth: usize, binary: &Path, timeout: Duration) -> Result<Ve
     {
         let trace = fs::read_to_string(dir.path().join("out/violation.itf.json"))
             .map_err(|e| format!("missing Manyan counterexample: {e}"))?;
-        return inputs(&trace, p.choices, depth).map(Verdict::Violation);
+        return inputs(&trace, choices, depth).map(Verdict::Violation);
     }
     Err(format!("unexpected Manyan status {status}: {output}"))
 }
 
 pub(crate) fn solve(p: &Problem, depth: usize, binary: &Path, timeout: Duration) -> Verdict {
-    run(p, depth, binary, timeout).unwrap_or_else(Verdict::Unknown)
+    run_query(&module(p), p.choices, depth, binary, timeout).unwrap_or_else(Verdict::Unknown)
 }
 
 #[cfg(test)]
