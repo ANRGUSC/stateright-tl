@@ -7,6 +7,8 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
+For bounded state safety, the [experimental symbolic integration](integration/symbolic) compares Manyan, Z3 and Rust BFS, with automatic selection and counterexample replay.
+
 ## Lean-verified LTL and fairness checker
 
 Does every request eventually receive a response if a continuously enabled worker gets a turn? The serial `Graph::check` now answers linear temporal logic (LTL) queries under weak and strong fairness using a [Rust kernel](src/temporal/kernel.rs) translated to Lean with Charon and Aeneas. Crate users need only Rust.

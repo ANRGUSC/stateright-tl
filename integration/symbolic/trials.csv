@@ -1,0 +1,721 @@
+engine,model,choices,depth,variant,trial,wall_ms,picked,verdict,inputs
+auto,raft,16,4,ok,0,1.354201,Bfs,safe_through,[]
+manyan,raft,16,4,ok,0,21.609432,Manyan,safe_through,[]
+z3,raft,16,4,ok,0,63.707991,Z3,safe_through,[]
+bfs,raft,16,4,ok,0,1.296435,Bfs,safe_through,[]
+manyan,raft,16,4,ok,1,16.653258,Manyan,safe_through,[]
+z3,raft,16,4,ok,1,49.658562,Z3,safe_through,[]
+auto,raft,16,4,ok,1,1.641856,Bfs,safe_through,[]
+bfs,raft,16,4,ok,1,1.061619,Bfs,safe_through,[]
+bfs,raft,16,4,ok,2,1.216328,Bfs,safe_through,[]
+auto,raft,16,4,ok,2,1.06932,Bfs,safe_through,[]
+manyan,raft,16,4,ok,2,16.494533,Manyan,safe_through,[]
+z3,raft,16,4,ok,2,50.877222,Z3,safe_through,[]
+z3,raft,16,4,ok,3,57.851527,Z3,safe_through,[]
+auto,raft,16,4,ok,3,1.46139,Bfs,safe_through,[]
+manyan,raft,16,4,ok,3,17.285963,Manyan,safe_through,[]
+bfs,raft,16,4,ok,3,1.169899,Bfs,safe_through,[]
+manyan,raft,16,4,ok,4,17.754926,Manyan,safe_through,[]
+z3,raft,16,4,ok,4,47.82415,Z3,safe_through,[]
+bfs,raft,16,4,ok,4,1.426728,Bfs,safe_through,[]
+auto,raft,16,4,ok,4,1.760381,Bfs,safe_through,[]
+manyan,raft,16,4,mutant,0,5.49526,Manyan,violation,[11]
+bfs,raft,16,4,mutant,0,0.98105,Bfs,violation,[4]
+z3,raft,16,4,mutant,0,102.122507,Z3,violation,[12]
+auto,raft,16,4,mutant,0,1.343836,Bfs,violation,[4]
+bfs,raft,16,4,mutant,1,1.295995,Bfs,violation,[4]
+z3,raft,16,4,mutant,1,79.067188,Z3,violation,[12]
+auto,raft,16,4,mutant,1,1.277538,Bfs,violation,[4]
+manyan,raft,16,4,mutant,1,6.000427,Manyan,violation,[11]
+auto,raft,16,4,mutant,2,1.006027,Bfs,violation,[4]
+bfs,raft,16,4,mutant,2,1.260027,Bfs,violation,[4]
+manyan,raft,16,4,mutant,2,5.913889,Manyan,violation,[11]
+z3,raft,16,4,mutant,2,81.248811,Z3,violation,[12]
+auto,raft,16,4,mutant,3,1.332629,Bfs,violation,[4]
+z3,raft,16,4,mutant,3,73.332373,Z3,violation,[12]
+manyan,raft,16,4,mutant,3,6.125903,Manyan,violation,[11]
+bfs,raft,16,4,mutant,3,1.149148,Bfs,violation,[4]
+auto,raft,16,4,mutant,4,1.129344,Bfs,violation,[4]
+manyan,raft,16,4,mutant,4,5.701645,Manyan,violation,[11]
+bfs,raft,16,4,mutant,4,1.083731,Bfs,violation,[4]
+z3,raft,16,4,mutant,4,71.404294,Z3,violation,[12]
+bfs,raft,256,4,ok,0,16.088419,Bfs,safe_through,[]
+manyan,raft,256,4,ok,0,41.918494,Manyan,safe_through,[]
+z3,raft,256,4,ok,0,243.562413,Z3,safe_through,[]
+auto,raft,256,4,ok,0,16.385532,Bfs,safe_through,[]
+auto,raft,256,4,ok,1,16.854376,Bfs,safe_through,[]
+bfs,raft,256,4,ok,1,15.310815,Bfs,safe_through,[]
+z3,raft,256,4,ok,1,210.036932,Z3,safe_through,[]
+manyan,raft,256,4,ok,1,40.375012,Manyan,safe_through,[]
+manyan,raft,256,4,ok,2,41.715454,Manyan,safe_through,[]
+z3,raft,256,4,ok,2,203.401827,Z3,safe_through,[]
+auto,raft,256,4,ok,2,15.871845,Bfs,safe_through,[]
+bfs,raft,256,4,ok,2,16.094692,Bfs,safe_through,[]
+z3,raft,256,4,ok,3,203.553176,Z3,safe_through,[]
+bfs,raft,256,4,ok,3,17.198975,Bfs,safe_through,[]
+manyan,raft,256,4,ok,3,39.013391,Manyan,safe_through,[]
+auto,raft,256,4,ok,3,15.62901,Bfs,safe_through,[]
+manyan,raft,256,4,ok,4,39.437658,Manyan,safe_through,[]
+auto,raft,256,4,ok,4,15.44275,Bfs,safe_through,[]
+z3,raft,256,4,ok,4,214.160315,Z3,safe_through,[]
+bfs,raft,256,4,ok,4,15.929638,Bfs,safe_through,[]
+z3,raft,256,4,mutant,0,82.673898,Z3,violation,"[0, 0, 0, 128]"
+bfs,raft,256,4,mutant,0,1.420019,Bfs,violation,[4]
+manyan,raft,256,4,mutant,0,5.778318,Manyan,violation,[11]
+auto,raft,256,4,mutant,0,1.120866,Bfs,violation,[4]
+z3,raft,256,4,mutant,1,73.540591,Z3,violation,"[0, 0, 0, 128]"
+manyan,raft,256,4,mutant,1,6.05721,Manyan,violation,[11]
+bfs,raft,256,4,mutant,1,1.241375,Bfs,violation,[4]
+auto,raft,256,4,mutant,1,0.94096,Bfs,violation,[4]
+z3,raft,256,4,mutant,2,74.694817,Z3,violation,"[0, 0, 0, 128]"
+bfs,raft,256,4,mutant,2,1.44808,Bfs,violation,[4]
+manyan,raft,256,4,mutant,2,5.495071,Manyan,violation,[11]
+auto,raft,256,4,mutant,2,1.128247,Bfs,violation,[4]
+auto,raft,256,4,mutant,3,0.926779,Bfs,violation,[4]
+z3,raft,256,4,mutant,3,75.067362,Z3,violation,"[0, 0, 0, 128]"
+bfs,raft,256,4,mutant,3,1.274403,Bfs,violation,[4]
+manyan,raft,256,4,mutant,3,5.916418,Manyan,violation,[11]
+z3,raft,256,4,mutant,4,78.239339,Z3,violation,"[0, 0, 0, 128]"
+manyan,raft,256,4,mutant,4,5.851827,Manyan,violation,[11]
+bfs,raft,256,4,mutant,4,0.965396,Bfs,violation,[4]
+auto,raft,256,4,mutant,4,0.95422,Bfs,violation,[4]
+bfs,raft,1024,4,ok,0,237.597287,Bfs,safe_through,[]
+z3,raft,1024,4,ok,0,92.008347,Z3,safe_through,[]
+auto,raft,1024,4,ok,0,34.734627,Manyan,safe_through,[]
+manyan,raft,1024,4,ok,0,27.455847,Manyan,safe_through,[]
+auto,raft,1024,4,ok,1,25.501594,Manyan,safe_through,[]
+z3,raft,1024,4,ok,1,93.604945,Z3,safe_through,[]
+manyan,raft,1024,4,ok,1,27.520437,Manyan,safe_through,[]
+bfs,raft,1024,4,ok,1,230.294292,Bfs,safe_through,[]
+manyan,raft,1024,4,ok,2,28.528747,Manyan,safe_through,[]
+auto,raft,1024,4,ok,2,26.852059,Manyan,safe_through,[]
+bfs,raft,1024,4,ok,2,237.483795,Bfs,safe_through,[]
+z3,raft,1024,4,ok,2,92.861623,Z3,safe_through,[]
+manyan,raft,1024,4,ok,3,26.527168,Manyan,safe_through,[]
+bfs,raft,1024,4,ok,3,234.487021,Bfs,safe_through,[]
+auto,raft,1024,4,ok,3,25.877976,Manyan,safe_through,[]
+z3,raft,1024,4,ok,3,92.870692,Z3,safe_through,[]
+z3,raft,1024,4,ok,4,117.606841,Z3,safe_through,[]
+bfs,raft,1024,4,ok,4,244.375314,Bfs,safe_through,[]
+auto,raft,1024,4,ok,4,28.589605,Manyan,safe_through,[]
+manyan,raft,1024,4,ok,4,26.019786,Manyan,safe_through,[]
+bfs,raft,1024,4,mutant,0,1.039006,Bfs,violation,[4]
+z3,raft,1024,4,mutant,0,78.137801,Z3,violation,[1023]
+manyan,raft,1024,4,mutant,0,5.773606,Manyan,violation,[11]
+auto,raft,1024,4,mutant,0,1.093327,Bfs,violation,[4]
+auto,raft,1024,4,mutant,1,0.907342,Bfs,violation,[4]
+manyan,raft,1024,4,mutant,1,5.705776,Manyan,violation,[11]
+bfs,raft,1024,4,mutant,1,0.9876,Bfs,violation,[4]
+z3,raft,1024,4,mutant,1,77.058367,Z3,violation,[1023]
+manyan,raft,1024,4,mutant,2,5.828706,Manyan,violation,[11]
+bfs,raft,1024,4,mutant,2,1.013448,Bfs,violation,[4]
+auto,raft,1024,4,mutant,2,0.901673,Bfs,violation,[4]
+z3,raft,1024,4,mutant,2,82.232176,Z3,violation,[1023]
+z3,raft,1024,4,mutant,3,77.571405,Z3,violation,[1023]
+bfs,raft,1024,4,mutant,3,1.367021,Bfs,violation,[4]
+manyan,raft,1024,4,mutant,3,5.286615,Manyan,violation,[11]
+auto,raft,1024,4,mutant,3,0.876436,Bfs,violation,[4]
+auto,raft,1024,4,mutant,4,1.226874,Bfs,violation,[4]
+bfs,raft,1024,4,mutant,4,0.907572,Bfs,violation,[4]
+manyan,raft,1024,4,mutant,4,5.782288,Manyan,violation,[11]
+z3,raft,1024,4,mutant,4,158.681812,Z3,violation,[1023]
+bfs,raft,4096,1,ok,0,4.326056,Bfs,safe_through,[]
+manyan,raft,4096,1,ok,0,7.689538,Manyan,safe_through,[]
+auto,raft,4096,1,ok,0,2.555598,Bfs,safe_through,[]
+z3,raft,4096,1,ok,0,22.845162,Z3,safe_through,[]
+auto,raft,4096,1,ok,1,3.031933,Bfs,safe_through,[]
+manyan,raft,4096,1,ok,1,6.416406,Manyan,safe_through,[]
+bfs,raft,4096,1,ok,1,2.65795,Bfs,safe_through,[]
+z3,raft,4096,1,ok,1,21.659679,Z3,safe_through,[]
+bfs,raft,4096,1,ok,2,3.329643,Bfs,safe_through,[]
+z3,raft,4096,1,ok,2,21.751616,Z3,safe_through,[]
+manyan,raft,4096,1,ok,2,6.100788,Manyan,safe_through,[]
+auto,raft,4096,1,ok,2,2.943832,Bfs,safe_through,[]
+z3,raft,4096,1,ok,3,20.540135,Z3,safe_through,[]
+auto,raft,4096,1,ok,3,3.11814,Bfs,safe_through,[]
+bfs,raft,4096,1,ok,3,2.705679,Bfs,safe_through,[]
+manyan,raft,4096,1,ok,3,5.877909,Manyan,safe_through,[]
+z3,raft,4096,1,ok,4,23.110355,Z3,safe_through,[]
+manyan,raft,4096,1,ok,4,5.745373,Manyan,safe_through,[]
+bfs,raft,4096,1,ok,4,2.848161,Bfs,safe_through,[]
+auto,raft,4096,1,ok,4,2.776324,Bfs,safe_through,[]
+z3,raft,4096,1,mutant,0,45.437041,Z3,violation,[4019]
+manyan,raft,4096,1,mutant,0,5.741398,Manyan,violation,[11]
+auto,raft,4096,1,mutant,0,0.932629,Bfs,violation,[4]
+bfs,raft,4096,1,mutant,0,1.135819,Bfs,violation,[4]
+bfs,raft,4096,1,mutant,1,1.01441,Bfs,violation,[4]
+z3,raft,4096,1,mutant,1,39.651907,Z3,violation,[4019]
+auto,raft,4096,1,mutant,1,1.093987,Bfs,violation,[4]
+manyan,raft,4096,1,mutant,1,6.491496,Manyan,violation,[11]
+manyan,raft,4096,1,mutant,2,5.742048,Manyan,violation,[11]
+z3,raft,4096,1,mutant,2,42.878979,Z3,violation,[4019]
+bfs,raft,4096,1,mutant,2,1.307103,Bfs,violation,[4]
+auto,raft,4096,1,mutant,2,1.175909,Bfs,violation,[4]
+auto,raft,4096,1,mutant,3,0.93386,Bfs,violation,[4]
+manyan,raft,4096,1,mutant,3,5.826132,Manyan,violation,[11]
+bfs,raft,4096,1,mutant,3,0.941101,Bfs,violation,[4]
+z3,raft,4096,1,mutant,3,37.575779,Z3,violation,[4019]
+auto,raft,4096,1,mutant,4,1.229828,Bfs,violation,[4]
+bfs,raft,4096,1,mutant,4,1.311189,Bfs,violation,[4]
+manyan,raft,4096,1,mutant,4,5.248979,Manyan,violation,[11]
+z3,raft,4096,1,mutant,4,40.900534,Z3,violation,[4019]
+manyan,raft,4096,4,ok,0,30.829095,Manyan,safe_through,[]
+bfs,raft,4096,4,ok,0,3896.085272,Bfs,safe_through,[]
+auto,raft,4096,4,ok,0,66.419699,Manyan,safe_through,[]
+z3,raft,4096,4,ok,0,118.672295,Z3,safe_through,[]
+z3,raft,4096,4,ok,1,86.745878,Z3,safe_through,[]
+bfs,raft,4096,4,ok,1,3832.458326,Bfs,safe_through,[]
+auto,raft,4096,4,ok,1,56.238798,Manyan,safe_through,[]
+manyan,raft,4096,4,ok,1,40.780917,Manyan,safe_through,[]
+bfs,raft,4096,4,ok,2,3937.262561,Bfs,safe_through,[]
+z3,raft,4096,4,ok,2,126.045922,Z3,safe_through,[]
+auto,raft,4096,4,ok,2,32.917903,Manyan,safe_through,[]
+manyan,raft,4096,4,ok,2,32.485333,Manyan,safe_through,[]
+bfs,raft,4096,4,ok,3,3817.864274,Bfs,safe_through,[]
+manyan,raft,4096,4,ok,3,119.040549,Manyan,safe_through,[]
+z3,raft,4096,4,ok,3,106.990329,Z3,safe_through,[]
+auto,raft,4096,4,ok,3,33.400834,Manyan,safe_through,[]
+bfs,raft,4096,4,ok,4,3904.724335,Bfs,safe_through,[]
+auto,raft,4096,4,ok,4,92.926141,Manyan,safe_through,[]
+manyan,raft,4096,4,ok,4,82.799605,Manyan,safe_through,[]
+z3,raft,4096,4,ok,4,99.459186,Z3,safe_through,[]
+bfs,raft,4096,4,mutant,0,1.263447,Bfs,violation,[4]
+manyan,raft,4096,4,mutant,0,6.185502,Manyan,violation,[11]
+auto,raft,4096,4,mutant,0,1.532195,Bfs,violation,[4]
+z3,raft,4096,4,mutant,0,189.107733,Z3,violation,"[3, 0, 0, 2048]"
+bfs,raft,4096,4,mutant,1,1.455071,Bfs,violation,[4]
+z3,raft,4096,4,mutant,1,101.586431,Z3,violation,"[3, 0, 0, 2048]"
+auto,raft,4096,4,mutant,1,1.201756,Bfs,violation,[4]
+manyan,raft,4096,4,mutant,1,5.826892,Manyan,violation,[11]
+z3,raft,4096,4,mutant,2,128.822004,Z3,violation,"[3, 0, 0, 2048]"
+manyan,raft,4096,4,mutant,2,5.747935,Manyan,violation,[11]
+auto,raft,4096,4,mutant,2,1.233102,Bfs,violation,[4]
+bfs,raft,4096,4,mutant,2,1.158542,Bfs,violation,[4]
+auto,raft,4096,4,mutant,3,1.03474,Bfs,violation,[4]
+manyan,raft,4096,4,mutant,3,6.049981,Manyan,violation,[11]
+bfs,raft,4096,4,mutant,3,1.304428,Bfs,violation,[4]
+z3,raft,4096,4,mutant,3,74.957124,Z3,violation,"[3, 0, 0, 2048]"
+bfs,raft,4096,4,mutant,4,1.321352,Bfs,violation,[4]
+z3,raft,4096,4,mutant,4,137.045398,Z3,violation,"[3, 0, 0, 2048]"
+auto,raft,4096,4,mutant,4,1.510262,Bfs,violation,[4]
+manyan,raft,4096,4,mutant,4,5.594579,Manyan,violation,[11]
+z3,raft,64,16,ok,0,451.010775,Z3,safe_through,[]
+manyan,raft,64,16,ok,0,105.138611,Manyan,safe_through,[]
+bfs,raft,64,16,ok,0,2.142426,Bfs,safe_through,[]
+auto,raft,64,16,ok,0,1.773621,Bfs,safe_through,[]
+manyan,raft,64,16,ok,1,104.244659,Manyan,safe_through,[]
+z3,raft,64,16,ok,1,428.956459,Z3,safe_through,[]
+bfs,raft,64,16,ok,1,2.204237,Bfs,safe_through,[]
+auto,raft,64,16,ok,1,1.811968,Bfs,safe_through,[]
+z3,raft,64,16,ok,2,531.400896,Z3,safe_through,[]
+manyan,raft,64,16,ok,2,105.542431,Manyan,safe_through,[]
+bfs,raft,64,16,ok,2,2.210757,Bfs,safe_through,[]
+auto,raft,64,16,ok,2,2.244087,Bfs,safe_through,[]
+manyan,raft,64,16,ok,3,111.851156,Manyan,safe_through,[]
+bfs,raft,64,16,ok,3,2.268513,Bfs,safe_through,[]
+auto,raft,64,16,ok,3,2.562257,Bfs,safe_through,[]
+z3,raft,64,16,ok,3,419.851137,Z3,safe_through,[]
+manyan,raft,64,16,ok,4,107.342542,Manyan,safe_through,[]
+auto,raft,64,16,ok,4,2.546824,Bfs,safe_through,[]
+z3,raft,64,16,ok,4,466.581969,Z3,safe_through,[]
+bfs,raft,64,16,ok,4,3.24114,Bfs,safe_through,[]
+manyan,raft,64,16,mutant,0,5.854263,Manyan,violation,[11]
+z3,raft,64,16,mutant,0,262.303578,Z3,violation,"[1, 4]"
+bfs,raft,64,16,mutant,0,1.199643,Bfs,violation,[4]
+auto,raft,64,16,mutant,0,0.918708,Bfs,violation,[4]
+bfs,raft,64,16,mutant,1,0.884798,Bfs,violation,[4]
+manyan,raft,64,16,mutant,1,6.668077,Manyan,violation,[11]
+z3,raft,64,16,mutant,1,280.89728,Z3,violation,"[1, 4]"
+auto,raft,64,16,mutant,1,1.278169,Bfs,violation,[4]
+manyan,raft,64,16,mutant,2,5.336127,Manyan,violation,[11]
+z3,raft,64,16,mutant,2,250.4116,Z3,violation,"[1, 4]"
+bfs,raft,64,16,mutant,2,1.273893,Bfs,violation,[4]
+auto,raft,64,16,mutant,2,1.123651,Bfs,violation,[4]
+z3,raft,64,16,mutant,3,259.424227,Z3,violation,"[1, 4]"
+manyan,raft,64,16,mutant,3,5.849636,Manyan,violation,[11]
+auto,raft,64,16,mutant,3,1.027308,Bfs,violation,[4]
+bfs,raft,64,16,mutant,3,0.947951,Bfs,violation,[4]
+bfs,raft,64,16,mutant,4,1.413669,Bfs,violation,[4]
+z3,raft,64,16,mutant,4,248.20605,Z3,violation,"[1, 4]"
+auto,raft,64,16,mutant,4,1.262186,Bfs,violation,[4]
+manyan,raft,64,16,mutant,4,5.671383,Manyan,violation,[11]
+manyan,reno,16,4,ok,0,9.479091,Manyan,safe_through,[]
+bfs,reno,16,4,ok,0,1.14951,Bfs,safe_through,[]
+auto,reno,16,4,ok,0,1.421081,Bfs,safe_through,[]
+z3,reno,16,4,ok,0,109.335543,Z3,safe_through,[]
+auto,reno,16,4,ok,1,1.537773,Bfs,safe_through,[]
+z3,reno,16,4,ok,1,36.18871,Z3,safe_through,[]
+bfs,reno,16,4,ok,1,2.237047,Bfs,safe_through,[]
+manyan,reno,16,4,ok,1,10.424834,Manyan,safe_through,[]
+manyan,reno,16,4,ok,2,10.502855,Manyan,safe_through,[]
+auto,reno,16,4,ok,2,1.3058,Bfs,safe_through,[]
+z3,reno,16,4,ok,2,35.117607,Z3,safe_through,[]
+bfs,reno,16,4,ok,2,1.123751,Bfs,safe_through,[]
+z3,reno,16,4,ok,3,62.926862,Z3,safe_through,[]
+bfs,reno,16,4,ok,3,1.39387,Bfs,safe_through,[]
+auto,reno,16,4,ok,3,1.083782,Bfs,safe_through,[]
+manyan,reno,16,4,ok,3,12.308223,Manyan,safe_through,[]
+auto,reno,16,4,ok,4,1.164041,Bfs,safe_through,[]
+bfs,reno,16,4,ok,4,1.129439,Bfs,safe_through,[]
+manyan,reno,16,4,ok,4,12.418485,Manyan,safe_through,[]
+z3,reno,16,4,ok,4,36.826137,Z3,safe_through,[]
+auto,reno,16,4,mutant,0,1.207891,Bfs,violation,"[1, 1]"
+bfs,reno,16,4,mutant,0,2.690407,Bfs,violation,"[1, 1]"
+z3,reno,16,4,mutant,0,76.126742,Z3,violation,"[12, 0, 15, 11]"
+manyan,reno,16,4,mutant,0,8.38905,Manyan,violation,"[11, 11]"
+z3,reno,16,4,mutant,1,72.314448,Z3,violation,"[12, 0, 15, 11]"
+bfs,reno,16,4,mutant,1,1.201946,Bfs,violation,"[1, 1]"
+manyan,reno,16,4,mutant,1,7.406648,Manyan,violation,"[11, 11]"
+auto,reno,16,4,mutant,1,1.184581,Bfs,violation,"[1, 1]"
+auto,reno,16,4,mutant,2,0.957745,Bfs,violation,"[1, 1]"
+manyan,reno,16,4,mutant,2,8.100783,Manyan,violation,"[11, 11]"
+bfs,reno,16,4,mutant,2,1.049902,Bfs,violation,"[1, 1]"
+z3,reno,16,4,mutant,2,75.74605,Z3,violation,"[12, 0, 15, 11]"
+z3,reno,16,4,mutant,3,75.350455,Z3,violation,"[12, 0, 15, 11]"
+manyan,reno,16,4,mutant,3,7.720661,Manyan,violation,"[11, 11]"
+auto,reno,16,4,mutant,3,1.138833,Bfs,violation,"[1, 1]"
+bfs,reno,16,4,mutant,3,0.952418,Bfs,violation,"[1, 1]"
+manyan,reno,16,4,mutant,4,8.050499,Manyan,violation,"[11, 11]"
+auto,reno,16,4,mutant,4,1.149019,Bfs,violation,"[1, 1]"
+bfs,reno,16,4,mutant,4,1.460629,Bfs,violation,"[1, 1]"
+z3,reno,16,4,mutant,4,72.195126,Z3,violation,"[12, 0, 15, 11]"
+manyan,reno,256,4,ok,0,12.697683,Manyan,safe_through,[]
+bfs,reno,256,4,ok,0,26.084455,Bfs,safe_through,[]
+z3,reno,256,4,ok,0,40.523988,Z3,safe_through,[]
+auto,reno,256,4,ok,0,12.713723,Manyan,safe_through,[]
+auto,reno,256,4,ok,1,13.418117,Manyan,safe_through,[]
+manyan,reno,256,4,ok,1,12.996321,Manyan,safe_through,[]
+z3,reno,256,4,ok,1,35.269156,Z3,safe_through,[]
+bfs,reno,256,4,ok,1,25.741388,Bfs,safe_through,[]
+z3,reno,256,4,ok,2,37.173786,Z3,safe_through,[]
+manyan,reno,256,4,ok,2,12.641125,Manyan,safe_through,[]
+bfs,reno,256,4,ok,2,25.942755,Bfs,safe_through,[]
+auto,reno,256,4,ok,2,22.796195,Manyan,safe_through,[]
+bfs,reno,256,4,ok,3,26.859782,Bfs,safe_through,[]
+auto,reno,256,4,ok,3,17.807091,Manyan,safe_through,[]
+z3,reno,256,4,ok,3,41.019174,Z3,safe_through,[]
+manyan,reno,256,4,ok,3,12.371081,Manyan,safe_through,[]
+auto,reno,256,4,ok,4,12.349333,Manyan,safe_through,[]
+manyan,reno,256,4,ok,4,12.146002,Manyan,safe_through,[]
+z3,reno,256,4,ok,4,43.63675,Z3,safe_through,[]
+bfs,reno,256,4,ok,4,26.245423,Bfs,safe_through,[]
+z3,reno,256,4,mutant,0,75.148586,Z3,violation,"[254, 0, 255, 169]"
+manyan,reno,256,4,mutant,0,8.239289,Manyan,violation,"[69, 1]"
+bfs,reno,256,4,mutant,0,1.312801,Bfs,violation,"[1, 1]"
+auto,reno,256,4,mutant,0,1.043312,Bfs,violation,"[1, 1]"
+manyan,reno,256,4,mutant,1,7.44219,Manyan,violation,"[69, 1]"
+bfs,reno,256,4,mutant,1,1.141287,Bfs,violation,"[1, 1]"
+z3,reno,256,4,mutant,1,75.124365,Z3,violation,"[254, 0, 255, 169]"
+auto,reno,256,4,mutant,1,1.357717,Bfs,violation,"[1, 1]"
+manyan,reno,256,4,mutant,2,8.445123,Manyan,violation,"[69, 1]"
+bfs,reno,256,4,mutant,2,1.159203,Bfs,violation,"[1, 1]"
+auto,reno,256,4,mutant,2,1.086195,Bfs,violation,"[1, 1]"
+z3,reno,256,4,mutant,2,79.700314,Z3,violation,"[254, 0, 255, 169]"
+auto,reno,256,4,mutant,3,1.186875,Bfs,violation,"[1, 1]"
+z3,reno,256,4,mutant,3,75.153583,Z3,violation,"[254, 0, 255, 169]"
+bfs,reno,256,4,mutant,3,1.418617,Bfs,violation,"[1, 1]"
+manyan,reno,256,4,mutant,3,7.784216,Manyan,violation,"[69, 1]"
+manyan,reno,256,4,mutant,4,7.132102,Manyan,violation,"[69, 1]"
+z3,reno,256,4,mutant,4,71.177627,Z3,violation,"[254, 0, 255, 169]"
+auto,reno,256,4,mutant,4,1.304928,Bfs,violation,"[1, 1]"
+bfs,reno,256,4,mutant,4,1.439268,Bfs,violation,"[1, 1]"
+bfs,reno,1024,4,ok,0,402.108362,Bfs,safe_through,[]
+auto,reno,1024,4,ok,0,14.662252,Manyan,safe_through,[]
+z3,reno,1024,4,ok,0,39.007167,Z3,safe_through,[]
+manyan,reno,1024,4,ok,0,13.789972,Manyan,safe_through,[]
+auto,reno,1024,4,ok,1,13.632461,Manyan,safe_through,[]
+bfs,reno,1024,4,ok,1,400.623827,Bfs,safe_through,[]
+manyan,reno,1024,4,ok,1,14.740508,Manyan,safe_through,[]
+z3,reno,1024,4,ok,1,41.344831,Z3,safe_through,[]
+auto,reno,1024,4,ok,2,15.366373,Manyan,safe_through,[]
+manyan,reno,1024,4,ok,2,13.264645,Manyan,safe_through,[]
+bfs,reno,1024,4,ok,2,391.98579,Bfs,safe_through,[]
+z3,reno,1024,4,ok,2,38.309145,Z3,safe_through,[]
+auto,reno,1024,4,ok,3,17.904304,Manyan,safe_through,[]
+bfs,reno,1024,4,ok,3,410.148796,Bfs,safe_through,[]
+z3,reno,1024,4,ok,3,59.510201,Z3,safe_through,[]
+manyan,reno,1024,4,ok,3,13.709254,Manyan,safe_through,[]
+bfs,reno,1024,4,ok,4,395.355269,Bfs,safe_through,[]
+manyan,reno,1024,4,ok,4,13.643316,Manyan,safe_through,[]
+auto,reno,1024,4,ok,4,13.318466,Manyan,safe_through,[]
+z3,reno,1024,4,ok,4,37.829595,Z3,safe_through,[]
+auto,reno,1024,4,mutant,0,1.096281,Bfs,violation,"[1, 1]"
+bfs,reno,1024,4,mutant,0,1.805569,Bfs,violation,"[1, 1]"
+z3,reno,1024,4,mutant,0,78.372372,Z3,violation,"[199, 218, 0, 1]"
+manyan,reno,1024,4,mutant,0,7.761893,Manyan,violation,"[513, 131]"
+bfs,reno,1024,4,mutant,1,1.788984,Bfs,violation,"[1, 1]"
+manyan,reno,1024,4,mutant,1,7.741453,Manyan,violation,"[513, 131]"
+z3,reno,1024,4,mutant,1,84.024565,Z3,violation,"[199, 218, 0, 1]"
+auto,reno,1024,4,mutant,1,1.408772,Bfs,violation,"[1, 1]"
+manyan,reno,1024,4,mutant,2,8.234422,Manyan,violation,"[513, 131]"
+bfs,reno,1024,4,mutant,2,1.789055,Bfs,violation,"[1, 1]"
+auto,reno,1024,4,mutant,2,1.059571,Bfs,violation,"[1, 1]"
+z3,reno,1024,4,mutant,2,74.853835,Z3,violation,"[199, 218, 0, 1]"
+bfs,reno,1024,4,mutant,3,2.24556,Bfs,violation,"[1, 1]"
+auto,reno,1024,4,mutant,3,1.19723,Bfs,violation,"[1, 1]"
+manyan,reno,1024,4,mutant,3,8.157398,Manyan,violation,"[513, 131]"
+z3,reno,1024,4,mutant,3,78.487281,Z3,violation,"[199, 218, 0, 1]"
+bfs,reno,1024,4,mutant,4,1.810556,Bfs,violation,"[1, 1]"
+auto,reno,1024,4,mutant,4,1.276156,Bfs,violation,"[1, 1]"
+manyan,reno,1024,4,mutant,4,7.656958,Manyan,violation,"[513, 131]"
+z3,reno,1024,4,mutant,4,76.669964,Z3,violation,"[199, 218, 0, 1]"
+z3,ring,4,4,ok,0,10.17491,Z3,safe_through,[]
+auto,ring,4,4,ok,0,1.255516,Bfs,safe_through,[]
+manyan,ring,4,4,ok,0,4.782629,Manyan,safe_through,[]
+bfs,ring,4,4,ok,0,1.002672,Bfs,safe_through,[]
+bfs,ring,4,4,ok,1,1.239522,Bfs,safe_through,[]
+z3,ring,4,4,ok,1,9.778103,Z3,safe_through,[]
+auto,ring,4,4,ok,1,1.122619,Bfs,safe_through,[]
+manyan,ring,4,4,ok,1,4.436688,Manyan,safe_through,[]
+bfs,ring,4,4,ok,2,1.086926,Bfs,safe_through,[]
+z3,ring,4,4,ok,2,9.42411,Z3,safe_through,[]
+auto,ring,4,4,ok,2,1.060717,Bfs,safe_through,[]
+manyan,ring,4,4,ok,2,4.659136,Manyan,safe_through,[]
+z3,ring,4,4,ok,3,10.262709,Z3,safe_through,[]
+auto,ring,4,4,ok,3,1.106395,Bfs,safe_through,[]
+manyan,ring,4,4,ok,3,4.427315,Manyan,safe_through,[]
+bfs,ring,4,4,ok,3,1.085325,Bfs,safe_through,[]
+manyan,ring,4,4,ok,4,4.77655,Manyan,safe_through,[]
+z3,ring,4,4,ok,4,9.68204,Z3,safe_through,[]
+bfs,ring,4,4,ok,4,1.154306,Bfs,safe_through,[]
+auto,ring,4,4,ok,4,1.111843,Bfs,safe_through,[]
+z3,ring,4,4,mutant,0,26.510926,Z3,violation,"[0, 3, 0, 0]"
+manyan,ring,4,4,mutant,0,5.174468,Manyan,violation,"[1, 0, 0, 0]"
+auto,ring,4,4,mutant,0,0.975021,Bfs,violation,"[0, 1, 0, 0]"
+bfs,ring,4,4,mutant,0,1.051505,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,4,4,mutant,1,26.992266,Z3,violation,"[0, 3, 0, 0]"
+manyan,ring,4,4,mutant,1,5.238233,Manyan,violation,"[1, 0, 0, 0]"
+auto,ring,4,4,mutant,1,1.135819,Bfs,violation,"[0, 1, 0, 0]"
+bfs,ring,4,4,mutant,1,0.968692,Bfs,violation,"[0, 1, 0, 0]"
+bfs,ring,4,4,mutant,2,0.993057,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,4,4,mutant,2,27.140276,Z3,violation,"[0, 3, 0, 0]"
+auto,ring,4,4,mutant,2,1.169819,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,4,4,mutant,2,5.009604,Manyan,violation,"[1, 0, 0, 0]"
+manyan,ring,4,4,mutant,3,4.948043,Manyan,violation,"[1, 0, 0, 0]"
+auto,ring,4,4,mutant,3,1.067638,Bfs,violation,"[0, 1, 0, 0]"
+bfs,ring,4,4,mutant,3,0.948992,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,4,4,mutant,3,27.765079,Z3,violation,"[0, 3, 0, 0]"
+bfs,ring,4,4,mutant,4,1.211371,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,4,4,mutant,4,27.184571,Z3,violation,"[0, 3, 0, 0]"
+manyan,ring,4,4,mutant,4,4.990847,Manyan,violation,"[1, 0, 0, 0]"
+auto,ring,4,4,mutant,4,1.054408,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,12,4,ok,0,4.730152,Manyan,safe_through,[]
+bfs,ring,12,4,ok,0,11.173597,Bfs,safe_through,[]
+z3,ring,12,4,ok,0,10.518747,Z3,safe_through,[]
+manyan,ring,12,4,ok,0,4.591497,Manyan,safe_through,[]
+bfs,ring,12,4,ok,1,11.536763,Bfs,safe_through,[]
+z3,ring,12,4,ok,1,9.943437,Z3,safe_through,[]
+manyan,ring,12,4,ok,1,4.558277,Manyan,safe_through,[]
+auto,ring,12,4,ok,1,4.26866,Manyan,safe_through,[]
+bfs,ring,12,4,ok,2,10.565136,Bfs,safe_through,[]
+auto,ring,12,4,ok,2,4.651706,Manyan,safe_through,[]
+z3,ring,12,4,ok,2,9.956005,Z3,safe_through,[]
+manyan,ring,12,4,ok,2,4.411481,Manyan,safe_through,[]
+manyan,ring,12,4,ok,3,4.281569,Manyan,safe_through,[]
+auto,ring,12,4,ok,3,4.250954,Manyan,safe_through,[]
+z3,ring,12,4,ok,3,9.967793,Z3,safe_through,[]
+bfs,ring,12,4,ok,3,12.503881,Bfs,safe_through,[]
+z3,ring,12,4,ok,4,9.494283,Z3,safe_through,[]
+auto,ring,12,4,ok,4,4.363791,Manyan,safe_through,[]
+bfs,ring,12,4,ok,4,10.597323,Bfs,safe_through,[]
+manyan,ring,12,4,ok,4,5.024717,Manyan,safe_through,[]
+bfs,ring,12,4,mutant,0,2.061126,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,12,4,mutant,0,4.801808,Manyan,violation,"[0, 1, 0, 0]"
+auto,ring,12,4,mutant,0,4.853183,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,12,4,mutant,0,28.687613,Z3,violation,"[8, 7, 0, 0]"
+bfs,ring,12,4,mutant,1,2.085523,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,12,4,mutant,1,5.027381,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,12,4,mutant,1,27.251861,Z3,violation,"[8, 7, 0, 0]"
+auto,ring,12,4,mutant,1,5.234136,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,12,4,mutant,2,1.996561,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,12,4,mutant,2,4.804361,Manyan,violation,"[0, 1, 0, 0]"
+auto,ring,12,4,mutant,2,5.035653,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,12,4,mutant,2,27.560867,Z3,violation,"[8, 7, 0, 0]"
+z3,ring,12,4,mutant,3,32.146325,Z3,violation,"[8, 7, 0, 0]"
+auto,ring,12,4,mutant,3,5.468874,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,12,4,mutant,3,2.01591,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,12,4,mutant,3,5.464316,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,12,4,mutant,4,1.857776,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,12,4,mutant,4,27.162877,Z3,violation,"[8, 7, 0, 0]"
+manyan,ring,12,4,mutant,4,4.857143,Manyan,violation,"[0, 1, 0, 0]"
+auto,ring,12,4,mutant,4,4.898384,Manyan,violation,"[0, 1, 0, 0]"
+manyan,ring,16,5,ok,0,4.336023,Manyan,safe_through,[]
+z3,ring,16,5,ok,0,10.42783,Z3,safe_through,[]
+bfs,ring,16,5,ok,0,426.606655,Bfs,safe_through,[]
+auto,ring,16,5,ok,0,6.189141,Manyan,safe_through,[]
+auto,ring,16,5,ok,1,5.580151,Manyan,safe_through,[]
+bfs,ring,16,5,ok,1,385.015579,Bfs,safe_through,[]
+z3,ring,16,5,ok,1,11.57852,Z3,safe_through,[]
+manyan,ring,16,5,ok,1,5.316527,Manyan,safe_through,[]
+bfs,ring,16,5,ok,2,352.669862,Bfs,safe_through,[]
+manyan,ring,16,5,ok,2,5.523307,Manyan,safe_through,[]
+z3,ring,16,5,ok,2,11.19995,Z3,safe_through,[]
+auto,ring,16,5,ok,2,4.876262,Manyan,safe_through,[]
+z3,ring,16,5,ok,3,12.848562,Z3,safe_through,[]
+auto,ring,16,5,ok,3,5.215032,Manyan,safe_through,[]
+bfs,ring,16,5,ok,3,346.52491,Bfs,safe_through,[]
+manyan,ring,16,5,ok,3,5.343793,Manyan,safe_through,[]
+manyan,ring,16,5,ok,4,5.59906,Manyan,safe_through,[]
+z3,ring,16,5,ok,4,9.757816,Z3,safe_through,[]
+bfs,ring,16,5,ok,4,368.563105,Bfs,safe_through,[]
+auto,ring,16,5,ok,4,5.173121,Manyan,safe_through,[]
+manyan,ring,16,5,mutant,0,5.001027,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,16,5,mutant,0,27.839131,Z3,violation,"[0, 15, 0, 0]"
+auto,ring,16,5,mutant,0,5.799922,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,16,5,mutant,0,3.421483,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,16,5,mutant,1,29.242529,Z3,violation,"[0, 15, 0, 0]"
+bfs,ring,16,5,mutant,1,3.509063,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,16,5,mutant,1,4.975258,Manyan,violation,"[0, 1, 0, 0]"
+manyan,ring,16,5,mutant,1,5.234059,Manyan,violation,"[0, 1, 0, 0]"
+auto,ring,16,5,mutant,2,4.908539,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,16,5,mutant,2,3.197513,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,16,5,mutant,2,4.636748,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,16,5,mutant,2,28.521204,Z3,violation,"[0, 15, 0, 0]"
+z3,ring,16,5,mutant,3,73.673331,Z3,violation,"[0, 15, 0, 0]"
+manyan,ring,16,5,mutant,3,5.868617,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,16,5,mutant,3,3.090494,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,16,5,mutant,3,4.799338,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,16,5,mutant,4,3.188589,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,16,5,mutant,4,4.927298,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,16,5,mutant,4,28.602674,Z3,violation,"[0, 15, 0, 0]"
+manyan,ring,16,5,mutant,4,5.017601,Manyan,violation,"[0, 1, 0, 0]"
+bfs,raft,384,3,ok,0,34.052293,Bfs,safe_through,[]
+manyan,raft,384,3,ok,0,18.589855,Manyan,safe_through,[]
+z3,raft,384,3,ok,0,75.906268,Z3,safe_through,[]
+auto,raft,384,3,ok,0,33.496111,Bfs,safe_through,[]
+auto,raft,384,3,ok,1,33.141017,Bfs,safe_through,[]
+z3,raft,384,3,ok,1,75.935181,Z3,safe_through,[]
+bfs,raft,384,3,ok,1,34.963118,Bfs,safe_through,[]
+manyan,raft,384,3,ok,1,19.173112,Manyan,safe_through,[]
+bfs,raft,384,3,ok,2,34.933384,Bfs,safe_through,[]
+z3,raft,384,3,ok,2,74.372764,Z3,safe_through,[]
+manyan,raft,384,3,ok,2,19.644278,Manyan,safe_through,[]
+auto,raft,384,3,ok,2,44.070268,Bfs,safe_through,[]
+manyan,raft,384,3,ok,3,18.600041,Manyan,safe_through,[]
+auto,raft,384,3,ok,3,35.518649,Bfs,safe_through,[]
+z3,raft,384,3,ok,3,75.37341,Z3,safe_through,[]
+bfs,raft,384,3,ok,3,33.595107,Bfs,safe_through,[]
+z3,raft,384,3,ok,4,78.396266,Z3,safe_through,[]
+auto,raft,384,3,ok,4,34.228347,Bfs,safe_through,[]
+manyan,raft,384,3,ok,4,18.842385,Manyan,safe_through,[]
+bfs,raft,384,3,ok,4,34.563678,Bfs,safe_through,[]
+bfs,raft,384,3,mutant,0,1.312689,Bfs,violation,[4]
+auto,raft,384,3,mutant,0,1.174485,Bfs,violation,[4]
+z3,raft,384,3,mutant,0,60.262448,Z3,violation,"[0, 0, 64]"
+manyan,raft,384,3,mutant,0,6.006491,Manyan,violation,[11]
+auto,raft,384,3,mutant,1,1.297306,Bfs,violation,[4]
+z3,raft,384,3,mutant,1,65.682157,Z3,violation,"[0, 0, 64]"
+bfs,raft,384,3,mutant,1,1.235405,Bfs,violation,[4]
+manyan,raft,384,3,mutant,1,6.652285,Manyan,violation,[11]
+bfs,raft,384,3,mutant,2,1.213312,Bfs,violation,[4]
+auto,raft,384,3,mutant,2,1.241033,Bfs,violation,[4]
+z3,raft,384,3,mutant,2,65.871648,Z3,violation,"[0, 0, 64]"
+manyan,raft,384,3,mutant,2,5.797101,Manyan,violation,[11]
+auto,raft,384,3,mutant,3,0.98846,Bfs,violation,[4]
+z3,raft,384,3,mutant,3,70.290964,Z3,violation,"[0, 0, 64]"
+manyan,raft,384,3,mutant,3,5.913824,Manyan,violation,[11]
+bfs,raft,384,3,mutant,3,1.02975,Bfs,violation,[4]
+z3,raft,384,3,mutant,4,70.039243,Z3,violation,"[0, 0, 64]"
+bfs,raft,384,3,mutant,4,1.243096,Bfs,violation,[4]
+auto,raft,384,3,mutant,4,0.932848,Bfs,violation,[4]
+manyan,raft,384,3,mutant,4,5.763402,Manyan,violation,[11]
+bfs,raft,768,5,ok,0,139.570085,Bfs,safe_through,[]
+z3,raft,768,5,ok,0,85.566395,Z3,safe_through,[]
+manyan,raft,768,5,ok,0,32.418825,Manyan,safe_through,[]
+auto,raft,768,5,ok,0,34.640246,Manyan,safe_through,[]
+manyan,raft,768,5,ok,1,36.085475,Manyan,safe_through,[]
+auto,raft,768,5,ok,1,32.277046,Manyan,safe_through,[]
+bfs,raft,768,5,ok,1,135.140867,Bfs,safe_through,[]
+z3,raft,768,5,ok,1,84.116704,Z3,safe_through,[]
+z3,raft,768,5,ok,2,85.708761,Z3,safe_through,[]
+manyan,raft,768,5,ok,2,32.443461,Manyan,safe_through,[]
+auto,raft,768,5,ok,2,33.036332,Manyan,safe_through,[]
+bfs,raft,768,5,ok,2,142.164392,Bfs,safe_through,[]
+bfs,raft,768,5,ok,3,133.852904,Bfs,safe_through,[]
+auto,raft,768,5,ok,3,40.851655,Manyan,safe_through,[]
+z3,raft,768,5,ok,3,92.396713,Z3,safe_through,[]
+manyan,raft,768,5,ok,3,31.888231,Manyan,safe_through,[]
+auto,raft,768,5,ok,4,31.760312,Manyan,safe_through,[]
+bfs,raft,768,5,ok,4,133.819621,Bfs,safe_through,[]
+manyan,raft,768,5,ok,4,31.989876,Manyan,safe_through,[]
+z3,raft,768,5,ok,4,94.571095,Z3,safe_through,[]
+z3,raft,768,5,mutant,0,97.504617,Z3,violation,"[0, 0, 32]"
+auto,raft,768,5,mutant,0,1.303,Bfs,violation,[4]
+manyan,raft,768,5,mutant,0,6.124841,Manyan,violation,[11]
+bfs,raft,768,5,mutant,0,1.082959,Bfs,violation,[4]
+auto,raft,768,5,mutant,1,1.063511,Bfs,violation,[4]
+manyan,raft,768,5,mutant,1,5.640948,Manyan,violation,[11]
+z3,raft,768,5,mutant,1,101.236602,Z3,violation,"[0, 0, 32]"
+bfs,raft,768,5,mutant,1,1.213974,Bfs,violation,[4]
+auto,raft,768,5,mutant,2,1.371151,Bfs,violation,[4]
+manyan,raft,768,5,mutant,2,7.11435,Manyan,violation,[11]
+bfs,raft,768,5,mutant,2,1.07933,Bfs,violation,[4]
+z3,raft,768,5,mutant,2,91.887872,Z3,violation,"[0, 0, 32]"
+manyan,raft,768,5,mutant,3,6.11604,Manyan,violation,[11]
+bfs,raft,768,5,mutant,3,0.973119,Bfs,violation,[4]
+z3,raft,768,5,mutant,3,89.907901,Z3,violation,"[0, 0, 32]"
+auto,raft,768,5,mutant,3,2.076539,Bfs,violation,[4]
+bfs,raft,768,5,mutant,4,1.410195,Bfs,violation,[4]
+z3,raft,768,5,mutant,4,96.299288,Z3,violation,"[0, 0, 32]"
+auto,raft,768,5,mutant,4,1.482981,Bfs,violation,[4]
+manyan,raft,768,5,mutant,4,5.83934,Manyan,violation,[11]
+z3,reno,128,3,ok,0,31.904469,Z3,safe_through,[]
+manyan,reno,128,3,ok,0,10.005293,Manyan,safe_through,[]
+bfs,reno,128,3,ok,0,7.501837,Bfs,safe_through,[]
+auto,reno,128,3,ok,0,7.501498,Bfs,safe_through,[]
+manyan,reno,128,3,ok,1,10.500258,Manyan,safe_through,[]
+bfs,reno,128,3,ok,1,8.33953,Bfs,safe_through,[]
+z3,reno,128,3,ok,1,30.381733,Z3,safe_through,[]
+auto,reno,128,3,ok,1,8.814742,Bfs,safe_through,[]
+bfs,reno,128,3,ok,2,7.839527,Bfs,safe_through,[]
+z3,reno,128,3,ok,2,44.337108,Z3,safe_through,[]
+manyan,reno,128,3,ok,2,11.926572,Manyan,safe_through,[]
+auto,reno,128,3,ok,2,7.187148,Bfs,safe_through,[]
+auto,reno,128,3,ok,3,8.272878,Bfs,safe_through,[]
+manyan,reno,128,3,ok,3,13.312795,Manyan,safe_through,[]
+z3,reno,128,3,ok,3,35.077715,Z3,safe_through,[]
+bfs,reno,128,3,ok,3,7.416521,Bfs,safe_through,[]
+bfs,reno,128,3,ok,4,8.119219,Bfs,safe_through,[]
+auto,reno,128,3,ok,4,7.487487,Bfs,safe_through,[]
+z3,reno,128,3,ok,4,33.415767,Z3,safe_through,[]
+manyan,reno,128,3,ok,4,10.03346,Manyan,safe_through,[]
+z3,reno,128,3,mutant,0,67.683854,Z3,violation,"[56, 33, 117]"
+auto,reno,128,3,mutant,0,1.268775,Bfs,violation,"[1, 1]"
+manyan,reno,128,3,mutant,0,7.99038,Manyan,violation,"[37, 1]"
+bfs,reno,128,3,mutant,0,1.517889,Bfs,violation,"[1, 1]"
+manyan,reno,128,3,mutant,1,7.631708,Manyan,violation,"[37, 1]"
+auto,reno,128,3,mutant,1,1.218171,Bfs,violation,"[1, 1]"
+bfs,reno,128,3,mutant,1,1.150425,Bfs,violation,"[1, 1]"
+z3,reno,128,3,mutant,1,61.419237,Z3,violation,"[56, 33, 117]"
+manyan,reno,128,3,mutant,2,7.925242,Manyan,violation,"[37, 1]"
+z3,reno,128,3,mutant,2,62.532962,Z3,violation,"[56, 33, 117]"
+auto,reno,128,3,mutant,2,1.282596,Bfs,violation,"[1, 1]"
+bfs,reno,128,3,mutant,2,1.085794,Bfs,violation,"[1, 1]"
+auto,reno,128,3,mutant,3,1.044253,Bfs,violation,"[1, 1]"
+bfs,reno,128,3,mutant,3,1.004595,Bfs,violation,"[1, 1]"
+manyan,reno,128,3,mutant,3,8.295651,Manyan,violation,"[37, 1]"
+z3,reno,128,3,mutant,3,67.173401,Z3,violation,"[56, 33, 117]"
+auto,reno,128,3,mutant,4,1.367581,Bfs,violation,"[1, 1]"
+bfs,reno,128,3,mutant,4,1.05544,Bfs,violation,"[1, 1]"
+z3,reno,128,3,mutant,4,64.589932,Z3,violation,"[56, 33, 117]"
+manyan,reno,128,3,mutant,4,7.851885,Manyan,violation,"[37, 1]"
+z3,reno,512,5,ok,0,60.191932,Z3,safe_through,[]
+manyan,reno,512,5,ok,0,15.559737,Manyan,safe_through,[]
+auto,reno,512,5,ok,0,22.252929,Manyan,safe_through,[]
+bfs,reno,512,5,ok,0,109.335846,Bfs,safe_through,[]
+z3,reno,512,5,ok,1,56.726911,Z3,safe_through,[]
+bfs,reno,512,5,ok,1,103.098126,Bfs,safe_through,[]
+manyan,reno,512,5,ok,1,17.448939,Manyan,safe_through,[]
+auto,reno,512,5,ok,1,16.031114,Manyan,safe_through,[]
+bfs,reno,512,5,ok,2,101.027486,Bfs,safe_through,[]
+z3,reno,512,5,ok,2,46.824686,Z3,safe_through,[]
+manyan,reno,512,5,ok,2,15.277039,Manyan,safe_through,[]
+auto,reno,512,5,ok,2,14.664713,Manyan,safe_through,[]
+bfs,reno,512,5,ok,3,100.138622,Bfs,safe_through,[]
+manyan,reno,512,5,ok,3,15.830146,Manyan,safe_through,[]
+auto,reno,512,5,ok,3,15.605616,Manyan,safe_through,[]
+z3,reno,512,5,ok,3,47.980724,Z3,safe_through,[]
+bfs,reno,512,5,ok,4,99.416505,Bfs,safe_through,[]
+manyan,reno,512,5,ok,4,15.195489,Manyan,safe_through,[]
+auto,reno,512,5,ok,4,15.236048,Manyan,safe_through,[]
+z3,reno,512,5,ok,4,52.640641,Z3,safe_through,[]
+auto,reno,512,5,mutant,0,1.310367,Bfs,violation,"[1, 1]"
+manyan,reno,512,5,mutant,0,8.500784,Manyan,violation,"[259, 247]"
+bfs,reno,512,5,mutant,0,1.664179,Bfs,violation,"[1, 1]"
+z3,reno,512,5,mutant,0,89.673916,Z3,violation,"[0, 0, 0, 99, 335]"
+auto,reno,512,5,mutant,1,1.248034,Bfs,violation,"[1, 1]"
+bfs,reno,512,5,mutant,1,1.431145,Bfs,violation,"[1, 1]"
+z3,reno,512,5,mutant,1,88.916656,Z3,violation,"[0, 0, 0, 99, 335]"
+manyan,reno,512,5,mutant,1,8.516176,Manyan,violation,"[259, 247]"
+bfs,reno,512,5,mutant,2,1.630961,Bfs,violation,"[1, 1]"
+auto,reno,512,5,mutant,2,0.990003,Bfs,violation,"[1, 1]"
+z3,reno,512,5,mutant,2,92.991839,Z3,violation,"[0, 0, 0, 99, 335]"
+manyan,reno,512,5,mutant,2,7.937612,Manyan,violation,"[259, 247]"
+auto,reno,512,5,mutant,3,1.008932,Bfs,violation,"[1, 1]"
+z3,reno,512,5,mutant,3,89.667796,Z3,violation,"[0, 0, 0, 99, 335]"
+bfs,reno,512,5,mutant,3,1.751169,Bfs,violation,"[1, 1]"
+manyan,reno,512,5,mutant,3,8.238146,Manyan,violation,"[259, 247]"
+z3,reno,512,5,mutant,4,97.036627,Z3,violation,"[0, 0, 0, 99, 335]"
+auto,reno,512,5,mutant,4,1.33992,Bfs,violation,"[1, 1]"
+manyan,reno,512,5,mutant,4,7.915159,Manyan,violation,"[259, 247]"
+bfs,reno,512,5,mutant,4,1.40704,Bfs,violation,"[1, 1]"
+z3,ring,8,5,ok,0,10.086648,Z3,safe_through,[]
+manyan,ring,8,5,ok,0,4.672035,Manyan,safe_through,[]
+bfs,ring,8,5,ok,0,10.682388,Bfs,safe_through,[]
+auto,ring,8,5,ok,0,11.060818,Bfs,safe_through,[]
+z3,ring,8,5,ok,1,9.438079,Z3,safe_through,[]
+manyan,ring,8,5,ok,1,4.550375,Manyan,safe_through,[]
+bfs,ring,8,5,ok,1,10.81806,Bfs,safe_through,[]
+auto,ring,8,5,ok,1,11.390454,Bfs,safe_through,[]
+z3,ring,8,5,ok,2,9.280106,Z3,safe_through,[]
+manyan,ring,8,5,ok,2,4.421144,Manyan,safe_through,[]
+auto,ring,8,5,ok,2,11.114687,Bfs,safe_through,[]
+bfs,ring,8,5,ok,2,11.50237,Bfs,safe_through,[]
+manyan,ring,8,5,ok,3,4.631505,Manyan,safe_through,[]
+auto,ring,8,5,ok,3,10.829026,Bfs,safe_through,[]
+z3,ring,8,5,ok,3,10.355164,Z3,safe_through,[]
+bfs,ring,8,5,ok,3,11.912346,Bfs,safe_through,[]
+manyan,ring,8,5,ok,4,4.746054,Manyan,safe_through,[]
+z3,ring,8,5,ok,4,13.861998,Z3,safe_through,[]
+bfs,ring,8,5,ok,4,11.5567,Bfs,safe_through,[]
+auto,ring,8,5,ok,4,11.517182,Bfs,safe_through,[]
+z3,ring,8,5,mutant,0,29.166538,Z3,violation,"[2, 5, 2, 0]"
+bfs,ring,8,5,mutant,0,1.392228,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,8,5,mutant,0,4.819794,Manyan,violation,"[1, 0, 0, 0]"
+auto,ring,8,5,mutant,0,1.396043,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,8,5,mutant,1,28.073932,Z3,violation,"[2, 5, 2, 0]"
+auto,ring,8,5,mutant,1,1.527637,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,8,5,mutant,1,4.778983,Manyan,violation,"[1, 0, 0, 0]"
+bfs,ring,8,5,mutant,1,1.261545,Bfs,violation,"[0, 1, 0, 0]"
+bfs,ring,8,5,mutant,2,1.450845,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,8,5,mutant,2,1.35961,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,8,5,mutant,2,28.344113,Z3,violation,"[2, 5, 2, 0]"
+manyan,ring,8,5,mutant,2,5.132145,Manyan,violation,"[1, 0, 0, 0]"
+bfs,ring,8,5,mutant,3,1.51573,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,8,5,mutant,3,4.685555,Manyan,violation,"[1, 0, 0, 0]"
+auto,ring,8,5,mutant,3,1.271429,Bfs,violation,"[0, 1, 0, 0]"
+z3,ring,8,5,mutant,3,26.951494,Z3,violation,"[2, 5, 2, 0]"
+z3,ring,8,5,mutant,4,29.844009,Z3,violation,"[2, 5, 2, 0]"
+auto,ring,8,5,mutant,4,1.436804,Bfs,violation,"[0, 1, 0, 0]"
+bfs,ring,8,5,mutant,4,1.355393,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,8,5,mutant,4,5.14935,Manyan,violation,"[1, 0, 0, 0]"
+z3,ring,14,4,ok,0,9.633659,Z3,safe_through,[]
+auto,ring,14,4,ok,0,4.601591,Manyan,safe_through,[]
+manyan,ring,14,4,ok,0,4.568992,Manyan,safe_through,[]
+bfs,ring,14,4,ok,0,21.560496,Bfs,safe_through,[]
+bfs,ring,14,4,ok,1,24.512415,Bfs,safe_through,[]
+manyan,ring,14,4,ok,1,4.590334,Manyan,safe_through,[]
+z3,ring,14,4,ok,1,10.89415,Z3,safe_through,[]
+auto,ring,14,4,ok,1,4.327505,Manyan,safe_through,[]
+manyan,ring,14,4,ok,2,4.557244,Manyan,safe_through,[]
+z3,ring,14,4,ok,2,11.934807,Z3,safe_through,[]
+bfs,ring,14,4,ok,2,20.244467,Bfs,safe_through,[]
+auto,ring,14,4,ok,2,4.253747,Manyan,safe_through,[]
+bfs,ring,14,4,ok,3,20.007747,Bfs,safe_through,[]
+manyan,ring,14,4,ok,3,4.575181,Manyan,safe_through,[]
+auto,ring,14,4,ok,3,4.184534,Manyan,safe_through,[]
+z3,ring,14,4,ok,3,10.013328,Z3,safe_through,[]
+bfs,ring,14,4,ok,4,19.879087,Bfs,safe_through,[]
+auto,ring,14,4,ok,4,4.517976,Manyan,safe_through,[]
+manyan,ring,14,4,ok,4,4.43248,Manyan,safe_through,[]
+z3,ring,14,4,ok,4,9.798261,Z3,safe_through,[]
+manyan,ring,14,4,mutant,0,5.352621,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,14,4,mutant,0,28.73844,Z3,violation,"[6, 9, 0, 0]"
+bfs,ring,14,4,mutant,0,2.626361,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,14,4,mutant,0,5.248336,Manyan,violation,"[0, 1, 0, 0]"
+auto,ring,14,4,mutant,1,5.166355,Manyan,violation,"[0, 1, 0, 0]"
+bfs,ring,14,4,mutant,1,2.412505,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,14,4,mutant,1,4.600329,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,14,4,mutant,1,27.387374,Z3,violation,"[6, 9, 0, 0]"
+auto,ring,14,4,mutant,2,5.214155,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,14,4,mutant,2,88.355181,Z3,violation,"[6, 9, 0, 0]"
+bfs,ring,14,4,mutant,2,3.259447,Bfs,violation,"[0, 1, 0, 0]"
+manyan,ring,14,4,mutant,2,5.793211,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,14,4,mutant,3,28.691271,Z3,violation,"[6, 9, 0, 0]"
+bfs,ring,14,4,mutant,3,2.350174,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,14,4,mutant,3,4.849586,Manyan,violation,"[0, 1, 0, 0]"
+manyan,ring,14,4,mutant,3,4.866351,Manyan,violation,"[0, 1, 0, 0]"
+z3,ring,14,4,mutant,4,29.273571,Z3,violation,"[6, 9, 0, 0]"
+bfs,ring,14,4,mutant,4,2.434277,Bfs,violation,"[0, 1, 0, 0]"
+auto,ring,14,4,mutant,4,4.71694,Manyan,violation,"[0, 1, 0, 0]"
+manyan,ring,14,4,mutant,4,4.755077,Manyan,violation,"[0, 1, 0, 0]"
