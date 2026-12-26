@@ -134,3 +134,90 @@ impl Problem {
         self.bad.eval(state, 0) != 0
     }
 }
+
+mod manyan;
+pub mod workloads;
+mod z3;
+
+use std::{
+    path::PathBuf,
+    process::Command,
+    time::{Duration, Instant},
+};
+
+fn execute(cmd: &mut Command, timeout: Duration) -> Result<(i32, String), String> {
+    use std::io::{Read, Seek};
+    use wait_timeout::ChildExt;
+    let io = |e: std::io::Error| e.to_string();
+    let mut out = tempfile::tempfile().map_err(io)?;
+    cmd.stdout(out.try_clone().map_err(io)?)
+        .stderr(out.try_clone().map_err(io)?);
+    let mut child = cmd.spawn().map_err(io)?;
+    let status = match child.wait_timeout(timeout) {
+        Ok(Some(s)) => s,
+        other => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(other.err().map_or_else(|| "solver timeout".into(), io));
+        }
+    };
+    if out.metadata().map_err(io)?.len() > 16 * 1024 * 1024 {
+        return Err("solver output too large".into());
+    }
+    out.rewind().map_err(io)?;
+    let mut s = String::new();
+    out.read_to_string(&mut s).map_err(io)?;
+    Ok((status.code().ok_or("solver terminated by signal")?, s))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Backend {
+    Auto,
+    Bfs,
+    Manyan,
+    Z3,
+}
+
+#[derive(Debug, Clone)]
+pub struct Options {
+    pub backend: Backend,
+    pub manyan: Option<PathBuf>,
+    pub z3: Option<PathBuf>,
+    pub timeout: Duration,
+}
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            backend: Backend::Auto,
+            manyan: std::env::var_os("MANYAN").map(Into::into),
+            z3: std::env::var_os("Z3").map(Into::into),
+            timeout: Duration::from_secs(10),
+        }
+    }
+}
+#[derive(Debug)]
+pub struct Outcome {
+    pub attempts: Vec<(Backend, String)>,
+    pub verdict: Verdict,
+}
+impl Problem {
+    pub fn replay(&self, actions: &[u64], depth: usize) -> Verdict {
+        if let Err(e) = self.validate(depth) {
+            return Verdict::Unknown(e);
+        }
+        if actions.len() > depth || actions.iter().any(|&i| i >= self.choices) {
+            return Verdict::Unknown("invalid solver input sequence".into());
+        }
+        let mut s = self.initial.clone();
+        if self.is_bad(&s) {
+            return Verdict::Violation(vec![]);
+        }
+        for (i, &x) in actions.iter().enumerate() {
+            s = self.step(&s, x);
+            if self.is_bad(&s) {
+                return Verdict::Violation(actions[..=i].to_vec());
+            }
+        }
+        Verdict::Unknown("witness did not reproduce".into())
+    }
+}
