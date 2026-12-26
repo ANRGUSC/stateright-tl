@@ -70,13 +70,13 @@ From its first release on, a change to any of this needs a new protocol number h
 | lawful equality and hashing | states and atoms are `Nat` |
 | the system is total | `Raw.check` requires nonempty rows (`mem_steps`) |
 
-`Raw.check` decides once per graph that it is closed, total and correctly lifted. Its result is a hypothesis of the theorems, so they need no proof about the code that chooses the lifting. It does not check that steps with different labels lead to different lifted states. `slotOf` in `Main.lean` does, when it looks up the slots of a counterexample.
+`Raw.check` decides once per graph that it is closed, total and correctly lifted. Its result is a hypothesis of the theorems, so they need no proof about the code that chooses the lifting. It does not check that parallel steps with different labels lead to different lifted states. `slotOf` in `Main.lean` checks this for the steps of a reported run, when it looks up their slots.
 
 The conclusions are stated for infinite paths of the exported graph, given as state and slot at each position.
 
 * `verified_sound`: if the worker finds no fair counterexample, every path that satisfies all fairness classes satisfies the formula.
 * `infeasible_sound`: if it finds no fair run, no path satisfies all fairness classes.
-* `violated_sound` and `feasible_sound`: if it finds one, such a path exists and passes through the reported states. They do not say that the reported slots are those of that path. Rust checks those before it returns a trace.
+* `violated_sound` and `feasible_sound`: if it finds one, such a path exists and passes through the reported states. They do not say that the reported slots are those of that path. Rust checks the reported trace itself, slots included, before it returns it.
 
 The build fails if one of these depends on anything beyond `propext`, `Classical.choice` and `Quot.sound`.
 
