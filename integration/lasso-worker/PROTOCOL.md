@@ -54,7 +54,7 @@ From its first release on, a change to any of this needs a new protocol number h
 | `Fairness::weak` | `F G enabled → G F taken` | see below | `Fair.formula_iff`, `strong_fairness_is_stronger_than_weak` |
 | `Fairness::strong` | `G F enabled → G F taken` | see below | the same |
 | several classes | their conjunction implies the property | `assuming_iff` | `random_models_formulas_and_fairness` |
-| `NoFairBehavior` | no run of `conjunction → false` | `infeasible_sound` | `infeasible_assumptions_verify_nothing` |
+| `NoFairBehavior` | no counterexample to `conjunction → false`, so no path is fair | `infeasible_sound` | `infeasible_assumptions_verify_nothing` |
 | `Trace` | Lasso's stem and loop, as slots | validated in Rust | every violation in every test, `lasso_faults` |
 
 `taken` holds on real steps that the class accepts and never on a stutter. `enabled` holds where some step of the row is taken, unless the class overrides it with a predicate. Both are what `Graph::fair` computes.
@@ -70,13 +70,13 @@ From its first release on, a change to any of this needs a new protocol number h
 | lawful equality and hashing | states and atoms are `Nat` |
 | the system is total | `Raw.check` requires nonempty rows (`mem_steps`) |
 
-`Raw.check` decides once per graph that it is closed, total and correctly lifted. Its result is a hypothesis of the theorems, so the code that chooses the lifting needs no proof.
+`Raw.check` decides once per graph that it is closed, total and correctly lifted. Its result is a hypothesis of the theorems, so they need no proof about the code that chooses the lifting. It does not check that steps with different labels lead to different lifted states. `slotOf` in `Main.lean` does, when it looks up the slots of a counterexample.
 
 The conclusions are stated for infinite paths of the exported graph, given as state and slot at each position.
 
-* `verified_sound`: if the worker finds no run, every path that satisfies all fairness classes satisfies the formula.
+* `verified_sound`: if the worker finds no fair counterexample, every path that satisfies all fairness classes satisfies the formula.
 * `infeasible_sound`: if it finds no fair run, no path satisfies all fairness classes.
-* `violated_sound` and `feasible_sound`: if it finds one, such a path exists and passes through the reported states.
+* `violated_sound` and `feasible_sound`: if it finds one, such a path exists and passes through the reported states. They do not say that the reported slots are those of that path. Rust checks those before it returns a trace.
 
 The build fails if one of these depends on anything beyond `propext`, `Classical.choice` and `Quot.sound`.
 
