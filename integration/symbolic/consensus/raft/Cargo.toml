@@ -1,0 +1,15 @@
+[package]
+name = "srtl-raft-export"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT"
+
+[dependencies]
+stateright = { path = "../../../.." }
+
+[dev-dependencies]
+serde_json = "1"
+
+[workspace]

@@ -1,0 +1,46 @@
+name: Symbolic safety
+on:
+  pull_request:
+    branches: [temporal]
+    paths:
+      - 'integration/symbolic/**'
+      - '.github/workflows/symbolic.yml'
+permissions:
+  contents: read
+jobs:
+  bounded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: integration/symbolic
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned solver tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/solver"
+          "$RUNNER_TEMP/solver/bin/pip" install z3-solver==5.5.0.0
+          echo "Z3=$RUNNER_TEMP/solver/bin/z3" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl --retry 3 -fsSL https://codeload.github.com/soasme/manyan/tar.gz/936f0e21eff4ac22a2a49e8f314fd66aa0479609 -o manyan.tar.gz
+          echo "c989a92c462cffb6d7d66888ca05afe88c4727917ae2f036d9420a2be0757efe  manyan.tar.gz" | sha256sum -c -
+          mkdir source
+          tar xzf manyan.tar.gz -C source --strip-components=1
+          gcc -O2 -std=c11 source/manyan.c source/manyan-std.c -lm -pthread -o manyan
+          echo "MANYAN=$RUNNER_TEMP/manyan" >> "$GITHUB_ENV"
+      - name: Check adapters and pinned workload translations
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          python3 tests/upstream.py
+      - name: Cross-check full Raft and Malachite snapshots
+        run: |
+          cargo build --release --locked --bin consensus
+          cargo test --release --locked --manifest-path consensus/raft/Cargo.toml
+          bash consensus/raft/run.sh "$RUNNER_TEMP/graphs"
+          python3 consensus/malachite/exports.py "$RUNNER_TEMP/graphs"
+          python3 consensus/smoke.py "$RUNNER_TEMP/graphs"
+          python3 consensus/summary.py | diff -u consensus/results.csv -
