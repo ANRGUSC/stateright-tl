@@ -34,4 +34,4 @@ cargo build --release --locked --manifest-path consensus/raft/Cargo.toml
 python3 direct/full.py
 ```
 
-The direct matrix covers both clean and faulty projections, three choices of backend and three horizons. The full matrix checks three-server Raft at depths 1, 2 and 3 and pinned Malachite with three honest drivers, turn scheduling, one round and adversary budgets 0 (depths 2 and 8) and 1 (depth 8). Both solvers must agree with expected outcomes including the native self-election and missing-lock controls. The full-model checks do not read exported graphs.
+The direct matrix covers both clean and faulty projections, three choices of backend and three horizons. The full matrix checks three-server Raft at depths 1, 2 and 3 and pinned Malachite with three honest drivers, faulty validator 3 (mask 1000), turn scheduling, one round and adversary budgets 0 (depths 2 and 8) and 1 (depth 8). Both solvers must agree with expected outcomes including the native self-election and missing-lock controls. The full-model checks do not read exported graphs.

@@ -46,6 +46,6 @@ if __name__ == "__main__":
     for fault in (False, True):
         mal = exports.build(fault)
         for d, budget in [(2, 0), (8, 0), (8, 1)]:
-            check([mal, "-", str(d), "sched=turn", "faulty=0001", f"adversary={budget}",
+            check([mal, "-", str(d), "sched=turn", "faulty=1000", f"adversary={budget}",
                    "early=0", "rounds=1", "nil=0", "anyround=0"],
                   d, 3 if fault and d >= 3 else None)
