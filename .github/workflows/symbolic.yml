@@ -36,6 +36,19 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
           python3 tests/upstream.py
+      - name: Extract Rust steps, solve directly and replay on native implementations
+        run: |
+          cargo fmt --manifest-path direct/extract/Cargo.toml --check
+          cargo test --locked --manifest-path direct/extract/Cargo.toml
+          cargo build --locked --bin direct
+          python3 direct/check.py
+          cargo test --release --locked --manifest-path direct/raft/Cargo.toml
+          MAL_EXHAUSTIVE=1 python3 direct/malachite/check.py
+      - name: Solve for native transitions before any graph export
+        run: |
+          cargo build --locked --bin frontier
+          cargo build --release --locked --manifest-path consensus/raft/Cargo.toml
+          python3 direct/full.py
       - name: Cross-check full Raft and Malachite snapshots
         run: |
           cargo build --release --locked --bin consensus

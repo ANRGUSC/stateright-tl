@@ -1,5 +1,7 @@
 #[path = "../../export.rs"]
 mod export;
+#[path = "../../../direct/lazy.rs"]
+mod lazy;
 #[allow(unused_imports, dead_code, clippy::all)]
 mod original {
     include!(concat!(env!("OUT_DIR"), "/raft_model.rs"));
@@ -76,6 +78,11 @@ fn main() -> Result<(), String> {
     let checks = original::checks();
     assert_eq!(checks[2].name, "Election Safety");
     assert_eq!(checks[3].name, "State Machine Safety");
+    if std::env::var_os("SRTL_LAZY").is_some() {
+        return lazy::check(&model, num(2)?, num(4)?, |s| {
+            !(checks[2].condition)(s) || !(checks[3].condition)(s)
+        });
+    }
     let leader = Cell::new(false);
     let commit = Cell::new(false);
     let election_bad = Cell::new(false);

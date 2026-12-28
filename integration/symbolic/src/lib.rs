@@ -135,6 +135,7 @@ impl Problem {
     }
 }
 
+pub mod direct;
 mod manyan;
 pub mod workloads;
 mod z3;

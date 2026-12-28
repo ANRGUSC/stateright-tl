@@ -1,8 +1,10 @@
 //! Native graph exporter for the existing Malachite driver model.
 #[path = "../export.rs"]
 mod export;
+#[path = "../../direct/lazy.rs"]
+mod lazy;
 
-use malachite_tl::model::{config, props, State, Tendermint, NIL};
+use malachite_tl::model::{NIL, State, Tendermint, config, props};
 use std::path::Path;
 
 fn violated(m: &Tendermint, s: &State) -> bool {
@@ -30,6 +32,9 @@ fn main() -> Result<(), String> {
     }
     let m = Tendermint::new(config(&args[2..]));
     let k = args[1].parse().map_err(|_| "invalid depth")?;
+    if std::env::var_os("SRTL_LAZY").is_some() {
+        return lazy::check(&m, k, 100_000, |s| violated(&m, s));
+    }
     let max_round = std::cell::Cell::new(0u8);
     export::write(&m, k, 100_000, Path::new(&args[0]), |s| {
         for n in &s.nodes {
