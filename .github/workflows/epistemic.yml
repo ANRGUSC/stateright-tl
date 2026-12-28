@@ -1,0 +1,21 @@
+name: Epistemic pilot
+on:
+  pull_request:
+    paths:
+      - 'epistemic/**'
+      - '.github/workflows/epistemic.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: epistemic
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --release
+      - run: cargo run --release
