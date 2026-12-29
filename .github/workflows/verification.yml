@@ -39,7 +39,42 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Check whether only prose changed
+        id: scope
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # The checkout is the tested merge. Compare its entire tree to the
+          # base, including deleted paths and both sides of renames.
+          if [[ $(git rev-parse HEAD^1) != "$BASE" ]]; then exit 0; fi
+          git diff --raw -z --no-renames "$BASE" HEAD -- > "$RUNNER_TEMP/proof-inputs"
+          python3 -I - <<'PY'
+          import os
+          from pathlib import Path
+
+          allowed = {b"README.md", b"integration/lasso-worker/PROTOCOL.md"}
+          data = (Path(os.environ["RUNNER_TEMP"]) / "proof-inputs").read_bytes()
+          fields = data.split(b"\0")
+          if not data or fields.pop() or len(fields) % 2:
+              raise SystemExit(0)
+          for header, path in zip(fields[::2], fields[1::2]):
+              old, new, _, _, status = header.split()
+              if (old, new, status) != (b":100644", b"100644", b"M") or path not in allowed:
+                  raise SystemExit(0)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("prose=true", file=out)
+          PY
+      - name: Validate prose changes
+        if: steps.scope.outputs.prose == 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --check "$BASE" HEAD --
+          echo "Only README or Lasso protocol prose changed. Checked whitespace. Lean proofs omitted." >> "$GITHUB_STEP_SUMMARY"
       - name: Install the pinned Lean toolchain
+        if: steps.scope.outputs.prose != 'true'
         run: |
           archive=lean-4.36.0-linux.tar.zst
           curl -fLsS "https://github.com/leanprover/lean4/releases/download/v4.36.0/$archive" -o "$RUNNER_TEMP/$archive"
@@ -47,12 +82,15 @@ jobs:
           tar --zstd -C "$RUNNER_TEMP" -xf "$RUNNER_TEMP/$archive"
           echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
       - name: Check every theorem and audit its axioms
+        if: steps.scope.outputs.prose != 'true'
         env:
           FETCH_MATHLIB: 1
         run: verification/check.sh --proofs
       - name: Check CTL semantics and exported discovery ranks
+        if: steps.scope.outputs.prose != 'true'
         run: sh verification/branch.sh
       - name: Break the kernel and require the proofs to fail
+        if: steps.scope.outputs.prose != 'true'
         run: verification/controls.sh
   mutants:
     runs-on: ubuntu-latest
