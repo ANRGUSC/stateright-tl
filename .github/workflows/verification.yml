@@ -1,37 +1,10 @@
-name: Verification
-
+name: Replay the prose change from PR 23
 on:
   push:
-    branches: [temporal, "verify/**"]
-  pull_request:
-    branches: [temporal]
-
+    branches: [ci/fast-prose-replay]
 permissions:
   contents: read
-
 jobs:
-  extraction:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Translate the kernel
-        run: verification/extract.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: Kernel.lean
-          path: verification/lean/Kernel.lean
-      - name: Compare with the committed translation
-        run: |
-          if [ -n "$(git status --porcelain verification/lean/Kernel.lean)" ]; then
-            echo "Kernel.lean is stale. A fresh translation follows."
-            echo "=====BEGIN KERNEL====="
-            gzip -9 < verification/lean/Kernel.lean | base64 -w 200
-            echo "=====END KERNEL====="
-            exit 1
-          fi
   proofs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -40,11 +13,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+          ref: 4dddfd796608248f12a2bfeba52635e2ed7edaff
       - name: Check whether only prose changed
         id: scope
-        if: github.event_name == 'pull_request'
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: aec3f37f855e4c0eaf4dab2739e4c3b596d1f308
         run: |
           # The checkout is the tested merge. Compare its entire tree to the
           # base, including deleted paths and both sides of renames.
@@ -69,7 +42,7 @@ jobs:
       - name: Validate prose changes
         if: steps.scope.outputs.prose == 'true'
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: aec3f37f855e4c0eaf4dab2739e4c3b596d1f308
         run: |
           git diff --check "$BASE" HEAD --
           echo "Only README or Lasso protocol prose changed. Checked whitespace. Lean proofs omitted." >> "$GITHUB_STEP_SUMMARY"
@@ -92,25 +65,8 @@ jobs:
       - name: Break the kernel and require the proofs to fail
         if: steps.scope.outputs.prose != 'true'
         run: verification/controls.sh
-  mutants:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: cargo fetch
-      - name: Break the Rust source and require the tests to fail
-        run: python3 validation/checker_mutants.py
-  branching:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Cross-check branching-time engines and measure nested fairness
-        run: |
-          cargo test --release --features temporal --test ctl_cert --test fair_ctl_star
-          python3 validation/shared_mutant.py
-          cargo test --release --features temporal --test fair_ctl_star branching_costs -- --ignored --nocapture
+      - name: Require the historical diff to select the prose path
+        if: always()
+        env:
+          MODE: ${{ steps.scope.outputs.prose }}
+        run: test "$MODE" = true
