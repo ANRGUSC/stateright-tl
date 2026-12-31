@@ -1,0 +1,46 @@
+name: Paired query plans
+on:
+  push:
+    branches: [research/query-plans]
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ANRGUSC/sanguine-tl
+          ref: ced913ff6a0fbd844872f4550c447b6471599107
+          path: blood-bench
+          persist-credentials: false
+      - name: Install and verify Blood 0.0.28
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz -o blood.tar.gz
+          echo '6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b  blood.tar.gz' | sha256sum -c -
+          mkdir blood-sdk
+          tar -xzf blood.tar.gz -C blood-sdk
+          echo "$PWD/blood-sdk" >> "$GITHUB_PATH"
+      - name: Build and test
+        run: |
+          rustc --version
+          lscpu
+          cd research/g-safety
+          cargo build --release
+          cargo test --release
+      - name: Matched measurements
+        run: |
+          (cd blood-bench && blood pkg fetch)
+          SRTL_ROOT="$PWD" python3 research/g-safety/plans.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: planned
+          path: |
+            blood-bench/pilot-field.json
+            research/g-safety/**/Cargo.lock
+          if-no-files-found: error

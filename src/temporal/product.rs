@@ -381,25 +381,101 @@ impl<'m, M: Model> Graph<'m, M> {
             && let Expr::Atom(_, test, true) = b.0.as_ref()
         {
             let v = self.invariant(|s| test(s, None, s));
-            let Verdict::Violated(mut t) = v else { return v };
-            let mut i = t.prefix.last().map_or(t.start, |&(s, k)| self.edges(s)[k].to);
-            // Follow slot zero from the bad state. Record only the suffix so
-            // the offending state remains on the trace even on a back edge.
-            let mut seen = std::collections::HashMap::new();
-            loop {
-                if let Err(e) = self.limits.poll() {
-                    return Verdict::Inconclusive(e);
-                }
-                if let Some(start) = seen.insert(i, t.prefix.len()) {
-                    t.cycle = t.prefix.split_off(start);
-                    return self.confirm(Verdict::Violated(t), p, fs)
-                        .unwrap_or_else(Verdict::Inconclusive);
-                }
-                t.prefix.push((i, 0));
-                i = self.edges(i)[0].to;
-            }
+            let Verdict::Violated(t) = v else { return v };
+            let i = t.prefix.last().map_or(t.start, |&(s, k)| self.edges(s)[k].to);
+            return self.finish_local(t, i, p);
         }
         self.check(p, fs)
+    }
+
+    /// Experimental universal query planner. The original kernel is the
+    /// fallback for temporal bodies, nonempty fairness or large expressions.
+    pub fn check_planned(
+        &self,
+        p: &Formula<M::State, M::Action>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        use Expr::*;
+        if !fs.is_empty() {
+            return self.check(p, fs);
+        }
+        let (body, all, negate) = match p.0.as_ref() {
+            Release(a, b) if matches!(a.0.as_ref(), Const(false)) => {
+                if matches!(b.0.as_ref(), Atom(_, _, true)) {
+                    return self.check_research(p, fs);
+                }
+                (b, true, false)
+            }
+            Not(x) if matches!(x.0.as_ref(), Until(a, _) if matches!(a.0.as_ref(), Const(true))) => {
+                let Until(_, b) = x.0.as_ref() else { unreachable!() };
+                (b, true, true)
+            }
+            _ => (p, false, false),
+        };
+
+        // Bound expanded tree size as well as stack depth on shared DAGs.
+        fn classify<S, A>(p: &Formula<S, A>, fuel: &mut usize) -> Option<bool> {
+            *fuel = fuel.checked_sub(1)?;
+            Some(match p.0.as_ref() {
+                Const(_) => false,
+                Atom(_, _, state) => !*state,
+                Not(x) => classify(x, fuel)?,
+                And(x,y) | Or(x,y) => classify(x, fuel)? | classify(y, fuel)?,
+                _ => return None,
+            })
+        }
+        fn eval<S, A>(p: &Formula<S, A>, s: &S, a: Option<&A>, t: &S) -> bool {
+            match p.0.as_ref() {
+                Const(x) => *x,
+                Atom(_, f, _) => f(s, a, t),
+                Not(x) => !eval(x,s,a,t),
+                And(x,y) => eval(x,s,a,t) && eval(y,s,a,t),
+                Or(x,y) => eval(x,s,a,t) || eval(y,s,a,t),
+                _ => unreachable!(),
+            }
+        }
+        let Some(steps) = classify(body, &mut 128) else {
+            return self.check(p, fs);
+        };
+        let states = self.states();
+        let n = if all { states.len() } else { self.initial().len() };
+        for k in 0..n {
+            if let Err(e) = self.limits.poll() {
+                return Verdict::Inconclusive(e);
+            }
+            let i = if all { k } else { self.initial()[k] };
+            let s = &states[i];
+            if steps {
+                for (slot, e) in self.edges(i).iter().enumerate() {
+                    if eval(body, s, e.action.as_ref(), &states[e.to]) == negate {
+                        let mut t = self.path(i);
+                        t.prefix.push((i, slot));
+                        return self.finish_local(t, e.to, p);
+                    }
+                }
+            } else if eval(body, s, None, s) == negate {
+                return self.finish_local(self.path(i), i, p);
+            }
+        }
+        Verdict::Verified
+    }
+
+    fn finish_local(&self, mut t: Trace, mut i: usize, p: &Formula<M::State, M::Action>) -> Verdict {
+        // Follow slot zero from the bad state. Record only the suffix so
+        // the offending state remains on the trace even on a back edge.
+        let mut seen = std::collections::HashMap::new();
+        loop {
+            if let Err(e) = self.limits.poll() {
+                return Verdict::Inconclusive(e);
+            }
+            if let Some(start) = seen.insert(i, t.prefix.len()) {
+                t.cycle = t.prefix.split_off(start);
+                return self.confirm(Verdict::Violated(t), p, &[])
+                    .unwrap_or_else(Verdict::Inconclusive);
+            }
+            t.prefix.push((i, 0));
+            i = self.edges(i)[0].to;
+        }
     }
 
     /// Universal LTL over all fair infinite runs. No fair behavior is explicitly inconclusive.
