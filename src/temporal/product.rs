@@ -367,6 +367,41 @@ impl<M: Model> Assuming<'_, '_, M> {
     }
 }
 impl<'m, M: Model> Graph<'m, M> {
+    /// Research-only specialization. The kernel proof does not cover this path.
+    /// A reachable bad state extends to an infinite run on a closed total graph.
+    /// Fairness could exclude every extension, so always delegate fair queries.
+    pub fn check_research(
+        &self,
+        p: &Formula<M::State, M::Action>,
+        fs: &[Fairness<M::State, M::Action>],
+    ) -> Verdict {
+        if fs.is_empty()
+            && let Expr::Release(a, b) = p.0.as_ref()
+            && matches!(a.0.as_ref(), Expr::Const(false))
+            && let Expr::Atom(_, test, true) = b.0.as_ref()
+        {
+            let v = self.invariant(|s| test(s, None, s));
+            let Verdict::Violated(mut t) = v else { return v };
+            let mut i = t.prefix.last().map_or(t.start, |&(s, k)| self.edges(s)[k].to);
+            // Follow slot zero from the bad state. Record only the suffix so
+            // the offending state remains on the trace even on a back edge.
+            let mut seen = std::collections::HashMap::new();
+            loop {
+                if let Err(e) = self.limits.poll() {
+                    return Verdict::Inconclusive(e);
+                }
+                if let Some(start) = seen.insert(i, t.prefix.len()) {
+                    t.cycle = t.prefix.split_off(start);
+                    return self.confirm(Verdict::Violated(t), p, fs)
+                        .unwrap_or_else(Verdict::Inconclusive);
+                }
+                t.prefix.push((i, 0));
+                i = self.edges(i)[0].to;
+            }
+        }
+        self.check(p, fs)
+    }
+
     /// Universal LTL over all fair infinite runs. No fair behavior is explicitly inconclusive.
     /// The verdict comes from the kernel verified in `verification/`. All
     /// predicates are evaluated on the whole graph first.
