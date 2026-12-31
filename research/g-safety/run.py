@@ -51,7 +51,9 @@ def compare(name, g, tmp):
                    safe_through=not bool(g["native"]), depth=g["depth"], medians=medians,
                    input_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     print("PAIRED", json.dumps(summary), flush=True)
-    return dict(**summary, timings=reports, stage_order=large.STAGES)
+    result = dict(**summary, timings=reports, stage_order=large.STAGES)
+    print("SAMPLES", json.dumps(result), flush=True)
+    return result
 
 
 if __name__ == "__main__":

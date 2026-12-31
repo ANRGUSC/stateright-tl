@@ -2,6 +2,19 @@ use stateright::*;
 use std::time::Instant;
 include!("../../table.rs");
 
+impl Model for Table {
+    type State = usize;
+    type Action = usize;
+    fn init_states(&self) -> Vec<usize> { vec![0] }
+    fn actions(&self, s: &usize, out: &mut Vec<usize>) {
+        out.extend(0..self.rows[*s].len());
+    }
+    fn next_state(&self, s: &usize, a: &usize) -> Option<usize> {
+        self.rows[*s].get(*a).copied()
+    }
+}
+
+
 fn main() {
     let m = input();
     let safe = |i: &usize| m.labels[*i];
