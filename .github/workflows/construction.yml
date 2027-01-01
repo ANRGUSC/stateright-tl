@@ -1,0 +1,60 @@
+name: Graph construction research
+on:
+  push:
+    branches: [research/graph-construction]
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: cargo test --release --all-features --lib
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ANRGUSC/sanguine-tl
+          ref: 1b4fc12738170929b78e71de32bb42610ffe1b58
+          path: sanguine
+          persist-credentials: false
+      - name: Install and verify Blood 0.0.28
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz -o blood.tar.gz
+          echo '6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b  blood.tar.gz' | sha256sum -c -
+          mkdir blood-sdk
+          tar -xzf blood.tar.gz -C blood-sdk
+          echo "$PWD/blood-sdk" >> "$GITHUB_PATH"
+      - name: Build matched binaries and run both differential suites
+        run: |
+          lscpu
+          rustc --version
+          blood --version
+          mkdir variants
+          (cd sanguine && blood pkg fetch && blood build --release --frozen bench.protocol.main -o "$GITHUB_WORKSPACE/variants/blood")
+          cd research/g-safety
+          build_variant() {
+            cargo build --release --features "$2"
+            cp target/release/paired "../../variants/$1"
+            cargo test --release --features "$2"
+          }
+          build_variant base ""
+          build_variant both csr-forward,csr-reverse
+      - name: Matched trials
+        run: python3 research/g-safety/construction.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: construction
+          path: |
+            construction.json
+            research/g-safety/Cargo.lock

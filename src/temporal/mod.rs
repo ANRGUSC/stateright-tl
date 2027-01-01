@@ -147,6 +147,9 @@ impl<'a, M: Model> Graph<'a, M> {
         Ok(())
     }
 }
+mod construction;
+pub use construction::ResearchTable;
+
 type Row<M> = Vec<(usize, <M as Model>::Action, <M as Model>::State)>;
 impl<'a, M: Model> Graph<'a, M>
 where
@@ -224,6 +227,17 @@ where
         batch: usize,
         expand: impl Fn(&[M::State], &Limits) -> Result<Vec<Row<M>>, Reason>,
     ) -> Result<Self, Reason> {
+        let ids = HashMap::with_hasher(ahash::RandomState::new());
+        Self::build_indexed(model, mode, limits, batch, expand, ids)
+    }
+    fn build_indexed(
+        model: &'a M,
+        mode: Mode,
+        limits: Limits,
+        batch: usize,
+        expand: impl Fn(&[M::State], &Limits) -> Result<Vec<Row<M>>, Reason>,
+        mut ids: impl construction::StateIds<M::State>,
+    ) -> Result<Self, Reason> {
         let mut g = Self {
             model,
             mode,
@@ -234,7 +248,6 @@ where
             parent: vec![],
             stats: Stats::default(),
         };
-        let mut ids = HashMap::with_hasher(ahash::RandomState::new());
         g.limits.poll()?;
         for s in model.init_states() {
             let i = g.intern(&mut ids, s, None, 0)?;
@@ -287,7 +300,7 @@ where
     }
     fn intern(
         &mut self,
-        ids: &mut HashMap<M::State, usize, ahash::RandomState>,
+        ids: &mut impl construction::StateIds<M::State>,
         s: M::State,
         parent: Option<(usize, usize)>,
         d: usize,
@@ -295,8 +308,8 @@ where
         if !self.model.within_boundary(&s) {
             return Err(Reason::Boundary);
         }
-        if let Some(id) = ids.get(&s) {
-            return Ok(*id);
+        if let Some(id) = ids.lookup(&s, self.states.len())? {
+            return Ok(id);
         }
         let id = self.states.len();
         if self.limits.depth.is_some_and(|n| d > n) {
@@ -314,7 +327,7 @@ where
             Vec<Edge<M::Action>>,
             Option<(usize, usize)>,
         )>())?;
-        ids.insert(s.clone(), id);
+        ids.remember(s.clone(), id);
         self.states.push(s);
         #[cfg(not(feature = "csr-forward"))]
         self.out.push(vec![]);

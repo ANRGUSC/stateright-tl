@@ -1,4 +1,4 @@
-use stateright::{Model, temporal::{Ctl, Formula, Graph, Mode, Verdict}};
+use stateright::{Model, temporal::{Ctl, Formula, Graph, Mode, ResearchTable, Verdict}};
 use std::time::Instant;
 include!("../table.rs");
 
@@ -15,7 +15,7 @@ impl Model for Table {
 }
 
 
-fn check_rows(g: &Graph<'_, Table>, m: &Table) {
+fn check_rows<M: Model<State = usize, Action = usize>>(g: &Graph<'_, M>, m: &Table) {
     let n = m.rows.len();
     assert_eq!(g.states().len(), n);
     assert_eq!(g.initial(), &[0]);
@@ -26,8 +26,10 @@ fn check_rows(g: &Graph<'_, Table>, m: &Table) {
         if row.is_empty() {
             assert_eq!(edges[0].to, s);
             assert_eq!(edges[0].action, None);
+            assert_eq!(edges[0].index, None);
         }
         for (j, &t) in row.iter().enumerate() {
+            assert_eq!(edges[j].index, Some(j));
             assert_eq!((edges[j].action,edges[j].to),(Some(j),t));
         }
     }
@@ -39,7 +41,9 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("plans") {
         return plans(m);
     }
-    let fast = std::env::args().nth(1).unwrap() == "fast";
+    let variant = std::env::args().nth(1).unwrap();
+    let fast = matches!(variant.as_str(), "fast" | "dense" | "direct");
+    let model = ResearchTable(&m.rows);
     let labels = m.labels.clone();
     let ctl = Ctl::state("safe", move |s: &usize| labels[*s]).ag();
     let labels = m.labels.clone();
@@ -47,7 +51,11 @@ fn main() {
     let mut first = None;
     for rep in 0..4 {
         let start = Instant::now();
-        let g = Graph::explore(m, Mode::Terminal, Default::default()).unwrap();
+        let g = match variant.as_str() {
+            "dense" => Graph::research_dense(&model, Mode::Terminal, Default::default()),
+            "direct" => Graph::research_direct(&model, Mode::Terminal, Default::default()),
+            _ => Graph::explore(&model, Mode::Terminal, Default::default()),
+        }.unwrap();
         let build_ns = start.elapsed().as_nanos();
         check_rows(&g, m);
         let start = Instant::now();
@@ -169,6 +177,53 @@ fn plans_agree() {
                     assert_eq!(g.check_planned(&f,&fair),g.check(&f,&fair));
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn ordered_import_matches_bfs() {
+    use stateright::temporal::{Fairness, Limits, Reason};
+    // Root, duplicate destinations, cross-edges, two layers and a deadlock.
+    let rows = vec![vec![1, 1, 2], vec![0, 3], vec![3], vec![]];
+    let table = ResearchTable(&rows);
+    for mode in [Mode::Tlc, Mode::Terminal] {
+        let base = Graph::explore(&table, mode, Limits::default()).unwrap();
+        let fair = [Fairness::weak("change", |s:&usize,_:&usize,t:&usize| s!=t)];
+        let p = Formula::state("avoid", |s:&usize| *s != 3).always();
+        for g in [
+            Graph::research_dense(&table, mode, Limits::default()).unwrap(),
+            Graph::research_direct(&table, mode, Limits::default()).unwrap(),
+        ] {
+            assert_eq!(g.stats(), base.stats());
+            assert_eq!(g.states(), base.states());
+            assert_eq!(g.initial(), base.initial());
+            for s in 0..rows.len() {
+                let fields = |e: &stateright::temporal::Edge<usize>| (e.to, e.action, e.index);
+                assert!(g.edges(s).iter().map(fields).eq(base.edges(s).iter().map(fields)));
+            }
+            assert_eq!(g.check_research(&p, &fair), base.check(&p, &fair));
+            let Verdict::Violated(t) = g.check_research(&p, &[]) else { panic!() };
+            assert!(g.replay(&t) && base.replay(&t));
+            assert_eq!(g.holds(&t, &p), Some(false));
+        }
+        let limit = Limits { depth: Some(1), ..Limits::default() };
+        assert!(matches!(Graph::research_direct(&table, mode, limit.clone()), Err(Reason::Depth)));
+        assert!(matches!(Graph::research_dense(&table, mode, limit), Err(Reason::Depth)));
+    }
+}
+
+#[test]
+fn import_checks_order_coverage_and_targets() {
+    for rows in [vec![], vec![vec![1]], vec![vec![], vec![]], vec![vec![2, 1], vec![], vec![]]] {
+        let table = ResearchTable(&rows);
+        assert!(Graph::research_direct(&table, Mode::Terminal, Default::default()).is_err());
+        let dense = Graph::research_dense(&table, Mode::Terminal, Default::default());
+        if rows.len() < 2 {
+            assert!(dense.is_err());
+        } else {
+            let base = Graph::explore(&table, Mode::Terminal, Default::default()).unwrap();
+            assert_eq!(dense.unwrap().states(), base.states());
         }
     }
 }
