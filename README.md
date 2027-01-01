@@ -7,6 +7,23 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
+## Model check code in other languages with Stateright Frontends
+
+**Use [Stateright Frontends](https://github.com/ANRGUSC/stateright-frontends) to run Stateright-TL as a model-checking backend for code written in Go, C, C++, Java, Python, JavaScript and TypeScript.** Blood and Rattle frontends are also available. You do not need to translate the implementation into Rust: write a finite-state verification harness using the client library in your language. Call your implementation's transition functions and enumerate initial states, enabled actions, successor snapshots, properties and fault or fairness choices. The frontend communicates with the Stateright-TL executable over a versioned protocol, and returns verdicts and concrete counterexamples that can be replayed in the original language.
+
+- [Frontend repository, language examples and installation](https://github.com/ANRGUSC/stateright-frontends)
+- [Interactive tutorials and language documentation](https://anrgusc.github.io/stateright-frontends/)
+- [Standalone TLA+ specification frontend](https://github.com/ANRGUSC/stateright-frontends/tree/main/tla)
+
+From a Stateright Frontends checkout, install the TL executable with `cargo install --locked --path engine`, add Cargo's bin directory to PATH, and select `backend="stateright-tl"` in Python (or the corresponding language-specific option). For example:
+
+```sh
+python3 -m pip install ./python
+python3 python/channel.py stateright-tl Terminal 4 0
+```
+
+With Stateright-TL selected, the frontends support state invariants, reachability, recovery, general LTL and CTL* with supported weak and strong fairness assumptions. The standalone TLA+ tool can also check existing TLA+ specifications. An executable harness describes the finite behavior being checked; the result is not a proof of arbitrary source code or unmodeled environment behavior. The Lean proofs apply to the stated kernel and decision-loop scope, not to every frontend or adapter.
+
 ## Lean-verified LTL and fairness checker
 
 Does every request eventually receive a response if a continuously enabled worker gets a turn? The serial `Graph::check` now answers linear temporal logic (LTL) queries under weak and strong fairness using a [Rust kernel](src/temporal/kernel.rs) translated to Lean with Charon and Aeneas. Crate users need only Rust.
