@@ -24,6 +24,11 @@ pub(super) trait Adjacency<T>: Sync {
     fn row(&self, i: usize) -> &[T];
 }
 
+impl<T: Sync> Adjacency<T> for [Vec<T>] {
+    fn len(&self) -> usize { <[Vec<T>]>::len(self) }
+    fn row(&self, i: usize) -> &[T] { &self[i] }
+}
+
 impl<T: Sync> Adjacency<T> for Vec<Vec<T>> {
     fn len(&self) -> usize {
         Vec::len(self)
@@ -48,7 +53,7 @@ struct Csr {
     targets: Vec<usize>,
 }
 impl Csr {
-    fn reverse<A: Target>(out: &impl Adjacency<A>, limits: &Limits) -> Result<Self, Reason> {
+    fn reverse<A: Target>(out: &(impl Adjacency<A> + ?Sized), limits: &Limits) -> Result<Self, Reason> {
         let mut offsets = vec![0; out.len() + 1];
         for i in 0..out.len() {
             limits.poll()?;
@@ -209,7 +214,7 @@ where
     }
 }
 pub(super) fn partition<T: Target + Sync>(
-    out: &impl Adjacency<T>,
+    out: &(impl Adjacency<T> + ?Sized),
     l: &Limits,
     workers: usize,
     active: &[bool],

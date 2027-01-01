@@ -120,9 +120,9 @@ impl Rows<usize> {
     }
 }
 
-#[cfg(all(test, feature = "csr-reverse"))]
-impl From<Vec<Vec<usize>>> for Rows<usize> {
-    fn from(rows: Vec<Vec<usize>>) -> Self {
+#[cfg(any(all(test, feature = "csr-reverse"), all(feature = "temporal-disk", feature = "csr-forward")))]
+impl<T> From<Vec<Vec<T>>> for Rows<T> {
+    fn from(rows: Vec<Vec<T>>) -> Self {
         let mut offsets = vec![0];
         let mut data = Vec::new();
         for row in rows {

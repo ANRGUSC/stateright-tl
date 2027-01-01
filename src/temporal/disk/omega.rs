@@ -254,7 +254,7 @@ where
             mode: self.mode,
             roots: vec![local.start],
             states,
-            out,
+            out: out.into(),
             parent: vec![],
             limits: self.limits.clone(),
             stats: Stats::default(),
