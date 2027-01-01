@@ -17,16 +17,42 @@ impl Target for (u32, tlx_live::Bits) {
     }
 }
 
+// SCC search also accepts nested product edges, independently of the
+// selected storage for the explored graph. Do not reconstruct nested rows.
+pub(super) trait Adjacency<T>: Sync {
+    fn len(&self) -> usize;
+    fn row(&self, i: usize) -> &[T];
+}
+
+impl<T: Sync> Adjacency<T> for Vec<Vec<T>> {
+    fn len(&self) -> usize {
+        Vec::len(self)
+    }
+    fn row(&self, i: usize) -> &[T] {
+        &self[i]
+    }
+}
+
+#[cfg(feature = "csr-forward")]
+impl<T: Sync> Adjacency<T> for csr::Rows<T> {
+    fn len(&self) -> usize {
+        csr::Rows::len(self)
+    }
+    fn row(&self, i: usize) -> &[T] {
+        &self[i]
+    }
+}
+
 struct Csr {
     offsets: Vec<usize>,
     targets: Vec<usize>,
 }
 impl Csr {
-    fn reverse<A: Target>(out: &[Vec<A>], limits: &Limits) -> Result<Self, Reason> {
+    fn reverse<A: Target>(out: &impl Adjacency<A>, limits: &Limits) -> Result<Self, Reason> {
         let mut offsets = vec![0; out.len() + 1];
-        for row in out {
+        for i in 0..out.len() {
             limits.poll()?;
-            for edge in row {
+            for edge in out.row(i) {
                 offsets[edge.target() + 1] += 1;
             }
         }
@@ -34,9 +60,9 @@ impl Csr {
             offsets[i] += offsets[i - 1];
         }
         let mut targets = vec![0; offsets[out.len()]];
-        for (i, row) in out.iter().enumerate() {
+        for i in 0..out.len() {
             limits.poll()?;
-            for e in row {
+            for e in out.row(i) {
                 offsets[e.target() + 1] -= 1;
                 targets[offsets[e.target() + 1]] = i;
             }
@@ -183,7 +209,7 @@ where
     }
 }
 pub(super) fn partition<T: Target + Sync>(
-    out: &[Vec<T>],
+    out: &impl Adjacency<T>,
     l: &Limits,
     workers: usize,
     active: &[bool],
@@ -202,7 +228,7 @@ pub(super) fn partition<T: Target + Sync>(
         let (a, b) = thread::scope(|scope| -> Result<_, Reason> {
             let forward = scope.spawn(|| {
                 flood(l, n, seed, |v, q| {
-                    q.extend(out[v].iter().map(|e| e.target()).filter(|&t| active[t]))
+                    q.extend(out.row(v).iter().map(|e| e.target()).filter(|&t| active[t]))
                 })
             });
             let backward = flood(l, n, seed, |v, q| {
@@ -238,12 +264,12 @@ pub(super) fn partition<T: Target + Sync>(
             stack.push((s, 0));
             while let Some((v, k)) = stack.pop() {
                 l.poll()?;
-                if k == out[v].len() {
+                if k == out.row(v).len() {
                     order.push(v);
                     continue;
                 }
                 stack.push((v, k + 1));
-                let t = out[v][k].target();
+                let t = out.row(v)[k].target();
                 if inside(t) && !seen[t] {
                     seen[t] = true;
                     stack.push((t, 0));

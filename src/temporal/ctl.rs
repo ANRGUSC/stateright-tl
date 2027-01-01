@@ -2,6 +2,11 @@
 use super::{CtlCertificate, CtlEvidence, Graph, Model, Reason, Verdict};
 use std::{collections::HashMap, ops::Not, rc::Rc};
 
+#[cfg(feature = "csr-reverse")]
+type Reverse = super::csr::Rows<usize>;
+#[cfg(not(feature = "csr-reverse"))]
+type Reverse = Vec<Vec<usize>>;
+
 #[derive(Clone, Copy)]
 pub(super) enum Paths {
     All,
@@ -148,13 +153,19 @@ impl<M: Model> Graph<'_, M> {
         use Expr::*;
         self.limits.poll()?;
         let n = self.states.len();
-        let mut reverse = vec![Vec::new(); n];
-        for (s, row) in self.out.iter().enumerate() {
-            self.limits.poll()?;
-            for edge in row {
-                reverse[edge.to].push(s);
+        #[cfg(feature = "csr-reverse")]
+        let reverse = Reverse::reverse(self)?;
+        #[cfg(not(feature = "csr-reverse"))]
+        let reverse = {
+            let mut reverse = vec![Vec::new(); n];
+            for (s, row) in self.out.iter().enumerate() {
+                self.limits.poll()?;
+                for edge in row {
+                    reverse[edge.to].push(s);
+                }
             }
-        }
+            reverse
+        };
         // Postorder over the formula DAG, keyed by identity, never by atom name.
         let mut values: HashMap<_, Vec<bool>> = HashMap::new();
         let mut work = vec![(formula, false)];
@@ -245,7 +256,7 @@ impl<M: Model> Graph<'_, M> {
     // predecessor counts every edge, including parallel actions and stutters.
     fn ctl_until(
         &self,
-        reverse: &[Vec<usize>],
+        reverse: &Reverse,
         paths: Paths,
         guard: Option<&[bool]>,
         result: Vec<bool>,
@@ -282,7 +293,7 @@ impl<M: Model> Graph<'_, M> {
 }
 
 struct UntilStorage<'a> {
-    reverse: &'a [Vec<usize>],
+    reverse: &'a Reverse,
     guard: Option<&'a [bool]>,
     limits: &'a super::Limits,
     ranks: Option<&'a mut Vec<usize>>,
@@ -400,7 +411,7 @@ mod storage_tests {
     #[test]
     fn universal_scan_counts_parallel_edges_and_skips_blocked_predecessors() {
         // 0 → 1 ⇉ 2, a self-loop on goal 2, and a blocked 3 → 2.
-        let reverse = [vec![], vec![0], vec![1, 1, 2, 3], vec![]];
+        let reverse = super::Reverse::from(vec![vec![], vec![0], vec![1, 1, 2, 3], vec![]]);
         for record in [false, true] {
             let mut ranks = vec![0; 4];
             let mut storage = UntilStorage {
@@ -432,7 +443,7 @@ mod storage_tests {
             ..Limits::default()
         };
         let mut storage = UntilStorage {
-            reverse: &[vec![], vec![0, 1]],
+            reverse: &super::Reverse::from(vec![vec![], vec![0, 1]]),
             guard: None,
             limits: &limits,
             ranks: None,

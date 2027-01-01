@@ -79,13 +79,20 @@ pub struct Edge<A> {
     pub index: Option<usize>,
     pub action: Option<A>,
 }
+#[cfg(any(feature = "csr-forward", feature = "csr-reverse"))]
+mod csr;
+#[cfg(feature = "csr-forward")]
+type Outgoing<A> = csr::Rows<Edge<A>>;
+#[cfg(not(feature = "csr-forward"))]
+type Outgoing<A> = Vec<Vec<Edge<A>>>;
+
 /// Immutable, closed, densely numbered reachable graph.
 pub struct Graph<'a, M: Model> {
     model: &'a M,
     mode: Mode,
     states: Vec<M::State>,
     roots: Vec<usize>,
-    out: Vec<Vec<Edge<M::Action>>>,
+    out: Outgoing<M::Action>,
     parent: Vec<Option<(usize, usize)>>,
     stats: Stats,
     limits: Limits,
@@ -124,12 +131,18 @@ impl<'a, M: Model> Graph<'a, M> {
         }
         Ok(())
     }
+    fn append_edge(&mut self, s: usize, e: Edge<M::Action>) {
+        #[cfg(feature = "csr-forward")]
+        self.out.append(s, e);
+        #[cfg(not(feature = "csr-forward"))]
+        self.out[s].push(e);
+    }
     fn edge(&mut self, s: usize, e: Edge<M::Action>) -> Result<(), Reason> {
         if self.limits.edges.is_some_and(|n| self.stats.edges >= n) {
             return Err(Reason::Edges);
         }
         self.charge(std::mem::size_of_val(&e))?;
-        self.out[s].push(e);
+        self.append_edge(s, e);
         self.stats.edges += 1;
         Ok(())
     }
@@ -217,7 +230,7 @@ where
             limits,
             states: vec![],
             roots: vec![],
-            out: vec![],
+            out: Outgoing::default(),
             parent: vec![],
             stats: Stats::default(),
         };
@@ -242,6 +255,8 @@ where
             }
             g.limits.poll()?;
             for row in expand(&g.states[i..end.min(i + batch)], &g.limits)? {
+                #[cfg(feature = "csr-forward")]
+                g.out.begin(i);
                 for (k, a, t) in row {
                     let slot = g.out[i].len();
                     let to = g.intern(&mut ids, t, Some((i, slot)), depth + 1)?;
@@ -293,6 +308,7 @@ where
         if id >= u32::MAX as usize - 1 {
             return Err(Reason::States);
         }
+        // Keep logical cutoffs comparable across physical layouts.
         self.charge(std::mem::size_of::<(
             M::State,
             Vec<Edge<M::Action>>,
@@ -300,6 +316,7 @@ where
         )>())?;
         ids.insert(s.clone(), id);
         self.states.push(s);
+        #[cfg(not(feature = "csr-forward"))]
         self.out.push(vec![]);
         self.parent.push(parent);
         self.stats.states += 1;

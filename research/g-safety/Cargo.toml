@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 stateright = { path = "../..", features = ["temporal"] }
+
+[features]
+csr-forward = ["stateright/csr-forward"]
+csr-reverse = ["stateright/csr-reverse"]

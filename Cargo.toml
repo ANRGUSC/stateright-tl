@@ -32,6 +32,8 @@ env_logger = "0.11"
 pico-args = "0.5"
 
 [features]
+csr-forward = ["temporal"]
+csr-reverse = ["temporal"]
 temporal = ["dep:tlx-live"]
 temporal-disk = ["temporal", "dep:rusqlite"]
 # A second LTL engine, run as a separate process. Building needs no Lean.

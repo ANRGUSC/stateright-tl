@@ -56,7 +56,7 @@ where
                 limits,
                 states: vec![],
                 roots: vec![],
-                out: vec![],
+                out: Outgoing::default(),
                 parent: vec![],
                 stats: Stats::default(),
             },
@@ -66,6 +66,8 @@ where
         if let Err(r) = p.fill() {
             p.missing.get_or_insert(r);
         }
+        #[cfg(feature = "csr-forward")]
+        p.graph.out.pad(p.graph.states.len());
         p.open.resize(p.graph.states.len(), true);
         if p.graph.roots.is_empty() {
             let none = || Reason::Invalid("empty initial set".into());
@@ -95,6 +97,8 @@ where
             }
             g.limits.poll()?;
             let row = Graph::<M>::row(g.model, &g.states[i], &g.limits)?;
+            #[cfg(feature = "csr-forward")]
+            g.out.begin(i);
             let mut open = false;
             for (k, a, t) in row {
                 let slot = g.out[i].len();
@@ -105,7 +109,7 @@ where
                 g.charge(std::mem::size_of::<Edge<M::Action>>())?;
                 match g.intern(&mut ids, t, Some((i, slot)), depth + 1) {
                     Ok(to) => {
-                        g.out[i].push(Edge {
+                        g.append_edge(i, Edge {
                             to,
                             index: Some(k),
                             action: Some(a),
