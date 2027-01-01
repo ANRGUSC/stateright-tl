@@ -19,19 +19,23 @@ pub enum Verdict {
     Inconclusive(Reason),
 }
 
+pub(super) fn prefix(parent: &[Option<Hop>], mut i: usize) -> Trace {
+    let mut prefix = vec![];
+    while let Some(step) = parent[i] {
+        prefix.push(step);
+        i = step.0
+    }
+    prefix.reverse();
+    Trace {
+        start: i,
+        prefix,
+        cycle: vec![],
+    }
+}
+
 impl<M: Model> Graph<'_, M> {
-    pub(super) fn path(&self, mut i: usize) -> Trace {
-        let mut prefix = vec![];
-        while let Some(step) = self.parent[i] {
-            prefix.push(step);
-            i = step.0
-        }
-        prefix.reverse();
-        Trace {
-            start: i,
-            prefix,
-            cycle: vec![],
-        }
+    pub(super) fn path(&self, i: usize) -> Trace {
+        prefix(&self.parent, i)
     }
     /// Check a specification. Its fairness applies to eventuality and leads-to.
     pub fn properties(&self, spec: &SpecificationFor<'_, '_, M>) -> Vec<(&'static str, Verdict)> {

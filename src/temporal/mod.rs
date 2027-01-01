@@ -124,13 +124,17 @@ impl<'a, M: Model> Graph<'a, M> {
         }
         Ok(())
     }
-    fn edge(&mut self, s: usize, e: Edge<M::Action>) -> Result<(), Reason> {
+    fn account_edge(&mut self) -> Result<(), Reason> {
         if self.limits.edges.is_some_and(|n| self.stats.edges >= n) {
             return Err(Reason::Edges);
         }
-        self.charge(std::mem::size_of_val(&e))?;
-        self.out[s].push(e);
+        self.charge(std::mem::size_of::<Edge<M::Action>>())?;
         self.stats.edges += 1;
+        Ok(())
+    }
+    fn edge(&mut self, s: usize, e: Edge<M::Action>) -> Result<(), Reason> {
+        self.account_edge()?;
+        self.out[s].push(e);
         Ok(())
     }
 }
@@ -142,7 +146,7 @@ where
 {
     /// Fails closed on boundary pruning, including excluded initials.
     pub fn explore(model: &'a M, mode: Mode, limits: Limits) -> Result<Self, Reason> {
-        Self::build(model, mode, limits, 1, |slice, l| {
+        Self::build(model, mode, limits, 1, None, |slice, l| {
             Ok(vec![Self::row(model, &slice[0], l)?])
         })
     }
@@ -176,7 +180,7 @@ where
         if workers == 0 {
             return Err(Reason::Invalid("zero workers".into()));
         }
-        Self::build(model, mode, limits, 8192, |slice, l| {
+        Self::build(model, mode, limits, 8192, None, |slice, l| {
             let chunk = slice.len().div_ceil(workers).max(64);
             if chunk >= slice.len() {
                 return slice.iter().map(|s| Self::row(model, s, l)).collect();
@@ -209,6 +213,7 @@ where
         mode: Mode,
         limits: Limits,
         batch: usize,
+        mut packed: Option<&mut compact::Rows<M::Action>>,
         expand: impl Fn(&[M::State], &Limits) -> Result<Vec<Row<M>>, Reason>,
     ) -> Result<Self, Reason> {
         let mut g = Self {
@@ -224,7 +229,7 @@ where
         let mut ids = HashMap::with_hasher(ahash::RandomState::new());
         g.limits.poll()?;
         for s in model.init_states() {
-            let i = g.intern(&mut ids, s, None, 0)?;
+            let i = g.intern_with(&mut ids, s, None, 0, packed.is_none())?;
             if g.roots.len() <= i {
                 g.roots.push(i)
             }
@@ -242,19 +247,30 @@ where
             }
             g.limits.poll()?;
             for row in expand(&g.states[i..end.min(i + batch)], &g.limits)? {
-                for (k, a, t) in row {
-                    let slot = g.out[i].len();
-                    let to = g.intern(&mut ids, t, Some((i, slot)), depth + 1)?;
-                    g.edge(
-                        i,
-                        Edge {
-                            to,
-                            index: Some(k),
-                            action: Some(a),
-                        },
-                    )?;
+                let complete = mode == Mode::Tlc || row.is_empty();
+                for (slot, (k, a, t)) in row.into_iter().enumerate() {
+                    let to =
+                        g.intern_with(&mut ids, t, Some((i, slot)), depth + 1, packed.is_none())?;
+                    if let Some(rows) = packed.as_deref_mut() {
+                        g.account_edge()?;
+                        rows.push(to, k, a);
+                    } else {
+                        g.edge(
+                            i,
+                            Edge {
+                                to,
+                                index: Some(k),
+                                action: Some(a),
+                            },
+                        )?;
+                    }
                 }
-                if mode == Mode::Tlc || g.out[i].is_empty() {
+                if let Some(rows) = packed.as_deref_mut() {
+                    rows.finish_row();
+                    if complete {
+                        g.account_edge()?;
+                    }
+                } else if complete {
                     g.edge(
                         i,
                         Edge {
@@ -262,7 +278,7 @@ where
                             index: None,
                             action: None,
                         },
-                    )?
+                    )?;
                 }
                 i += 1;
             }
@@ -277,12 +293,38 @@ where
         parent: Option<(usize, usize)>,
         d: usize,
     ) -> Result<usize, Reason> {
+        self.intern_with(ids, s, parent, d, true)
+    }
+    fn intern_with(
+        &mut self,
+        ids: &mut HashMap<M::State, usize, ahash::RandomState>,
+        s: M::State,
+        parent: Option<(usize, usize)>,
+        d: usize,
+        allocate_row: bool,
+    ) -> Result<usize, Reason> {
         if !self.model.within_boundary(&s) {
             return Err(Reason::Boundary);
         }
         if let Some(id) = ids.get(&s) {
             return Ok(*id);
         }
+        let id = self.admit(s, parent, d, |s, id| {
+            ids.insert(s.clone(), id);
+        })?;
+        if allocate_row {
+            self.out.push(vec![]);
+        }
+        Ok(id)
+    }
+
+    fn admit(
+        &mut self,
+        s: M::State,
+        parent: Option<Hop>,
+        d: usize,
+        remember: impl FnOnce(&M::State, usize),
+    ) -> Result<usize, Reason> {
         let id = self.states.len();
         if self.limits.depth.is_some_and(|n| d > n) {
             return Err(Reason::Depth);
@@ -298,9 +340,8 @@ where
             Vec<Edge<M::Action>>,
             Option<(usize, usize)>,
         )>())?;
-        ids.insert(s.clone(), id);
+        remember(&s, id);
         self.states.push(s);
-        self.out.push(vec![]);
         self.parent.push(parent);
         self.stats.states += 1;
         self.stats.depth = self.stats.depth.max(d);
@@ -308,6 +349,8 @@ where
     }
 }
 
+mod compact;
+pub use compact::{BfsTable, CompactGraph};
 mod basic;
 pub use basic::*;
 mod ctl;

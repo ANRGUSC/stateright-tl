@@ -90,3 +90,7 @@ harness = false
 [[example]]
 name = "ctl_certificate"
 required-features = ["temporal"]
+
+[[example]]
+name = "compact_bench"
+required-features = ["temporal"]

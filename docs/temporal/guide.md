@@ -1,5 +1,7 @@
 # Checking a Rust model
 
+For compact in-memory safety checks, see [Compact storage](compact.md) or `stateright::temporal::CompactGraph`.
+
 Use Rust 1.90 or stable for the optional temporal feature. The default build supports Rust 1.85. The crates.io release of Stateright 0.31.0 does not contain this extension.
 
 ```toml
