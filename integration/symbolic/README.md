@@ -8,7 +8,7 @@ This experimental crate checks deterministic updates with one nondeterministic i
 
 ## Run
 
-From this directory with stable Rust, set MANYAN and Z3 to executable paths. The [CI recipe](../../.github/workflows/symbolic.yml) builds Manyan 0.36.2 and installs Z3 5.5.0. The Z3 command comes with the z3-solver Python wheel.
+From this directory with stable Rust, set MANYAN and Z3 to executable paths. The [CI recipe](../../.github/workflows/symbolic.yml) builds Manyan 0.40.2 and installs Z3 5.5.0. The Z3 command comes with the z3-solver Python wheel.
 
 ```bash
 export MANYAN=/absolute/path/to/manyan Z3=/absolute/path/to/z3
