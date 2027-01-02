@@ -1,0 +1,337 @@
+model,inputs,depth,variant,rep,policy,winner,status,reason,wall_us
+raft,512,6,ok,0,race,proof,proved,,16346
+raft,512,6,ok,0,portfolio,portfolio,proved,induction,13830
+raft,512,6,ok,0,auto,auto,bounded,skip,91126
+raft,512,6,ok,1,race,proof,proved,,11752
+raft,512,6,ok,1,portfolio,portfolio,proved,induction,11798
+raft,512,6,ok,1,auto,auto,bounded,skip,83993
+raft,512,6,ok,2,race,proof,proved,,14601
+raft,512,6,ok,2,auto,auto,bounded,skip,84893
+raft,512,6,ok,2,portfolio,portfolio,proved,induction,10291
+raft,512,6,ok,3,race,proof,proved,,11681
+raft,512,6,ok,3,portfolio,portfolio,proved,induction,9250
+raft,512,6,ok,3,auto,auto,bounded,skip,83751
+raft,512,6,ok,4,auto,auto,bounded,skip,86539
+raft,512,6,ok,4,portfolio,portfolio,proved,induction,17212
+raft,512,6,ok,4,race,proof,proved,,14341
+raft,512,6,ok,5,race,proof,proved,,12603
+raft,512,6,ok,5,auto,auto,bounded,skip,85196
+raft,512,6,ok,5,portfolio,portfolio,proved,induction,12377
+raft,512,6,ok,6,portfolio,portfolio,proved,induction,13003
+raft,512,6,ok,6,race,proof,proved,,13692
+raft,512,6,ok,6,auto,auto,bounded,skip,79740
+raft,512,6,gap,0,auto,auto,bounded,skip,97727
+raft,512,6,gap,0,race,auto,bounded,skip,87415
+raft,512,6,gap,0,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",89814
+raft,512,6,gap,1,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",92611
+raft,512,6,gap,1,auto,auto,bounded,skip,84788
+raft,512,6,gap,1,race,auto,bounded,skip,79734
+raft,512,6,gap,2,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",329528
+raft,512,6,gap,2,race,auto,bounded,skip,83413
+raft,512,6,gap,2,auto,auto,bounded,skip,77786
+raft,512,6,gap,3,race,auto,bounded,skip,87524
+raft,512,6,gap,3,auto,auto,bounded,skip,85210
+raft,512,6,gap,3,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",90223
+raft,512,6,gap,4,auto,auto,bounded,skip,86469
+raft,512,6,gap,4,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",92614
+raft,512,6,gap,4,race,auto,bounded,skip,84581
+raft,512,6,gap,5,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",95572
+raft,512,6,gap,5,race,auto,bounded,skip,96705
+raft,512,6,gap,5,auto,auto,bounded,skip,84132
+raft,512,6,gap,6,auto,auto,bounded,skip,95022
+raft,512,6,gap,6,race,auto,bounded,skip,98607
+raft,512,6,gap,6,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",104077
+raft,512,6,late,0,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",21819
+raft,512,6,late,0,race,auto,violation,skip,13734
+raft,512,6,late,0,auto,auto,violation,skip,10775
+raft,512,6,late,1,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",26046
+raft,512,6,late,1,race,auto,violation,skip,17704
+raft,512,6,late,1,auto,auto,violation,skip,9804
+raft,512,6,late,2,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",20670
+raft,512,6,late,2,race,auto,violation,skip,14860
+raft,512,6,late,2,auto,auto,violation,skip,14999
+raft,512,6,late,3,auto,auto,violation,skip,14056
+raft,512,6,late,3,race,auto,violation,skip,34684
+raft,512,6,late,3,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",27100
+raft,512,6,late,4,auto,auto,violation,skip,10311
+raft,512,6,late,4,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",20160
+raft,512,6,late,4,race,auto,violation,skip,32314
+raft,512,6,late,5,auto,auto,violation,skip,10209
+raft,512,6,late,5,race,auto,violation,skip,13848
+raft,512,6,late,5,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",24839
+raft,512,6,late,6,race,auto,violation,skip,11837
+raft,512,6,late,6,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",19748
+raft,512,6,late,6,auto,auto,violation,skip,11417
+raft,512,6,mutant,0,auto,auto,violation,skip,1233
+raft,512,6,mutant,0,race,auto,violation,skip,1592
+raft,512,6,mutant,0,portfolio,portfolio,violation,probe,1683
+raft,512,6,mutant,1,race,auto,violation,skip,1645
+raft,512,6,mutant,1,portfolio,portfolio,violation,probe,1341
+raft,512,6,mutant,1,auto,auto,violation,skip,1639
+raft,512,6,mutant,2,race,auto,violation,skip,2872
+raft,512,6,mutant,2,portfolio,portfolio,violation,probe,1183
+raft,512,6,mutant,2,auto,auto,violation,skip,1245
+raft,512,6,mutant,3,auto,auto,violation,skip,7325
+raft,512,6,mutant,3,portfolio,portfolio,violation,probe,3233
+raft,512,6,mutant,3,race,auto,violation,skip,14838
+raft,512,6,mutant,4,auto,auto,violation,skip,1475
+raft,512,6,mutant,4,portfolio,portfolio,violation,probe,2495
+raft,512,6,mutant,4,race,auto,violation,skip,4667
+raft,512,6,mutant,5,auto,auto,violation,skip,3987
+raft,512,6,mutant,5,portfolio,portfolio,violation,probe,1790
+raft,512,6,mutant,5,race,auto,violation,skip,3348
+raft,512,6,mutant,6,race,auto,violation,skip,2170
+raft,512,6,mutant,6,auto,auto,violation,skip,1550
+raft,512,6,mutant,6,portfolio,portfolio,violation,probe,1347
+raft,2048,6,ok,0,portfolio,portfolio,proved,induction,23182
+raft,2048,6,ok,0,auto,auto,bounded,skip,95743
+raft,2048,6,ok,0,race,proof,proved,,27327
+raft,2048,6,ok,1,portfolio,portfolio,proved,induction,16305
+raft,2048,6,ok,1,auto,auto,bounded,skip,205451
+raft,2048,6,ok,1,race,proof,proved,,91871
+raft,2048,6,ok,2,auto,auto,bounded,skip,178252
+raft,2048,6,ok,2,race,proof,proved,,42278
+raft,2048,6,ok,2,portfolio,portfolio,proved,induction,14140
+raft,2048,6,ok,3,race,proof,proved,,17752
+raft,2048,6,ok,3,portfolio,portfolio,proved,induction,30327
+raft,2048,6,ok,3,auto,auto,bounded,skip,90358
+raft,2048,6,ok,4,auto,auto,bounded,skip,86057
+raft,2048,6,ok,4,race,proof,proved,,15723
+raft,2048,6,ok,4,portfolio,portfolio,proved,induction,12117
+raft,2048,6,ok,5,race,proof,proved,,10847
+raft,2048,6,ok,5,portfolio,portfolio,proved,induction,11462
+raft,2048,6,ok,5,auto,auto,bounded,skip,82068
+raft,2048,6,ok,6,auto,auto,bounded,skip,65482
+raft,2048,6,ok,6,race,proof,proved,,11454
+raft,2048,6,ok,6,portfolio,portfolio,proved,induction,10957
+raft,2048,6,gap,0,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",79737
+raft,2048,6,gap,0,race,auto,bounded,skip,93627
+raft,2048,6,gap,0,auto,auto,bounded,skip,86854
+raft,2048,6,gap,1,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",85901
+raft,2048,6,gap,1,auto,auto,bounded,skip,69004
+raft,2048,6,gap,1,race,auto,bounded,skip,66115
+raft,2048,6,gap,2,auto,auto,bounded,skip,67349
+raft,2048,6,gap,2,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",80200
+raft,2048,6,gap,2,race,auto,bounded,skip,68573
+raft,2048,6,gap,3,race,auto,bounded,skip,60213
+raft,2048,6,gap,3,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",68834
+raft,2048,6,gap,3,auto,auto,bounded,skip,78488
+raft,2048,6,gap,4,race,auto,bounded,skip,77703
+raft,2048,6,gap,4,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",96256
+raft,2048,6,gap,4,auto,auto,bounded,skip,67540
+raft,2048,6,gap,5,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",91013
+raft,2048,6,gap,5,auto,auto,bounded,skip,227470
+raft,2048,6,gap,5,race,auto,bounded,skip,73506
+raft,2048,6,gap,6,auto,auto,bounded,skip,59512
+raft,2048,6,gap,6,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",91985
+raft,2048,6,gap,6,race,auto,bounded,skip,56789
+raft,2048,6,late,0,race,auto,violation,skip,7809
+raft,2048,6,late,0,auto,auto,violation,skip,14170
+raft,2048,6,late,0,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",26175
+raft,2048,6,late,1,auto,auto,violation,skip,8680
+raft,2048,6,late,1,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",21739
+raft,2048,6,late,1,race,auto,violation,skip,14139
+raft,2048,6,late,2,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",18495
+raft,2048,6,late,2,race,auto,violation,skip,8939
+raft,2048,6,late,2,auto,auto,violation,skip,9145
+raft,2048,6,late,3,auto,auto,violation,skip,10271
+raft,2048,6,late,3,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",24549
+raft,2048,6,late,3,race,auto,violation,skip,11186
+raft,2048,6,late,4,auto,auto,violation,skip,11609
+raft,2048,6,late,4,race,auto,violation,skip,10366
+raft,2048,6,late,4,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",28522
+raft,2048,6,late,5,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",21553
+raft,2048,6,late,5,race,auto,violation,skip,12207
+raft,2048,6,late,5,auto,auto,violation,skip,11654
+raft,2048,6,late,6,race,auto,violation,skip,13441
+raft,2048,6,late,6,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",21480
+raft,2048,6,late,6,auto,auto,violation,skip,11288
+raft,2048,6,mutant,0,portfolio,portfolio,violation,probe,2056
+raft,2048,6,mutant,0,race,auto,violation,skip,1316
+raft,2048,6,mutant,0,auto,auto,violation,skip,1481
+raft,2048,6,mutant,1,auto,auto,violation,skip,1145
+raft,2048,6,mutant,1,race,auto,violation,skip,2080
+raft,2048,6,mutant,1,portfolio,portfolio,violation,probe,1173
+raft,2048,6,mutant,2,auto,auto,violation,skip,1049
+raft,2048,6,mutant,2,portfolio,portfolio,violation,probe,1299
+raft,2048,6,mutant,2,race,auto,violation,skip,1227
+raft,2048,6,mutant,3,auto,auto,violation,skip,1470
+raft,2048,6,mutant,3,race,auto,violation,skip,2129
+raft,2048,6,mutant,3,portfolio,portfolio,violation,probe,1222
+raft,2048,6,mutant,4,portfolio,portfolio,violation,probe,1485
+raft,2048,6,mutant,4,race,auto,violation,skip,1384
+raft,2048,6,mutant,4,auto,auto,violation,skip,1419
+raft,2048,6,mutant,5,portfolio,portfolio,violation,probe,1422
+raft,2048,6,mutant,5,auto,auto,violation,skip,4211
+raft,2048,6,mutant,5,race,auto,violation,skip,1940
+raft,2048,6,mutant,6,auto,auto,violation,skip,1147
+raft,2048,6,mutant,6,portfolio,portfolio,violation,probe,1213
+raft,2048,6,mutant,6,race,auto,violation,skip,1419
+reno,512,6,ok,0,portfolio,portfolio,proved,induction,16469
+reno,512,6,ok,0,auto,auto,bounded,skip,29061
+reno,512,6,ok,0,race,proof,proved,,20885
+reno,512,6,ok,1,race,proof,proved,,19393
+reno,512,6,ok,1,portfolio,portfolio,proved,induction,16104
+reno,512,6,ok,1,auto,auto,bounded,skip,26708
+reno,512,6,ok,2,race,proof,proved,,17778
+reno,512,6,ok,2,portfolio,portfolio,proved,induction,15689
+reno,512,6,ok,2,auto,auto,bounded,skip,30180
+reno,512,6,ok,3,race,proof,proved,,22304
+reno,512,6,ok,3,portfolio,portfolio,proved,induction,19388
+reno,512,6,ok,3,auto,auto,bounded,skip,30956
+reno,512,6,ok,4,race,proof,proved,,15991
+reno,512,6,ok,4,portfolio,portfolio,proved,induction,16273
+reno,512,6,ok,4,auto,auto,bounded,skip,30222
+reno,512,6,ok,5,auto,auto,bounded,skip,26599
+reno,512,6,ok,5,race,proof,proved,,18519
+reno,512,6,ok,5,portfolio,portfolio,proved,induction,17791
+reno,512,6,ok,6,race,proof,proved,,19329
+reno,512,6,ok,6,portfolio,portfolio,proved,induction,16164
+reno,512,6,ok,6,auto,auto,bounded,skip,26294
+reno,512,6,gap,0,auto,auto,bounded,skip,25245
+reno,512,6,gap,0,race,auto,bounded,skip,26829
+reno,512,6,gap,0,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",48837
+reno,512,6,gap,1,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",42636
+reno,512,6,gap,1,race,auto,bounded,skip,28126
+reno,512,6,gap,1,auto,auto,bounded,skip,26232
+reno,512,6,gap,2,race,auto,bounded,skip,25758
+reno,512,6,gap,2,auto,auto,bounded,skip,26395
+reno,512,6,gap,2,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",52352
+reno,512,6,gap,3,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",47398
+reno,512,6,gap,3,auto,auto,bounded,skip,33089
+reno,512,6,gap,3,race,auto,bounded,skip,30545
+reno,512,6,gap,4,race,auto,bounded,skip,41098
+reno,512,6,gap,4,auto,auto,bounded,skip,26660
+reno,512,6,gap,4,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",45879
+reno,512,6,gap,5,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",42381
+reno,512,6,gap,5,auto,auto,bounded,skip,27658
+reno,512,6,gap,5,race,auto,bounded,skip,35489
+reno,512,6,gap,6,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",48192
+reno,512,6,gap,6,auto,auto,bounded,skip,26783
+reno,512,6,gap,6,race,auto,bounded,skip,27672
+reno,512,6,late,0,auto,auto,violation,skip,9491
+reno,512,6,late,0,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",28642
+reno,512,6,late,0,race,auto,violation,skip,10964
+reno,512,6,late,1,auto,auto,violation,skip,9757
+reno,512,6,late,1,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",27840
+reno,512,6,late,1,race,auto,violation,skip,10688
+reno,512,6,late,2,race,auto,violation,skip,8475
+reno,512,6,late,2,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",27370
+reno,512,6,late,2,auto,auto,violation,skip,9029
+reno,512,6,late,3,auto,auto,violation,skip,16321
+reno,512,6,late,3,race,auto,violation,skip,27053
+reno,512,6,late,3,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",112377
+reno,512,6,late,4,race,auto,violation,skip,22034
+reno,512,6,late,4,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",33967
+reno,512,6,late,4,auto,auto,violation,skip,11328
+reno,512,6,late,5,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",30840
+reno,512,6,late,5,auto,auto,violation,skip,12572
+reno,512,6,late,5,race,auto,violation,skip,13616
+reno,512,6,late,6,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",32520
+reno,512,6,late,6,auto,auto,violation,skip,9635
+reno,512,6,late,6,race,auto,violation,skip,11681
+reno,512,6,mutant,0,auto,auto,violation,skip,1849
+reno,512,6,mutant,0,portfolio,portfolio,violation,probe,1146
+reno,512,6,mutant,0,race,auto,violation,skip,1462
+reno,512,6,mutant,1,race,auto,violation,skip,1506
+reno,512,6,mutant,1,auto,auto,violation,skip,1713
+reno,512,6,mutant,1,portfolio,portfolio,violation,probe,2161
+reno,512,6,mutant,2,portfolio,portfolio,violation,probe,1214
+reno,512,6,mutant,2,auto,auto,violation,skip,1092
+reno,512,6,mutant,2,race,auto,violation,skip,1675
+reno,512,6,mutant,3,race,auto,violation,skip,1761
+reno,512,6,mutant,3,auto,auto,violation,skip,1051
+reno,512,6,mutant,3,portfolio,portfolio,violation,probe,1051
+reno,512,6,mutant,4,auto,auto,violation,skip,1038
+reno,512,6,mutant,4,race,auto,violation,skip,1745
+reno,512,6,mutant,4,portfolio,portfolio,violation,probe,2463
+reno,512,6,mutant,5,auto,auto,violation,skip,1405
+reno,512,6,mutant,5,portfolio,portfolio,violation,probe,2956
+reno,512,6,mutant,5,race,auto,violation,skip,1517
+reno,512,6,mutant,6,auto,auto,violation,skip,2574
+reno,512,6,mutant,6,race,auto,violation,skip,2502
+reno,512,6,mutant,6,portfolio,portfolio,violation,probe,3243
+reno,2048,6,ok,0,portfolio,portfolio,proved,induction,16715
+reno,2048,6,ok,0,race,proof,proved,,22972
+reno,2048,6,ok,0,auto,auto,bounded,skip,36292
+reno,2048,6,ok,1,auto,auto,bounded,skip,41251
+reno,2048,6,ok,1,portfolio,portfolio,proved,induction,18513
+reno,2048,6,ok,1,race,proof,proved,,24165
+reno,2048,6,ok,2,portfolio,portfolio,proved,induction,22193
+reno,2048,6,ok,2,auto,auto,bounded,skip,39203
+reno,2048,6,ok,2,race,proof,proved,,25068
+reno,2048,6,ok,3,race,proof,proved,,22822
+reno,2048,6,ok,3,auto,auto,bounded,skip,33819
+reno,2048,6,ok,3,portfolio,portfolio,proved,induction,16246
+reno,2048,6,ok,4,auto,auto,bounded,skip,34119
+reno,2048,6,ok,4,portfolio,portfolio,proved,induction,21002
+reno,2048,6,ok,4,race,proof,proved,,19917
+reno,2048,6,ok,5,race,proof,proved,,20363
+reno,2048,6,ok,5,portfolio,portfolio,proved,induction,22029
+reno,2048,6,ok,5,auto,auto,bounded,skip,33461
+reno,2048,6,ok,6,race,proof,proved,,21152
+reno,2048,6,ok,6,portfolio,portfolio,proved,induction,21599
+reno,2048,6,ok,6,auto,auto,bounded,skip,32436
+reno,2048,6,gap,0,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",56949
+reno,2048,6,gap,0,auto,auto,bounded,skip,36288
+reno,2048,6,gap,0,race,auto,bounded,skip,37368
+reno,2048,6,gap,1,race,auto,bounded,skip,42549
+reno,2048,6,gap,1,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",61378
+reno,2048,6,gap,1,auto,auto,bounded,skip,35043
+reno,2048,6,gap,2,auto,auto,bounded,skip,37797
+reno,2048,6,gap,2,race,auto,bounded,skip,32048
+reno,2048,6,gap,2,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",60338
+reno,2048,6,gap,3,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",50301
+reno,2048,6,gap,3,race,auto,bounded,skip,35100
+reno,2048,6,gap,3,auto,auto,bounded,skip,37118
+reno,2048,6,gap,4,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",46385
+reno,2048,6,gap,4,race,auto,bounded,skip,35792
+reno,2048,6,gap,4,auto,auto,bounded,skip,31938
+reno,2048,6,gap,5,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",53061
+reno,2048,6,gap,5,race,auto,bounded,skip,38751
+reno,2048,6,gap,5,auto,auto,bounded,skip,40969
+reno,2048,6,gap,6,race,auto,bounded,skip,28291
+reno,2048,6,gap,6,auto,auto,bounded,skip,30837
+reno,2048,6,gap,6,portfolio,portfolio,bounded,"no proof: {""kind"":""failed""}",46488
+reno,2048,6,late,0,race,auto,violation,skip,11118
+reno,2048,6,late,0,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",33971
+reno,2048,6,late,0,auto,auto,violation,skip,10691
+reno,2048,6,late,1,race,auto,violation,skip,10203
+reno,2048,6,late,1,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",28817
+reno,2048,6,late,1,auto,auto,violation,skip,9208
+reno,2048,6,late,2,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",29419
+reno,2048,6,late,2,auto,auto,violation,skip,10561
+reno,2048,6,late,2,race,auto,violation,skip,10858
+reno,2048,6,late,3,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",27127
+reno,2048,6,late,3,auto,auto,violation,skip,11339
+reno,2048,6,late,3,race,auto,violation,skip,14688
+reno,2048,6,late,4,auto,auto,violation,skip,17917
+reno,2048,6,late,4,race,auto,violation,skip,9424
+reno,2048,6,late,4,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",29574
+reno,2048,6,late,5,auto,auto,violation,skip,11219
+reno,2048,6,late,5,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",29337
+reno,2048,6,late,5,race,auto,violation,skip,12994
+reno,2048,6,late,6,race,auto,violation,skip,20282
+reno,2048,6,late,6,portfolio,portfolio,violation,"no proof: {""kind"":""failed""}",143788
+reno,2048,6,late,6,auto,auto,violation,skip,14571
+reno,2048,6,mutant,0,auto,auto,violation,skip,3257
+reno,2048,6,mutant,0,portfolio,portfolio,violation,probe,1795
+reno,2048,6,mutant,0,race,auto,violation,skip,2690
+reno,2048,6,mutant,1,auto,auto,violation,skip,1888
+reno,2048,6,mutant,1,race,auto,violation,skip,1993
+reno,2048,6,mutant,1,portfolio,portfolio,violation,probe,4102
+reno,2048,6,mutant,2,portfolio,portfolio,violation,probe,1999
+reno,2048,6,mutant,2,race,auto,violation,skip,2696
+reno,2048,6,mutant,2,auto,auto,violation,skip,1744
+reno,2048,6,mutant,3,portfolio,portfolio,violation,probe,1586
+reno,2048,6,mutant,3,auto,auto,violation,skip,1044
+reno,2048,6,mutant,3,race,auto,violation,skip,2645
+reno,2048,6,mutant,4,auto,auto,violation,skip,1114
+reno,2048,6,mutant,4,portfolio,portfolio,violation,probe,1634
+reno,2048,6,mutant,4,race,auto,violation,skip,1397
+reno,2048,6,mutant,5,race,auto,violation,skip,1629
+reno,2048,6,mutant,5,auto,auto,violation,skip,1839
+reno,2048,6,mutant,5,portfolio,portfolio,violation,probe,999
+reno,2048,6,mutant,6,portfolio,portfolio,violation,probe,1613
+reno,2048,6,mutant,6,auto,auto,violation,skip,1659
+reno,2048,6,mutant,6,race,auto,violation,skip,1465
