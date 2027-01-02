@@ -149,6 +149,8 @@ The [maintainer paper](technical-report/maintainers/stateright-maintainers.pdf) 
 
 ## Temporal verification
 
+With the `temporal` feature, `Graph::explore` uses standard storage by default. For invariants and AG checks without fairness, opt in with `CompactGraph::explore`. See the [compact storage guide](docs/temporal/compact.md) for an example, benchmark instructions and when to convert back to a full graph.
+
 The [work package report](STATUS.md) covers [disk and parallel exploration](docs/temporal/scale.md), [differential and mutation testing](validation/README.md) and [Lean certificate checking](certification/README.md). These are research features. The certificates cover a bounded model and supplied finite data.
 
 `Graph::check` runs a decision procedure that is [proved correct in Lean](docs/temporal/verified.md) from its Rust source: `Verified` holds on every fair execution, and every counterexample is genuine. The proofs start at the explored graph. Whether the model matches the real system is not covered.
