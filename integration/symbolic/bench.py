@@ -41,7 +41,7 @@ engines = ["bfs", "manyan", "z3", "auto"]
 writer.writerow(
     ["model", "choices", "depth", "variant", "auto_pick", *[e + "_ms" for e in engines]]
 )
-with open("trials.csv", "w") as raw:
+with open(os.getenv("SRTL_TRIALS", "trials.csv"), "w") as raw:
     trials = csv.writer(raw, lineterminator="\n")
     trials.writerow(
         [
@@ -77,8 +77,10 @@ with open("trials.csv", "w") as raw:
                     )
                     wall = 1000 * (time.perf_counter() - start)
                     result = json.loads(p.stdout)
-                    expected = "violation" if variant == "mutant" else "safe_through"
-                    if result["verdict"] != expected or p.returncode != int(
+                    expected = {"violation"} if variant == "mutant" else {"safe_through"}
+                    if variant == "ok" and e == "auto":
+                        expected.add("proved")
+                    if result["verdict"] not in expected or p.returncode != int(
                         variant == "mutant"
                     ):
                         raise ValueError((cmd, result))

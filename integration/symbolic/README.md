@@ -1,10 +1,20 @@
-# Bounded safety with Manyan, Z3 and Rust
+# Symbolic safety with Spock, Manyan, Z3 and Rust
 
 See [direct and on-demand Rust extraction](direct/README.md) for runs without prior graph export.
 
 See the [full-model Raft and Malachite campaign](consensus/README.md) for the graph-based checks and their scalability limits.
 
 This experimental crate checks deterministic updates with one nondeterministic integer input per step. It is a separate entry point. Existing SRTL models, temporal semantics and default dependencies are unchanged.
+
+## Automatic dispatch
+
+Set `SPOCK` to the native Spock binary (tested with 0.22.0). The symbolic
+CLI's `auto` mode and Rust `Problem::dispatch` now consider induction alongside
+the existing BFS, Manyan and Z3 dispatcher. A `proved` verdict means unbounded
+induction on the translated component. A `safe_through` verdict covers only
+the requested depth. Both exit 0. Explicit backend choices, `Problem::check`,
+and ordinary temporal model checking retain their bounded or existing semantics.
+See [dispatch measurements and limits](DISPATCH.md).
 
 ## Run
 

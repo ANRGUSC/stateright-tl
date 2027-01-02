@@ -38,7 +38,17 @@ fn run() -> Result<u8, String> {
         ..Options::default()
     };
     let start = Instant::now();
-    let result = problem.check(depth, &options);
+    let (answer, policy) = problem.dispatch(depth, &options);
+    let result = match answer {
+        srtl_symbolic::induction::Answer::Bounded(out) => out,
+        srtl_symbolic::induction::Answer::Proved => {
+            println!(
+                "{}",
+                serde_json::json!({"verdict":"proved","depth":depth,"attempts":[{"backend":"Spock","reason":policy}],"inputs":[],"error":null,"ms":start.elapsed().as_secs_f64()*1000.})
+            );
+            return Ok(0);
+        }
+    };
     let ms = start.elapsed().as_secs_f64() * 1000.;
     let (code, status, witness, error) = match result.verdict {
         Verdict::Violation(a) => (1, "violation", a, None),
@@ -52,7 +62,7 @@ fn run() -> Result<u8, String> {
         .collect();
     println!(
         "{}",
-        serde_json::json!({"verdict":status,"depth":depth,"attempts":attempts,"inputs":witness,"error":error,"ms":ms})
+        serde_json::json!({"policy":policy,"verdict":status,"depth":depth,"attempts":attempts,"inputs":witness,"error":error,"ms":ms})
     );
     Ok(code)
 }
