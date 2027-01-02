@@ -1,4 +1,4 @@
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Expr {
     Const(u64),
     State(usize),
@@ -348,3 +348,4 @@ impl Problem {
 
 pub mod graph;
 mod graph_solvers;
+pub mod induction;
