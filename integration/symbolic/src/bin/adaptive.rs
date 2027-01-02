@@ -57,7 +57,7 @@ fn tally(n: usize, mutant: bool) -> Problem {
 fn main() {
     let args: Vec<_> = env::args().collect();
     let [_, mode, name, size, depth, variant] = args.as_slice() else {
-        panic!("adaptive auto|portfolio|bfs|manyan raft|reno|tally SIZE DEPTH ok|mutant")
+        panic!("adaptive auto|baseline|portfolio|bfs|manyan raft|reno|tally SIZE DEPTH ok|mutant")
     };
     let n = size.parse().unwrap();
     let d = depth.parse().unwrap();
@@ -73,7 +73,7 @@ fn main() {
     };
     let opt = Options {
         backend: match mode.as_str() {
-            "auto" | "portfolio" => Backend::Auto,
+            "auto" | "baseline" | "portfolio" => Backend::Auto,
             "bfs" => Backend::Bfs,
             "manyan" => Backend::Manyan,
             _ => panic!(),
@@ -84,7 +84,11 @@ fn main() {
     let bin =
         (mode == "portfolio").then(|| PathBuf::from(env::var_os("SPOCK").expect("set SPOCK")));
     let start = Instant::now();
-    let (result, why) = p.adaptive(d, &opt, bin.as_deref());
+    let (result, why) = if mode == "auto" {
+        p.dispatch(d, &opt)
+    } else {
+        p.adaptive(d, &opt, bin.as_deref())
+    };
     let us = start.elapsed().as_micros();
     let (status, route) = match result {
         Answer::Proved => ("proved", "Spock".into()),

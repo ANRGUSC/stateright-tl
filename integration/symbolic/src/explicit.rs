@@ -34,7 +34,7 @@ pub fn solve(p: &Problem, depth: usize, timeout: Duration) -> Verdict {
         }
         for at in first..end {
             for input in 0..p.choices {
-                if input % 256 == 0 && start.elapsed() >= timeout {
+                if input % 256 == 0 && (crate::cancelled() || start.elapsed() >= timeout) {
                     return Verdict::Unknown("BFS timeout".into());
                 }
                 let next = p.next_state(&states[at], input).unwrap();

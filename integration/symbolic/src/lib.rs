@@ -137,6 +137,18 @@ impl Problem {
 
 pub mod direct;
 mod manyan;
+pub mod resources;
+
+// Only fresh, scoped race threads install a token. No state leaks to callers.
+thread_local! {
+ static STOP: std::cell::OnceCell<std::sync::Arc<std::sync::atomic::AtomicBool>> = const { std::cell::OnceCell::new() };
+}
+fn cancelled() -> bool {
+    STOP.with(|slot| {
+        slot.get()
+            .is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Relaxed))
+    })
+}
 pub mod workloads;
 mod z3;
 
@@ -153,8 +165,25 @@ fn execute(cmd: &mut Command, timeout: Duration) -> Result<(i32, String), String
     let mut out = tempfile::tempfile().map_err(io)?;
     cmd.stdout(out.try_clone().map_err(io)?)
         .stderr(out.try_clone().map_err(io)?);
+    if cancelled() || timeout.is_zero() {
+        return Err("cancelled or expired".into());
+    }
     let mut child = cmd.spawn().map_err(io)?;
-    let status = match child.wait_timeout(timeout) {
+    let waited = if STOP.with(|slot| slot.get().is_some()) {
+        let start = Instant::now();
+        loop {
+            if cancelled() || start.elapsed() >= timeout {
+                break Ok(None);
+            }
+            match child.try_wait() {
+                Ok(None) => std::thread::sleep(Duration::from_micros(200)),
+                other => break other,
+            }
+        }
+    } else {
+        child.wait_timeout(timeout)
+    };
+    let status = match waited {
         Ok(Some(s)) => s,
         other => {
             let _ = child.kill();
@@ -288,6 +317,9 @@ impl Problem {
             std::slice::from_ref(&options.backend)
         };
         for &engine in engines {
+            if cancelled() {
+                break;
+            }
             let mut remaining = options.timeout.saturating_sub(start.elapsed());
             // Reserve time for one other installed solver or BFS.
             if auto

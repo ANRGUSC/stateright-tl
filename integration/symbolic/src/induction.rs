@@ -1,4 +1,4 @@
-//! Opt-in proof-first portfolio for the symbolic IR.
+//! Resource-aware induction and bounded checking for the symbolic IR.
 use crate::{Backend, Expr, Options, Outcome, Problem, Verdict, execute};
 use serde_json::Value;
 use std::{
@@ -147,8 +147,120 @@ fn prove(p: &Problem, bin: &Path, budget: Duration) -> Result<(), String> {
 }
 
 impl Problem {
+    /// Auto-select the proof policy while retaining bounded fallback.
+    pub fn dispatch(&self, depth: usize, opt: &Options) -> (Answer, String) {
+        let bin = std::env::var_os("SPOCK");
+        if opt.backend != Backend::Auto
+            || bin.is_none()
+            || self.choices < 512
+            || depth < 2
+            || opt.timeout < Duration::from_millis(100)
+        {
+            return (
+                Answer::Bounded(self.check(depth, opt)),
+                "bounded: explicit, ineligible or SPOCK unset".into(),
+            );
+        }
+        let start = Instant::now();
+        let resources = crate::resources::Resources::detect();
+        let mut rest = opt.clone();
+        rest.timeout = opt.timeout.saturating_sub(start.elapsed());
+        let (answer, why) =
+            self.with_resources(depth, &rest, bin.as_deref().map(Path::new), resources);
+        (
+            answer,
+            format!(
+                "{} CPUs, {} MiB: {why}",
+                resources.cpus, resources.available_mib
+            ),
+        )
+    }
+    pub fn with_resources(
+        &self,
+        depth: usize,
+        opt: &Options,
+        bin: Option<&Path>,
+        resources: crate::resources::Resources,
+    ) -> (Answer, String) {
+        if resources.cpus == 0 || resources.available_mib < 48 {
+            return (
+                Answer::Bounded(self.check(depth, opt)),
+                "bounded: insufficient proof headroom".into(),
+            );
+        }
+        let race = resources.cpus >= 2
+            && resources.available_mib >= 96
+            && (opt.manyan.is_some() || opt.z3.is_some());
+        self.policy(depth, opt, bin, race)
+    }
     /// None or an explicit backend preserves the existing policy.
     pub fn adaptive(&self, depth: usize, opt: &Options, bin: Option<&Path>) -> (Answer, String) {
+        self.policy(depth, opt, bin, false)
+    }
+    fn race(
+        &self,
+        depth: usize,
+        opt: &Options,
+        bin: &Path,
+        start: Instant,
+        budget: Duration,
+    ) -> (Answer, String) {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicBool, Ordering},
+            mpsc,
+        };
+        let stop = Arc::new(AtomicBool::new(false));
+        std::thread::scope(|scope| {
+            let (tx, rx) = mpsc::channel();
+            for proof in [true, false] {
+                let tx = tx.clone();
+                let token = stop.clone();
+                let launch = std::thread::Builder::new().spawn_scoped(scope, move || {
+                    crate::STOP.with(|slot| slot.set(token).unwrap());
+                    let mut rest = opt.clone();
+                    rest.timeout = opt.timeout.saturating_sub(start.elapsed());
+                    let result = if proof {
+                        prove(self, bin, budget.min(rest.timeout)).map(|_| Answer::Proved)
+                    } else {
+                        Ok(Answer::Bounded(self.check(depth, &rest)))
+                    };
+                    let _ = tx.send(result);
+                });
+                if launch.is_err() {
+                    break;
+                }
+            }
+            drop(tx);
+            let mut reason = String::from("race");
+            let mut unknown = None;
+            for result in rx {
+                match result {
+                    Ok(Answer::Bounded(o)) if matches!(o.verdict, Verdict::Unknown(_)) => {
+                        unknown = Some(o)
+                    }
+                    Ok(a) => {
+                        stop.store(true, Ordering::Relaxed);
+                        return (a, reason);
+                    }
+                    Err(e) => reason = format!("race: {e}"),
+                }
+            }
+            let mut rest = opt.clone();
+            rest.timeout = opt.timeout.saturating_sub(start.elapsed());
+            (
+                Answer::Bounded(unknown.unwrap_or_else(|| self.check(depth, &rest))),
+                reason,
+            )
+        })
+    }
+    fn policy(
+        &self,
+        depth: usize,
+        opt: &Options,
+        bin: Option<&Path>,
+        race: bool,
+    ) -> (Answer, String) {
         let start = Instant::now();
         let mut reason = "skip".to_string();
         if let Some(bin) = bin.filter(|_| {
@@ -171,9 +283,15 @@ impl Problem {
                     );
                 }
             }
-            match prove(self, bin, (opt.timeout / 4).min(Duration::from_millis(250))) {
-                Ok(()) => return (Answer::Proved, "induction".into()),
-                Err(e) => reason = e,
+            let budget = (opt.timeout / 4)
+                .min(Duration::from_millis(250))
+                .min(opt.timeout.saturating_sub(start.elapsed()));
+            if race {
+                return self.race(depth, opt, bin, start, budget);
+            }
+            match prove(self, bin, budget) {
+                Ok(()) => return (Answer::Proved, "sequential induction".into()),
+                Err(e) => reason = format!("sequential fallback: {e}"),
             }
         }
         let mut rest = opt.clone();

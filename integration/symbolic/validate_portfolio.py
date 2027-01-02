@@ -86,10 +86,10 @@ def benchmark():
                 for v in ["ok","gap","late","mutant"]:
                     case=[model,n,"6",v]
                     for rep in range(7):
-                        modes=["auto","portfolio","race"]
+                        modes=["baseline","portfolio","auto","race"]
                         rng.shuffle(modes)
                         for m in modes:
-                            workers=(["proof","auto"] if rep%2 else ["auto","proof"]) if m=="race" else [m]
+                            workers=(["proof","baseline"] if rep%2 else ["baseline","proof"]) if m=="race" else [m]
                             t=time.perf_counter_ns()
                             history=run(workers,case)
                             us=(time.perf_counter_ns()-t)//1000

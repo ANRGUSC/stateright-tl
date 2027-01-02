@@ -15,7 +15,7 @@ cases += [("tally",n,n) for n in (4,6,8)]
 for model,n,d in cases:
     for variant in ("ok","mutant"):
         for rep in range(1,6):
-            modes = ["auto","portfolio"]
+            modes = ["baseline","portfolio","auto"]
             if rep % 2 == 0:
                 modes.reverse()
             for mode in modes:
