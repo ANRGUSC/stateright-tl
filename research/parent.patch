@@ -1,0 +1,131 @@
+diff --git a/src/checker/bfs.rs b/src/checker/bfs.rs
+index 5847f6b..7ea80eb 100644
+--- a/src/checker/bfs.rs
++++ b/src/checker/bfs.rs
+@@ -18,15 +18,13 @@ use std::sync::atomic::{AtomicUsize, Ordering};
+ pub(crate) struct BfsRun {
+     state_count: Arc<AtomicUsize>,
+     max_depth: Arc<AtomicUsize>,
+-    generated:
+-        Arc<DashMap<Fingerprint, Option<Fingerprint>, BuildHasherDefault<NoHashHasher<u64>>>>,
+-    // In the original fingerprint-based Path construction, the value type of `discovery` was a
+-    // single fingerprint since the path could be reconstructed in reverse using the parent
+-    // relationships in `generated`. However, with action indices encoding, this is not possible,
+-    // so we must store a Vec (like in dfs.rs), with the loop start of a path ending in a cycle.
++    generated: Arc<
++        DashMap<Fingerprint, (Option<Fingerprint>, usize), BuildHasherDefault<NoHashHasher<u64>>>,
++    >,
++    // Retain complete action indices only for reported discoveries.
+     discoveries: Arc<DashMap<&'static str, Discovery>>,
+ }
+-type Job<State> = (State, Fingerprint, NonZeroUsize, Vec<usize>);
++type Job<State> = (State, Fingerprint, NonZeroUsize, usize);
+ 
+ impl BfsRun {
+     pub(crate) fn spawn<'s, M>(
+@@ -51,7 +49,7 @@ impl BfsRun {
+         let generated = Arc::new({
+             let generated = DashMap::default();
+             for s in &init_states {
+-                generated.insert(fingerprint(s), None);
++                generated.insert(fingerprint(s), (None, 0));
+             }
+             generated
+         });
+@@ -60,7 +58,7 @@ impl BfsRun {
+             .enumerate()
+             .map(|(i, s)| {
+                 let fp = fingerprint(&s);
+-                (s, fp, NonZeroUsize::new(1).unwrap(), vec![i])
++                (s, fp, NonZeroUsize::new(1).unwrap(), i)
+             })
+             .collect();
+         let discoveries = Arc::new(DashMap::default());
+@@ -173,7 +171,7 @@ impl BfsRun {
+         state_count: &AtomicUsize,
+         generated: &DashMap<
+             Fingerprint,
+-            Option<Fingerprint>,
++            (Option<Fingerprint>, usize),
+             BuildHasherDefault<NoHashHasher<u64>>,
+         >,
+         pending: &mut VecDeque<Job<M::State>>,
+@@ -196,7 +194,7 @@ impl BfsRun {
+             }
+             max_count -= 1;
+ 
+-            let (state, state_fp, max_depth, action_path) = match pending.pop_back() {
++            let (state, state_fp, max_depth, root) = match pending.pop_back() {
+                 None => return,
+                 Some(pair) => pair,
+             };
+@@ -219,8 +217,23 @@ impl BfsRun {
+                 }
+             }
+ 
++            // Keep each root index on its job, including duplicate initial states.
++            // Predecessors are immutable and installed before enqueuing children.
++            let reconstruct = || {
++                let mut indices = Vec::with_capacity(max_depth.get());
++                let mut current = state_fp;
++                loop {
++                    let (prev, action) = *generated.get(&current).unwrap();
++                    let Some(prev) = prev else { break };
++                    indices.push(action);
++                    current = prev;
++                }
++                indices.push(root);
++                indices.reverse();
++                indices
++            };
+             if let Some(visitor) = visitor {
+-                visitor.visit(model, Path::from_action_indices(model, &action_path));
++                visitor.visit(model, Path::from_action_indices(model, &reconstruct()));
+             }
+ 
+             // Done if discoveries found for all properties.
+@@ -235,7 +248,7 @@ impl BfsRun {
+                         if !always(&state) {
+                             discoveries
+                                 .entry(property.name)
+-                                .or_insert_with(|| (action_path.clone(), None));
++                                .or_insert_with(|| (reconstruct(), None));
+                         } else {
+                             is_awaiting_discoveries = true;
+                         }
+@@ -248,7 +261,7 @@ impl BfsRun {
+                         if sometimes(&state) {
+                             discoveries
+                                 .entry(property.name)
+-                                .or_insert_with(|| (action_path.clone(), None));
++                                .or_insert_with(|| (reconstruct(), None));
+                         } else {
+                             is_awaiting_discoveries = true;
+                         }
+@@ -274,8 +287,6 @@ impl BfsRun {
+                 if next_state.is_none() {
+                     continue;
+                 }
+-                let mut next_action_path = action_path.clone();
+-                next_action_path.push(action_idx);
+                 let next_state = next_state.unwrap();
+                 state_count.fetch_add(1, Ordering::Relaxed);
+ 
+@@ -283,7 +294,7 @@ impl BfsRun {
+                 let next_fingerprint = fingerprint(&next_state);
+                 match generated.entry(next_fingerprint) {
+                     Entry::Vacant(next_entry) => {
+-                        next_entry.insert(Some(state_fp));
++                        next_entry.insert((Some(state_fp), action_idx));
+                     }
+                     Entry::Occupied(_) => continue,
+                 }
+@@ -293,7 +304,7 @@ impl BfsRun {
+                     next_state,
+                     next_fingerprint,
+                     NonZeroUsize::new(max_depth.get() + 1).unwrap(),
+-                    next_action_path,
++                    root,
+                 ));
+             }
+         }

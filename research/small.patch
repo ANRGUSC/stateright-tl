@@ -1,0 +1,94 @@
+diff --git a/src/checker/bfs.rs b/src/checker/bfs.rs
+index 5847f6b..ce9ca1b 100644
+--- a/src/checker/bfs.rs
++++ b/src/checker/bfs.rs
+@@ -18,15 +18,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
+ pub(crate) struct BfsRun {
+     state_count: Arc<AtomicUsize>,
+     max_depth: Arc<AtomicUsize>,
+-    generated:
+-        Arc<DashMap<Fingerprint, Option<Fingerprint>, BuildHasherDefault<NoHashHasher<u64>>>>,
+-    // In the original fingerprint-based Path construction, the value type of `discovery` was a
+-    // single fingerprint since the path could be reconstructed in reverse using the parent
+-    // relationships in `generated`. However, with action indices encoding, this is not possible,
+-    // so we must store a Vec (like in dfs.rs), with the loop start of a path ending in a cycle.
++    generated: Arc<DashMap<Fingerprint, (), BuildHasherDefault<NoHashHasher<u64>>>>,
++    // Retain complete action indices only for reported discoveries.
+     discoveries: Arc<DashMap<&'static str, Discovery>>,
+ }
+-type Job<State> = (State, Fingerprint, NonZeroUsize, Vec<usize>);
++type Job<State> = (State, NonZeroUsize, Vec<usize>);
+ 
+ impl BfsRun {
+     pub(crate) fn spawn<'s, M>(
+@@ -51,17 +47,14 @@ impl BfsRun {
+         let generated = Arc::new({
+             let generated = DashMap::default();
+             for s in &init_states {
+-                generated.insert(fingerprint(s), None);
++                generated.insert(fingerprint(s), ());
+             }
+             generated
+         });
+         let pending: VecDeque<_> = init_states
+             .into_iter()
+             .enumerate()
+-            .map(|(i, s)| {
+-                let fp = fingerprint(&s);
+-                (s, fp, NonZeroUsize::new(1).unwrap(), vec![i])
+-            })
++            .map(|(i, s)| (s, NonZeroUsize::new(1).unwrap(), vec![i]))
+             .collect();
+         let discoveries = Arc::new(DashMap::default());
+ 
+@@ -171,11 +164,7 @@ impl BfsRun {
+     fn check_block<M: Model>(
+         context: &CheckContext<'_, '_, M>,
+         state_count: &AtomicUsize,
+-        generated: &DashMap<
+-            Fingerprint,
+-            Option<Fingerprint>,
+-            BuildHasherDefault<NoHashHasher<u64>>,
+-        >,
++        generated: &DashMap<Fingerprint, (), BuildHasherDefault<NoHashHasher<u64>>>,
+         pending: &mut VecDeque<Job<M::State>>,
+         discoveries: &DashMap<&'static str, Discovery>,
+         visitor: &Option<Arc<dyn CheckerVisitor<M> + Send + Sync>>,
+@@ -196,7 +185,7 @@ impl BfsRun {
+             }
+             max_count -= 1;
+ 
+-            let (state, state_fp, max_depth, action_path) = match pending.pop_back() {
++            let (state, max_depth, action_path) = match pending.pop_back() {
+                 None => return,
+                 Some(pair) => pair,
+             };
+@@ -274,8 +263,6 @@ impl BfsRun {
+                 if next_state.is_none() {
+                     continue;
+                 }
+-                let mut next_action_path = action_path.clone();
+-                next_action_path.push(action_idx);
+                 let next_state = next_state.unwrap();
+                 state_count.fetch_add(1, Ordering::Relaxed);
+ 
+@@ -283,15 +270,17 @@ impl BfsRun {
+                 let next_fingerprint = fingerprint(&next_state);
+                 match generated.entry(next_fingerprint) {
+                     Entry::Vacant(next_entry) => {
+-                        next_entry.insert(Some(state_fp));
++                        next_entry.insert(());
+                     }
+                     Entry::Occupied(_) => continue,
+                 }
+ 
++                let mut next_action_path = Vec::with_capacity(action_path.len() + 1);
++                next_action_path.extend_from_slice(&action_path);
++                next_action_path.push(action_idx);
+                 // Otherwise further checking is applicable.
+                 pending.push_front((
+                     next_state,
+-                    next_fingerprint,
+                     NonZeroUsize::new(max_depth.get() + 1).unwrap(),
+                     next_action_path,
+                 ));

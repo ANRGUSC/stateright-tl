@@ -1,0 +1,167 @@
+[
+  {
+    "key": "0",
+    "family": "raft",
+    "n": 1062112,
+    "m": 3184716,
+    "dead": 785016,
+    "bad": 237,
+    "maxdegree": 19,
+    "sha": "7947d41a25253f202caeaa96e12fe31f827ece4f1029cc5a743aba9970a4f730",
+    "oracle": "64d1b01ad9cd7cdffa0151ca67368a2d8f3b7bb590de988e3994454134f5a6fb"
+  },
+  {
+    "key": "1",
+    "family": "mal",
+    "n": 13558,
+    "m": 20349,
+    "dead": 2827,
+    "bad": 0,
+    "maxdegree": 7,
+    "sha": "8133cabc1f439e2d780951b9c7cde0e0a61d4663e8c1c80943f0b618ae645e08",
+    "oracle": "4e3d3f430a5cf522703f3619fdfc55b83a93fc19fd00f7317d555843cec49fb5"
+  },
+  {
+    "key": "2",
+    "family": "mal",
+    "n": 13558,
+    "m": 20349,
+    "dead": 2827,
+    "bad": 166,
+    "maxdegree": 7,
+    "sha": "d4616de186dc74ca7982f9f1077e9111a87adb1467c1acd86394d4c6f62bdc27",
+    "oracle": "59bad6e2378e1c17fd501d62fdc18fa43d8d2cb2bbdf26ef2d03db1c1fb0da86"
+  },
+  {
+    "key": "vote6",
+    "family": "vote",
+    "n": 731,
+    "m": 3582,
+    "dead": 2,
+    "bad": 2,
+    "maxdegree": 12,
+    "sha": "0b1c74a4c489eea75b6983fde3069a427335ddad365a5be2da29af38e07a3d5c",
+    "oracle": "7374b394b1ef8268508f36399fb66413d6d87d9f6e69680c79f4d0a9eb2dc504"
+  },
+  {
+    "key": "vote8",
+    "family": "vote",
+    "n": 6563,
+    "m": 41298,
+    "dead": 2,
+    "bad": 25,
+    "maxdegree": 16,
+    "sha": "1722b54ae128f86311eea375aa0d4647f4d1afc15d54f30dd0e9bd77b196db3e",
+    "oracle": "742c28619ef7457618160566f087cfcfd95357ef3d8dcb9491c47ccf383f433c"
+  },
+  {
+    "key": "vote10",
+    "family": "vote",
+    "n": 59051,
+    "m": 451686,
+    "dead": 2,
+    "bad": 229,
+    "maxdegree": 20,
+    "sha": "2122a34e7b0cbfbb56190f9ddfee3660d9dccfd9144f3ba3ce6eeba5dcc12be9",
+    "oracle": "e3a74f756a4035f6b8817aca0b649f76018c5d950105701c015b4f97c9f499ed"
+  },
+  {
+    "key": "fork8",
+    "family": "fork",
+    "n": 1154,
+    "m": 5968,
+    "dead": 1,
+    "bad": 4,
+    "maxdegree": 8,
+    "sha": "03871a9ada319b8cf1d88d9cbdd877261b910b8d15aa85ee3dcf67067e36e74d",
+    "oracle": "fa13cb8128a6adbcdb46ca3a1483c9aff5beac04c69d7ddf03b4b7103cf0835d"
+  },
+  {
+    "key": "fork10",
+    "family": "fork",
+    "n": 6726,
+    "m": 43480,
+    "dead": 1,
+    "bad": 26,
+    "maxdegree": 10,
+    "sha": "d73c0d89699c304ee7ea0e1f45b7f0bca8d784251874fed64fdb54fba2c7eb83",
+    "oracle": "a0e1c4a66e7cf6d0335220d706c95fb9e6d574a3bc58a4d769ef26faee516e95"
+  },
+  {
+    "key": "fork12",
+    "family": "fork",
+    "n": 39202,
+    "m": 304104,
+    "dead": 1,
+    "bad": 152,
+    "maxdegree": 12,
+    "sha": "e08f3d16465a69869e6b3312c2185bf24a654c383ce29a6997a5219c133ee106",
+    "oracle": "b8f0e965deeb21bf0ba369a89e95f7164b66bb483e1dd1fb868f7ab043a7b6ac"
+  },
+  {
+    "key": "broadcast10",
+    "family": "broadcast",
+    "n": 512,
+    "m": 11520,
+    "dead": 1,
+    "bad": 1,
+    "maxdegree": 25,
+    "sha": "3ca9036dd376f9f412183549b6e470cc859a2d9545cdfaf9084cf3d87c5aa87a",
+    "oracle": "c8e217a9e6b5a279455b48b70f9e09f9963b8d1497af5a253f83035696214dbd"
+  },
+  {
+    "key": "broadcast13",
+    "family": "broadcast",
+    "n": 4096,
+    "m": 159744,
+    "dead": 1,
+    "bad": 15,
+    "maxdegree": 42,
+    "sha": "926cda159348beb910a98afe0d672961e6b22daa4c2f80128e22a3290957f89b",
+    "oracle": "f87fd9c8585b79bc13f6f18012ae00939c1dee94dd445d320eaa86e0b91e614c"
+  },
+  {
+    "key": "broadcast15",
+    "family": "broadcast",
+    "n": 16384,
+    "m": 860160,
+    "dead": 1,
+    "bad": 63,
+    "maxdegree": 56,
+    "sha": "0cc669bc73971c305706ab2d199f033fc2b2c1a270e188618e9b5e048479e11d",
+    "oracle": "8153f6f29e75f4de84bf0040111a13a9b089ae5b277148208401855cdd0ff6d7"
+  },
+  {
+    "key": "ring7",
+    "family": "ring",
+    "n": 896,
+    "m": 4032,
+    "dead": 0,
+    "bad": 3,
+    "maxdegree": 8,
+    "sha": "5192c6f2610d91c637a099ae935d88792be96a0e29ebb5e16d002cca538531e4",
+    "oracle": "286993c5d24dbe7e28d92a6a5fffabf9812d8991e20094c73ffd1cc736a1e638"
+  },
+  {
+    "key": "ring10",
+    "family": "ring",
+    "n": 10240,
+    "m": 61440,
+    "dead": 0,
+    "bad": 39,
+    "maxdegree": 11,
+    "sha": "6858ca6dff8191acbc6bda4f9cd02427fa83674b625b27472e4fdb219481a7e2",
+    "oracle": "1fc71b86795da81a70c0064926dbff1f559b2d77c733975981415bf16ad9fab3"
+  },
+  {
+    "key": "ring13",
+    "family": "ring",
+    "n": 106496,
+    "m": 798720,
+    "dead": 0,
+    "bad": 414,
+    "maxdegree": 14,
+    "sha": "f2a4e8ab611d8a4dbf2b2334921310b0b1b5f92a0e46a1f1ee49c912e75ae7c9",
+    "oracle": "44a5b1a026972b06f549ca05b0433442e5bfcf4ec607d0404e079c2e8f6bcc97"
+  }
+]
