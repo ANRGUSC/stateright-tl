@@ -69,7 +69,14 @@ fn bounded_winner_cancels_slow_prover() {
     let slow = dir.path().join("slow");
     std::fs::write(&slow, "#!/bin/sh\nexec sleep 20\n").unwrap();
     std::fs::set_permissions(&slow, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let p = workloads::build("raft", 512, false).unwrap();
+    // Keep the wide alphabet that triggers the race, but only one reachable
+    // state so even debug BFS can win before the 250 ms induction timeout.
+    let p = srtl_symbolic::Problem {
+        initial: vec![0],
+        choices: 512,
+        next: vec![srtl_symbolic::Expr::State(0)],
+        bad: srtl_symbolic::Expr::State(0),
+    };
     let opt = Options {
         backend: Backend::Auto,
         manyan: Some("/missing".into()),
