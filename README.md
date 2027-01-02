@@ -7,6 +7,8 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
+For bounded state safety, the [experimental symbolic integration](integration/symbolic) compares Manyan, Z3 and Rust BFS, with automatic selection and counterexample replay.
+
 ## Model check code in other languages with Stateright Frontends
 
 **Use [Stateright Frontends](https://github.com/ANRGUSC/stateright-frontends) to run Stateright-TL as a model-checking backend for code written in Go, C, C++, Java, Python, JavaScript and TypeScript.** Blood and Rattle frontends are also available. You do not need to translate the implementation into Rust: write a finite-state verification harness using the client library in your language. Call your implementation's transition functions and enumerate initial states, enabled actions, successor snapshots, properties and fault or fairness choices. The frontend communicates with the Stateright-TL executable over a versioned protocol, and returns verdicts and concrete counterexamples that can be replayed in the original language.

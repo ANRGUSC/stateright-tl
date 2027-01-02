@@ -1,0 +1,12 @@
+[package]
+name = "srtl-extract"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT"
+
+[dependencies]
+syn = { version = "=2.0.119", features = ["full"] }
+
+[workspace]
