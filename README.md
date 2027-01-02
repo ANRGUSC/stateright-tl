@@ -7,7 +7,7 @@
 
 ANRG at USC maintains this research fork of [Stateright](https://github.com/stateright/stateright) to develop temporal verification for executable Rust models. Our goal is to contribute the features upstream in independently reviewable patches. The Rust crate keeps the name `stateright`.
 
-For bounded state safety, the [experimental symbolic integration](integration/symbolic) compares Manyan, Z3 and Rust BFS, with automatic selection and counterexample replay.
+[Try symbolic safety checking with Manyan](#symbolic-safety-checking-with-manyan) for bounded invariant checks and replayable counterexamples.
 
 ## Model check code in other languages with Stateright Frontends
 
@@ -25,6 +25,84 @@ python3 python/channel.py stateright-tl Terminal 4 0
 ```
 
 With Stateright-TL selected, the frontends support state invariants, reachability, recovery, general LTL and CTL* with supported weak and strong fairness assumptions. The standalone TLA+ tool can also check existing TLA+ specifications. An executable harness describes the finite behavior being checked; the result is not a proof of arbitrary source code or unmodeled environment behavior. The Lean proofs apply to the stated kernel and decision-loop scope, not to every frontend or adapter.
+
+## Symbolic safety checking with Manyan
+
+**Symbolic checking is opt-in.** Use the separate `srtl-symbolic` CLI or the
+Rust API in [integration/symbolic](integration/symbolic) to ask whether any
+input sequence can reach a bad state. The usual SRTL temporal checker and
+Stateright Frontends do not automatically invoke Manyan. Keep using the
+temporal checker for LTL, CTL, CTL* and fairness.
+
+**Inside the symbolic checker, `auto` selects a backend.** For a wide input
+domain, SRTL can encode the transition rules and safety condition for
+[Manyan](https://github.com/soasme/manyan) instead of enumerating every input
+at each state. Small searches often use Rust breadth-first search (BFS).
+SRTL replays candidate counterexamples against the Rust transition model.
+
+### Try Manyan on Linux
+
+Start at the repository root with Git, GCC and stable Rust installed.
+This builds the [CI-pinned version](.github/workflows/symbolic.yml) of Manyan
+(0.40.2) in a temporary directory. Keep the same shell for the examples.
+
+```sh
+tools_dir=$(mktemp -d)
+git clone --depth 1 --branch v0.40.2 https://github.com/soasme/manyan.git "$tools_dir/src"
+export MANYAN="$tools_dir/manyan"
+(cd "$tools_dir/src" && gcc -O2 -std=c11 manyan-cli.c manyan.c manyan-std.c manyan-comp.c -lm -pthread -o "$MANYAN")
+"$MANYAN" --version
+
+cd integration/symbolic
+cargo build --release --locked --bin srtl-symbolic
+target/release/srtl-symbolic auto raft 2048 6
+target/release/srtl-symbolic manyan raft 2048 6
+```
+
+Both commands check the same Raft component with 2,048 possible inputs
+per step and a bound of six steps. The first lets SRTL choose. The second
+forces Manyan. With only `MANYAN` set, both examples should report
+`"verdict":"safe_through"`. Look at `attempts` in the JSON for the backend
+and selection reason.
+
+Now introduce a deliberate fault. This command should exit with code 1
+and print `"verdict":"violation"` with a replayed witness in `inputs`.
+
+```sh
+target/release/srtl-symbolic manyan raft 2048 6 mutant
+```
+
+### Choose a solver and interpret the result
+
+```text
+srtl-symbolic auto|manyan|z3|bfs raft|reno|ring CHOICES DEPTH [ok|mutant] [timeout_ms]
+```
+
+| Mode | What runs |
+|---|---|
+| `auto` | Tries a cheap counterexample probe when applicable, then selects among configured solvers and BFS. Can fall back after an inconclusive attempt. |
+| `manyan` | Uses Manyan for bounded checking. Set `MANYAN` to its executable path. |
+| `z3` | Uses the bounded bit-vector encoding. Set `Z3` to the Z3 executable path. |
+| `bfs` | Explores states explicitly in Rust. No external solver is required. |
+
+Optionally set `SPOCK` to the native Spock executable to enable induction
+in `auto`. Depending on the model, CPU capacity and memory headroom, SRTL
+can try induction first or run it alongside bounded checking. See
+[resource thresholds and overrides](integration/symbolic/DISPATCH.md).
+
+| JSON verdict | Exit | Meaning |
+|---|---:|---|
+| `safe_through` | 0 | No violation was found at any step through the requested depth. Later steps remain unchecked. |
+| `proved` | 0 | Spock established the invariant by induction for all depths of the translated model. |
+| `violation` | 1 | The inputs reproduce a bad state in the Rust model. |
+| `unknown` | 2 | The check was inconclusive. Inspect the error and attempts. Invalid arguments also exit 2. |
+
+The built-in examples model individual components. To check your own
+component, express its initial state, input choices, transition expressions
+and bad-state predicate as a Rust `Problem`. Call `Problem::dispatch` for
+automatic selection including optional induction, or `Problem::check` for
+bounded checking. See the [modeling guide](integration/symbolic/README.md)
+and [worked Rust models](integration/symbolic/src/workloads.rs).
 
 ## Lean-verified LTL and fairness checker
 
